@@ -13,7 +13,11 @@ import {
   PERMISSIONS,
   RESULTS,
 } from 'react-native-permissions';
-import messaging from '@react-native-firebase/messaging';
+import {
+  AuthorizationStatus,
+  getMessaging,
+  hasPermission,
+} from '@react-native-firebase/messaging';
 import {postMemberLoginExtra} from '../api/member-api';
 
 type UseTermsProps = {
@@ -142,8 +146,8 @@ const useTerms = ({navigation}: UseTermsProps) => {
 
       try {
         if (Platform.OS === 'ios') {
-          const authStatus = await messaging().hasPermission();
-          if (authStatus === messaging.AuthorizationStatus.AUTHORIZED) {
+          const authStatus = await hasPermission(getMessaging());
+          if (authStatus === AuthorizationStatus.AUTHORIZED) {
             logTrack('local_notification_permission_granted');
             scheduleNotification();
           }

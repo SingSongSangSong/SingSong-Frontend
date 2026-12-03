@@ -1,5 +1,11 @@
 import {API_KEEP} from '../constants/api';
+import {KeepResponse} from '../types';
 import axiosInstance from './axiosIns';
+
+export async function getKeep() {
+  const res = await axiosInstance.get<KeepResponse>('v1/keep');
+  return res.data;
+}
 
 export async function getKeepV2(filter: string, cursor: number, size: number) {
   const params: {filter: string; cursor?: number; size: number} = {

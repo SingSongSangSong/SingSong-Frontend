@@ -1,12 +1,13 @@
 import {useEffect, useRef, useState} from 'react';
-import postRcdRecommendationLlm from '../api/recommendation/postRcdRecommendationLlm';
+import {postRcdRecommendationLlm} from '../api/song-api';
 import {HomeStackParamList, SearchStackParamList} from '../types';
 import {StackNavigationProp, StackScreenProps} from '@react-navigation/stack';
 import {homeStackNavigations, searchStackNavigations} from '../constants';
 import {logTrack} from '../utils';
 import {useMutation} from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
-import {Keyboard, Platform, TextInput} from 'react-native';
+import {Keyboard, Platform} from 'react-native';
+import type {TextInputInstance} from 'react-native';
 
 type UseAiLlmProps = {
   navigation:
@@ -27,7 +28,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
   const [randomKeywords, setRandomKeywords] = useState<string[]>([]);
   const [sampleText, setSampleText] = useState<string>('');
   const [selectedGif, setSelectedGif] = useState<number>(0);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const [isKeyboardVisible, setIsKeyboardVisible] = useState<boolean>(false);
 

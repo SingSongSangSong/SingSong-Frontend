@@ -12,7 +12,10 @@ import {AppStackParamList} from '../types';
 import GuestStore from '../store/GuestStore';
 import {logTrack} from '../utils';
 import useKeepV2Store from '../store/useKeepV2Store';
-import messaging from '@react-native-firebase/messaging';
+import {
+  getMessaging,
+  getToken as getFcmToken,
+} from '@react-native-firebase/messaging';
 import {postMemberLoginV2} from '../api/member-api';
 
 type UseLoginProps = {
@@ -124,7 +127,7 @@ const useLogin = ({navigation}: UseLoginProps) => {
   // };
 
   const getToken = async () => {
-    const token = await messaging().getToken();
+    const token = await getFcmToken(getMessaging());
     return token;
   };
   //회원가입인 경우

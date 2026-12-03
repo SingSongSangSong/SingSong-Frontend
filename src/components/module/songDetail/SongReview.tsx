@@ -37,7 +37,7 @@ const SongReview = ({songId}: SongReviewProps) => {
     try {
       const tempSongsReviews = await getSongsReviews(String(songId));
       // console.log('tempSongsReviews', tempSongsReviews);
-      const reviews = tempSongsReviews.data;
+      const reviews: SongInfoReview[] = tempSongsReviews.data;
       setSongReviews(reviews);
 
       // 전체 리뷰 카운트의 총합을 계산

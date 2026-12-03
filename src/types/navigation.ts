@@ -7,6 +7,7 @@ import {
   playgroundStackNavigations,
   searchStackNavigations,
 } from '../constants';
+import {NavigatorScreenParams} from '@react-navigation/native';
 import {Comment} from './comment';
 import {Song} from './songs';
 
@@ -16,15 +17,21 @@ type AuthStackParamList = {
 };
 
 type MainTabParamList = {
-  [mainTabNavigations.PLAYGROUND]: undefined;
-  [mainTabNavigations.HOME]: undefined;
+  [mainTabNavigations.PLAYGROUND]:
+    | NavigatorScreenParams<PlaygroundStackParamList>
+    | undefined;
+  [mainTabNavigations.HOME]:
+    | NavigatorScreenParams<HomeStackParamList>
+    | undefined;
   [mainTabNavigations.KEEP]: undefined;
   [mainTabNavigations.SEARCH]: undefined;
 };
 
 type AppStackParamList = {
   [appStackNavigations.SPLASH]: undefined;
-  [appStackNavigations.MAIN]: undefined;
+  [appStackNavigations.MAIN]:
+    | NavigatorScreenParams<MainTabParamList>
+    | undefined;
   [appStackNavigations.LOGIN]: undefined;
   [appStackNavigations.TERMS]: undefined;
 };

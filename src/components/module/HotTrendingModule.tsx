@@ -32,7 +32,7 @@ interface HotTrendingModuleProps {
     isLive: boolean,
     lyricsVideoId: string,
   ) => void;
-  isScrollingHome: RefObject<View>;
+  isScrollingHome: RefObject<React.ComponentRef<typeof View> | null>;
   refreshing: boolean;
 }
 

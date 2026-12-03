@@ -19,7 +19,7 @@ interface HotTrendingV2Props {
     isLive: boolean,
     lyricsVideoId: string,
   ) => void;
-  isScrollingHome: RefObject<View>;
+  isScrollingHome: RefObject<React.ComponentRef<typeof View> | null>;
 }
 
 const HotTrendingV2 = ({

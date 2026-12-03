@@ -5,7 +5,8 @@ import {useMutation, useQuery} from '@tanstack/react-query';
 import {RouteProp} from '@react-navigation/native';
 import {useEffect, useRef, useState} from 'react';
 import Toast from 'react-native-toast-message';
-import {Keyboard, TextInput} from 'react-native';
+import {Keyboard} from 'react-native';
+import type {TextInputInstance} from 'react-native';
 
 import usePostStore from '../store/usePostStore';
 import {logRefresh, logTrack, showToast} from '../utils';
@@ -47,7 +48,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
   );
   const [likes, setLikes] = useState<number>(route.params.likes);
   // const [isRecomment, setIsRecoment] = useState<boolean>(false);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const [commentRecomments, setCommentRecomments] = useState<{
     [key: number]: PostComments[];
   }>({});
@@ -114,7 +115,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
     select: data => data.data,
   });
 
-  const {mutateAsync, isLoading} = useMutation({
+  const {mutateAsync} = useMutation({
     mutationFn: async (content: string) => {
       if (content.trim() === '') {
         throw new Error('내용을 입력해주세요.');

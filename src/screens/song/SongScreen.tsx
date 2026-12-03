@@ -199,7 +199,7 @@ function SongScreen(props: SongScreenProps) {
       <FlatList
         ListHeaderComponent={renderHeader}
         data={[]} // Empty data for the main FlatList as we only need it for scrolling
-        renderItem={null} // No need to render any items
+        renderItem={() => null} // No need to render any items
         ListFooterComponent={
           <SongRelated songId={songId} onSongPress={_onSongPress} />
         }

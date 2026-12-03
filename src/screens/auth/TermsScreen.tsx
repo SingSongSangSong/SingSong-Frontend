@@ -8,8 +8,9 @@ import {
   useWindowDimensions,
   Linking,
   ActivityIndicator,
+  Pressable,
 } from 'react-native';
-import CheckBox from '@react-native-community/checkbox';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import {StackScreenProps} from '@react-navigation/stack';
 import {AppStackParamList} from '../../types';
 import {appStackNavigations, designatedColor} from '../../constants';
@@ -20,6 +21,27 @@ import useTerms from '../../hooks/useTerms';
 import CustomText from '../../components/text/CustomText';
 import RadioGroup from 'react-native-radio-buttons-group';
 import {logPageView} from '../../utils';
+
+// @react-native-community/checkbox does not build on AGP 9; same look as its Android box.
+const CheckBox = ({
+  value,
+  onValueChange,
+}: {
+  value: boolean;
+  onValueChange: (newValue: boolean) => void;
+}) => (
+  <Pressable
+    onPress={() => onValueChange(!value)}
+    hitSlop={8}
+    accessibilityRole="checkbox"
+    accessibilityState={{checked: value}}>
+    <Icon
+      name={value ? 'check-box' : 'check-box-outline-blank'}
+      size={24}
+      color={value ? 'black' : designatedColor.GRAY4}
+    />
+  </Pressable>
+);
 
 type TermsScreenProps = StackScreenProps<
   AppStackParamList,
@@ -61,7 +83,6 @@ function TermsScreen(props: TermsScreenProps) {
                 <CheckBox
                   value={termsHandler.isAllChecked}
                   onValueChange={termsHandler.handleAllChecked}
-                  tintColors={{true: 'black'}}
                 />
                 <CustomText
                   style={tw`text-sm text-[${designatedColor.GRAY4}] ml-2`}>
@@ -83,7 +104,6 @@ function TermsScreen(props: TermsScreenProps) {
                     onValueChange={newValue =>
                       termsHandler.handleCheck(item.value, newValue)
                     }
-                    tintColors={{true: 'black'}}
                   />
                   <CustomText
                     style={tw`text-sm text-[${designatedColor.GRAY4}] ml-2`}>

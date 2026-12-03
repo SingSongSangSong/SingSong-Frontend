@@ -24,7 +24,7 @@ const usePostWrite = ({navigation}: UsePostWriteProps) => {
   const removeAllPostSong = usePostSongStore(state => state.removeAllPostSong);
   // const [songIds, setSongIds] = useState<number[]>([]);
 
-  const {mutateAsync, isLoading} = useMutation({
+  const {mutateAsync} = useMutation({
     mutationFn: async () => {
       if (!title || !contents || title == '' || contents == '') {
         throw new Error('제목과 내용을 입력해주세요.'); // 오류 발생 시 예외 처리

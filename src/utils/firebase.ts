@@ -1,26 +1,26 @@
-import analytics from '@react-native-firebase/analytics';
+import {getAnalytics, logEvent} from '@react-native-firebase/analytics';
 
 const logButtonClick = async (buttonName: string) => {
-  await analytics().logEvent(buttonName);
+  await logEvent(getAnalytics(), buttonName);
   // console.log(`Logged button click: ${buttonName}`);
 };
 
 const logScreenView = async (screenName: string) => {
-  analytics().logEvent('screen_view', {
+  logEvent(getAnalytics(), 'screen_view', {
     screen_name: screenName,
   });
   // console.log('Logged screen view:', screenName);
 };
 
 const logToggleClick = async (buttonName: string) => {
-  analytics().logEvent('toggle_click', {
+  logEvent(getAnalytics(), 'toggle_click', {
     button_name: buttonName,
   });
   // console.log(`Logged toggle click: ${buttonName}`);
 };
 
 const logSwipe = async (swipeName: string, index: number) => {
-  await analytics().logEvent('swipe', {
+  await logEvent(getAnalytics(), 'swipe', {
     swipe_name: swipeName,
     swipe_index: index,
   });
@@ -28,14 +28,14 @@ const logSwipe = async (swipeName: string, index: number) => {
 };
 
 const logRefresh = async (refreshName: string) => {
-  await analytics().logEvent('refresh', {
+  await logEvent(getAnalytics(), 'refresh', {
     refresh_name: refreshName,
   });
   // console.log(`Logged refresh: ${refreshName}`);
 };
 
 const logNavigationClick = async (fromPage: string, toPage: string) => {
-  await analytics().logEvent('navigation_click', {
+  await logEvent(getAnalytics(), 'navigation_click', {
     from_page: fromPage,
     to_page: toPage,
   });

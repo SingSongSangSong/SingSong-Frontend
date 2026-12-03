@@ -16,8 +16,12 @@ import {initializeKakaoSDK} from '@react-native-kakao/core';
 import Config from 'react-native-config';
 import * as amplitude from '@amplitude/analytics-react-native';
 
-initializeKakaoSDK(Config.KAKAO_API_KEY);
-amplitude.init(Config.AMPLITUDE_KEY);
+if (Config.KAKAO_API_KEY) {
+  initializeKakaoSDK(Config.KAKAO_API_KEY);
+}
+if (Config.AMPLITUDE_KEY) {
+  amplitude.init(Config.AMPLITUDE_KEY);
+}
 
 const RootApp = () => <App />;
 

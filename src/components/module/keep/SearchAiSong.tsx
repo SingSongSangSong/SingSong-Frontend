@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {View} from 'react-native';
 import tw from 'twrnc';
 import {useQuery} from '@tanstack/react-query';
-import getRcdRecommendation from '../../../api/recommendation/getRcdRecommendation';
+import {getRcdRecommendation} from '../../../api/song-api';
 import {Song} from '../../../types';
 import {SearchAiSongsList} from '../..';
 

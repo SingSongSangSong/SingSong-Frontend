@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {View, ScrollView, Dimensions, TouchableOpacity} from 'react-native';
 import tw from 'twrnc';
 import {useQuery} from '@tanstack/react-query';
-import getRecentSearch from '../../../api/recent/getRecentSearch';
+import {getRecentSearch} from '../../../api/search-api';
 import CustomText from '../../text/CustomText';
 import {designatedColor} from '../../../constants';
 import RefreshIcon from '../../../assets/svg/refreshIcon.svg';

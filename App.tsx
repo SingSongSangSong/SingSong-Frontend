@@ -4,7 +4,7 @@ import {QueryClientProvider} from '@tanstack/react-query';
 import AppStackNavigator from './src/navigations/stack/AppStackNavigator';
 import {CustomToast} from './src/components';
 import queryClient from './src/api/queryClient';
-import crashlytics from '@react-native-firebase/crashlytics';
+import {getCrashlytics, log} from '@react-native-firebase/crashlytics';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import 'react-native-reanimated'; // 꼭 추가하세요.
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
@@ -25,12 +25,16 @@ import {
   SafeAreaView,
 } from 'react-native';
 import TrackingStore from './src/store/TrackingStore';
-import CodePush from 'react-native-code-push';
 import {navigationRef} from './src/navigations/rootNavigation';
 import TokenStore from './src/store/TokenStore';
-import messaging from '@react-native-firebase/messaging';
-import PushNotification, {Importance} from 'react-native-push-notification';
-import PushNotificationIOS from '@react-native-community/push-notification-ios';
+import {
+  AuthorizationStatus,
+  getInitialNotification,
+  getMessaging,
+  onNotificationOpenedApp,
+  registerDeviceForRemoteMessages,
+  requestPermission,
+} from '@react-native-firebase/messaging';
 
 import {
   appStackNavigations,
@@ -55,13 +59,13 @@ function App(): React.JSX.Element {
   const loadingVisible = useSongStore(state => state.loadingVisible);
   const setTrackingStatus = TrackingStore().setTrackingStatus;
   const {getAccessToken} = TokenStore();
-  const appState = useRef<AppStateStatus>(AppState.currentState);
+  const appState = useRef(AppState.currentState);
   const timeoutRef = useRef<number | null>(null);
   const TIMEOUT_DURATION = 10 * 60 * 1000;
 
   useEffect(() => {
-    messaging().registerDeviceForRemoteMessages();
-    crashlytics().log('App started');
+    registerDeviceForRemoteMessages(getMessaging());
+    log(getCrashlytics(), 'App started');
     // messaging().setMessagesDisplaySuppressed(false);
     // messaging().setAutomaticDataCollectionEnabled(true);
   }, []);
@@ -83,27 +87,6 @@ function App(): React.JSX.Element {
       subscription.remove();
     };
   }, []);
-
-  //알림 채널 생성
-  PushNotification.createChannel({
-    channelId: 'rn-push-notification-channel-id-4-300',
-    channelName: 'My channel',
-    channelDescription: 'A channel to categorise your notifications',
-    playSound: false,
-    soundName: 'default',
-    importance: Importance.HIGH,
-    vibrate: true,
-  });
-
-  // 알림 로컬 클릭 시 딥링크 처리
-  PushNotification.configure({
-    onNotification: function (notification: any) {
-      if (notification.userInteraction && notification?.data?.deepLink) {
-        handleOpenDeepLink(notification.data.deepLink);
-      }
-      notification.finish(PushNotificationIOS.FetchResult.NoData); //알람 삭제
-    },
-  });
 
   // 딥링크 이동
   const handleOpenDeepLink = async (deepLink: string) => {
@@ -172,21 +155,6 @@ function App(): React.JSX.Element {
       },
     },
   };
-
-  //foreground 시 알람 표시
-  function onMessageReceived(message: any) {
-    // 알림 채널을 통해 로컬 알림으로 표시
-    PushNotification.localNotification({
-      channelId: 'rn-push-notification-channel-id-4-300',
-      title: message.notification?.title,
-      message: message.notification?.body,
-      data: {...message.data, userInteraction: false},
-      playSound: true,
-      soundName: 'default',
-      importance: 'high',
-      // autoCancel: true, // 클릭 시 알림을 자동으로 제거
-    });
-  }
 
   // 백그라운드에서 포그라운드로 돌아올 때 타임아웃 검사
   const handleAppStateChange = (nextAppState: AppStateStatus) => {
@@ -289,12 +257,12 @@ function App(): React.JSX.Element {
           .then(result => {
             setTrackingStatus(result); // 추적 상태 업데이트 (TrackingStore로 저장)
             // TrackingStore().setTrackingStatus(result); // 추적 상태 저장
-            return messaging().requestPermission();
+            return requestPermission(getMessaging());
           })
           .then(authStatus => {
             const enabled =
-              authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-              authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+              authStatus === AuthorizationStatus.AUTHORIZED ||
+              authStatus === AuthorizationStatus.PROVISIONAL;
 
             if (enabled) {
               console.log('Authorization status:', authStatus);
@@ -314,25 +282,20 @@ function App(): React.JSX.Element {
 
   //알람 수신시 처리
   useEffect(() => {
-    // 포그라운드에서 메시지 수신 시
-    messaging().onMessage(onMessageReceived);
-
     // 앱이 종료된 상태에서 알림을 클릭했을 때의 초기 URL 처리
-    messaging()
-      .getInitialNotification()
-      .then(remoteMessage => {
-        if (remoteMessage) {
-          const deepLink = remoteMessage.data?.deepLink;
-          if (typeof deepLink === 'string') {
-            handleOpenDeepLink(deepLink);
-          } else {
-            console.warn('Invalid deep link:', deepLink);
-          }
+    getInitialNotification(getMessaging()).then(remoteMessage => {
+      if (remoteMessage) {
+        const deepLink = remoteMessage.data?.deepLink;
+        if (typeof deepLink === 'string') {
+          handleOpenDeepLink(deepLink);
+        } else {
+          console.warn('Invalid deep link:', deepLink);
         }
-      });
+      }
+    });
 
     // 백그라운드에서 알림을 클릭했을 때의 딥링크 처리
-    messaging().onNotificationOpenedApp(remoteMessage => {
+    onNotificationOpenedApp(getMessaging(), remoteMessage => {
       const deepLink = remoteMessage?.data?.deepLink;
       if (typeof deepLink === 'string') {
         handleOpenDeepLink(deepLink);
@@ -369,9 +332,5 @@ function App(): React.JSX.Element {
     </GestureHandlerRootView>
   );
 }
-const codePushOptions = {
-  checkFrequency: CodePush.CheckFrequency.ON_APP_START, // 앱 시작 시 한 번만 확인
-  installMode: CodePush.InstallMode.IMMEDIATE,
-};
 
 export default App;

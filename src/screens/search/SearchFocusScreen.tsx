@@ -8,9 +8,9 @@ import {
   Keyboard,
   SafeAreaView,
   Text,
-  TextInput,
   View,
 } from 'react-native';
+import type {TextInputInstance} from 'react-native';
 import {SearchInput, SearchRecent, SearchResult} from '../../components';
 
 import useSearchRecentStore from '../../store/useSearchRecentStore';
@@ -82,7 +82,7 @@ function SearchFocusScreen(props: SearchFocusScreenProps) {
   //   }, []),
   // );
 
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const handleOnGoBack = () => {
     Keyboard.dismiss();

@@ -1,6 +1,6 @@
 import {TouchableOpacity, useWindowDimensions, View} from 'react-native';
 import CustomText from '../../text/CustomText';
-import getRcdRecommendationSearchLog from '../../../api/recommendation/getRcdRecommendationSearchLog';
+import {getRcdRecommendationSearchLog} from '../../../api/song-api';
 import {useQuery} from '@tanstack/react-query';
 import {useEffect, useState} from 'react';
 import tw from 'twrnc';

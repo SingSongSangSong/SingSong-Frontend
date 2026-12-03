@@ -1,7 +1,11 @@
 import {useState} from 'react';
 import TokenStore from '../store/TokenStore';
 import {getCurrentVersion} from '../utils';
-import remoteConfig from '@react-native-firebase/remote-config';
+import {
+  fetchAndActivate,
+  getRemoteConfig,
+  getString,
+} from '@react-native-firebase/remote-config';
 import {BackHandler, Linking, Platform} from 'react-native';
 import VersionStore from '../store/VersionStore';
 
@@ -32,7 +36,8 @@ const useInit = () => {
   const {getIsValidToken} = TokenStore();
 
   const setRemoteConfig = async () => {
-    await remoteConfig().setDefaults({
+    const remoteConfig = getRemoteConfig();
+    remoteConfig.defaultConfig = {
       latestVersion: '1.0.0',
       forceUpdateVersion: '1.0.0',
       latestVersionForIOS: '1.0.0',
@@ -43,14 +48,15 @@ const useInit = () => {
       updateUrl:
         'https://play.google.com/store/apps/details?id=com.example.app',
       updateUrlForIOS: 'https://apps.apple.com/kr/app/id1234567890',
-    });
+    };
 
     // Remote Config 설정
-    await remoteConfig().setConfigSettings({
+    remoteConfig.settings = {
+      ...remoteConfig.settings,
       // minimumFetchIntervalMillis: 86400000, // 1시간
       // fetchTimeMillis: 3000,
       minimumFetchIntervalMillis: 0,
-    });
+    };
   };
 
   const versionCheck = async () => {
@@ -61,7 +67,7 @@ const useInit = () => {
 
       // fetchAndActivate에 2초 타임아웃 적용
       const activated = await Promise.race([
-        remoteConfig().fetchAndActivate(),
+        fetchAndActivate(getRemoteConfig()),
         new Promise(resolve => setTimeout(() => resolve(true), 1500)), // 2초 후에 true 반환
       ]);
 
@@ -77,15 +83,16 @@ const useInit = () => {
       let updateUrl;
 
       if (Platform.OS === 'ios') {
-        latestVersion = remoteConfig().getString('latestVersionForIOS');
-        forceUpdateVersion = remoteConfig().getString(
+        latestVersion = getString(getRemoteConfig(), 'latestVersionForIOS');
+        forceUpdateVersion = getString(
+          getRemoteConfig(),
           'forceUpdateVersionForIOS',
         );
-        updateUrl = remoteConfig().getString('updateUrlForIOS');
+        updateUrl = getString(getRemoteConfig(), 'updateUrlForIOS');
       } else {
-        latestVersion = remoteConfig().getString('latestVersion');
-        forceUpdateVersion = remoteConfig().getString('forceUpdateVersion');
-        updateUrl = remoteConfig().getString('updateUrl');
+        latestVersion = getString(getRemoteConfig(), 'latestVersion');
+        forceUpdateVersion = getString(getRemoteConfig(), 'forceUpdateVersion');
+        updateUrl = getString(getRemoteConfig(), 'updateUrl');
       }
 
       console.log('최신 버전:', latestVersion);
@@ -120,17 +127,17 @@ const useInit = () => {
       let isCheck;
       let tempStopDuration;
       await Promise.race([
-        remoteConfig().fetchAndActivate(),
+        fetchAndActivate(getRemoteConfig()),
         new Promise(resolve => setTimeout(() => resolve(true), 1500)), // 2초 후에 true 반환
       ]);
 
       if (Platform.OS == 'ios') {
-        isCheck = remoteConfig().getString('stopCheck');
+        isCheck = getString(getRemoteConfig(), 'stopCheck');
       } else {
-        isCheck = remoteConfig().getString('stopCheckForAndroid');
+        isCheck = getString(getRemoteConfig(), 'stopCheckForAndroid');
       }
 
-      tempStopDuration = remoteConfig().getString('stopDuration');
+      tempStopDuration = getString(getRemoteConfig(), 'stopDuration');
 
       setStopDuration(tempStopDuration);
 
