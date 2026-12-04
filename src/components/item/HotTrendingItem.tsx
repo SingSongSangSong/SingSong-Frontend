@@ -99,7 +99,11 @@ const HotTrendingItem = ({
               ) : (
                 <>
                   {rankingChange < 0 ? (
-                    <DownIcon width={14} height={14} />
+                    <DownIcon
+                      color={designatedColor.TEXT_MUTED}
+                      width={14}
+                      height={14}
+                    />
                   ) : (
                     <UpIcon width={14} height={14} />
                   )}

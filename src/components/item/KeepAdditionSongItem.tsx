@@ -129,9 +129,17 @@ const KeepAdditionSongItem = ({
             style={tw`p-2 mr-1`}
             onPress={handleOnPressSearchSong}>
             {isPressed ? (
-              <CheckCircleIcon width={30} height={30} />
+              <CheckCircleIcon
+                color={designatedColor.ACCENT}
+                width={30}
+                height={30}
+              />
             ) : (
-              <PlusCircleIcon width={30} height={30} />
+              <PlusCircleIcon
+                color={designatedColor.TEXT_MUTED}
+                width={30}
+                height={30}
+              />
             )}
           </TouchableOpacity>
         </View>

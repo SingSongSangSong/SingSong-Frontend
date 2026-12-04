@@ -165,7 +165,11 @@ const SearchSongV2Item = ({
                 activeOpacity={0.8}
                 style={tw`p-2`}>
                 {isKeepPressed ? (
-                  <KeepFilledIcon width={20} height={20} />
+                  <KeepFilledIcon
+                    color={designatedColor.ACCENT}
+                    width={20}
+                    height={20}
+                  />
                 ) : (
                   <KeepIcon width={20} height={20} />
                 )}

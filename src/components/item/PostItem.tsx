@@ -76,7 +76,11 @@ const PostItem = ({
         <View style={tw`flex-row items-center`}>
           {likes > 0 && (
             <View style={tw`flex-row items-center`}>
-              <LikeIcon width={12} height={12} />
+              <LikeIcon
+                color={designatedColor.SECONDARY}
+                width={12}
+                height={12}
+              />
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] pl-1`}>
                 {likes}
@@ -85,7 +89,11 @@ const PostItem = ({
           )}
           {commentCount > 0 && (
             <View style={tw`flex-row items-center ml-2`}>
-              <CommentIcon width={12} height={12} />
+              <CommentIcon
+                color={designatedColor.TEXT_MUTED}
+                width={12}
+                height={12}
+              />
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] pl-1`}>
                 {commentCount}

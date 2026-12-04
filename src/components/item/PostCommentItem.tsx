@@ -282,7 +282,11 @@ PostCommentItemProps) => {
             }}
             style={tw`p-2`}
             activeOpacity={0.8}>
-            <MoreVerticalIcon width={14} height={14} />
+            <MoreVerticalIcon
+              color={designatedColor.TEXT_MUTED}
+              width={14}
+              height={14}
+            />
           </TouchableOpacity>
           {/* <IconButton
           Icon={MoreVerticalIcon}
@@ -340,13 +344,19 @@ PostCommentItemProps) => {
               </View>
             ) : (
               <View style={tw`p-2 pr-1 justify-center items-center`}>
-                <FilledLikeIcon width={14} height={14} />
+                <FilledLikeIcon
+                  color={designatedColor.SECONDARY}
+                  width={14}
+                  height={14}
+                />
               </View>
             )}
 
             <CustomText
               style={[
-                tw`text-[${designatedColor.TEXT_MUTED}]`,
+                tw`text-[${
+                  isLike ? designatedColor.TEXT : designatedColor.TEXT_MUTED
+                }]`,
                 tw`text-[11px]`,
               ]}>
               {likeCount}

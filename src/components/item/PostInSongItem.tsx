@@ -133,7 +133,11 @@ PostInSongItemProps) => {
         <View style={tw`items-center justify-center`}>
           <TouchableOpacity style={tw`p-2 mr-1`} onPress={handleOnPressRemove}>
             {/* {isPressed ? ( */}
-            <CheckCircleIcon width={30} height={30} />
+            <CheckCircleIcon
+              color={designatedColor.ACCENT}
+              width={30}
+              height={30}
+            />
             {/* ) : (
               <PlusCircleIcon width={30} height={30} />
             )} */}

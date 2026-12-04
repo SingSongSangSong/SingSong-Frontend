@@ -216,7 +216,11 @@ SongItemProps) => {
 
                       <View style={tw`flex-row items-center ml-0.5`}>
                         {commentCount > 0 ? (
-                          <OutlineCommentIcon width={12} height={12} />
+                          <OutlineCommentIcon
+                            color={designatedColor.TEXT_MUTED}
+                            width={12}
+                            height={12}
+                          />
                         ) : (
                           <CommentIcon width={12} height={12} />
                         )}
@@ -239,7 +243,11 @@ SongItemProps) => {
                     activeOpacity={0.8}
                     style={tw`pl-1 pr-2`}>
                     {isKeepPressed ? (
-                      <KeepFilledIcon width={20} height={20} />
+                      <KeepFilledIcon
+                        color={designatedColor.ACCENT}
+                        width={20}
+                        height={20}
+                      />
                     ) : (
                       <KeepIcon width={20} height={20} />
                     )}

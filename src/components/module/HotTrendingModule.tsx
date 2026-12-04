@@ -262,7 +262,11 @@ const HotTrendingModule = ({
                             {showGender(gender)}
                           </CustomText>
                           {gender === selectedGender ? (
-                            <CheckFilled2Icon width={16} height={16} />
+                            <CheckFilled2Icon
+                              color={designatedColor.ACCENT}
+                              width={16}
+                              height={16}
+                            />
                           ) : (
                             // <CheckIcon width={16} height={16} />
                             <></>

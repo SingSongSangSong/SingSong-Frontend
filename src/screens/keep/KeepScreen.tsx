@@ -278,7 +278,11 @@ function KeepScreen(props: KeepScreenProps) {
                             {showFilter(filter)}
                           </CustomText>
                           {filter === keepHandler.selectedFilter ? (
-                            <CheckFilled2Icon width={16} height={16} />
+                            <CheckFilled2Icon
+                              color={designatedColor.ACCENT}
+                              width={16}
+                              height={16}
+                            />
                           ) : (
                             // <CheckIcon width={16} height={16} />
                             <></>

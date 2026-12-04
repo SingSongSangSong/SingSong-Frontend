@@ -59,7 +59,11 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
           }}
           style={tw`p-2 px-4`}
           activeOpacity={0.8}>
-          <MoreVerticalIcon width={20} height={20} />
+          <MoreVerticalIcon
+            color={designatedColor.TEXT}
+            width={20}
+            height={20}
+          />
         </TouchableOpacity>
       ),
     });

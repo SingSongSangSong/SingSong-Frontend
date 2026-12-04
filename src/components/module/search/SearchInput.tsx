@@ -29,7 +29,12 @@ const SearchInput = ({
     <View
       style={tw`flex-row items-center bg-[${designatedColor.BACKGROUND_BLACK}] p-3`}>
       <TouchableOpacity onPress={handleOnPressBack}>
-        <ArrowLeftIcon width={20} height={20} style={tw`mr-3`} />
+        <ArrowLeftIcon
+          color={designatedColor.TEXT}
+          width={20}
+          height={20}
+          style={tw`mr-3`}
+        />
       </TouchableOpacity>
       <View
         style={tw`flex-1 flex-row items-center bg-[${designatedColor.SURFACE}] rounded-[14px] px-3`}>

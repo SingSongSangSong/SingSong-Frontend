@@ -97,12 +97,21 @@ const CommentItem = ({
             </View>
           ) : (
             <View style={tw`p-2 pr-1 justify-center items-center`}>
-              <FilledLikeIcon width={20} height={20} />
+              <FilledLikeIcon
+                color={designatedColor.SECONDARY}
+                width={20}
+                height={20}
+              />
             </View>
           )}
 
           <CustomText
-            style={[tw`text-[${designatedColor.TEXT_MUTED}]`, tw`text-[11px]`]}>
+            style={[
+              tw`text-[${
+                isLiked ? designatedColor.TEXT : designatedColor.TEXT_MUTED
+              }]`,
+              tw`text-[11px]`,
+            ]}>
             {likes}
           </CustomText>
         </TouchableOpacity>

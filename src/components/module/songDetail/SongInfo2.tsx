@@ -411,7 +411,11 @@ const SongInfo2 = ({
             {!songInfo || !songInfo.isKeep ? (
               <KeepIcon width={24} height={24} />
             ) : (
-              <KeepFilledIcon width={24} height={24} />
+              <KeepFilledIcon
+                color={designatedColor.ACCENT}
+                width={24}
+                height={24}
+              />
             )}
           </TouchableOpacity>
         </View>

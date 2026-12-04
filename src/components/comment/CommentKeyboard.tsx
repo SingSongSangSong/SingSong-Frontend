@@ -12,6 +12,11 @@ import SendIcon from '../../assets/svg/send.svg';
 import {IconButton} from '../button/IconButton';
 import {designatedColor} from '../../constants';
 
+// IconButton 은 TEXT 색을 넣으므로, 보내기 아이콘만 강조색으로 덮는다.
+const AccentSendIcon = (props: any) => (
+  <SendIcon {...props} color={designatedColor.ACCENT} />
+);
+
 interface CommentKeyboardProps {
   onSendPress: (content: string) => void;
   text: string;
@@ -57,7 +62,11 @@ export const CommentKeyboard: React.FC<CommentKeyboardProps> = ({
           } // 텍스트 입력 시 높이 조절
         />
         <View style={tw`pr-4`}>
-          <IconButton Icon={SendIcon} onPress={handleOnSendPress} size={24} />
+          <IconButton
+            Icon={AccentSendIcon}
+            onPress={handleOnSendPress}
+            size={24}
+          />
         </View>
       </View>
       {/* </InputAccessoryView> */}
