@@ -5,7 +5,7 @@ import AppStackNavigator from './src/navigations/stack/AppStackNavigator';
 import {CustomToast} from './src/components';
 import queryClient from './src/api/queryClient';
 import {getCrashlytics, log} from '@react-native-firebase/crashlytics';
-import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import 'react-native-reanimated'; // 꼭 추가하세요.
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {
@@ -20,9 +20,9 @@ import {
   ActivityIndicator,
   AppState,
   AppStateStatus,
+  KeyboardAvoidingView,
   Linking,
   Platform,
-  SafeAreaView,
 } from 'react-native';
 import TrackingStore from './src/store/TrackingStore';
 import {navigationRef} from './src/navigations/rootNavigation';
@@ -40,6 +40,7 @@ import {
 import {
   appStackNavigations,
   deepLinkNavigations,
+  designatedColor,
   homeStackNavigations,
   mainTabNavigations,
   playgroundStackNavigations,
@@ -48,6 +49,8 @@ import tw from 'twrnc';
 import useDeeplinkStore from './src/store/useDeeplinkStore';
 import useSongStore from './src/store/useSongStore';
 import {isAppDeepLink, setupNotificationChannel, showToast} from './src/utils';
+
+const ANDROID_EDGES = ['top', 'bottom', 'left', 'right'] as const;
 
 function App(): React.JSX.Element {
   const setDeeplink = useDeeplinkStore(state => state.setDeeplink);
@@ -333,17 +336,29 @@ function App(): React.JSX.Element {
   return (
     <GestureHandlerRootView style={{flex: 1}}>
       <SafeAreaProvider>
-        {/* <SafeAreaView style={{flex: 1}}> */}
-        <QueryClientProvider client={queryClient}>
-          <NavigationContainer
-            ref={navigationRef}
-            linking={linking}
-            fallback={<FallBackComponent />}>
-            <AppStackNavigator />
-            <CustomToast />
-          </NavigationContainer>
-        </QueryClientProvider>
-        {/* </SafeAreaView> */}
+        {/* 안드로이드 edge-to-edge: 앱 전체를 시스템 바 안쪽에 둔다.
+            안쪽 Provider라서 화면들이 받는 inset은 0(예전 안드로이드와 같음). */}
+        <SafeAreaView
+          edges={Platform.OS === 'android' ? ANDROID_EDGES : []}
+          style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
+          {/* edge-to-edge에서는 adjustResize가 창을 줄이지 않아 키보드가 아래 입력창을 가린다. */}
+          <KeyboardAvoidingView
+            behavior="padding"
+            enabled={Platform.OS === 'android'}
+            style={tw`flex-1`}>
+            <SafeAreaProvider>
+              <QueryClientProvider client={queryClient}>
+                <NavigationContainer
+                  ref={navigationRef}
+                  linking={linking}
+                  fallback={<FallBackComponent />}>
+                  <AppStackNavigator />
+                  <CustomToast />
+                </NavigationContainer>
+              </QueryClientProvider>
+            </SafeAreaProvider>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
