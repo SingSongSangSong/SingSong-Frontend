@@ -57,7 +57,11 @@ const Taglist = ({tags, handleOnTagButton}: TaglistProps) => {
         <View style={tw`items-center my-2`}>
           <Animated.View style={{transform: [{rotate}]}}>
             {/* <Text style={tw`text-white text-xl`}>➤</Text> */}
-            <ArrowRightIcon width={28} height={28} fill="white" />
+            <ArrowRightIcon
+              width={28}
+              height={28}
+              color={designatedColor.TEXT}
+            />
           </Animated.View>
         </View>
       </TouchableOpacity>

@@ -91,7 +91,7 @@ const SongCard = ({
               )}
               <CustomText
                 style={[
-                  tw`text-white text-[11px] mr-1 flex-1`, // flex-1로 공간을 차지하도록 설정
+                  tw`text-[${designatedColor.TEXT}] text-[11px] mr-1 flex-1`, // flex-1로 공간을 차지하도록 설정
                 ]}
                 numberOfLines={1} // 최대 한 줄로 표시되도록 설정
                 ellipsizeMode="tail" // 텍스트가 넘칠 경우 말줄임표(...)로 표시

@@ -24,7 +24,7 @@ const AddTextButton = ({
         isCenter && tw`justify-center items-center`,
       ]}
       activeOpacity={0.8}>
-      <PlusIcon width={18} height={18} />
+      <PlusIcon color={designatedColor.TEXT} width={18} height={18} />
       <CustomText
         style={tw`text-[${designatedColor.TEXT_WHITE}] text-sm font-semibold pr-1`}>
         {title}

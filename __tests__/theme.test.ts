@@ -45,6 +45,10 @@ beforeEach(() => {
   useThemeStore.setState({mode: 'dark', ready: false});
 });
 
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 test('두 팔레트의 이름이 같다', () => {
   expect(Object.keys(palettes.light).sort()).toEqual(
     Object.keys(palettes.dark).sort(),
@@ -99,7 +103,10 @@ test('init: 저장 값이 light면 light, ready가 true', async () => {
   storage.getItem.mockResolvedValue('light');
   await useThemeStore.getState().init();
   expect(storage.getItem).toHaveBeenCalledWith(THEME_MODE);
-  expect(useThemeStore.getState()).toMatchObject({mode: 'light', ready: true});
+  expect(useThemeStore.getState()).toMatchObject({
+    mode: 'light',
+    ready: true,
+  });
   expect(designatedColor.BG).toBe(palettes.light.BG);
 });
 
@@ -127,7 +134,9 @@ test('setMode: 값 적용·상태·저장', async () => {
 test('setMode: 저장이 실패해도 모드는 바뀐다', async () => {
   jest.spyOn(console, 'warn').mockImplementation(() => {});
   storage.setItem.mockRejectedValue(new Error('x'));
-  await expect(useThemeStore.getState().setMode('light')).resolves.toBeUndefined();
+  await expect(
+    useThemeStore.getState().setMode('light'),
+  ).resolves.toBeUndefined();
   expect(useThemeStore.getState().mode).toBe('light');
 });
 
@@ -143,7 +152,13 @@ test('initialUrlOnce: 첫 번째만 링크를 준다', async () => {
 
 test.each(['dark', 'light'] as const)('%s: 보라 이름은 ACCENT와 같다', mode => {
   const p = palettes[mode];
-  for (const k of ['VIOLET', 'VIOLET2', 'VIOLET3', 'VIOLET4', 'PURPLE'] as const) {
+  for (const k of [
+    'VIOLET',
+    'VIOLET2',
+    'VIOLET3',
+    'VIOLET4',
+    'PURPLE',
+  ] as const) {
     expect(p[k]).toBe(p.ACCENT);
   }
 });

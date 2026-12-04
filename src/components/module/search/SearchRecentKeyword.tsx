@@ -102,7 +102,12 @@ const SearchRecentKeyword = ({
                   onPress={() => {
                     onPressRecentKeyword(keyword);
                   }}>
-                  <SearchIcon width={20} height={20} style={tw`mr-3`} />
+                  <SearchIcon
+                    color={designatedColor.TEXT}
+                    width={20}
+                    height={20}
+                    style={tw`mr-3`}
+                  />
                   <CustomText
                     style={tw`text-left text-[${designatedColor.WHITE}] text-[16px] mb-2`}>
                     {keyword || ''}

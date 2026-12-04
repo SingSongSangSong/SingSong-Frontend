@@ -225,7 +225,7 @@ const SongInfo2 = ({
                 </TouchableOpacity>
               ) : (
                 <View
-                  style={tw`mt-5 w-50 h-50 bg-[${designatedColor.BLACK}] rounded-lg justify-center items-center border border-[${designatedColor.GRAY4}]`}>
+                  style={tw`mt-5 w-50 h-50 bg-[${designatedColor.FIXED_BLACK}] rounded-lg justify-center items-center border border-[${designatedColor.GRAY4}]`}>
                   <WhiteLogoIcon width={108} height={76} />
                 </View>
               )}
@@ -254,7 +254,7 @@ const SongInfo2 = ({
             </View>
 
             <CustomText
-              style={tw`flex-1 text-white text-2xl font-bold`}
+              style={tw`flex-1 text-[${designatedColor.TEXT}] text-2xl font-bold`}
               numberOfLines={1}
               ellipsizeMode="tail">
               {songName}
@@ -283,12 +283,12 @@ const SongInfo2 = ({
 
         <View style={tw`flex-row items-center mt-2`}>
           <View style={tw`items-center justify-center`}>
-            <CustomText style={tw`text-white text-[${designatedColor.VIOLET}]`}>
+            <CustomText style={tw`text-[${designatedColor.VIOLET}]`}>
               {songInfo?.songNumber}
             </CustomText>
           </View>
           <CustomText
-            style={tw`text-white mx-2`}
+            style={tw`text-[${designatedColor.TEXT}] mx-2`}
             numberOfLines={1}
             ellipsizeMode="tail">
             {singerName}
@@ -336,7 +336,8 @@ const SongInfo2 = ({
             </TouchableOpacity>
           </View>
           <View style={tw`flex-row items-center mr-2`}>
-            <CustomText style={tw`text-white text-[3] mr-2`}>
+            <CustomText
+              style={tw`text-[${designatedColor.TEXT}] text-[3] mr-2`}>
               최고 음역대{' '}
             </CustomText>
             {songInfo &&

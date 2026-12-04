@@ -132,10 +132,12 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
   // FlatList의 FooterComponent
   const renderFooter = () => (
     <View style={tw`py-8`}>
-      <CustomText style={tw`text-white text-base text-center font-bold`}>
+      <CustomText
+        style={tw`text-[${designatedColor.TEXT}] text-base text-center font-bold`}>
         앗! 추천 노래는 여기까지에요
       </CustomText>
-      <CustomText style={tw`text-white text-base text-center py-2 font-bold`}>
+      <CustomText
+        style={tw`text-[${designatedColor.TEXT}] text-base text-center py-2 font-bold`}>
         다시 추천을 받는 화면으로 이동할까요?
       </CustomText>
       <View style={tw`flex-row justify-center items-center py-4`}>
@@ -179,7 +181,7 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
           <CustomText style={tw`text-[${designatedColor.GRAY2}]`}>
             더 정확한 추천을 받고 싶다면?
           </CustomText>
-          <ArrowRightIcon width={24} height={24} />
+          <ArrowRightIcon color={designatedColor.TEXT} width={24} height={24} />
         </TouchableOpacity>
       </View>
     </View>
@@ -191,7 +193,7 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
         tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}] items-center`,
       ]}>
       {/* <View style={tw`justify-center items-center py-12`}>
-        <CustomText style={tw`text-lg text-white font-bold`}>
+        <CustomText style={tw`text-lg text-[${designatedColor.TEXT}] font-bold`}>
           싱송이와 생송이가 추천하는 노래에요
         </CustomText>
         <Animated.View style={[{transform: [{translateY}]}, tw`pt-8`]}>

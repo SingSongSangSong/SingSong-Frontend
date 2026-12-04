@@ -1,6 +1,6 @@
 import React from 'react';
 import {createStackNavigator} from '@react-navigation/stack';
-import {appStackNavigations} from '../../constants';
+import {appStackNavigations, designatedColor} from '../../constants';
 import SplashScreen from '../../screens/splash/SplashScreen';
 import MainTabNavigator from '../tab/MainTabNavigator';
 import {AppStackParamList} from '../../types';
@@ -41,7 +41,7 @@ function AppStackNavigator() {
                 navigation.replace(appStackNavigations.LOGIN);
               }}
               style={tw`p-2`}>
-              <DeleteIcon />
+              <DeleteIcon color={designatedColor.TEXT} />
             </TouchableOpacity>
           ),
         })}

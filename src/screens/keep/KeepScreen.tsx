@@ -167,7 +167,8 @@ function KeepScreen(props: KeepScreenProps) {
                 style={tw`flex-row items-center rounded-lg bg-[${designatedColor.GRAY5}] px-2 py-2`}
                 activeOpacity={0.8}
                 onPress={keepHandler.handleOnPressFilter}>
-                <CustomText style={tw`text-white text-[14px]`}>
+                <CustomText
+                  style={tw`text-[${designatedColor.TEXT}] text-[14px]`}>
                   {showFilter(keepHandler.selectedFilter)}
                 </CustomText>
                 <View style={tw`ml-2`}>
@@ -225,7 +226,7 @@ function KeepScreen(props: KeepScreenProps) {
                 }}
                 activeOpacity={0.9}>
                 <CustomText
-                  style={tw`text-[${designatedColor.WHITE}] font-bold text-[16px]`}>
+                  style={tw`text-[${designatedColor.ON_ACCENT}] font-bold text-[16px]`}>
                   곡 추가하기
                 </CustomText>
               </TouchableOpacity>
@@ -248,14 +249,15 @@ function KeepScreen(props: KeepScreenProps) {
             <TouchableWithoutFeedback>
               <SafeAreaView
                 edges={['bottom']}
-                style={tw`bg-black p-6 rounded-t-xl`}>
+                style={tw`bg-[${designatedColor.BG}] p-6 rounded-t-xl`}>
                 {/* 상단 헤더 */}
                 <View style={tw`flex-row justify-between items-center`}>
-                  <CustomText style={tw`text-white text-lg font-bold`}>
+                  <CustomText
+                    style={tw`text-[${designatedColor.TEXT}] text-lg font-bold`}>
                     정렬 방식
                   </CustomText>
                   {/* <TouchableOpacity onPress={() => setIsModalVisible(false)}>
-                    <Text style={tw`text-white text-lg`}>✕</Text>
+                    <Text style={tw`text-[${designatedColor.TEXT}] text-lg`}>✕</Text>
                   </TouchableOpacity> */}
                 </View>
 
@@ -279,7 +281,7 @@ function KeepScreen(props: KeepScreenProps) {
                               tw`text-sm`,
                               filter === keepHandler.selectedFilter
                                 ? tw`text-[${designatedColor.VIOLET2}] font-bold` // userGender가 'FEMALE'이면 핑크색과 굵은 폰트
-                                : tw`text-white`, // 그 외에는 기본 흰색
+                                : tw`text-[${designatedColor.TEXT}]`, // 그 외에는 기본 흰색
                             ]}>
                             {showFilter(filter)}
                           </CustomText>
@@ -299,7 +301,8 @@ function KeepScreen(props: KeepScreenProps) {
                 <TouchableOpacity
                   onPress={() => keepHandler.setIsModalVisible(false)}
                   style={tw`py-4 mt-2 border-t-[0.4px] border-[${designatedColor.GRAY5}]`}>
-                  <CustomText style={tw`text-center text-white`}>
+                  <CustomText
+                    style={tw`text-center text-[${designatedColor.TEXT}]`}>
                     닫기
                   </CustomText>
                 </TouchableOpacity>

@@ -56,7 +56,7 @@ const CircleButton = ({
           (Platform.OS === 'ios' ? (
             <CheckIcon width={12} height={12} />
           ) : (
-            <Icon name="check" size={12} color="black" />
+            <Icon name="check" size={12} color={designatedColor.ON_ACCENT} />
           ))}
       </View>
     </TouchableOpacity>

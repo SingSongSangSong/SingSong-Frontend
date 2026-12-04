@@ -57,12 +57,14 @@ function NicknameChangeScreen(props: NicknameChangeScreenProps) {
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
         <View style={tw`flex-1 px-4`}>
-          <CustomText style={tw`text-[16px] font-bold text-white mt-6 mb-4`}>
+          <CustomText
+            style={tw`text-[16px] font-bold text-[${designatedColor.TEXT}] mt-6 mb-4`}>
             새로운 닉네임을 입력해주세요
           </CustomText>
           <TextInput
+            cursorColor={designatedColor.ACCENT}
             style={[
-              tw`mt-4 p-3 border-[0.3px] bg-[${designatedColor.GRAY5}] text-white rounded-lg`,
+              tw`mt-4 p-3 border-[0.3px] bg-[${designatedColor.GRAY5}] text-[${designatedColor.TEXT}] rounded-lg`,
               showErrorMessage
                 ? tw`border-[${designatedColor.RED}]`
                 : tw`border-[${designatedColor.GRAY4}]`,
@@ -95,15 +97,17 @@ function NicknameChangeScreen(props: NicknameChangeScreenProps) {
             style={[
               tw`mt-6 py-4 rounded-lg`,
               isButtonDisabled
-                ? tw`bg-[${designatedColor.GRAY3}]`
-                : tw`bg-[${designatedColor.VIOLET}]`,
+                ? tw`bg-[${designatedColor.LINE_STRONG}]`
+                : tw`bg-[${designatedColor.ACCENT}]`,
             ]}
             disabled={isButtonDisabled}
             onPress={handleNicknameChange}>
             <CustomText
               style={[
                 tw`text-center font-bold`,
-                isButtonDisabled ? tw`text-white` : tw`text-black`,
+                isButtonDisabled
+                  ? tw`text-[${designatedColor.TEXT}]`
+                  : tw`text-[${designatedColor.ON_ACCENT}]`,
               ]}>
               변경 완료
             </CustomText>

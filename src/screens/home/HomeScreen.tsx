@@ -35,6 +35,8 @@ import {
 import SettingsIcon from '../../assets/svg/settings.svg';
 // import LogoIcon from '../../assets/svg/logo.svg';
 import LogoIcon from '../../assets/svg/whiteLogo.svg';
+import LogoBlackIcon from '../../assets/svg/logoBlack.svg';
+import {useThemeStore} from '../../store/useThemeStore';
 import {logButtonClick, logPageView, logTrack} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import useSongStore from '../../store/useSongStore';
@@ -59,6 +61,7 @@ type HomeScreenProps = StackScreenProps<
 >;
 
 const HomeScreen = (props: HomeScreenProps) => {
+  const mode = useThemeStore(state => state.mode);
   const [headerHeight, setHeaderHeight] = useState(0);
   // const [guestHeight, setGuestHeight] = useState(0);
   const loadingVisible = useSongStore(state => state.loadingVisible);
@@ -191,7 +194,10 @@ const HomeScreen = (props: HomeScreenProps) => {
   const enableButton = () => {
     if (touchableRef.current) {
       // console.log('enableButton');
-      touchableRef.current.setNativeProps({pointerEvents: 'auto', opacity: 1});
+      touchableRef.current.setNativeProps({
+        pointerEvents: 'auto',
+        opacity: 1,
+      });
     }
   };
 
@@ -403,7 +409,11 @@ const HomeScreen = (props: HomeScreenProps) => {
         style={tw`border-[${designatedColor.BACKGROUND}] border-b`}
         onLayout={handleOnLayout}>
         <View style={tw`justify-between flex-row p-3 pl-0 items-center`}>
-          <LogoIcon width={90} height={48} />
+          {mode === 'dark' ? (
+            <LogoIcon width={90} height={48} />
+          ) : (
+            <LogoBlackIcon width={59.04} height={30.96} style={tw`ml-3`} />
+          )}
           <View style={tw`flex-row`}>
             {/* <View style={tw`mr-2`}>
               <IconButton
@@ -425,7 +435,7 @@ const HomeScreen = (props: HomeScreenProps) => {
             style={tw`bg-[${designatedColor.GRAY5}] p-2 items-center py-4`}
             // onLayout={handleOnGuestLayout}
           >
-            <Text style={tw`text-white`}>
+            <Text style={tw`text-[${designatedColor.TEXT}]`}>
               로그인 후 사용하시면 더욱 멋진 경험을 할 수 있습니다
             </Text>
             <TouchableOpacity
@@ -437,7 +447,11 @@ const HomeScreen = (props: HomeScreenProps) => {
                   style={tw`text-[${designatedColor.WHITE}] font-bold`}>
                   로그인하러 가기
                 </CustomText>
-                <ArrowRightIcon width={16} height={16} />
+                <ArrowRightIcon
+                  color={designatedColor.TEXT}
+                  width={16}
+                  height={16}
+                />
               </View>
             </TouchableOpacity>
           </View>
@@ -473,7 +487,10 @@ const HomeScreen = (props: HomeScreenProps) => {
             // onPressTotalButton={handleOnPressTotalButton}
           />
           {AI_ENABLED && (
-            <LlmModule onPressSearch={handleOnPressLlm} refreshing={refreshing} />
+            <LlmModule
+              onPressSearch={handleOnPressLlm}
+              refreshing={refreshing}
+            />
           )}
           {/* <TouchableOpacity
             style={tw`flex-row items-center justify-between bg-[${designatedColor.YELLOW}] mt-6`}
@@ -535,7 +552,8 @@ const HomeScreen = (props: HomeScreenProps) => {
                   size="small"
                   color={designatedColor.VIOLET}
                 />
-                <CustomText style={tw`text-white font-bold ml-2`}>
+                <CustomText
+                  style={tw`text-[${designatedColor.TEXT}] font-bold ml-2`}>
                   잠시만 기다려주세요
                 </CustomText>
               </View>

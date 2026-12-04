@@ -40,7 +40,7 @@ const PostSongListModule = ({onPressSongAddition}: PostSongListModuleProps) => {
           <View>
             <TouchableOpacity onPress={onPressSongAddition} activeOpacity={0.9}>
               <View style={tw`flex-row items-center py-2`}>
-                <PlusIcon width={20} height={20} />
+                <PlusIcon color={designatedColor.TEXT} width={20} height={20} />
                 <CustomText
                   style={tw`text-[${designatedColor.VIOLET3}] text-[15px]`}>
                   곡 추가

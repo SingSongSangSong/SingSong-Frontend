@@ -111,7 +111,7 @@ const MainTabNavigator = () => {
           },
           headerShown: false,
           tabBarStyle: {
-            backgroundColor: 'black',
+            backgroundColor: designatedColor.BG,
             borderTopWidth: 0,
             ...(shouldHideTabBar()
               ? isIOS

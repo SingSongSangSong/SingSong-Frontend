@@ -17,11 +17,12 @@ const RemoveButton: React.FC<RemoveButtonProps> = ({title, count, onPress}) => {
         style={tw`p-2 flex-row justify-center items-center`}
         onPress={onPress}
         activeOpacity={0.8}>
-        <CustomText style={tw`text-white font-bold text-sm mr-2`}>
+        <CustomText
+          style={tw`text-[${designatedColor.TEXT}] font-bold text-sm mr-2`}>
           {title}
         </CustomText>
         <CustomText
-          style={tw`text-white font-bold text-sm text-[${designatedColor.RED}] `}>
+          style={tw`font-bold text-sm text-[${designatedColor.RED}] `}>
           {count}
         </CustomText>
       </TouchableOpacity>

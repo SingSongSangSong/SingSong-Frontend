@@ -155,22 +155,22 @@ const SongReview = ({songId}: SongReviewProps) => {
             // </View>
             <View style={tw`flex-row items-center`}>
               <CustomText
-                style={tw`text-[${designatedColor.GRAY5}] font-bold text-[3]`}>
+                style={tw`text-[${designatedColor.ON_ACCENT}] font-bold text-[3]`}>
                 부르기 쉬워요
               </CustomText>
               <CustomText
-                style={tw`text-[${designatedColor.VIOLET}] font-bold text-[3] ml-1`}>
+                style={tw`text-[${designatedColor.ON_ACCENT}] font-bold text-[3] ml-1`}>
                 {easyPercentage}%
               </CustomText>
             </View>
           ) : (
             <View style={tw`flex-row items-center`}>
               <CustomText
-                style={tw`text-[${designatedColor.GRAY5}] font-bold text-[3]`}>
+                style={tw`text-[${designatedColor.ON_ACCENT}] font-bold text-[3]`}>
                 부르기 어려워요
               </CustomText>
               <CustomText
-                style={tw`text-[${designatedColor.VIOLET}] font-bold text-[3] ml-1`}>
+                style={tw`text-[${designatedColor.ON_ACCENT}] font-bold text-[3] ml-1`}>
                 {hardPercentage}%
               </CustomText>
             </View>

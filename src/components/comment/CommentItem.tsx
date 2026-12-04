@@ -64,7 +64,9 @@ const CommentItem = ({
         style={tw`flex-row justify-between mb-2 items-center 
         `}>
         <View style={tw`flex-row items-center`}>
-          <CustomText style={tw`text-white ml-2`}>{nickname}</CustomText>
+          <CustomText style={tw`text-[${designatedColor.TEXT}] ml-2`}>
+            {nickname}
+          </CustomText>
           <CustomText
             style={tw`text-[${designatedColor.GRAY3}] ml-2 text-[12px]`}>
             {formatDateComment(createdAt)}
@@ -79,7 +81,9 @@ const CommentItem = ({
         )}
       </View>
       <View>
-        <CustomText style={tw`text-white ml-4`}>{content}</CustomText>
+        <CustomText style={tw`text-[${designatedColor.TEXT}] ml-4`}>
+          {content}
+        </CustomText>
       </View>
 
       <View style={tw`justify-start flex-row my-1 items-center`}>
@@ -100,7 +104,9 @@ const CommentItem = ({
 
           <CustomText
             style={[
-              isLiked ? tw`text-[${designatedColor.PINK}]` : tw`text-white`,
+              isLiked
+                ? tw`text-[${designatedColor.PINK}]`
+                : tw`text-[${designatedColor.TEXT}]`,
               tw`text-[11px]`,
             ]}>
             {likes}

@@ -31,6 +31,7 @@ const palette = (c: Semantic) =>
     BG: c.BG,
     SURFACE: c.SURFACE,
     LINE: c.LINE,
+    LINE_STRONG: c.LINE_STRONG,
     TEXT: c.TEXT,
     TEXT_MUTED: c.TEXT_MUTED,
     ACCENT: c.ACCENT,
@@ -78,7 +79,7 @@ const palette = (c: Semantic) =>
     PINK0: c.SECONDARY,
     INDI_PINK: c.SECONDARY,
     ORANGE: c.SECONDARY, // LIVE 태그
-  }) as const;
+  } as const);
 
 type Palette = Record<keyof ReturnType<typeof palette>, string>;
 

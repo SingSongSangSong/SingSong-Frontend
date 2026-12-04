@@ -38,7 +38,9 @@ function SearchScreen(props: SearchScreenProps) {
   // );
 
   const handleOnTagButton = (tag: string) => {
-    props.navigation.navigate(searchStackNavigations.SEARCH_RCD_DETAIL, {tag});
+    props.navigation.navigate(searchStackNavigations.SEARCH_RCD_DETAIL, {
+      tag,
+    });
   };
 
   const handleOnPressRecentKeyword = (keyword: string) => {
@@ -61,9 +63,19 @@ function SearchScreen(props: SearchScreenProps) {
             }
             activeOpacity={1.0}>
             {Platform.OS === 'ios' ? (
-              <SearchIcon width={20} height={20} style={tw`mr-3`} />
+              <SearchIcon
+                color={designatedColor.TEXT}
+                width={20}
+                height={20}
+                style={tw`mr-3`}
+              />
             ) : (
-              <Icon name="search" size={20} color="#BEBEBE" style={tw`mr-3`} />
+              <Icon
+                name="search"
+                size={20}
+                color={designatedColor.TEXT_MUTED}
+                style={tw`mr-3`}
+              />
             )}
             <CustomText style={tw`flex-1 text-[${designatedColor.BEIGE}]`}>
               노래 제목/가수 이름/노래방 번호
@@ -105,7 +117,7 @@ function SearchScreen(props: SearchScreenProps) {
                 style={tw`text-[${designatedColor.GRAY2}] text-[14px]`}>
                 AI 검색으로 이동하기
               </CustomText>
-              <ArrowRightIcon width={20} height={20} />
+              <ArrowRightIcon color={designatedColor.TEXT} width={20} height={20} />
             </View>
           </View>
         </TouchableOpacity> */}

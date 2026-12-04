@@ -219,7 +219,9 @@ PostCommentItemProps) => {
                   handleOnPressCommentDelete(postCommentId);
                   setIsVisible(false);
                 }}>
-                <CustomText style={tw`text-white`}>삭제</CustomText>
+                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                  삭제
+                </CustomText>
               </TouchableOpacity>
             )}
             <TouchableOpacity
@@ -230,7 +232,9 @@ PostCommentItemProps) => {
                 onPressCommentReport(postCommentId, memberId);
                 setIsVisible(false);
               }}>
-              <CustomText style={tw`text-white`}>신고</CustomText>
+              <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                신고
+              </CustomText>
             </TouchableOpacity>
             <TouchableOpacity
               style={tw`p-4`}
@@ -241,7 +245,9 @@ PostCommentItemProps) => {
                 // setIsShowBlacklistModal(true);
                 handleOnPressBlacklist();
               }}>
-              <CustomText style={tw`text-white`}>차단</CustomText>
+              <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                차단
+              </CustomText>
             </TouchableOpacity>
             {/* {postDetailHandler.postDetailed?.isWriter && (
               <TouchableOpacity
@@ -250,7 +256,7 @@ PostCommentItemProps) => {
                   postDetailHandler.setIsShowDeleteModal(true); //삭제 모달 표시
                   setIsVisible(false);
                 }}>
-                <CustomText style={tw`text-white`}>삭제</CustomText>
+                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>삭제</CustomText>
               </TouchableOpacity>
             )} */}
           </View>
@@ -259,7 +265,8 @@ PostCommentItemProps) => {
           style={tw`flex-row justify-between items-center
         `}>
           <View style={tw`flex-row items-center mb-1`}>
-            <CustomText style={tw`text-white font-bold text-[14px]`}>
+            <CustomText
+              style={tw`text-[${designatedColor.TEXT}] font-bold text-[14px]`}>
               {nickname}
             </CustomText>
             <CustomText

@@ -87,7 +87,9 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
               playgroundHandler.onRefresh();
               setIsVisible(false);
             }}>
-            <CustomText style={tw`text-white`}>새로고침</CustomText>
+            <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+              새로고침
+            </CustomText>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -96,7 +98,9 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
               setIsVisible(false);
               playgroundHandler.handleOnPressWritePost();
             }}>
-            <CustomText style={tw`text-white`}>글쓰기</CustomText>
+            <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+              글쓰기
+            </CustomText>
           </TouchableOpacity>
         </View>
       </Popover>
@@ -137,8 +141,12 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
             ]}
             activeOpacity={0.9}>
             <View style={tw`flex-row items-center`}>
-              <PencilIcon width={20} height={20} />
-              <CustomText style={tw`text-[${designatedColor.WHITE}] ml-1`}>
+              <PencilIcon
+                color={designatedColor.ON_ACCENT}
+                width={20}
+                height={20}
+              />
+              <CustomText style={tw`text-[${designatedColor.ON_ACCENT}] ml-1`}>
                 글쓰기
               </CustomText>
             </View>
@@ -157,15 +165,19 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
             style={tw`bg-[${designatedColor.VIOLET}] pl-4 pr-5 py-2 rounded-full mt-5`}
             activeOpacity={0.9}>
             <View style={tw`flex-row items-center`}>
-              <PencilIcon width={20} height={20} />
-              <CustomText style={tw`text-[${designatedColor.WHITE}] ml-1`}>
+              <PencilIcon
+                color={designatedColor.ON_ACCENT}
+                width={20}
+                height={20}
+              />
+              <CustomText style={tw`text-[${designatedColor.ON_ACCENT}] ml-1`}>
                 글쓰기
               </CustomText>
             </View>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={playgroundHandler.focusOnRefresh}
-            style={tw`bg-[${designatedColor.WHITE}] pl-4 pr-5 py-2 rounded-full mt-5`}
+            style={tw`bg-[${designatedColor.SURFACE}] pl-4 pr-5 py-2 rounded-full mt-5`}
             activeOpacity={0.9}>
             <View style={tw`flex-row items-center`}>
               {/* <PencilIcon width={20} height={20} /> */}

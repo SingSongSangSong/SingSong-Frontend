@@ -92,7 +92,7 @@ PostRecommentItemProps) => {
 
   return (
     <View style={tw`flex-row items-center px-2`}>
-      <CornerDownIcon width={14} height={14} />
+      <CornerDownIcon color={designatedColor.TEXT} width={14} height={14} />
       <View
         style={[
           tw`flex-1 ml-2 px-2 py-2 border-b-[0.5px] border-[${designatedColor.GRAY5}] bg-[${designatedColor.GRAY5}] bg-opacity-50 rounded-lg`,
@@ -101,7 +101,8 @@ PostRecommentItemProps) => {
           style={tw`flex-row justify-between items-center
         `}>
           <View style={tw`flex-row items-center mb-1`}>
-            <CustomText style={tw`text-white font-bold text-[14px]`}>
+            <CustomText
+              style={tw`text-[${designatedColor.TEXT}] font-bold text-[14px]`}>
               {nickname}
             </CustomText>
             <CustomText
@@ -177,7 +178,9 @@ PostRecommentItemProps) => {
               onPress={() => {
                 handleOnPressRecommentDelete(postCommentId);
               }}>
-              <CustomText style={tw`text-white`}>삭제</CustomText>
+              <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                삭제
+              </CustomText>
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -187,7 +190,9 @@ PostRecommentItemProps) => {
               onPressRecommentReport();
               setIsVisible(false);
             }}>
-            <CustomText style={tw`text-white`}>신고</CustomText>
+            <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+              신고
+            </CustomText>
           </TouchableOpacity>
           <TouchableOpacity
             style={tw`p-4`}
@@ -197,7 +202,9 @@ PostRecommentItemProps) => {
               setIsVisible(false);
               setIsShowBlacklistModal(true);
             }}>
-            <CustomText style={tw`text-white`}>차단</CustomText>
+            <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+              차단
+            </CustomText>
           </TouchableOpacity>
           {/* {postDetailHandler.postDetailed?.isWriter && (
               <TouchableOpacity
@@ -206,7 +213,7 @@ PostRecommentItemProps) => {
                   postDetailHandler.setIsShowDeleteModal(true); //삭제 모달 표시
                   setIsVisible(false);
                 }}>
-                <CustomText style={tw`text-white`}>삭제</CustomText>
+                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>삭제</CustomText>
               </TouchableOpacity>
             )} */}
         </View>

@@ -39,20 +39,22 @@ function ReportScreen(props: ReportScreenProps) {
   }, []);
 
   return (
-    <SafeAreaView style={tw`flex-1 bg-black px-4`}>
-      <CustomText style={tw`text-white font-bold text-lg my-10`}>
+    <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BG}] px-4`}>
+      <CustomText
+        style={tw`text-[${designatedColor.TEXT}] font-bold text-lg my-10`}>
         신고 사유를 적어주세요
       </CustomText>
       <RadioButton handleOnPress={reportHandler.handleOnPressRadioButton} />
       <TextInput
+        cursorColor={designatedColor.ACCENT}
         ref={reportHandler.textInputRef}
-        style={tw`border-[${designatedColor.GRAY4}] h-40 border rounded-lg text-white`}
+        style={tw`border-[${designatedColor.GRAY4}] h-40 border rounded-lg text-[${designatedColor.TEXT}]`}
         multiline
         numberOfLines={4}
         value={reportHandler.text}
         onChangeText={reportHandler.setText}
         placeholder={reportHandler.placeholder}
-        placeholderTextColor="gray"
+        placeholderTextColor={designatedColor.TEXT_MUTED}
         editable={reportHandler.isEditable}
         onFocus={reportHandler.handleOnFocus}
         onBlur={reportHandler.handleOnBlur}

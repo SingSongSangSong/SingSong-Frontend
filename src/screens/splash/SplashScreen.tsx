@@ -1,6 +1,8 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import {View, Animated, Dimensions, Image, Platform} from 'react-native';
+import LogoBlackIcon from '../../assets/svg/logoBlack.svg';
+import {useThemeStore} from '../../store/useThemeStore';
 import tw from 'twrnc';
 import {appStackNavigations, designatedColor} from '../../constants';
 import {CustomModal, InfoModal} from '../../components';
@@ -13,6 +15,7 @@ type SplashScreenProps = StackScreenProps<
 >;
 
 export default function SplashScreen({navigation}: SplashScreenProps) {
+  const mode = useThemeStore(state => state.mode);
   const initHandler = useInit();
   const logoOpacity = useRef(new Animated.Value(0)).current;
   const firstTextOpacity = useRef(new Animated.Value(0)).current;
@@ -107,7 +110,7 @@ export default function SplashScreen({navigation}: SplashScreenProps) {
   return (
     <View
       style={[
-        tw`w-full h-full bg-black items-center justify-start`,
+        tw`w-full h-full bg-[${designatedColor.BG}] items-center justify-start`,
         {paddingTop: deviceHeight * 0.25},
       ]}>
       <View style={tw`flex-1 items-center`}>
@@ -172,7 +175,7 @@ export default function SplashScreen({navigation}: SplashScreenProps) {
           <Animated.View style={{opacity: firstTextOpacity}}>
             <Animated.Text
               style={[
-                tw`text-white font-bold text-3xl`,
+                tw`text-[${designatedColor.TEXT}] font-bold text-3xl`,
                 {opacity: textFadeOutOpacity},
               ]}>
               싱숭생숭한 기분을
@@ -195,10 +198,14 @@ export default function SplashScreen({navigation}: SplashScreenProps) {
             opacity: logoOpacity,
             position: 'absolute',
           }}>
-          <Image
-            source={require('../../assets/png/shinedLogo.png')}
-            style={{width: 196.8, height: 103.2}}
-          />
+          {mode === 'dark' ? (
+            <Image
+              source={require('../../assets/png/shinedLogo.png')}
+              style={{width: 196.8, height: 103.2}}
+            />
+          ) : (
+            <LogoBlackIcon width={196.8} height={103.2} />
+          )}
         </Animated.View>
       </View>
     </View>

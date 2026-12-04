@@ -205,7 +205,9 @@ function PostDetailScreen(props: PostDetailScreenProps) {
                 postDetailHandler.onRefresh();
                 setIsVisible(false);
               }}>
-              <CustomText style={tw`text-white`}>새로고침</CustomText>
+              <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                새로고침
+              </CustomText>
             </TouchableOpacity>
             <TouchableOpacity
               style={tw`p-4`}
@@ -213,7 +215,9 @@ function PostDetailScreen(props: PostDetailScreenProps) {
                 postDetailHandler.handleOnPressPostReport();
                 setIsVisible(false);
               }}>
-              <CustomText style={tw`text-white`}>신고</CustomText>
+              <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                신고
+              </CustomText>
             </TouchableOpacity>
             {postDetailHandler.postDetailed?.isWriter && (
               <TouchableOpacity
@@ -223,7 +227,9 @@ function PostDetailScreen(props: PostDetailScreenProps) {
                   // postDetailHandler.setIsShowDeleteModal(true); //삭제 모달 표시
                   handleOnOnPressDelete();
                 }}>
-                <CustomText style={tw`text-white`}>삭제</CustomText>
+                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                  삭제
+                </CustomText>
               </TouchableOpacity>
             )}
           </View>

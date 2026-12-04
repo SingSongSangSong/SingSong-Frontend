@@ -42,7 +42,7 @@ function KeepStackNavigator() {
           backgroundColor: designatedColor.BACKGROUND_BLACK, // 공통 헤더 배경색
           borderBottomWidth: 0, // 모든 플랫폼에서 경계선 제거
         },
-        headerTintColor: 'white', // 공통 헤더 텍스트 색상
+        headerTintColor: designatedColor.TEXT, // 공통 헤더 텍스트 색상
         headerTitleAlign: 'center', // 공통 헤더 제목 가운데 정렬
         headerTitleStyle: {
           fontSize: 18, // 공통 헤더 제목 글씨 크기
@@ -97,9 +97,9 @@ function KeepStackNavigator() {
           animationEnabled: false,
           headerTitle: '댓글', // 헤더 제목을 비움
           headerStyle: {
-            backgroundColor: 'black', // 헤더 배경색을 검정색으로 설정
+            backgroundColor: designatedColor.BG, // 헤더 배경색을 검정색으로 설정
           },
-          headerTintColor: 'white', // 헤더 텍스트 색상을 흰색으로 설정
+          headerTintColor: designatedColor.TEXT, // 헤더 텍스트 색상을 흰색으로 설정
           headerLeft: () => (
             <IconButton
               onPress={() => navigation.goBack()}
@@ -136,7 +136,7 @@ function KeepStackNavigator() {
             />
           ),
           headerStyle: {
-            backgroundColor: 'black', // 헤더 배경색을 검정색으로 설정
+            backgroundColor: designatedColor.BG, // 헤더 배경색을 검정색으로 설정
           },
         })}
       />
@@ -172,7 +172,7 @@ function KeepStackNavigator() {
             />
           ),
           headerStyle: {
-            backgroundColor: 'black', // 헤더 배경색을 검정색으로 설정
+            backgroundColor: designatedColor.BG, // 헤더 배경색을 검정색으로 설정
           },
         })}
       />
@@ -182,7 +182,7 @@ function KeepStackNavigator() {
         options={({navigation}) => ({
           animationEnabled: false,
           headerTitle: '보관함 편집', // 헤더 제목을 비움s
-          headerTintColor: 'white', // 헤더 텍스트 색상을 흰색으로 설정
+          headerTintColor: designatedColor.TEXT, // 헤더 텍스트 색상을 흰색으로 설정
           headerLeft: () => (
             <IconButton
               onPress={() => navigation.goBack()}

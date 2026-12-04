@@ -21,9 +21,7 @@ const OutlineButton: React.FC<OutlineButtonProps> = ({
         style={tw`flex-row justify-center items-center px-4 py-2`}
         onPress={onPress}
         activeOpacity={0.8}>
-        <CustomText style={tw`text-white text-sm text-[${color}]`}>
-          {title}
-        </CustomText>
+        <CustomText style={tw`text-sm text-[${color}]`}>{title}</CustomText>
       </TouchableOpacity>
     </View>
   );

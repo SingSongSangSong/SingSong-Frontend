@@ -1,6 +1,7 @@
 import React from 'react';
 import {Pressable, Text, View} from 'react-native';
 import tw from 'twrnc';
+import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 
 interface LargeButtonProps {
@@ -24,7 +25,7 @@ const LargeButton: React.FC<LargeButtonProps> = ({
         {Icon && <Icon height="60px" />}
         <CustomText
           style={[
-            tw`text-[16px] text-black`,
+            tw`text-[16px] text-[${designatedColor.FIXED_BLACK}]`,
             title == 'Sign in with Kakao' && tw`ml-4`,
             title == '카카오로 로그인' && tw`ml-4`,
             title == 'Sign in with Apple' && tw`pr-4`,

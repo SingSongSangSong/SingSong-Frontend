@@ -38,7 +38,7 @@ const LikeButton: React.FC<LikeButtonProps> = ({
         )}
         <CustomText
           style={[
-            tw`text-white text-[3] text-[${designatedColor.GRAY1}] ml-1`,
+            tw`text-[3] text-[${designatedColor.GRAY1}] ml-1`,
             isPressed && tw`text-[${color}]`,
           ]}>
           {title}

@@ -34,13 +34,24 @@ const SearchInput = ({
       <View
         style={tw`flex-1 flex-row items-center bg-[${designatedColor.GRAY4}] rounded-lg px-3`}>
         {Platform.OS === 'ios' ? (
-          <SearchIcon width={20} height={20} style={tw`mr-3`} />
+          <SearchIcon
+            color={designatedColor.TEXT}
+            width={20}
+            height={20}
+            style={tw`mr-3`}
+          />
         ) : (
-          <Icon name="search" size={20} color="#BEBEBE" style={tw`mr-3`} />
+          <Icon
+            name="search"
+            size={20}
+            color={designatedColor.TEXT_MUTED}
+            style={tw`mr-3`}
+          />
         )}
         <TextInput
+          cursorColor={designatedColor.ACCENT}
           ref={inputRef}
-          style={tw`flex-1 text-white h-10`}
+          style={tw`flex-1 text-[${designatedColor.TEXT}] h-10`}
           placeholder="노래 제목/가수 이름/노래방 번호"
           placeholderTextColor={designatedColor.BEIGE}
           value={inputText}

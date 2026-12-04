@@ -44,7 +44,9 @@ function PostWriteScreen(props: PostWriteScreenProps) {
       ),
       headerRight: () => (
         <TouchableOpacity onPress={postWriteHandler.handleOnPressComplete}>
-          <CustomText style={tw`text-white mr-4`}>완료</CustomText>
+          <CustomText style={tw`text-[${designatedColor.TEXT}] mr-4`}>
+            완료
+          </CustomText>
         </TouchableOpacity>
       ),
     });
@@ -69,9 +71,10 @@ function PostWriteScreen(props: PostWriteScreenProps) {
         ]} // 여백 및 추가 height 설정
         showsVerticalScrollIndicator={true}>
         <TextInput
-          style={tw`text-white border-b border-[${designatedColor.GRAY5}] pb-2 mb-4 text-[16px]`}
+          cursorColor={designatedColor.ACCENT}
+          style={tw`text-[${designatedColor.TEXT}] border-b border-[${designatedColor.GRAY5}] pb-2 mb-4 text-[16px]`}
           placeholder="제목"
-          placeholderTextColor="gray"
+          placeholderTextColor={designatedColor.TEXT_MUTED}
           value={postWriteHandler.title}
           onChangeText={postWriteHandler.setTitle}
         />
@@ -84,12 +87,13 @@ function PostWriteScreen(props: PostWriteScreenProps) {
           </CustomText>
         </TouchableOpacity>
         <TextInput
+          cursorColor={designatedColor.ACCENT}
           style={[
-            tw`text-white pb-2 mb-10 text-[14px]`,
+            tw`text-[${designatedColor.TEXT}] pb-2 mb-10 text-[14px]`,
             {minHeight: 150, textAlignVertical: 'top'},
           ]}
           placeholder="내용을 입력해보세요."
-          placeholderTextColor="gray"
+          placeholderTextColor={designatedColor.TEXT_MUTED}
           value={postWriteHandler.contents}
           onChangeText={postWriteHandler.setContents}
           multiline

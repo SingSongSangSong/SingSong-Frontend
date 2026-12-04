@@ -35,7 +35,7 @@ const TagExploreItem = ({tag, index, onPress, Icon}: TagExploreItemProps) => {
       activeOpacity={0.8}>
       <Icon width={48} height={48} onPress={onPress} />
       <CustomText
-        style={tw`flex-1 text-white text-[14px] text-center font-bold`}
+        style={tw`flex-1 text-[${designatedColor.TEXT}] text-[14px] text-center font-bold`}
         numberOfLines={2} // 최대 두 줄로 표시되도록 설정
         ellipsizeMode="tail" // 텍스트가 넘칠 경우 말줄임표(...)로 표시
       >

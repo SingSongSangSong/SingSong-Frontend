@@ -109,7 +109,7 @@ SongItemProps) => {
               </View> */}
               {album === '' ? (
                 <View
-                  style={tw`flex-1 w-full bg-[${designatedColor.BLACK}] rounded-sm justify-center items-center`}>
+                  style={tw`flex-1 w-full bg-[${designatedColor.FIXED_BLACK}] rounded-sm justify-center items-center`}>
                   <WhiteLogoIcon width={54} height={38} />
                 </View>
               ) : (
@@ -143,7 +143,8 @@ SongItemProps) => {
                 <View style={tw`flex-row items-center flex-1`}>
                   <View
                     style={tw`px-2 py-0.3 rounded-full items-center justify-center bg-[${designatedColor.GRAY5}] mr-1`}>
-                    <CustomText style={tw`text-white text-[3] text-white`}>
+                    <CustomText
+                      style={tw`text-[${designatedColor.TEXT}] text-[3] text-[${designatedColor.TEXT}]`}>
                       {songNumber}
                     </CustomText>
                   </View>
@@ -163,7 +164,7 @@ SongItemProps) => {
                     <View />
                   )}
                   <CustomText
-                    style={tw`text-white text-sm flex-1`}
+                    style={tw`text-[${designatedColor.TEXT}] text-sm flex-1`}
                     numberOfLines={1}
                     ellipsizeMode="tail">
                     {songName}
@@ -181,7 +182,7 @@ SongItemProps) => {
               <View style={tw`flex-row items-center justify-between mt-1 ml-1`}>
                 <View style={tw`flex-1`}>
                   <CustomText
-                    style={tw`pl-1 text-white text-sm text-[${designatedColor.GRAY2}]`}
+                    style={tw`pl-1 text-sm text-[${designatedColor.GRAY2}]`}
                     numberOfLines={1}
                     ellipsizeMode="tail">
                     {singerName}
@@ -197,7 +198,7 @@ SongItemProps) => {
                             <View style={tw`flex-row items-center`}>
                               <OutLineKeepIcon width={12} height={12} />
                               <CustomText
-                                style={tw`text-white text-[3] text-[${designatedColor.VIOLET2}] ml-1`}>
+                                style={tw`text-[3] text-[${designatedColor.VIOLET2}] ml-1`}>
                                 {keepCounts}
                               </CustomText>
                             </View>
@@ -205,7 +206,7 @@ SongItemProps) => {
                             <View style={tw`flex-row items-center`}>
                               <KeepIcon width={12} height={12} />
                               <CustomText
-                                style={tw`text-white text-[3] text-[${designatedColor.GRAY3}] ml-1`}>
+                                style={tw`text-[3] text-[${designatedColor.GRAY3}] ml-1`}>
                                 {keepCounts}
                               </CustomText>
                             </View>
@@ -221,7 +222,7 @@ SongItemProps) => {
                         )}
                         <CustomText
                           style={[
-                            tw`text-white text-[3] text-[${designatedColor.GRAY3}] ml-1`,
+                            tw`text-[3] text-[${designatedColor.GRAY3}] ml-1`,
                             commentCount > 0 &&
                               tw`text-[${designatedColor.MINT}]`,
                           ]}>
@@ -278,15 +279,15 @@ SongItemProps) => {
           },
           Platform.OS == 'ios' && {paddingBottom: insets.bottom},
         ]}>
-        <View style={tw`bg-black w-full px-4`}>
-          <Text style={tw`text-white font-bold text-xl my-4`}>곡 정보</Text>
+        <View style={tw`bg-[${designatedColor.BG}] w-full px-4`}>
+          <Text style={tw`text-[${designatedColor.TEXT}] font-bold text-xl my-4`}>곡 정보</Text>
           <View
             style={tw`items-start border-b border-[${designatedColor.GRAY4}] py-4`}>
             <View style={tw`items-start mb-3`}>
               <TextButton
                 title="KEEP에 추가"
                 onPress={handleOnKeepPress}
-                color="white"
+                color={designatedColor.TEXT}
                 size={4}
               />
             </View>
@@ -297,7 +298,7 @@ SongItemProps) => {
               onPress={() => {
                 setIsModalVisible(false);
               }}
-              color="white"
+              color={designatedColor.TEXT}
               size={4}
             />
           </View>

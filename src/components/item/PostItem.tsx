@@ -50,7 +50,8 @@ const PostItem = ({
         style={tw`flex-row justify-between mb-2 items-center 
         `}>
         <View style={tw`flex-row items-center`}>
-          <CustomText style={tw`text-white font-bold text-[16px]`}>
+          <CustomText
+            style={tw`text-[${designatedColor.TEXT}] font-bold text-[16px]`}>
             {title}
           </CustomText>
         </View>

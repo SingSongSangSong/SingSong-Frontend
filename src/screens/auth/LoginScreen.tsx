@@ -9,6 +9,8 @@ import {
 import React, {useEffect} from 'react';
 import {LargeButton} from '../../components';
 import KaKaoIcon from '../../assets/svg/kakao.svg';
+import LogoBlackIcon from '../../assets/svg/logoBlack.svg';
+import {useThemeStore} from '../../store/useThemeStore';
 import tw from 'twrnc';
 import {appStackNavigations, designatedColor} from '../../constants';
 import {AppStackParamList} from '../../types';
@@ -26,6 +28,7 @@ type LoginScreenProps = StackScreenProps<
 >;
 
 function LoginScreen({navigation}: LoginScreenProps) {
+  const mode = useThemeStore(state => state.mode);
   const loginHandler = useLogin({navigation});
 
   const deviceHeight = Dimensions.get('window').height;
@@ -42,15 +45,19 @@ function LoginScreen({navigation}: LoginScreenProps) {
   return (
     <View
       style={[
-        tw`w-full h-full bg-black items-center justify-start`,
+        tw`w-full h-full bg-[${designatedColor.BG}] items-center justify-start`,
         {paddingTop: deviceHeight * 0.25},
       ]}>
       <View style={tw`items-center`}>
         <View style={{position: 'absolute'}}>
-          <Image
-            source={require('../../assets/png/shinedLogo.png')}
-            style={{width: 196.8, height: 103.2}}
-          />
+          {mode === 'dark' ? (
+            <Image
+              source={require('../../assets/png/shinedLogo.png')}
+              style={{width: 196.8, height: 103.2}}
+            />
+          ) : (
+            <LogoBlackIcon width={196.8} height={103.2} />
+          )}
         </View>
       </View>
 
@@ -65,7 +72,7 @@ function LoginScreen({navigation}: LoginScreenProps) {
                 //   ? loginHandler.handleAppleLogin2
                 //   : loginHandler.handleAppleLogin
               }
-              color={designatedColor.WHITE}
+              color={designatedColor.FIXED_WHITE}
               Icon={AppleBlackIcon}
             />
           </View>
@@ -91,15 +98,21 @@ function LoginScreen({navigation}: LoginScreenProps) {
           activeOpacity={0.8}
           style={tw`items-center justify-center`}>
           <View style={tw`flex-row items-center mt-2`}>
-            <CustomText style={tw`text-white text-lg mr-2`}>Guest</CustomText>
-            <ArrowRightIcon width={20} height={20} />
+            <CustomText style={tw`text-[${designatedColor.TEXT}] text-lg mr-2`}>
+              Guest
+            </CustomText>
+            <ArrowRightIcon
+              color={designatedColor.TEXT}
+              width={20}
+              height={20}
+            />
           </View>
         </TouchableOpacity>
       </View>
       {loginHandler.isLoggedProcess && (
         <View
           style={tw`absolute top-0 left-0 right-0 bottom-0 justify-center items-center`}>
-          <ActivityIndicator size="large" color="#D2E0FB" />
+          <ActivityIndicator size="large" color={designatedColor.ACCENT} />
         </View>
       )}
     </View>

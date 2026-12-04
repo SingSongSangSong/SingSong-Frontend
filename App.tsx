@@ -1,4 +1,4 @@
-import {NavigationContainer} from '@react-navigation/native';
+import {DefaultTheme, NavigationContainer} from '@react-navigation/native';
 import React, {useEffect, useRef} from 'react';
 import {QueryClientProvider} from '@tanstack/react-query';
 import AppStackNavigator from './src/navigations/stack/AppStackNavigator';
@@ -199,9 +199,7 @@ function App(): React.JSX.Element {
       const timeDiff = Date.now() - (timeoutRef.current ?? Date.now());
       if (timeDiff > TIMEOUT_DURATION) {
         // 타임아웃이 지난 경우 토큰 받기
-        getAccessToken().catch(error =>
-          console.warn('토큰 갱신 실패:', error),
-        );
+        getAccessToken().catch(error => console.warn('토큰 갱신 실패:', error));
       }
     }
     appState.current = nextAppState;
@@ -351,7 +349,8 @@ function App(): React.JSX.Element {
   //fallback component 정의
   const FallBackComponent = () => {
     return (
-      <SafeAreaView style={tw`flex-1 justify-center items-center bg-[${designatedColor.BG}]`}>
+      <SafeAreaView
+        style={tw`flex-1 justify-center items-center bg-[${designatedColor.BG}]`}>
         <ActivityIndicator size="large" color={designatedColor.ACCENT} />
       </SafeAreaView>
     );
@@ -363,7 +362,9 @@ function App(): React.JSX.Element {
 
   return (
     <GestureHandlerRootView style={{flex: 1}}>
-      <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} />
+      <StatusBar
+        barStyle={mode === 'dark' ? 'light-content' : 'dark-content'}
+      />
       <SafeAreaProvider key={mode}>
         {/* 안드로이드 edge-to-edge: 앱 전체를 시스템 바 안쪽에 둔다.
             안쪽 Provider라서 화면들이 받는 inset은 0(예전 안드로이드와 같음). */}
@@ -380,6 +381,17 @@ function App(): React.JSX.Element {
                 <NavigationContainer
                   ref={navigationRef}
                   linking={linking}
+                  theme={{
+                    ...DefaultTheme,
+                    colors: {
+                      ...DefaultTheme.colors,
+                      primary: designatedColor.ACCENT,
+                      background: designatedColor.BG,
+                      card: designatedColor.BG,
+                      text: designatedColor.TEXT,
+                      border: designatedColor.LINE,
+                    },
+                  }}
                   fallback={<FallBackComponent />}>
                   <AppStackNavigator />
                   <CustomToast />

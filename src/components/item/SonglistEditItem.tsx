@@ -96,7 +96,7 @@ const SonglistEditItem = ({
               //   <MusicIcon width={16} height={16} />
               // </View>
               <View
-                style={tw`flex-1 w-full h-full bg-[${designatedColor.BLACK}] rounded-sm justify-center items-center`}>
+                style={tw`flex-1 w-full h-full bg-[${designatedColor.FIXED_BLACK}] rounded-sm justify-center items-center`}>
                 <WhiteLogoIcon width={43.2} height={30.4} />
               </View>
             ) : (
@@ -117,7 +117,7 @@ const SonglistEditItem = ({
           <View style={tw`flex-1 h-full ml-4 mr-2`}>
             <View style={tw`flex-row items-center`}>
               <CustomText
-                style={tw`text-white text-sm text-[${designatedColor.VIOLET}] mr-1`}>
+                style={tw`text-sm text-[${designatedColor.VIOLET}] mr-1`}>
                 {songNumber}
               </CustomText>
               {isMr && <CommonTag name="MR" color={designatedColor.PURPLE} />}
@@ -125,7 +125,7 @@ const SonglistEditItem = ({
                 <CommonTag name="LIVE" color={designatedColor.ORANGE} />
               )}
               <CustomText
-                style={tw`text-white text-sm flex-1`}
+                style={tw`text-[${designatedColor.TEXT}] text-sm flex-1`}
                 numberOfLines={1}
                 ellipsizeMode="tail">
                 {songName}
@@ -133,7 +133,7 @@ const SonglistEditItem = ({
             </View>
 
             <CustomText
-              style={tw`text-white text-sm mt-1 flex-1 text-[${designatedColor.GRAY2}]`}
+              style={tw`text-sm mt-1 flex-1 text-[${designatedColor.GRAY2}]`}
               numberOfLines={1}
               ellipsizeMode="tail">
               {singerName}

@@ -63,7 +63,7 @@ const HotTrendingItem = ({
               activeOpacity={1.0}>
               {!album || album == '' ? (
                 <View
-                  style={tw`w-12 h-12 bg-[${designatedColor.BACKGROUND_BLACK}] rounded-lg justify-center items-center`}>
+                  style={tw`w-12 h-12 bg-[${designatedColor.FIXED_BLACK}] rounded-lg justify-center items-center`}>
                   <WhiteLogoIcon width={54} height={38} />
                 </View>
               ) : (
@@ -74,11 +74,11 @@ const HotTrendingItem = ({
                 />
               )}
               {/* <View
-                style={tw`w-12 h-12 bg-[${designatedColor.BACKGROUND_BLACK}] rounded-lg justify-center items-center`}>
+                style={tw`w-12 h-12 bg-[${designatedColor.FIXED_BLACK}] rounded-lg justify-center items-center`}>
                 <WhiteLogoIcon width={54} height={38} />
               </View> */}
               {/* <View
-                style={tw`w-12 h-12 bg-[${designatedColor.BACKGROUND_BLACK}] rounded-lg justify-center items-center`}>
+                style={tw`w-12 h-12 bg-[${designatedColor.FIXED_BLACK}] rounded-lg justify-center items-center`}>
                 <WhiteLogoIcon width={54} height={38} />
               </View> */}
             </TouchableOpacity>
@@ -114,7 +114,7 @@ const HotTrendingItem = ({
                   <CommonTag name="LIVE" color={designatedColor.ORANGE} />
                 )}
                 <CustomText
-                  style={tw`text-white flex-1`}
+                  style={tw`text-[${designatedColor.TEXT}] flex-1`}
                   numberOfLines={1}
                   ellipsizeMode="tail">
                   {songName}

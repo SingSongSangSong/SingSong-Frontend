@@ -40,15 +40,16 @@ export const CommentKeyboard: React.FC<CommentKeyboardProps> = ({
       <View
         style={tw`flex-row items-center py-4 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
         <TextInput
+          cursorColor={designatedColor.ACCENT}
           style={[
-            tw`flex-1 bg-gray-800 text-white p-3 rounded-xl mx-2`,
+            tw`flex-1 bg-[${designatedColor.SURFACE}] text-[${designatedColor.TEXT}] p-3 rounded-xl mx-2`,
             {height: Math.min(Math.max(40, inputHeight), 60)}, // 최소 1줄, 최대 2줄 높이로 설정
           ]}
           ref={inputRef}
           value={comment}
           onChangeText={setComment}
           placeholder={`${text}을 입력해주세요.`}
-          placeholderTextColor="gray"
+          placeholderTextColor={designatedColor.TEXT_MUTED}
           multiline={true} // 멀티라인 활성화
           scrollEnabled={true} // 입력이 많아지면 스크롤 가능
           onContentSizeChange={event =>

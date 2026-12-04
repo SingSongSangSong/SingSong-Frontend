@@ -111,7 +111,7 @@ const HotTrendingV2 = ({
                   color:
                     currentAgeGroup === ageGroup
                       ? designatedColor.VIOLET2
-                      : designatedColor.GRAY4,
+                      : designatedColor.TEXT_MUTED,
                 },
               ]}>
               {showAgeGroup(ageGroup)}
