@@ -71,7 +71,7 @@ const InfoModal = ({visible, onClose, message, isIos}: InfoModalProps) => {
                 style={tw`flex-1 bg-[${designatedColor.ACCENT}] py-3`}
                 onPress={onClose}>
                 <CustomText
-                  style={tw`text-[${designatedColor.TEXT}] text-center`}>
+                  style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
                   확인
                 </CustomText>
               </TouchableOpacity>
