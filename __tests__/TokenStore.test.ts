@@ -21,7 +21,7 @@ jest.mock('../src/utils', () => ({showToast: jest.fn()}));
 jest.mock('../src/api/member-api', () => ({postMemberReissue: jest.fn()}));
 
 const jwt = (exp: number) =>
-  `h.${Buffer.from(JSON.stringify({exp})).toString('base64')}.s`;
+  `h.${(globalThis as any).btoa(JSON.stringify({exp}))}.s`;
 const now = Math.floor(Date.now() / 1000);
 const expiredAccess = jwt(now - 100);
 const validRefresh = jwt(now + 10000);
