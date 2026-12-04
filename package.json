@@ -37,7 +37,7 @@
     "react-native-linear-gradient": "^2.8.3",
     "react-native-notify-kit": "^10.10.2",
     "react-native-permissions": "^5.7.0",
-    "react-native-popover-view": "^5.1.9",
+    "react-native-popover-view": "^6.1.0",
     "react-native-radio-buttons-group": "^3.1.0",
     "react-native-reanimated": "^4.8.0",
     "react-native-safe-area-context": "^5.11.1",

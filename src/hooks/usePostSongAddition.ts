@@ -4,6 +4,7 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {playgroundStackNavigations} from '../constants';
 import {Keyboard} from 'react-native';
 import usePostSongStore from '../store/usePostSongStore';
+import {useShallow} from 'zustand/react/shallow';
 
 type UsePostSongAdditionProps = {
   navigation: StackNavigationProp<
@@ -14,8 +15,9 @@ type UsePostSongAdditionProps = {
 
 const usePostSongAddition = ({navigation}: UsePostSongAdditionProps) => {
   const setPostSong = usePostSongStore(state => state.setPostSong);
-  const postSongIds = usePostSongStore(state =>
-    state.postSong.map(song => song.songId),
+  const postSongIds = usePostSongStore(
+    // zustand 5: 매번 새 배열을 돌려주는 selector는 무한 렌더가 된다.
+    useShallow(state => state.postSong.map(song => song.songId)),
   );
 
   const handleOnPressComplete = () => {

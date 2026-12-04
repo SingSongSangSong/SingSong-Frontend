@@ -96,6 +96,8 @@ const NewSongModule = ({
                     이달의 노래방 신곡
                   </CustomText>
                   <Popover
+                    // edge-to-edge라 창 좌표에 상태바가 이미 들어 있다. 라이브러리가 상태바 높이를 한 번 더 더하지 않게 한다.
+                    statusBarTranslucent={false}
                     from={
                       <TouchableOpacity>
                         <InfoIcon width={14} height={14} />

@@ -6,7 +6,6 @@ import {
   TransitionSpecs,
 } from '@react-navigation/stack';
 import {designatedColor, keepStackNavigations} from '../../constants';
-import {NavigationProp} from '@react-navigation/native';
 import {KeepStackParamList} from '../../types';
 import KeepScreen from '../../screens/keep/KeepScreen';
 import KeepEditScreen from '../../screens/keep/KeepEditScreen';
@@ -23,18 +22,15 @@ import KeepSongAdditionScreen from '../../screens/keep/KeepAdditionScreen';
 
 const Stack = createStackNavigator<KeepStackParamList>();
 
-type KeepStackNavigatorProps = {
-  navigation: NavigationProp<KeepStackParamList>;
-};
-
 const handleOnPress = (navigation: any) => {
   navigation.push(keepStackNavigations.KEEP_EDIT);
 };
 
-function KeepStackNavigator({navigation}: KeepStackNavigatorProps) {
+function KeepStackNavigator() {
   return (
     <Stack.Navigator
-      screenOptions={{
+      // 화살표는 이 스택의 navigation으로 돌아가야 한다(탭의 navigation.goBack()은 React Navigation 7에서 처리되지 않음).
+      screenOptions={({navigation}) => ({
         headerLeft: () => (
           <IconButton
             onPress={() => navigation.goBack()}
@@ -63,7 +59,7 @@ function KeepStackNavigator({navigation}: KeepStackNavigatorProps) {
               cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
               gestureDirection: 'horizontal', // Android에서만 적용
             }),
-      }}>
+      })}>
       <Stack.Screen
         name={keepStackNavigations.KEEP}
         component={KeepScreen}
