@@ -168,5 +168,52 @@ adb로는 한글을 칠 수 없어 `[테스트] 1.6.0 점검` 대신 영어로 �
 - 곡 평가 1: 다시 눌러 취소함.
 - 보관함 추가 1: 지움.
 - 게시글 1(곡 첨부), 게시글 좋아요 1, 게시글 댓글 1, 답글 1: 댓글을 지우고 글을 지움.
+- 위 한도보다 댓글 1, 답글 1, 좋아요 1을 하나씩 더 만들었고, 모두 지웠다.
 - 남은 것: 내 테스트 댓글에 대한 신고 1건(사유 `[test] 1.6.0 check own comment`).
   게스트 계정 2개(`Pixel_9`은 Task 7 것, `Fold_Test`는 이번 것)와 `Pixel_9` 게스트의 닉네임 `test160`.
+- 릴리스 확인(Task 9): 게스트 로그인 1번 → 게스트 계정 1개가 더 남음(`Pixel_9`, 릴리스 앱). 그 밖에 쓴 것 없음(검색·곡 상세는 읽기만).
+
+## 릴리스 확인 (Task 9)
+
+**임시 키로 서명한 빌드다. Play에 올리면 안 된다.**
+예전 업로드 키를 잃어버려서, 빌드 과정만 확인하려고 임시 키(`~/singsong-temp-upload.jks`, `CN=SingSong Temp Upload`)로 서명했다.
+실제 출시는 Play Console에서 업로드 키 재설정을 받은 뒤 새 키로 다시 빌드한다.
+
+빌드 위치: 레포 경로에 한글(`프로젝트`)이 있어 릴리스 JS 번들 단계가 실패하므로, ASCII 경로에 복제해서 빌드했다(README "빌드·출시" 참고). 복제본은 임시 폴더(scratchpad)에 있으며 확인이 끝나면 지운다.
+
+### 빌드
+- `./gradlew bundleRelease` → `BUILD SUCCESSFUL in 10m 18s` (처음, 4개 ABI 전체).
+- AD_ID 제거 후 `./gradlew bundleRelease assembleRelease` → `BUILD SUCCESSFUL in 1m 30s`.
+- AAB 서명: `jarsigner -verify` → `jar verified.`, 인증서 `CN=SingSong Temp Upload`.
+- APK 서명: `apksigner verify` → v2 서명 확인, `CN=SingSong Temp Upload`.
+
+### `aapt2 dump badging` (릴리스 APK)
+```
+package: name='com.singsongsangsong_frontend' versionCode='28' versionName='1.6.0' ... compileSdkVersion='37'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+```
+(bundletool이 없어 APK로 봤다.)
+
+### 권한 (병합된 릴리스 매니페스트)
+- 앱이 직접: `INTERNET`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED`, `POST_NOTIFICATIONS`
+- 라이브러리가 추가: `ACCESS_NETWORK_STATE`(Amplitude, firebase analytics), `WAKE_LOCK`(firebase analytics·messaging), `FOREGROUND_SERVICE`·`ACCESS_NOTIFICATION_POLICY`(react-native-notify-kit), `com.google.android.c2dm.permission.RECEIVE`(FCM), `ACCESS_ADSERVICES_ATTRIBUTION`·`ACCESS_ADSERVICES_AD_ID`(play-services-measurement-api), `com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE`(play-services-measurement), `com.singsongsangsong_frontend.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`(androidx.core)
+- 뺀 것: `com.google.android.gms.permission.AD_ID` — firebase analytics(`play-services-measurement-api:24.0.0`)가 넣음. 앱은 광고 ID를 쓰지 않아 `tools:node="remove"`로 뺐다. 그래서 Play Console 광고 ID 신고는 "사용하지 않음"으로 해야 한다.
+- `SCHEDULE_EXACT_ALARM`: 여전히 빠져 있음(병합 보고서 `REJECTED from [:react-native-notify-kit]`).
+- `RECORD_AUDIO`, `*_EXTERNAL_STORAGE`: 없음.
+
+### cleartext
+병합된 릴리스 매니페스트: `android:usesCleartextTraffic="false" >` (`true` 없음).
+
+### 16KB 페이지 정렬
+- AAB 안 `base/lib/arm64-v8a/*.so` 26개 전부 LOAD 정렬 `0x4000` (NDK `llvm-readelf -l`). `0x4000` 미만 0개.
+- 참고로 `x86_64` 26개도 전부 `0x4000`.
+- 릴리스 APK `zipalign -c -P 16 -v 4` → `Verification successful`.
+
+### 릴리스 앱 실행 (에뮬레이터 `Pixel_9`, API 36)
+- 디버그 앱을 지우고(서명이 달라서) 릴리스 APK를 깔았다. Metro 없이 실행.
+- 게스트 로그인 → 홈 → 검색 탭에서 `IU` 검색(노래 제목 결과 나옴) → `I Understand`(12470, 조규찬) 곡 상세까지 됨.
+- 화면: `.superpowers/sdd/2026-12-04-app-revival-stage1/task-9/`의 `r-1-launch.png`, `r-2-home.png`, `r-3-search-iu.png`, `r-4-song-detail.png`(git에 안 올림).
+- logcat: `FATAL EXCEPTION` 0줄, `E ReactNativeJS` 0줄. 경고는 SafeAreaView deprecated(이미 아는 것).
+- 에뮬레이터에는 이제 디버그 앱 대신 릴리스 앱(게스트 세션)이 깔려 있다.
