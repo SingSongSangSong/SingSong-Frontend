@@ -10,7 +10,7 @@ import {NewSongCardList} from '..';
 import Popover from 'react-native-popover-view';
 import InfoIcon from '../../assets/svg/Info.svg';
 import {NewSong} from '../../types';
-import {getSongsNew} from '../../api/song-api';
+import {getSongsNew, toNewSongs} from '../../api/song-api';
 
 interface NewSongModuleProps {
   onPressTotalButton: () => void;
@@ -45,7 +45,7 @@ const NewSongModule = ({
     queryKey: ['newSongs'],
     queryFn: () => getSongsNew(-1, 10),
     staleTime: 3600000,
-    select: data => data.data.songs,
+    select: data => toNewSongs(data.data),
   });
 
   useEffect(() => {
@@ -84,7 +84,7 @@ const NewSongModule = ({
 
   return (
     <View>
-      {newSongsLst ? (
+      {newSongsLst && newSongsLst.length > 0 ? (
         <View
           style={tw`w-full flex-wrap flex-row justify-center items-center border-t-[0.5px] border-[${designatedColor.GRAY5}] pb-2`}>
           <View key="newSong">

@@ -2,10 +2,17 @@ import {API_SONG} from '../constants/api';
 import {
   GetRcdRecommendationResponse,
   LlmSongResponse,
+  NewSong,
   SearchLogResponse,
   TagProps,
 } from '../types';
 import axiosInstance from './axiosIns';
+
+// The server sends `data: []` (not `{songs: []}`) when there are no new songs.
+export function toNewSongs(data: unknown): NewSong[] {
+  const songs = (data as {songs?: NewSong[] | null} | null | undefined)?.songs;
+  return Array.isArray(songs) ? songs : [];
+}
 
 export async function getSongsNew(cursor: number, size: number) {
   const params: {cursor?: number; size: number} = {size: size};

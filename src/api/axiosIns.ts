@@ -68,8 +68,8 @@ axiosInstance.interceptors.response.use(
       try {
         const reissueData = await postMemberReissue();
         if (reissueData.data.accessToken) {
-          AsyncStorage.setItem(ACCESS_TOKEN, reissueData.data.accessToken);
-          AsyncStorage.setItem(REFRESH_TOKEN, reissueData.data.refreshToken);
+          await AsyncStorage.setItem(ACCESS_TOKEN, reissueData.data.accessToken);
+          await AsyncStorage.setItem(REFRESH_TOKEN, reissueData.data.refreshToken);
           originalRequest.headers.Authorization = `Bearer ${reissueData.data.accessToken}`;
           return axios(originalRequest);
         }

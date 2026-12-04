@@ -1,9 +1,11 @@
 import {useEffect} from 'react';
 
 import useMemberStore from '../store/useMemberStore';
-import Toast from 'react-native-toast-message';
+import {useQueryClient} from '@tanstack/react-query';
+import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
+import TokenStore from '../store/TokenStore';
 // import {useQuery} from '@tanstack/react-query';
-import {isEmptyObject} from '../utils';
+import {isEmptyObject, showToast} from '../utils';
 import useKeepV2Store from '../store/useKeepV2Store';
 import {
   getMember,
@@ -14,6 +16,8 @@ import {
 // import NotificationStore from '../store/NotificationStore';
 
 const useSetting = () => {
+  const queryClient = useQueryClient();
+  const {removeSecureValue} = TokenStore();
   const memberInfo = useMemberStore(state => state.memberInfo);
   const setMemberInfo = useMemberStore(state => state.setMemberInfo);
   const provider = useMemberStore(state => state.provider);
@@ -49,38 +53,38 @@ const useSetting = () => {
     }
   };
 
-  const handleKakaoLogout = async () => {
-    try {
-      Toast.show({
-        type: 'selectedToast',
-        text1: '로그아웃 되었습니다.',
-        position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
-        visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
-      });
-      const result = await postMemberLogout();
-      clearMemberInfo();
-      clearProvider();
-      resetKeepList();
-      // setIsInitalized(true);
-
-      // console.log('Logout Result:', result);
-    } catch (err) {
-      console.error('Logout Failed', err);
-    }
-  };
-
-  const handleWithdraw = async () => {
-    Toast.show({
-      type: 'selectedToast',
-      text1: '탈퇴가 완료되었습니다. \n그동안 이용해 주셔서 감사합니다.',
-      position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
-      visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
-    });
-    await postMemberWithdraw();
+  const clearLocalSession = () => {
     clearMemberInfo();
     clearProvider();
     resetKeepList();
-    // setIsInitalized(true);
+    queryClient.clear();
+  };
+
+  // Always ends logged out locally: a server failure must not trap the user in.
+  const handleKakaoLogout = async () => {
+    try {
+      await postMemberLogout();
+    } catch (err) {
+      console.error('Logout Failed', err);
+      removeSecureValue(ACCESS_TOKEN);
+      removeSecureValue(REFRESH_TOKEN);
+    }
+    clearLocalSession();
+    showToast('로그아웃 되었습니다.');
+  };
+
+  // Returns false (and changes nothing) when the server request fails.
+  const handleWithdraw = async (): Promise<boolean> => {
+    try {
+      await postMemberWithdraw();
+    } catch (err) {
+      console.error('Withdraw Failed', err);
+      showToast('탈퇴에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+      return false;
+    }
+    clearLocalSession();
+    showToast('탈퇴가 완료되었습니다. \n그동안 이용해 주셔서 감사합니다.');
+    return true;
   };
 
   return {

@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import TokenStore from '../store/TokenStore';
-import {getCurrentVersion} from '../utils';
+import {getCurrentVersion, isVersionLower} from '../utils';
 import {
   fetchAndActivate,
   getRemoteConfig,
@@ -46,7 +46,7 @@ const useInit = () => {
       stopCheckForAndroid: '0',
       stopDuration: '~12.28(토)',
       updateUrl:
-        'https://play.google.com/store/apps/details?id=com.example.app',
+        'https://play.google.com/store/apps/details?id=com.singsongsangsong_frontend',
       updateUrlForIOS: 'https://apps.apple.com/kr/app/id1234567890',
     };
 
@@ -106,11 +106,11 @@ const useInit = () => {
       setUpdateUrl(updateUrl!);
 
       // 강제 업데이트 체크
-      if (currentVersion < forceUpdateVersion) {
+      if (isVersionLower(currentVersion, forceUpdateVersion)) {
         setIsForced(true);
         setIsModalVisible(true);
         return false;
-      } else if (currentVersion < latestVersion) {
+      } else if (isVersionLower(currentVersion, latestVersion)) {
         setIsModalVisible(true);
         return false;
       }
