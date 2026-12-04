@@ -140,3 +140,15 @@ test('initialUrlOnce: 첫 번째만 링크를 준다', async () => {
   expect(await once()).toBeNull();
   expect(spy).toHaveBeenCalledTimes(1);
 });
+
+test.each(['dark', 'light'] as const)('%s: 보라 이름은 ACCENT와 같다', mode => {
+  const p = palettes[mode];
+  for (const k of ['VIOLET', 'VIOLET2', 'VIOLET3', 'VIOLET4', 'PURPLE'] as const) {
+    expect(p[k]).toBe(p.ACCENT);
+  }
+});
+
+test('다크 기준값', () => {
+  expect(palettes.dark.ACCENT).toBe('#2BB3E0');
+  expect(palettes.dark.BG).toBe('#0E0F12');
+});

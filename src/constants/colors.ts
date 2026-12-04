@@ -84,26 +84,26 @@ type Palette = Record<keyof ReturnType<typeof palette>, string>;
 
 const palettes: Record<ThemeMode, Palette> = {
   dark: palette({
-    BG: '#0F0F0F',
-    SURFACE: '#1C1E22',
-    LINE: '#2D2D2D',
+    BG: '#0E0F12',
+    SURFACE: '#17191E',
+    LINE: '#22252C',
     LINE_STRONG: '#3A3F49',
-    TEXT: '#F4EFEF',
-    TEXT_MUTED: '#B3B3B3',
-    ACCENT: '#8792FF',
-    ON_ACCENT: '#0F0F0F',
-    SECONDARY: '#FFD700',
+    TEXT: '#F2F4F7',
+    TEXT_MUTED: '#8B93A1',
+    ACCENT: '#2BB3E0',
+    ON_ACCENT: '#06222C',
+    SECONDARY: '#FFC533',
   }),
   light: palette({
     BG: '#FFFFFF',
-    SURFACE: '#F3F5F8',
+    SURFACE: '#F2F4F7',
     LINE: '#E3E7ED',
     LINE_STRONG: '#C9CFD8',
     TEXT: '#14171C',
-    TEXT_MUTED: '#586070',
+    TEXT_MUTED: '#5F6875',
     ACCENT: '#0B6F96',
     ON_ACCENT: '#FFFFFF',
-    SECONDARY: '#8A6A00',
+    SECONDARY: '#B78600',
   }),
 };
 
