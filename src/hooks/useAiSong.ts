@@ -6,7 +6,7 @@ import Toast from 'react-native-toast-message';
 import {logButtonClick, logRefresh} from '../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 // import useKeepListStore from '../store/useKeepStore';
-import getRcdRecommendation from '../api/recommendation/getRcdRecommendation';
+import {getRcdRecommendation} from '../api/song-api';
 import useKeepV2Store from '../store/useKeepV2Store';
 import {deleteKeep, getKeepV2, postKeep} from '../api/keep-api';
 

@@ -30,7 +30,7 @@ import {
 } from '../../components';
 // import Modal from 'react-native-modal';
 import ErrorIcon from '../../assets/svg/error.svg';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
 import {logPageView, logTrack} from '../../utils';
 
@@ -261,7 +261,7 @@ function CommentScreen(props: CommentScreenProps) {
           <View style={tw`flex-1 bg-[rgba(0,0,0,0.5)] justify-end`}>
             <TouchableWithoutFeedback>
               {/* View로 감싸서 여러 자식을 포함 */}
-              <View style={tw`bg-black`}>
+              <SafeAreaView edges={['bottom']} style={tw`bg-black`}>
                 <CustomText style={tw`text-white font-bold text-xl my-4 px-4`}>
                   댓글
                 </CustomText>
@@ -314,7 +314,7 @@ function CommentScreen(props: CommentScreenProps) {
                     size={4}
                   />
                 </View>
-              </View>
+              </SafeAreaView>
             </TouchableWithoutFeedback>
           </View>
         </TouchableWithoutFeedback>

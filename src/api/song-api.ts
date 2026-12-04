@@ -1,6 +1,18 @@
 import {API_SONG} from '../constants/api';
-import {TagProps} from '../types';
+import {
+  GetRcdRecommendationResponse,
+  LlmSongResponse,
+  NewSong,
+  SearchLogResponse,
+  TagProps,
+} from '../types';
 import axiosInstance from './axiosIns';
+
+// The server sends `data: []` (not `{songs: []}`) when there are no new songs.
+export function toNewSongs(data: unknown): NewSong[] {
+  const songs = (data as {songs?: NewSong[] | null} | null | undefined)?.songs;
+  return Array.isArray(songs) ? songs : [];
+}
 
 export async function getSongsNew(cursor: number, size: number) {
   const params: {cursor?: number; size: number} = {size: size};
@@ -81,5 +93,27 @@ export async function postRcdRefreshV2(page: number, tag: string) {
 
 export async function getTags() {
   const res = await axiosInstance.get(API_SONG.SONG_TAG);
+  return res.data;
+}
+
+export async function getRcdRecommendation(pageId: number) {
+  const res = await axiosInstance.get<GetRcdRecommendationResponse>(
+    `v2/recommend/recommendation/${pageId}`,
+  );
+  return res.data;
+}
+
+export async function getRcdRecommendationSearchLog() {
+  const res = await axiosInstance.get<SearchLogResponse>(
+    'v2/recommend/recommendation/searchLog',
+  );
+  return res.data;
+}
+
+export async function postRcdRecommendationLlm(userInput: string) {
+  const res = await axiosInstance.post<LlmSongResponse>(
+    'v2/recommend/recommendation/functionCallingWithTypes',
+    {userInput: userInput},
+  );
   return res.data;
 }

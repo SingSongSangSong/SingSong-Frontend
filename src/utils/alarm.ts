@@ -1,43 +1,40 @@
-import PushNotification from 'react-native-push-notification';
-import {alarmDays, alarmMessages} from '../constants';
+import notifee, {AlarmType, TriggerType} from 'react-native-notify-kit';
+import {alarmDays, alarmMessages} from '../constants/alarm';
+import {NOTIFICATION_CHANNEL_ID, setupNotificationChannel} from './notification';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// 재방문 알림. 고정 id라 다시 예약하면 이전 예약을 덮어쓴다.
+const scheduleReminders = async () => {
+  await setupNotificationChannel();
+  const now = Date.now();
+  await Promise.all(
+    alarmMessages.map((alarm, index) =>
+      notifee.createTriggerNotification(
+        {
+          id: `revisit-reminder-${index}`,
+          title: alarm.title,
+          body: alarm.message,
+          android: {
+            channelId: NOTIFICATION_CHANNEL_ID,
+            pressAction: {id: 'default'},
+          },
+        },
+        {
+          type: TriggerType.TIMESTAMP,
+          timestamp: now + alarmDays[index] * DAY_MS,
+          // 부정확 알람: SCHEDULE_EXACT_ALARM 권한 없이 예약한다.
+          alarmManager: {type: AlarmType.SET_AND_ALLOW_WHILE_IDLE},
+        },
+      ),
+    ),
+  );
+};
 
 const scheduleNotification = () => {
-  // 현재 시간을 가져온 후, 하루 뒤(24시간 뒤)로 설정합니다.
-  //   const date = new Date(Date.now() + 24 * 60 * 60 * 1000);
-
-  //   PushNotification.localNotificationSchedule({
-  //     channelId: 'rn-push-notification-channel-id-4-300', // 채널 ID 설정
-  //     title: 'Scheduled Notification', // 알림 제목
-  //     message: 'This is a notification scheduled for 24 hours later', // 알림 내용
-  //     date, // 하루 뒤의 시간
-  //     allowWhileIdle: true, // 절전 모드에서도 알림이 가도록 설정
-  //   });
-
-  alarmMessages.forEach((alarm, index) => {
-    const date = new Date(Date.now() + alarmDays[index] * 24 * 60 * 60 * 1000); // 각 메시지를 예약할 날짜 설정
-
-    PushNotification.localNotificationSchedule({
-      channelId: 'rn-push-notification-channel-id-4-300', // 채널 ID 설정
-      title: alarm.title, // 알림 제목
-      message: alarm.message, // 알림 내용
-      date, // 예약된 시간
-      allowWhileIdle: true, // 절전 모드에서도 알림이 가도록 설정
-    });
-  });
+  scheduleReminders().catch(error =>
+    console.warn('재방문 알림 예약 실패:', error),
+  );
 };
 
-const scheduleNotificationTest = () => {
-  alarmMessages.forEach((alarm, index) => {
-    const date = new Date(Date.now() + alarmDays[index] * 10 * 1000); // 각 메시지를 예약할 날짜 설정
-
-    PushNotification.localNotificationSchedule({
-      channelId: 'rn-push-notification-channel-id-4-300', // 채널 ID 설정
-      title: alarm.title, // 알림 제목
-      message: alarm.message, // 알림 내용
-      date, // 예약된 시간
-      allowWhileIdle: true, // 절전 모드에서도 알림이 가도록 설정
-    });
-  });
-};
-
-export {scheduleNotification, scheduleNotificationTest};
+export {scheduleNotification};

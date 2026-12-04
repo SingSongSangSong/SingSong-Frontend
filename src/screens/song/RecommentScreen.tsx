@@ -1,11 +1,5 @@
 import React, {useEffect} from 'react';
-import {
-  Modal,
-  Platform,
-  SafeAreaView,
-  TouchableWithoutFeedback,
-  View,
-} from 'react-native';
+import {Modal, Platform, TouchableWithoutFeedback, View} from 'react-native';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
 import {
@@ -26,7 +20,7 @@ import {
   TextButton,
 } from '../../components';
 import useRecomment from '../../hooks/useRecomment';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
 import {logPageView} from '../../utils';
 
@@ -139,7 +133,7 @@ function RecommentScreen(props: RecommentScreenProps) {
           }}>
           <View style={tw`flex-1 bg-[rgba(0,0,0,0.5)] justify-end`}>
             <TouchableWithoutFeedback>
-              <View style={tw`bg-black`}>
+              <SafeAreaView edges={['bottom']} style={tw`bg-black`}>
                 <CustomText style={tw`text-white font-bold text-xl my-4 px-4`}>
                   답글
                 </CustomText>
@@ -186,7 +180,7 @@ function RecommentScreen(props: RecommentScreenProps) {
                     size={4}
                   />
                 </View>
-              </View>
+              </SafeAreaView>
             </TouchableWithoutFeedback>
           </View>
         </TouchableWithoutFeedback>

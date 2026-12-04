@@ -65,7 +65,9 @@ function SettingScreen(props: SettingScreenProps) {
   };
 
   const handleWithdrawButton = async () => {
-    await settingHandler.handleWithdraw();
+    if (!(await settingHandler.handleWithdraw())) {
+      return;
+    }
     logTrack('withdraw');
     props.navigation.dispatch(
       CommonActions.reset({

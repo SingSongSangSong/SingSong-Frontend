@@ -4,8 +4,8 @@ import {QueryClientProvider} from '@tanstack/react-query';
 import AppStackNavigator from './src/navigations/stack/AppStackNavigator';
 import {CustomToast} from './src/components';
 import queryClient from './src/api/queryClient';
-import crashlytics from '@react-native-firebase/crashlytics';
-import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {getCrashlytics, log} from '@react-native-firebase/crashlytics';
+import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import 'react-native-reanimated'; // 꼭 추가하세요.
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {
@@ -20,21 +20,27 @@ import {
   ActivityIndicator,
   AppState,
   AppStateStatus,
+  KeyboardAvoidingView,
   Linking,
   Platform,
-  SafeAreaView,
 } from 'react-native';
 import TrackingStore from './src/store/TrackingStore';
-import CodePush from 'react-native-code-push';
 import {navigationRef} from './src/navigations/rootNavigation';
 import TokenStore from './src/store/TokenStore';
-import messaging from '@react-native-firebase/messaging';
-import PushNotification, {Importance} from 'react-native-push-notification';
-import PushNotificationIOS from '@react-native-community/push-notification-ios';
+import {
+  AuthorizationStatus,
+  getInitialNotification,
+  getMessaging,
+  onMessage,
+  onNotificationOpenedApp,
+  registerDeviceForRemoteMessages,
+  requestPermission,
+} from '@react-native-firebase/messaging';
 
 import {
   appStackNavigations,
   deepLinkNavigations,
+  designatedColor,
   homeStackNavigations,
   mainTabNavigations,
   playgroundStackNavigations,
@@ -42,6 +48,9 @@ import {
 import tw from 'twrnc';
 import useDeeplinkStore from './src/store/useDeeplinkStore';
 import useSongStore from './src/store/useSongStore';
+import {isAppDeepLink, setupNotificationChannel, showToast} from './src/utils';
+
+const ANDROID_EDGES = ['top', 'bottom', 'left', 'right'] as const;
 
 function App(): React.JSX.Element {
   const setDeeplink = useDeeplinkStore(state => state.setDeeplink);
@@ -55,13 +64,13 @@ function App(): React.JSX.Element {
   const loadingVisible = useSongStore(state => state.loadingVisible);
   const setTrackingStatus = TrackingStore().setTrackingStatus;
   const {getAccessToken} = TokenStore();
-  const appState = useRef<AppStateStatus>(AppState.currentState);
+  const appState = useRef(AppState.currentState);
   const timeoutRef = useRef<number | null>(null);
   const TIMEOUT_DURATION = 10 * 60 * 1000;
 
   useEffect(() => {
-    messaging().registerDeviceForRemoteMessages();
-    crashlytics().log('App started');
+    registerDeviceForRemoteMessages(getMessaging());
+    log(getCrashlytics(), 'App started');
     // messaging().setMessagesDisplaySuppressed(false);
     // messaging().setAutomaticDataCollectionEnabled(true);
   }, []);
@@ -69,7 +78,9 @@ function App(): React.JSX.Element {
   //알림 수신 후 딥링크 처리
   useEffect(() => {
     if (!loadingVisible && deeplink && isDeepLinkReceived) {
-      Linking.openURL(deeplink);
+      if (isAppDeepLink(deeplink)) {
+        Linking.openURL(deeplink).catch(() => {});
+      }
       setIsDeepLinkReceived(false);
     }
   }, [loadingVisible, deeplink, isDeepLinkReceived]);
@@ -84,31 +95,12 @@ function App(): React.JSX.Element {
     };
   }, []);
 
-  //알림 채널 생성
-  PushNotification.createChannel({
-    channelId: 'rn-push-notification-channel-id-4-300',
-    channelName: 'My channel',
-    channelDescription: 'A channel to categorise your notifications',
-    playSound: false,
-    soundName: 'default',
-    importance: Importance.HIGH,
-    vibrate: true,
-  });
-
-  // 알림 로컬 클릭 시 딥링크 처리
-  PushNotification.configure({
-    onNotification: function (notification: any) {
-      if (notification.userInteraction && notification?.data?.deepLink) {
-        handleOpenDeepLink(notification.data.deepLink);
-      }
-      notification.finish(PushNotificationIOS.FetchResult.NoData); //알람 삭제
-    },
-  });
-
-  // 딥링크 이동
-  const handleOpenDeepLink = async (deepLink: string) => {
-    // console.log('handleOpenDeepLink', deepLink);
-    setDeeplink(deepLink);
+  // 푸시 data.deepLink는 앱 스킴일 때만 저장한다. 나머지는 조용히 무시.
+  const handleOpenDeepLink = (deepLink: unknown) => {
+    if (!isAppDeepLink(deepLink)) {
+      return;
+    }
+    setDeeplink(deepLink as string);
     setIsDeepLinkReceived(true);
   };
 
@@ -173,21 +165,6 @@ function App(): React.JSX.Element {
     },
   };
 
-  //foreground 시 알람 표시
-  function onMessageReceived(message: any) {
-    // 알림 채널을 통해 로컬 알림으로 표시
-    PushNotification.localNotification({
-      channelId: 'rn-push-notification-channel-id-4-300',
-      title: message.notification?.title,
-      message: message.notification?.body,
-      data: {...message.data, userInteraction: false},
-      playSound: true,
-      soundName: 'default',
-      importance: 'high',
-      // autoCancel: true, // 클릭 시 알림을 자동으로 제거
-    });
-  }
-
   // 백그라운드에서 포그라운드로 돌아올 때 타임아웃 검사
   const handleAppStateChange = (nextAppState: AppStateStatus) => {
     if (nextAppState === 'background') {
@@ -198,26 +175,29 @@ function App(): React.JSX.Element {
       const timeDiff = Date.now() - (timeoutRef.current ?? Date.now());
       if (timeDiff > TIMEOUT_DURATION) {
         // 타임아웃이 지난 경우 토큰 받기
-        getAccessToken();
+        getAccessToken().catch(error =>
+          console.warn('토큰 갱신 실패:', error),
+        );
       }
     }
     appState.current = nextAppState;
   };
 
-  let isPermissionRequested = false;
+  // 렌더마다 초기화되지 않도록 ref로 둔다.
+  const isPermissionRequested = useRef(false);
 
   const requestNotificationPermissions = () => {
-    if (isPermissionRequested) {
+    if (isPermissionRequested.current) {
       return; // 이미 요청 중이면 추가 요청 방지
     }
 
-    isPermissionRequested = true;
+    isPermissionRequested.current = true;
 
     // 현재 권한 상태 확인
     checkNotifications()
       .then(({status}) => {
         if (status === 'granted') {
-          isPermissionRequested = false; // 요청 상태 초기화
+          isPermissionRequested.current = false; // 요청 상태 초기화
           return;
         }
 
@@ -234,16 +214,16 @@ function App(): React.JSX.Element {
             } else {
               console.log('알림 권한 요청이 거부되었습니다.');
             }
-            isPermissionRequested = false; // 요청 상태 초기화
+            isPermissionRequested.current = false; // 요청 상태 초기화
           })
           .catch(error => {
             console.error('알림 권한 요청 중 에러 발생:', error);
-            isPermissionRequested = false; // 요청 상태 초기화
+            isPermissionRequested.current = false; // 요청 상태 초기화
           });
       })
       .catch(error => {
         console.error('알림 권한 상태 확인 중 에러 발생:', error);
-        isPermissionRequested = false; // 요청 상태 초기화
+        isPermissionRequested.current = false; // 요청 상태 초기화
       });
   };
 
@@ -289,12 +269,12 @@ function App(): React.JSX.Element {
           .then(result => {
             setTrackingStatus(result); // 추적 상태 업데이트 (TrackingStore로 저장)
             // TrackingStore().setTrackingStatus(result); // 추적 상태 저장
-            return messaging().requestPermission();
+            return requestPermission(getMessaging());
           })
           .then(authStatus => {
             const enabled =
-              authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-              authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+              authStatus === AuthorizationStatus.AUTHORIZED ||
+              authStatus === AuthorizationStatus.PROVISIONAL;
 
             if (enabled) {
               console.log('Authorization status:', authStatus);
@@ -314,32 +294,34 @@ function App(): React.JSX.Element {
 
   //알람 수신시 처리
   useEffect(() => {
-    // 포그라운드에서 메시지 수신 시
-    messaging().onMessage(onMessageReceived);
+    setupNotificationChannel().catch(error =>
+      console.warn('알림 채널 생성 실패:', error),
+    );
 
-    // 앱이 종료된 상태에서 알림을 클릭했을 때의 초기 URL 처리
-    messaging()
-      .getInitialNotification()
-      .then(remoteMessage => {
-        if (remoteMessage) {
-          const deepLink = remoteMessage.data?.deepLink;
-          if (typeof deepLink === 'string') {
-            handleOpenDeepLink(deepLink);
-          } else {
-            console.warn('Invalid deep link:', deepLink);
-          }
-        }
-      });
+    // 앱이 종료된 상태에서 알림을 클릭했을 때
+    getInitialNotification(getMessaging())
+      .then(remoteMessage => handleOpenDeepLink(remoteMessage?.data?.deepLink))
+      .catch(() => {});
 
-    // 백그라운드에서 알림을 클릭했을 때의 딥링크 처리
-    messaging().onNotificationOpenedApp(remoteMessage => {
-      const deepLink = remoteMessage?.data?.deepLink;
-      if (typeof deepLink === 'string') {
-        handleOpenDeepLink(deepLink);
-      } else {
-        console.warn('Invalid deep link:', deepLink);
+    // 백그라운드에서 알림을 클릭했을 때
+    const unsubscribeOpened = onNotificationOpenedApp(
+      getMessaging(),
+      remoteMessage => handleOpenDeepLink(remoteMessage?.data?.deepLink),
+    );
+
+    // 앱이 켜져 있을 때 받은 메시지는 토스트로 보여 준다.
+    const unsubscribeMessage = onMessage(getMessaging(), remoteMessage => {
+      const {title, body} = remoteMessage.notification ?? {};
+      const text = [title, body].filter(Boolean).join('\n');
+      if (text) {
+        showToast(text);
       }
     });
+
+    return () => {
+      unsubscribeOpened();
+      unsubscribeMessage();
+    };
   }, []);
 
   //fallback component 정의
@@ -354,24 +336,32 @@ function App(): React.JSX.Element {
   return (
     <GestureHandlerRootView style={{flex: 1}}>
       <SafeAreaProvider>
-        {/* <SafeAreaView style={{flex: 1}}> */}
-        <QueryClientProvider client={queryClient}>
-          <NavigationContainer
-            ref={navigationRef}
-            linking={linking}
-            fallback={<FallBackComponent />}>
-            <AppStackNavigator />
-            <CustomToast />
-          </NavigationContainer>
-        </QueryClientProvider>
-        {/* </SafeAreaView> */}
+        {/* 안드로이드 edge-to-edge: 앱 전체를 시스템 바 안쪽에 둔다.
+            안쪽 Provider라서 화면들이 받는 inset은 0(예전 안드로이드와 같음). */}
+        <SafeAreaView
+          edges={Platform.OS === 'android' ? ANDROID_EDGES : []}
+          style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
+          {/* edge-to-edge에서는 adjustResize가 창을 줄이지 않아 키보드가 아래 입력창을 가린다. */}
+          <KeyboardAvoidingView
+            behavior="padding"
+            enabled={Platform.OS === 'android'}
+            style={tw`flex-1`}>
+            <SafeAreaProvider>
+              <QueryClientProvider client={queryClient}>
+                <NavigationContainer
+                  ref={navigationRef}
+                  linking={linking}
+                  fallback={<FallBackComponent />}>
+                  <AppStackNavigator />
+                  <CustomToast />
+                </NavigationContainer>
+              </QueryClientProvider>
+            </SafeAreaProvider>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
-const codePushOptions = {
-  checkFrequency: CodePush.CheckFrequency.ON_APP_START, // 앱 시작 시 한 번만 확인
-  installMode: CodePush.InstallMode.IMMEDIATE,
-};
 
 export default App;

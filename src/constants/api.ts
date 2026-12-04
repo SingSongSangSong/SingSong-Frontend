@@ -38,8 +38,8 @@ export const API_SONG = Object.freeze({
 });
 
 export const API_POST = Object.freeze({
-  POST_RECOMMENT: (postCommentId: number) =>
-    `/v1/post/comments/${postCommentId}`,
+  POST_COMMENT_DELETE: (postCommentId: number) =>
+    `/v1/posts/comments/${postCommentId}`,
   POST_POST: (postId: number) => `/v1/posts/${postId}`,
   POST: '/v1/posts',
   POST_COMMENTS: (postId: number) => `/v1/posts/${postId}/comments`,
@@ -54,7 +54,7 @@ export const API_POST = Object.freeze({
 });
 
 export const API_SEARCH = Object.freeze({
-  SEARCH_KEYWORD: (searchKeyword: string) => `v2/search/${searchKeyword}`,
+  SEARCH_KEYWORD: (searchKeyword: string) => `v2/search/${encodeURIComponent(searchKeyword)}`,
   SEARCH_ARTIST: 'v2/search/artist-name',
   SEARCH_SONG_NAME: 'v2/search/song-name',
   SEARCH_SONG_NUMBER: 'v2/search/song-number',

@@ -22,7 +22,7 @@ interface KeepSongsV2ListProps {
   onRefresh: () => void;
   isLoading: boolean;
   refreshing: boolean;
-  renderHeader: () => JSX.Element;
+  renderHeader: () => React.JSX.Element;
 }
 
 const KeepSongsV2List = ({

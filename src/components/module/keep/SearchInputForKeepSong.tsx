@@ -1,5 +1,6 @@
 import React from 'react';
 import {View, TextInput, TouchableOpacity, Platform} from 'react-native';
+import type {TextInputInstance} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import tw from 'twrnc';
 import RoundDeleteIcon from '../../../assets/svg/roundDelete.svg';
@@ -12,7 +13,7 @@ type SearchInputForKeepSongProps = {
   handleOnPressBack: () => void;
   handleOnSubmit: () => void;
   handleInputFocus: () => void;
-  inputRef?: React.RefObject<TextInput>;
+  inputRef?: React.RefObject<TextInputInstance | null>;
 };
 
 const SearchInputForKeepSong = ({

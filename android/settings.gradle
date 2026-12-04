@@ -1,13 +1,9 @@
 pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
 plugins { id("com.facebook.react.settings") }
-extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
+// Same as the default `npx @react-native-community/cli config`, but with paths in NFC: on macOS a folder name
+// stored in NFD (e.g. Korean) otherwise makes AGP 9's D8 fail with "is located outside the root directory".
+def autolinkConfigCommand = ["node", "-e", 'process.stdout.write(require("child_process").execSync("npx @react-native-community/cli config", {maxBuffer: 64 * 1024 * 1024}).toString().normalize("NFC"))']
+extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand(autolinkConfigCommand) }
 rootProject.name = 'singsongsangsong_frontend'
-// apply from: file("../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); applyNativeModulesSettingsGradle(settings)
 include ':app'
 includeBuild('../node_modules/@react-native/gradle-plugin')
-include ':react-native-config'
-project(':react-native-config').projectDir = new File(rootProject.projectDir, '../node_modules/react-native-config/android')
-include ':app', ':react-native-code-push'
-project(':react-native-code-push').projectDir = new File(rootProject.projectDir, '../node_modules/react-native-code-push/android/app')
-include ':react-native-audio-recorder-player'
-project(':react-native-audio-recorder-player').projectDir = new File(rootProject.projectDir, 	'../node_modules/react-native-audio-recorder-player/android')

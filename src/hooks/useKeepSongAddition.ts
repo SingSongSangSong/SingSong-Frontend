@@ -8,6 +8,7 @@ import {useMutation} from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import useKeepV2Store from '../store/useKeepV2Store';
 import {getKeepV2, postKeep} from '../api/keep-api';
+import {useShallow} from 'zustand/react/shallow';
 
 type UseKeepSongAdditionProps = {
   navigation: StackNavigationProp<
@@ -20,8 +21,9 @@ const useKeepSongAddition = ({navigation}: UseKeepSongAdditionProps) => {
   const setKeepAdditionSong = useKeepAdditionSongStore(
     state => state.setKeepAdditionSong,
   );
-  const keepAdditionSongIds = useKeepAdditionSongStore(state =>
-    state.keepAdditionSong.map(song => song.songId),
+  const keepAdditionSongIds = useKeepAdditionSongStore(
+    // zustand 5: 매번 새 배열을 돌려주는 selector는 무한 렌더가 된다.
+    useShallow(state => state.keepAdditionSong.map(song => song.songId)),
   );
   const setKeepList = useKeepV2Store(state => state.setKeepList);
   const setGlobalLastCursor = useKeepV2Store(state => state.setLastCursor);

@@ -106,11 +106,11 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
       if (props.route.name === searchStackNavigations.SEARCH_AI_LLM_RESULT) {
         (
           props.navigation as StackScreenProps<SearchStackParamList>['navigation']
-        ).navigate(searchStackNavigations.SEARCH_AI_LLM);
+        ).popTo(searchStackNavigations.SEARCH_AI_LLM);
       } else if (props.route.name === homeStackNavigations.AI_LLM_RESULT) {
         (
           props.navigation as StackScreenProps<HomeStackParamList>['navigation']
-        ).navigate(homeStackNavigations.AI_LLM);
+        ).popTo(homeStackNavigations.AI_LLM);
       }
     }
   };
@@ -120,11 +120,11 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
       if (props.route.name === searchStackNavigations.SEARCH_AI_LLM_RESULT) {
         (
           props.navigation as StackScreenProps<SearchStackParamList>['navigation']
-        ).navigate(searchStackNavigations.SEARCH);
+        ).popTo(searchStackNavigations.SEARCH);
       } else if (props.route.name === homeStackNavigations.AI_LLM_RESULT) {
         (
           props.navigation as StackScreenProps<HomeStackParamList>['navigation']
-        ).navigate(homeStackNavigations.RCD_HOME);
+        ).popTo(homeStackNavigations.RCD_HOME);
       }
     }
   };

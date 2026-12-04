@@ -8,9 +8,9 @@ import {
   Keyboard,
   SafeAreaView,
   Text,
-  TextInput,
   View,
 } from 'react-native';
+import type {TextInputInstance} from 'react-native';
 import {SearchInput, SearchRecent, SearchResult} from '../../components';
 
 import useSearchRecentStore from '../../store/useSearchRecentStore';
@@ -82,7 +82,7 @@ function SearchFocusScreen(props: SearchFocusScreenProps) {
   //   }, []),
   // );
 
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const handleOnGoBack = () => {
     Keyboard.dismiss();
@@ -109,11 +109,16 @@ function SearchFocusScreen(props: SearchFocusScreenProps) {
     setIsLoading(true);
     const currentDate = new Date().toISOString();
     addSearchRecent({recentText: inputText, date: currentDate});
-    const tempSearchData = await getSearch(inputText);
-    setSearchData(tempSearchData.data);
-    setIsLoading(false);
-    logTrack('search_submit_button_click');
-    setShowSearchResult(true); // 검색을 실행하면 검색 결과를 표시
+    try {
+      const tempSearchData = await getSearch(inputText);
+      setSearchData(tempSearchData.data);
+      logTrack('search_submit_button_click');
+      setShowSearchResult(true); // 검색을 실행하면 검색 결과를 표시
+    } catch (err) {
+      console.error('Search Failed', err);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleInputFocus = () => {

@@ -73,6 +73,10 @@ const TokenStore = () => {
         return reissueData.data.accessToken;
       } catch (error) {
         console.error('Token reissue failed:', error);
+        // 서버 응답이 없으면(오프라인·타임아웃) 로그아웃하지 않는다. 게스트는 재로그인 시 새 회원이 되어 킵 목록을 잃는다.
+        if (!(error as {response?: unknown}).response) {
+          return accessToken;
+        }
         // clearMemberInfo();
         // clearProvider();
         // resetKeepList();
@@ -110,6 +114,10 @@ const TokenStore = () => {
         return true;
       } catch (error) {
         console.error('Error in postMemberReissue:', error);
+        // 서버 응답이 없으면 토큰을 유지한다. 이후 axios 인터셉터가 재발급을 다시 시도한다.
+        if (!(error as {response?: unknown}).response) {
+          return true;
+        }
         // 에러 발생 시 토큰 제거
         removeSecureValue(ACCESS_TOKEN);
         removeSecureValue(REFRESH_TOKEN);

@@ -8,12 +8,15 @@ import {RadioButtonProps} from 'react-native-radio-buttons-group';
 import {Keyboard, Platform} from 'react-native';
 import {logTrack, scheduleNotification} from '../utils';
 import {
-  canScheduleExactAlarms,
   check,
   PERMISSIONS,
   RESULTS,
 } from 'react-native-permissions';
-import messaging from '@react-native-firebase/messaging';
+import {
+  AuthorizationStatus,
+  getMessaging,
+  hasPermission,
+} from '@react-native-firebase/messaging';
 import {postMemberLoginExtra} from '../api/member-api';
 
 type UseTermsProps = {
@@ -142,16 +145,14 @@ const useTerms = ({navigation}: UseTermsProps) => {
 
       try {
         if (Platform.OS === 'ios') {
-          const authStatus = await messaging().hasPermission();
-          if (authStatus === messaging.AuthorizationStatus.AUTHORIZED) {
+          const authStatus = await hasPermission(getMessaging());
+          if (authStatus === AuthorizationStatus.AUTHORIZED) {
             logTrack('local_notification_permission_granted');
             scheduleNotification();
           }
         } else {
-          const isScheduled = await canScheduleExactAlarms();
-          if (isScheduled) {
-            scheduleNotification();
-          }
+          // 부정확 알람으로 예약하므로 정확한 알람 권한을 묻지 않는다.
+          scheduleNotification();
           // if (Number(Platform.Version) === 33) {
           //   const notificationPermission = await check(
           //     PERMISSIONS.ANDROID.POST_NOTIFICATIONS,

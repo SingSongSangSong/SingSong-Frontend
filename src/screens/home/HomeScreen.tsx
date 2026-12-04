@@ -27,6 +27,7 @@ import {
 } from '../../components';
 import {HomeStackParamList} from '../../types';
 import {
+  AI_ENABLED,
   appStackNavigations,
   designatedColor,
   homeStackNavigations,
@@ -51,7 +52,6 @@ import {RESULTS} from 'react-native-permissions';
 import TrackingStore from '../../store/TrackingStore';
 // import CuImageIcon from '../../assets/svg/cuImage.svg';
 // import BannerIcon from '../../assets/svg/banner.svg';
-import useRecord from '../../hooks/useRecord';
 
 type HomeScreenProps = StackScreenProps<
   HomeStackParamList,
@@ -71,7 +71,6 @@ const HomeScreen = (props: HomeScreenProps) => {
   const clearMemberInfo = useMemberStore(state => state.clearMemberInfo);
   const clearProvider = useMemberStore(state => state.clearProvider);
   const [refreshing, setRefreshing] = useState<boolean>(false);
-  const recordHandler = useRecord();
 
   // useEffect(() => {
   //   const requestPermissions = async () => {
@@ -177,7 +176,7 @@ const HomeScreen = (props: HomeScreenProps) => {
   );
 
   // const touchableRef = useRef(null);
-  const touchableRef = useRef<View>(null);
+  const touchableRef = useRef<React.ComponentRef<typeof View>>(null);
 
   const disableButton = () => {
     if (touchableRef.current) {
@@ -216,7 +215,6 @@ const HomeScreen = (props: HomeScreenProps) => {
     amplitude.track('preview_song_button_click');
     logButtonClick('preview_song_button_click');
     props.navigation.navigate({
-      key: 'MyUniqueKeyForSongDetail',
       name: homeStackNavigations.SONG_DETAIL,
       params: {
         songId: songId,
@@ -246,7 +244,6 @@ const HomeScreen = (props: HomeScreenProps) => {
     amplitude.track('comment_song_button_click');
     logButtonClick('comment_song_button_click');
     props.navigation.navigate({
-      key: 'MyUniqueKeyForSongComment',
       name: homeStackNavigations.SONG_DETAIL,
       params: {
         songId: songId,
@@ -296,7 +293,6 @@ const HomeScreen = (props: HomeScreenProps) => {
     amplitude.track('hot_trending_song_button_click');
     logButtonClick('hot_trending_song_button_click');
     props.navigation.navigate({
-      key: 'MyUniqueKeyForSongDetail',
       name: homeStackNavigations.SONG_DETAIL,
       params: {
         songId: songId,
@@ -326,7 +322,6 @@ const HomeScreen = (props: HomeScreenProps) => {
     amplitude.track('recent_keep_song_button_click');
     logButtonClick('recent_keep_song_button_click');
     props.navigation.navigate({
-      key: 'MyUniqueKeyForSongDetail',
       name: homeStackNavigations.SONG_DETAIL,
       params: {
         songId: songId,
@@ -356,7 +351,6 @@ const HomeScreen = (props: HomeScreenProps) => {
     amplitude.track('recent_comment_song_button_click');
     logButtonClick('recent_comment_song_button_click');
     props.navigation.navigate({
-      key: 'MyUniqueKeyForSongDetail',
       name: homeStackNavigations.SONG_DETAIL,
       params: {
         songId: songId,
@@ -450,22 +444,6 @@ const HomeScreen = (props: HomeScreenProps) => {
         )}
       </View>
       <View style={tw`flex-1`}>
-        {/* <TouchableOpacity
-          onPress={recordHandler.handleStartRecord}
-          style={tw`bg-white py-4`}>
-          <CustomText>녹음 시작</CustomText>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={recordHandler.handleStopRecord}
-          style={tw`bg-white py-4`}>
-          <CustomText>녹음 정지 및 MP3 변환</CustomText>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={recordHandler.soundStart}
-          style={tw`bg-white py-4`}>
-          <CustomText>녹음 재생</CustomText>
-        </TouchableOpacity> */}
-
         <ScrollView
           contentContainerStyle={tw`w-full flex-grow`}
           // onScrollBeginDrag={() => setIsScrollingHome(true)} // 스크롤이 시작될 때
@@ -494,7 +472,9 @@ const HomeScreen = (props: HomeScreenProps) => {
             onPressTagButton={handleOnTagPress}
             // onPressTotalButton={handleOnPressTotalButton}
           />
-          {/* <LlmModule onPressSearch={handleOnPressLlm} refreshing={refreshing} /> */}
+          {AI_ENABLED && (
+            <LlmModule onPressSearch={handleOnPressLlm} refreshing={refreshing} />
+          )}
           {/* <TouchableOpacity
             style={tw`flex-row items-center justify-between bg-[${designatedColor.YELLOW}] mt-6`}
             onPress={() => {

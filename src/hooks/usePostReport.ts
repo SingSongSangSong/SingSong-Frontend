@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {TextInput} from 'react-native';
+import type {TextInputInstance} from 'react-native';
 import Toast from 'react-native-toast-message';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {PlaygroundStackParamList} from '../types';
@@ -23,7 +23,7 @@ const usePostReport = ({
   const [text, setText] = useState<string>('');
   const [isEditable, setIsEditable] = useState<boolean>(false);
   const [reportReason, setReportReason] = useState<string>('');
-  const textInputRef = useRef<TextInput>(null);
+  const textInputRef = useRef<TextInputInstance>(null);
   const [placeholder, setPlaceholder] =
     useState<string>('기타를 선택한 후 입력해주세요');
 

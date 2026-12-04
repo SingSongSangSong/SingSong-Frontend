@@ -1,11 +1,10 @@
 module.exports = {
   root: true,
   extends: '@react-native',
+  // The 0.88 config makes these errors; the revived code has ~200 pre-existing hits.
+  // Keep them visible as warnings until the code is cleaned up (fixing deps changes behaviour).
   rules: {
-    '@typescript-eslint/no-empty-interface': 'off',
-    '@typescript-eslint/no-explicit-any': 'off',
-    '@typescript-eslint/no-unused-vars': 'off', // 미사용 변수 경고/오류 완전히 비활성화
-    'react/react-in-jsx-scope': 'off',
-    'react-hooks/exhaustive-deps': 'off',
+    '@typescript-eslint/no-unused-vars': 'warn',
+    'react-hooks/exhaustive-deps': 'warn',
   },
 };

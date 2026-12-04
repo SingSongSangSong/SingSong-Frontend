@@ -6,7 +6,7 @@ import useKeepListStore from '../store/useKeepStore';
 import {NewSong} from '../types';
 
 import useKeepV2Store from '../store/useKeepV2Store';
-import {getSongsNew} from '../api/song-api';
+import {getSongsNew, toNewSongs} from '../api/song-api';
 import {deleteKeep, getKeepV2, postKeep} from '../api/keep-api';
 
 // type UseAiSongProps = {
@@ -46,8 +46,8 @@ const useNewSong = () => {
         // const songData = await postRcdRefresh(initTag);
         const songData = await getSongsNew(-1, 20);
         // console.log('newSongData:', songData.data.songs);
-        setNewSongsLst(songData.data.songs);
-        setLastCursor(songData.data.lastCursor);
+        setNewSongsLst(toNewSongs(songData.data));
+        setLastCursor(songData.data?.lastCursor ?? -1);
         // setRefreshSongs(initTag, songData.data);
       }
     } catch (error) {
@@ -58,8 +58,8 @@ const useNewSong = () => {
   //초기 노래 리스트 세팅하는 함수
   const setInitSongs = async () => {
     const initSongs = await getSongsNew(lastCursor, 20);
-    setNewSongsLst(initSongs.data.songs);
-    setLastCursor(initSongs.data.lastCursor);
+    setNewSongsLst(toNewSongs(initSongs.data));
+    setLastCursor(initSongs.data?.lastCursor ?? -1);
   };
 
   //밑으로 스크롤 시 데이터 추가로 불러오는 함수
@@ -76,11 +76,11 @@ const useNewSong = () => {
         // console.log('pageId:', pageId);
         getSongsNew(lastCursor, 20)
           .then(response => {
-            const songData = response.data.songs;
+            const songData = toNewSongs(response.data);
             // console.log('newsongData:', response.data.songs);
             // const newSongLst = updateRefreshSongs(initTag, songData);
             setNewSongsLst(prev => [...(prev || []), ...songData]);
-            setLastCursor(response.data.lastCursor);
+            setLastCursor(response.data?.lastCursor ?? lastCursor);
             setIsLoading(false);
           })
           .catch(error => {

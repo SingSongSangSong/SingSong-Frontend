@@ -12,7 +12,10 @@ import {AppStackParamList} from '../types';
 import GuestStore from '../store/GuestStore';
 import {logTrack} from '../utils';
 import useKeepV2Store from '../store/useKeepV2Store';
-import messaging from '@react-native-firebase/messaging';
+import {
+  getMessaging,
+  getToken as getFcmToken,
+} from '@react-native-firebase/messaging';
 import {postMemberLoginV2} from '../api/member-api';
 
 type UseLoginProps = {
@@ -124,7 +127,7 @@ const useLogin = ({navigation}: UseLoginProps) => {
   // };
 
   const getToken = async () => {
-    const token = await messaging().getToken();
+    const token = await getFcmToken(getMessaging());
     return token;
   };
   //회원가입인 경우
@@ -211,13 +214,22 @@ const useLogin = ({navigation}: UseLoginProps) => {
     setIsInitialized(false);
     setGuestState(true);
     setIsLoggedProcess(true);
-    // const token = await getToken();
-    const data = await postMemberLoginV2('', '', 'Anonymous');
-    setSecureValue(ACCESS_TOKEN, data.data.accessToken);
-    setSecureValue(REFRESH_TOKEN, data.data.refreshToken);
-    setIsLoggedProcess(false);
-    logTrack('guest_login_button_click');
-    navigation.replace(appStackNavigations.MAIN);
+    try {
+      const data = await postMemberLoginV2('', '', 'Anonymous');
+      setSecureValue(ACCESS_TOKEN, data.data.accessToken);
+      setSecureValue(REFRESH_TOKEN, data.data.refreshToken);
+      setIsLoggedProcess(false);
+      logTrack('guest_login_button_click');
+      navigation.replace(appStackNavigations.MAIN);
+    } catch (err) {
+      console.error('Guest login failed', err);
+      setIsLoggedProcess(false);
+      Toast.show({
+        type: 'selectedToast',
+        text1: '로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+        position: 'bottom',
+      });
+    }
   };
 
   //모달에서 완료 버튼 클릭

@@ -6,7 +6,6 @@ import {
   TransitionSpecs,
 } from '@react-navigation/stack';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
-import {NavigationProp} from '@react-navigation/native';
 import {IconButton} from '../../components';
 import ArrowLeftIcon from '../../assets/svg/arrowLeft.svg';
 import DeleteIcon from '../../assets/svg/delete.svg';
@@ -24,18 +23,15 @@ import PostSongAdditionScreen from '../../screens/playground/PostSongAdditionScr
 
 const Stack = createStackNavigator<PlaygroundStackParamList>();
 
-type PlaygroundStackNavigatorProps = {
-  navigation: NavigationProp<PlaygroundStackParamList>;
-};
-
 // const handleOnPress = (navigation: any) => {
 //   navigation.push(keepStackNavigations.KEEP_EDIT);
 // };
 
-function PlaygroundStackNavigator({navigation}: PlaygroundStackNavigatorProps) {
+function PlaygroundStackNavigator() {
   return (
     <Stack.Navigator
-      screenOptions={{
+      // 화살표는 이 스택의 navigation으로 돌아가야 한다(탭의 navigation.goBack()은 React Navigation 7에서 처리되지 않음).
+      screenOptions={({navigation}) => ({
         headerLeft: () => (
           <IconButton
             onPress={() => navigation.goBack()}
@@ -64,7 +60,7 @@ function PlaygroundStackNavigator({navigation}: PlaygroundStackNavigatorProps) {
               cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
               gestureDirection: 'horizontal', // Android에서만 적용
             }),
-      }}>
+      })}>
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND}
         component={PlaygroundScreen}
