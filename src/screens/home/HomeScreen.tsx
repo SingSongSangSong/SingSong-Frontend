@@ -27,6 +27,7 @@ import {
 } from '../../components';
 import {HomeStackParamList} from '../../types';
 import {
+  AI_ENABLED,
   appStackNavigations,
   designatedColor,
   homeStackNavigations,
@@ -471,7 +472,9 @@ const HomeScreen = (props: HomeScreenProps) => {
             onPressTagButton={handleOnTagPress}
             // onPressTotalButton={handleOnPressTotalButton}
           />
-          {/* <LlmModule onPressSearch={handleOnPressLlm} refreshing={refreshing} /> */}
+          {AI_ENABLED && (
+            <LlmModule onPressSearch={handleOnPressLlm} refreshing={refreshing} />
+          )}
           {/* <TouchableOpacity
             style={tw`flex-row items-center justify-between bg-[${designatedColor.YELLOW}] mt-6`}
             onPress={() => {
