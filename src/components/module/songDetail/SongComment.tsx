@@ -26,7 +26,7 @@ const SongComment = ({handleOnPressComment}: SongCommentProps) => {
         </CustomText>
       </View>
       <View
-        style={tw`flex-row items-center p-3 rounded-lg bg-[${designatedColor.GRAY5}]`}>
+        style={tw`flex-row items-center p-3 rounded-[14px] bg-[${designatedColor.SURFACE}]`}>
         <CustomText style={tw`text-[${designatedColor.GRAY1}]`}>
           댓글 보기...
         </CustomText>

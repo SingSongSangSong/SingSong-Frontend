@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
-import {View, Animated, Dimensions, Image, Platform} from 'react-native';
+import {View, Animated, Dimensions, Platform} from 'react-native';
+import CharactersIcon from '../../assets/svg/singsongsangsong.svg';
 import tw from 'twrnc';
 import {appStackNavigations, designatedColor} from '../../constants';
 import {CustomModal, InfoModal} from '../../components';
@@ -18,7 +19,6 @@ export default function SplashScreen({navigation}: SplashScreenProps) {
   const firstTextOpacity = useRef(new Animated.Value(0)).current;
   const secondTextOpacity = useRef(new Animated.Value(0)).current;
   const textFadeOutOpacity = useRef(new Animated.Value(1)).current;
-  const effectOpacity = useRef(new Animated.Value(1)).current;
   const [isValidToken, setIsValidToken] = useState(false);
 
   useEffect(() => {
@@ -68,11 +68,6 @@ export default function SplashScreen({navigation}: SplashScreenProps) {
                     duration: 500,
                     useNativeDriver: true,
                   }).start(() => {
-                    Animated.timing(effectOpacity, {
-                      toValue: 0, // 이미지 투명하게
-                      duration: 500,
-                      useNativeDriver: true,
-                    }).start();
                     // setShowLogo(true);
                     Animated.timing(logoOpacity, {
                       toValue: 1,
@@ -107,7 +102,7 @@ export default function SplashScreen({navigation}: SplashScreenProps) {
   return (
     <View
       style={[
-        tw`w-full h-full bg-black items-center justify-start`,
+        tw`w-full h-full bg-[${designatedColor.BG}] items-center justify-start`,
         {paddingTop: deviceHeight * 0.25},
       ]}>
       <View style={tw`flex-1 items-center`}>
@@ -151,28 +146,11 @@ export default function SplashScreen({navigation}: SplashScreenProps) {
         />
         <Animated.View
           style={{flex: 1, position: 'relative', alignItems: 'center'}}>
-          <Animated.View
-            style={{
-              position: 'absolute',
-              flex: 1,
-              justifyContent: 'flex-start',
-              top: -deviceHeight * 0.1,
-              opacity: effectOpacity,
-            }}>
-            <Image
-              source={require('../../assets/png/effect.png')}
-              style={{
-                width: 492,
-                height: 246,
-              }}
-            />
-          </Animated.View>
-
           {/* 싱숭생숭한 기분을 텍스트 */}
           <Animated.View style={{opacity: firstTextOpacity}}>
             <Animated.Text
               style={[
-                tw`text-white font-bold text-3xl`,
+                tw`text-[${designatedColor.TEXT}] font-bold text-3xl`,
                 {opacity: textFadeOutOpacity},
               ]}>
               싱숭생숭한 기분을
@@ -195,10 +173,7 @@ export default function SplashScreen({navigation}: SplashScreenProps) {
             opacity: logoOpacity,
             position: 'absolute',
           }}>
-          <Image
-            source={require('../../assets/png/shinedLogo.png')}
-            style={{width: 196.8, height: 103.2}}
-          />
+          <CharactersIcon width={184} height={90} />
         </Animated.View>
       </View>
     </View>

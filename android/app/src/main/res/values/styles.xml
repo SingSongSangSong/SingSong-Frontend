@@ -8,6 +8,8 @@
         <item name="android:textColorHint">#999</item>
         <item name="android:editTextColor">#000</item>
         <item name="android:windowDisablePreview">true</item>
+        <!-- 첫 화면이 그려지기 전 창 바탕: 기본 모드(다크)의 BG -->
+        <item name="android:windowBackground">#0E0F12</item>
     </style>
 
 </resources>

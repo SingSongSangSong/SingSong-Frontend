@@ -1,4 +1,8 @@
-import {NavigationContainer} from '@react-navigation/native';
+import {
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 import React, {useEffect, useRef} from 'react';
 import {QueryClientProvider} from '@tanstack/react-query';
 import AppStackNavigator from './src/navigations/stack/AppStackNavigator';
@@ -23,6 +27,8 @@ import {
   KeyboardAvoidingView,
   Linking,
   Platform,
+  StatusBar,
+  View,
 } from 'react-native';
 import TrackingStore from './src/store/TrackingStore';
 import {navigationRef} from './src/navigations/rootNavigation';
@@ -43,16 +49,27 @@ import {
   designatedColor,
   homeStackNavigations,
   mainTabNavigations,
+  palettes,
   playgroundStackNavigations,
 } from './src/constants';
+import {useThemeStore} from './src/store/useThemeStore';
 import tw from 'twrnc';
 import useDeeplinkStore from './src/store/useDeeplinkStore';
 import useSongStore from './src/store/useSongStore';
-import {isAppDeepLink, setupNotificationChannel, showToast} from './src/utils';
+import {
+  initialUrlOnce,
+  isAppDeepLink,
+  setupNotificationChannel,
+  showToast,
+} from './src/utils';
 
 const ANDROID_EDGES = ['top', 'bottom', 'left', 'right'] as const;
 
+const getInitialURL = initialUrlOnce();
+
 function App(): React.JSX.Element {
+  const mode = useThemeStore(state => state.mode);
+  const themeReady = useThemeStore(state => state.ready);
   const setDeeplink = useDeeplinkStore(state => state.setDeeplink);
   const setIsDeepLinkReceived = useDeeplinkStore(
     state => state.setIsDeepLinkReceived,
@@ -67,6 +84,10 @@ function App(): React.JSX.Element {
   const appState = useRef(AppState.currentState);
   const timeoutRef = useRef<number | null>(null);
   const TIMEOUT_DURATION = 10 * 60 * 1000;
+
+  useEffect(() => {
+    useThemeStore.getState().init();
+  }, []);
 
   useEffect(() => {
     registerDeviceForRemoteMessages(getMessaging());
@@ -107,6 +128,7 @@ function App(): React.JSX.Element {
   //딥링크 설정
   const linking = {
     prefixes: ['singsongsangsong://'],
+    getInitialURL,
     config: {
       screens: {
         [appStackNavigations.MAIN]: {
@@ -175,9 +197,7 @@ function App(): React.JSX.Element {
       const timeDiff = Date.now() - (timeoutRef.current ?? Date.now());
       if (timeDiff > TIMEOUT_DURATION) {
         // 타임아웃이 지난 경우 토큰 받기
-        getAccessToken().catch(error =>
-          console.warn('토큰 갱신 실패:', error),
-        );
+        getAccessToken().catch(error => console.warn('토큰 갱신 실패:', error));
       }
     }
     appState.current = nextAppState;
@@ -324,18 +344,28 @@ function App(): React.JSX.Element {
     };
   }, []);
 
+  const baseTheme = mode === 'dark' ? DarkTheme : DefaultTheme;
+
   //fallback component 정의
   const FallBackComponent = () => {
     return (
-      <SafeAreaView style={tw`flex-1 justify-center items-center bg-black`}>
-        <ActivityIndicator size="large" color="#0000ff" />
+      <SafeAreaView
+        style={tw`flex-1 justify-center items-center bg-[${designatedColor.BG}]`}>
+        <ActivityIndicator size="large" color={designatedColor.ACCENT} />
       </SafeAreaView>
     );
   };
 
+  if (!themeReady) {
+    return <View style={{flex: 1, backgroundColor: palettes.dark.BG}} />;
+  }
+
   return (
     <GestureHandlerRootView style={{flex: 1}}>
-      <SafeAreaProvider>
+      <StatusBar
+        barStyle={mode === 'dark' ? 'light-content' : 'dark-content'}
+      />
+      <SafeAreaProvider key={mode}>
         {/* 안드로이드 edge-to-edge: 앱 전체를 시스템 바 안쪽에 둔다.
             안쪽 Provider라서 화면들이 받는 inset은 0(예전 안드로이드와 같음). */}
         <SafeAreaView
@@ -351,6 +381,17 @@ function App(): React.JSX.Element {
                 <NavigationContainer
                   ref={navigationRef}
                   linking={linking}
+                  theme={{
+                    ...baseTheme,
+                    colors: {
+                      ...baseTheme.colors,
+                      primary: designatedColor.ACCENT,
+                      background: designatedColor.BG,
+                      card: designatedColor.BG,
+                      text: designatedColor.TEXT,
+                      border: designatedColor.LINE,
+                    },
+                  }}
                   fallback={<FallBackComponent />}>
                   <AppStackNavigator />
                   <CustomToast />

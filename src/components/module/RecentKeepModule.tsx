@@ -59,17 +59,17 @@ const RecentKeepModule = ({
         <View
           style={tw`w-full flex-wrap flex-row justify-center items-center border-t-[0.5px] border-[${designatedColor.GRAY5}] pb-2`}>
           <View key="newSong">
-            <View style={tw`px-2 px-8 mb-4 pt-4`}>
+            <View style={tw`px-2 px-8 mb-4 pt-6`}>
               <View style={tw`flex-row justify-between items-center`}>
                 <View style={tw`flex-row items-center`}>
                   <CustomText
-                    style={tw`text-[${designatedColor.VIOLET3}] text-lg mr-2 items-center`}>
+                    style={tw`text-[${designatedColor.TEXT}] font-bold text-lg mr-2 items-center`}>
                     최근 보관한 노래
                   </CustomText>
                 </View>
               </View>
               <CustomText
-                style={tw`text-[${designatedColor.GRAY1}] text-[13px] mt-1`}>
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-1`}>
                 다른 사람들이 보관한 노래들을 확인해보세요
               </CustomText>
             </View>

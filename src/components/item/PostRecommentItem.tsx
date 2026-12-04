@@ -92,16 +92,17 @@ PostRecommentItemProps) => {
 
   return (
     <View style={tw`flex-row items-center px-2`}>
-      <CornerDownIcon width={14} height={14} />
+      <CornerDownIcon color={designatedColor.TEXT} width={14} height={14} />
       <View
         style={[
-          tw`flex-1 ml-2 px-2 py-2 border-b-[0.5px] border-[${designatedColor.GRAY5}] bg-[${designatedColor.GRAY5}] bg-opacity-50 rounded-lg`,
+          tw`flex-1 ml-2 my-1 px-2 py-2 bg-[${designatedColor.SURFACE}] rounded-[10px]`,
         ]}>
         <View
           style={tw`flex-row justify-between items-center
         `}>
           <View style={tw`flex-row items-center mb-1`}>
-            <CustomText style={tw`text-white font-bold text-[14px]`}>
+            <CustomText
+              style={tw`text-[${designatedColor.TEXT_MUTED}] font-bold text-[14px]`}>
               {nickname}
             </CustomText>
             <CustomText
@@ -117,7 +118,11 @@ PostRecommentItemProps) => {
             }}
             style={tw`px-2`}
             activeOpacity={0.8}>
-            <MoreVerticalIcon width={14} height={14} />
+            <MoreVerticalIcon
+              color={designatedColor.TEXT_MUTED}
+              width={14}
+              height={14}
+            />
           </TouchableOpacity>
           {/* <IconButton
           Icon={MoreVerticalIcon}
@@ -143,15 +148,19 @@ PostRecommentItemProps) => {
               </View>
             ) : (
               <View style={tw`p-2 pr-1 justify-center items-center`}>
-                <FilledLikeIcon width={14} height={14} />
+                <FilledLikeIcon
+                  color={designatedColor.SECONDARY}
+                  width={14}
+                  height={14}
+                />
               </View>
             )}
 
             <CustomText
               style={[
-                isLike
-                  ? tw`text-[${designatedColor.PINK}]`
-                  : tw`text-[${designatedColor.GRAY1}]`,
+                tw`text-[${
+                  isLike ? designatedColor.TEXT : designatedColor.TEXT_MUTED
+                }]`,
                 tw`text-[11px]`,
               ]}>
               {likeCount}
@@ -177,7 +186,9 @@ PostRecommentItemProps) => {
               onPress={() => {
                 handleOnPressRecommentDelete(postCommentId);
               }}>
-              <CustomText style={tw`text-white`}>삭제</CustomText>
+              <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                삭제
+              </CustomText>
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -187,7 +198,9 @@ PostRecommentItemProps) => {
               onPressRecommentReport();
               setIsVisible(false);
             }}>
-            <CustomText style={tw`text-white`}>신고</CustomText>
+            <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+              신고
+            </CustomText>
           </TouchableOpacity>
           <TouchableOpacity
             style={tw`p-4`}
@@ -197,7 +210,9 @@ PostRecommentItemProps) => {
               setIsVisible(false);
               setIsShowBlacklistModal(true);
             }}>
-            <CustomText style={tw`text-white`}>차단</CustomText>
+            <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+              차단
+            </CustomText>
           </TouchableOpacity>
           {/* {postDetailHandler.postDetailed?.isWriter && (
               <TouchableOpacity
@@ -206,7 +221,7 @@ PostRecommentItemProps) => {
                   postDetailHandler.setIsShowDeleteModal(true); //삭제 모달 표시
                   setIsVisible(false);
                 }}>
-                <CustomText style={tw`text-white`}>삭제</CustomText>
+                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>삭제</CustomText>
               </TouchableOpacity>
             )} */}
         </View>

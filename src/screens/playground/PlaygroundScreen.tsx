@@ -21,6 +21,7 @@ import {useFocusEffect} from '@react-navigation/native';
 import {logPageView} from '../../utils';
 import MoreVerticalIcon from '../../assets/svg/moreVertical.svg';
 import Popover from 'react-native-popover-view';
+import {EmptyState} from '../../components/message/EmptyState';
 
 type PlaygroundScreenProps = StackScreenProps<
   PlaygroundStackParamList,
@@ -58,7 +59,11 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
           }}
           style={tw`p-2 px-4`}
           activeOpacity={0.8}>
-          <MoreVerticalIcon width={20} height={20} />
+          <MoreVerticalIcon
+            color={designatedColor.TEXT}
+            width={20}
+            height={20}
+          />
         </TouchableOpacity>
       ),
     });
@@ -87,7 +92,9 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
               playgroundHandler.onRefresh();
               setIsVisible(false);
             }}>
-            <CustomText style={tw`text-white`}>새로고침</CustomText>
+            <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+              새로고침
+            </CustomText>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -96,7 +103,9 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
               setIsVisible(false);
               playgroundHandler.handleOnPressWritePost();
             }}>
-            <CustomText style={tw`text-white`}>글쓰기</CustomText>
+            <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+              글쓰기
+            </CustomText>
           </TouchableOpacity>
         </View>
       </Popover>
@@ -132,13 +141,17 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
           <TouchableOpacity
             onPress={playgroundHandler.handleOnPressWritePost}
             style={[
-              tw`bg-[${designatedColor.VIOLET}] pl-4 pr-5 py-2 rounded-full`,
+              tw`bg-[${designatedColor.VIOLET}] pl-4 pr-5 py-2 rounded-[14px]`,
               tw`absolute bottom-4`,
             ]}
             activeOpacity={0.9}>
             <View style={tw`flex-row items-center`}>
-              <PencilIcon width={20} height={20} />
-              <CustomText style={tw`text-[${designatedColor.WHITE}] ml-1`}>
+              <PencilIcon
+                color={designatedColor.ON_ACCENT}
+                width={20}
+                height={20}
+              />
+              <CustomText style={tw`text-[${designatedColor.ON_ACCENT}] ml-1`}>
                 글쓰기
               </CustomText>
             </View>
@@ -147,25 +160,28 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
       ) : playgroundHandler.isLengthZero ? (
         // 게시글이 없는 경우
         <View style={tw`items-center mt-4 mb-12`}>
-          <SangSongIcon width={100} height={100} />
-          <CustomText
-            style={tw`text-[${designatedColor.GRAY3}] text-[18px] font-bold mt-2`}>
-            아직 작성된 게시글이 없어요
-          </CustomText>
+          <EmptyState
+            message="아직 작성된 게시글이 없어요"
+            character="sangsong"
+          />
           <TouchableOpacity
             onPress={playgroundHandler.handleOnPressWritePost}
-            style={tw`bg-[${designatedColor.VIOLET}] pl-4 pr-5 py-2 rounded-full mt-5`}
+            style={tw`bg-[${designatedColor.VIOLET}] pl-4 pr-5 py-2 rounded-[14px] mt-5`}
             activeOpacity={0.9}>
             <View style={tw`flex-row items-center`}>
-              <PencilIcon width={20} height={20} />
-              <CustomText style={tw`text-[${designatedColor.WHITE}] ml-1`}>
+              <PencilIcon
+                color={designatedColor.ON_ACCENT}
+                width={20}
+                height={20}
+              />
+              <CustomText style={tw`text-[${designatedColor.ON_ACCENT}] ml-1`}>
                 글쓰기
               </CustomText>
             </View>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={playgroundHandler.focusOnRefresh}
-            style={tw`bg-[${designatedColor.WHITE}] pl-4 pr-5 py-2 rounded-full mt-5`}
+            style={tw`bg-[${designatedColor.SURFACE}] pl-4 pr-5 py-2 rounded-[10px] mt-5`}
             activeOpacity={0.9}>
             <View style={tw`flex-row items-center`}>
               {/* <PencilIcon width={20} height={20} /> */}

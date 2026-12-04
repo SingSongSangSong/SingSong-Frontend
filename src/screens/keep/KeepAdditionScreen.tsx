@@ -7,7 +7,11 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import type {TextInputInstance} from 'react-native';
-import {AI_ENABLED, designatedColor, keepStackNavigations} from '../../constants';
+import {
+  AI_ENABLED,
+  designatedColor,
+  keepStackNavigations,
+} from '../../constants';
 import tw from 'twrnc';
 import {StackScreenProps} from '@react-navigation/stack';
 import {GetSearchSong, KeepStackParamList} from '../../types';
@@ -22,6 +26,7 @@ import {
   SearchResultForKeepSong,
 } from '../../components';
 import {getSearch} from '../../api/search-api';
+import {EmptyState} from '../../components/message/EmptyState';
 
 // const screenHeight = Dimensions.get('window').height;
 
@@ -144,9 +149,7 @@ function KeepSongAdditionScreen(props: KeepSongAdditionScreenProps) {
         inputRef={inputRef}
       />
       {inputText === '' ? (
-        <View style={tw`flex-1 w-full`}>
-          {AI_ENABLED && <SearchAiSong />}
-        </View>
+        <View style={tw`flex-1 w-full`}>{AI_ENABLED && <SearchAiSong />}</View>
       ) : (
         <>
           {isLoading ? (
@@ -164,9 +167,7 @@ function KeepSongAdditionScreen(props: KeepSongAdditionScreenProps) {
         (isAllKeysEmpty(searchData) ? ( // isEmptyObject 대신 isAllKeysEmpty 사용
           <View style={tw`flex-1 justify-center items-center`}>
             <View style={tw`justify-center items-center pb-20`}>
-              <CustomText style={tw`text-[${designatedColor.GRAY2}]`}>
-                검색 결과가 없습니다.
-              </CustomText>
+              <EmptyState message="검색 결과가 없습니다." />
             </View>
           </View>
         ) : (

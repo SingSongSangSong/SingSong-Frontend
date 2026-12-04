@@ -59,7 +59,8 @@ function HomeStackNavigator() {
           backgroundColor: designatedColor.BACKGROUND_BLACK, // 공통 헤더 배경색
           borderBottomWidth: 0, // 모든 플랫폼에서 경계선 제거
         },
-        headerTintColor: 'white', // 공통 헤더 텍스트 색상
+        headerTintColor: designatedColor.TEXT, // 공통 헤더 텍스트 색상
+        headerShadowVisible: false, // 헤더 아래 그림자 없음
         headerTitleAlign: 'center', // 공통 헤더 제목 가운데 정렬
         headerTitleStyle: {
           fontSize: 18, // 공통 헤더 제목 글씨 크기
@@ -130,7 +131,7 @@ function HomeStackNavigator() {
           headerShown: true,
           headerTitle: '댓글',
           headerStyle: {
-            backgroundColor: 'black', // 공통 헤더 배경색
+            backgroundColor: designatedColor.BG, // 공통 헤더 배경색
           },
           headerLeft: () => (
             <IconButton
@@ -151,7 +152,7 @@ function HomeStackNavigator() {
           headerShown: true,
           headerTitle: '답글',
           headerStyle: {
-            backgroundColor: 'black', // 공통 헤더 배경색
+            backgroundColor: designatedColor.BG, // 공통 헤더 배경색
           },
           headerLeft: () => (
             <IconButton
@@ -172,7 +173,7 @@ function HomeStackNavigator() {
           headerShown: true,
           headerTitle: '신고',
           headerStyle: {
-            backgroundColor: 'black', // 공통 헤더 배경색
+            backgroundColor: designatedColor.BG, // 공통 헤더 배경색
           },
           headerLeft: () => (
             <IconButton

@@ -136,15 +136,15 @@ const RefreshSongsList = ({
           },
           Platform.OS == 'ios' && {paddingBottom: insets.bottom},
         ]}>
-        <View style={tw`bg-black w-full px-4`}>
-          <Text style={tw`text-white font-bold text-xl my-4`}>댓글</Text>
+        <View style={tw`bg-[${designatedColor.BG}] w-full px-4`}>
+          <Text style={tw`text-[${designatedColor.TEXT}] font-bold text-xl my-4`}>댓글</Text>
           <View
             style={tw`items-start border-b border-[${designatedColor.GRAY4}] py-4`}>
             <View style={tw`mb-3`}>
               <TextButton
                 title="KEEP에 추가"
                 onPress={() => {}}
-                color="white"
+                color={designatedColor.TEXT}
                 size={4}
               />
             </View>
@@ -155,7 +155,7 @@ const RefreshSongsList = ({
               onPress={() => {
                 setIsModalVisible(false);
               }}
-              color="white"
+              color={designatedColor.TEXT}
               size={4}
             />
           </View>

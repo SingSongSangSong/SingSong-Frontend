@@ -30,12 +30,13 @@ const CustomModal = ({
       animationType="fade"
       onRequestClose={onClose}>
       <View
-        style={tw`flex-1 justify-center items-center bg-black bg-opacity-50`}>
-        <View style={tw`bg-white w-4/5 h-1/4 justify-between`}>
+        style={tw`flex-1 justify-center items-center bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}>
+        <View
+          style={tw`bg-[${designatedColor.SURFACE}] w-4/5 h-1/4 justify-between`}>
           <View />
           <CustomText
             style={[
-              tw`text-black text-[17px] mb-4 text-center mx-6`,
+              tw`text-[${designatedColor.TEXT}] text-[17px] mb-4 text-center mx-6`,
               {lineHeight: 24},
             ]}>
             {message}
@@ -58,16 +59,18 @@ const CustomModal = ({
           </View> */}
           <View style={tw`flex-row`}>
             <TouchableOpacity
-              style={tw`flex-1 bg-gray-300 py-3`}
+              style={tw`flex-1 bg-[${designatedColor.LINE_STRONG}] py-3`}
               onPress={onCancel}>
-              <CustomText style={tw`text-black text-center`}>
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT}] text-center`}>
                 {cancelText}
               </CustomText>
             </TouchableOpacity>
             <TouchableOpacity
-              style={tw`flex-1 bg-[${designatedColor.VIOLET}] py-3`}
+              style={tw`flex-1 bg-[${designatedColor.ACCENT}] py-3`}
               onPress={onConfirm}>
-              <CustomText style={tw`text-white text-center`}>
+              <CustomText
+                style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
                 {confirmText}
               </CustomText>
             </TouchableOpacity>

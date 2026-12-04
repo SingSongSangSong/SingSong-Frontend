@@ -65,7 +65,7 @@ const SearchRecentKeyword = ({
         style={tw`w-full border-t-[0.5px] mb-4 border-[${designatedColor.GRAY5}] pb-2`}>
         <View style={tw`flex-row justify-between items-center px-5 py-3`}>
           <CustomText
-            style={tw`text-[${designatedColor.VIOLET3}] text-[16px] mr-2 items-center`}>
+            style={tw`text-[${designatedColor.TEXT}] font-bold text-[16px] mr-2 items-center`}>
             실시간 검색어
           </CustomText>
 
@@ -102,7 +102,12 @@ const SearchRecentKeyword = ({
                   onPress={() => {
                     onPressRecentKeyword(keyword);
                   }}>
-                  <SearchIcon width={20} height={20} style={tw`mr-3`} />
+                  <SearchIcon
+                    color={designatedColor.TEXT}
+                    width={20}
+                    height={20}
+                    style={tw`mr-3`}
+                  />
                   <CustomText
                     style={tw`text-left text-[${designatedColor.WHITE}] text-[16px] mb-2`}>
                     {keyword || ''}

@@ -15,7 +15,7 @@ const RadioButton = ({handleOnPress}: RadioButtonProp) => {
         label: '낚시/놀람/도배',
         value: '낚시/놀람/도배',
         color: designatedColor.VIOLET,
-        labelStyle: {color: 'white'},
+        labelStyle: {color: designatedColor.TEXT},
         borderColor: 'gray',
       },
       {
@@ -23,7 +23,7 @@ const RadioButton = ({handleOnPress}: RadioButtonProp) => {
         label: '상업적 광고 및 판매',
         value: '상업적 광고 및 판매',
         color: designatedColor.VIOLET,
-        labelStyle: {color: 'white'},
+        labelStyle: {color: designatedColor.TEXT},
         borderColor: 'gray',
       },
       {
@@ -31,7 +31,7 @@ const RadioButton = ({handleOnPress}: RadioButtonProp) => {
         label: '욕설/인신공격',
         value: '욕설/인신공격',
         color: designatedColor.VIOLET,
-        labelStyle: {color: 'white'},
+        labelStyle: {color: designatedColor.TEXT},
         borderColor: 'gray',
       },
       {
@@ -39,7 +39,7 @@ const RadioButton = ({handleOnPress}: RadioButtonProp) => {
         label: '개인정보노출',
         value: '개인정보노출',
         color: designatedColor.VIOLET,
-        labelStyle: {color: 'white'},
+        labelStyle: {color: designatedColor.TEXT},
         borderColor: 'gray',
       },
       {
@@ -47,7 +47,7 @@ const RadioButton = ({handleOnPress}: RadioButtonProp) => {
         label: '기타',
         value: '기타',
         color: designatedColor.VIOLET,
-        labelStyle: {color: 'white'},
+        labelStyle: {color: designatedColor.TEXT},
         borderColor: 'gray',
       },
     ],
