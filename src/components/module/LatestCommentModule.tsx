@@ -102,6 +102,11 @@ const LatestCommentModule = ({
     }
   }, [tempLatestComments]);
 
+  // 댓글이 없으면 높이 100짜리 빈 ScrollView가 홈에 빈 띠로 남으므로 그리지 않는다.
+  if (latestComments.length === 0) {
+    return null;
+  }
+
   return (
     <View style={tw`w-full mx-1`}>
       {/* <CustomText
