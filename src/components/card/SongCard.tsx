@@ -87,7 +87,7 @@ const SongCard = ({
               style={[tw`flex-row items-center my-0.5`, {width: cardWidth}]}>
               {isMr && <CommonTag name="MR" color={designatedColor.PURPLE} />}
               {isLive && (
-                <CommonTag name="LIVE" color={designatedColor.ORANGE} />
+                <CommonTag name="LIVE" color={designatedColor.TEXT_MUTED} />
               )}
               <CustomText
                 style={[

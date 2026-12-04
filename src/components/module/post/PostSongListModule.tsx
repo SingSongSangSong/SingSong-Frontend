@@ -24,12 +24,12 @@ const PostSongListModule = ({onPressSongAddition}: PostSongListModuleProps) => {
       {postSong.length != 0 && (
         <View style={tw`w-full mb-8`}>
           <View
-            style={tw`w-full flex-row items-center justify-between pb-2 mb-2 bg-[${designatedColor.GRAY5}] bg-opacity-50 py-2 px-2 rounded-lg`}>
+            style={tw`w-full flex-row items-center justify-between pb-2 mb-2 bg-[${designatedColor.SURFACE}] py-2 px-2 rounded-[10px]`}>
             <CustomText style={tw`text-[${designatedColor.WHITE}]`}>
               플레이리스트
             </CustomText>
             <TouchableOpacity
-              style={tw`px-3 py-2 rounded-full border-[0.5px] border-[${designatedColor.GRAY1}]`}
+              style={tw`px-3 py-2 rounded-[10px] bg-[${designatedColor.BG}]`}
               onPress={handleOnPressTotalRemove}>
               <CustomText
                 style={tw`text-[${designatedColor.WHITE}] text-[10px]`}>

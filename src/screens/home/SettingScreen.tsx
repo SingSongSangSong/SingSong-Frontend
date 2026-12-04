@@ -108,14 +108,14 @@ function SettingScreen(props: SettingScreenProps) {
   return (
     <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
       <View style={tw`flex-1`}>
-        <View style={tw`m-4`}>
+        <View style={tw`mx-4 py-4`}>
           <CustomText style={tw`text-[${designatedColor.DARK_GRAY}]`}>
             내 계정
           </CustomText>
           {isGuest ? (
             <TouchableOpacity
               onPress={handleOnPressLoginButton}
-              style={tw`flex-row justify-between items-center mt-4 p-2`}>
+              style={tw`flex-row justify-between items-center mt-2 py-3 px-2`}>
               <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
                 Guest
               </CustomText>
@@ -131,7 +131,8 @@ function SettingScreen(props: SettingScreenProps) {
               </View>
             </TouchableOpacity>
           ) : (
-            <View style={tw`flex-row justify-between items-center mt-4 ml-2`}>
+            <View
+              style={tw`flex-row justify-between items-center mt-2 py-3 px-2`}>
               <View style={tw`flex-row items-center`}>
                 {settingHandler.provider == 'KAKAO_KEY' ? (
                   <Image
@@ -151,7 +152,7 @@ function SettingScreen(props: SettingScreenProps) {
               </View>
               <TouchableOpacity
                 onPress={handleLogoutButton}
-                style={tw`py-2 px-3 border rounded-full border-[${designatedColor.GRAY3}]`}
+                style={tw`py-2 px-3 rounded-[10px] bg-[${designatedColor.SURFACE}]`}
                 activeOpacity={0.8}>
                 <CustomText
                   style={tw`text-[${designatedColor.GRAY3}] text-[3]`}>
@@ -161,7 +162,7 @@ function SettingScreen(props: SettingScreenProps) {
             </View>
           )}
           <TouchableOpacity
-            style={tw`p-2 mt-3`}
+            style={tw`py-3 px-2`}
             activeOpacity={0.8}
             onPress={handleOnPressNicknameChange}>
             <View style={tw`w-full justify-between flex-row items-center`}>
@@ -184,12 +185,13 @@ function SettingScreen(props: SettingScreenProps) {
             </View>
           </TouchableOpacity>
         </View>
-        <View style={tw`m-4`}>
+        <View
+          style={tw`mx-4 py-4 border-t-[0.5px] border-[${designatedColor.LINE}]`}>
           <CustomText style={tw`text-[${designatedColor.DARK_GRAY}]`}>
             개인 / 보안
           </CustomText>
-          <View style={tw`mt-4`}>
-            <View style={tw`items-start mb-4`}>
+          <View style={tw`mt-2`}>
+            <View style={tw`items-start`}>
               {/* <View style={tw`p-2 mb-2`}>
                 <View style={tw`w-full justify-between flex-row items-center`}>
                   <CustomText style={tw`text-[${designatedColor.TEXT}]`}>알림</CustomText>
@@ -197,7 +199,7 @@ function SettingScreen(props: SettingScreenProps) {
                 </View>
               </View> */}
               <TouchableOpacity
-                style={tw`p-2 mb-2`}
+                style={tw`py-3 px-2`}
                 activeOpacity={0.8}
                 onPress={handleOnBlacklistButton}>
                 <View style={tw`w-full justify-between flex-row`}>
@@ -212,7 +214,7 @@ function SettingScreen(props: SettingScreenProps) {
                 </View>
               </TouchableOpacity>
               <TouchableOpacity
-                style={tw`p-2`}
+                style={tw`py-3 px-2`}
                 activeOpacity={0.8}
                 onPress={() => setIsWithdraw(true)}>
                 <View style={tw`w-full justify-between flex-row`}>
@@ -229,14 +231,15 @@ function SettingScreen(props: SettingScreenProps) {
             </View>
           </View>
         </View>
-        <View style={tw`m-4`}>
+        <View
+          style={tw`mx-4 py-4 border-t-[0.5px] border-[${designatedColor.LINE}]`}>
           <CustomText style={tw`text-[${designatedColor.DARK_GRAY}]`}>
             기타
           </CustomText>
-          <View style={tw`mt-4`}>
-            <View style={tw`items-start mb-4`}>
+          <View style={tw`mt-2`}>
+            <View style={tw`items-start`}>
               <View
-                style={tw`w-full flex-row justify-between items-center p-2 mb-2`}>
+                style={tw`w-full flex-row justify-between items-center py-3 px-2`}>
                 <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
                   화면 모드
                 </CustomText>
@@ -261,16 +264,16 @@ function SettingScreen(props: SettingScreenProps) {
                 </View>
               </View>
               <View
-                style={tw`w-full flex-row justify-between items-center p-2 mb-2`}>
+                style={tw`w-full flex-row justify-between items-center py-3 px-2`}>
                 <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
                   앱 버전 정보
                 </CustomText>
-                <CustomText style={tw`text-[${designatedColor.VIOLET}]`}>
+                <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
                   {currentVersion}
                 </CustomText>
               </View>
               <TouchableOpacity
-                style={tw`p-2`}
+                style={tw`py-3 px-2`}
                 activeOpacity={0.8}
                 onPress={() => {
                   Linking.openURL(

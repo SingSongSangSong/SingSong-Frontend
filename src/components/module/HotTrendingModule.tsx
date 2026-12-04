@@ -157,7 +157,7 @@ const HotTrendingModule = ({
 
   return (
     <View
-      style={tw`flex-1 pb-2 mt-5 border-t-[0.5px] border-[${designatedColor.GRAY5}]`}>
+      style={tw`flex-1 pb-2 border-t-[0.5px] border-[${designatedColor.GRAY5}]`}>
       {/* Header Section */}
       <View style={tw`flex-row justify-between mx-4 mt-6`}>
         <View style={tw`flex-row items-end mb-2`}>

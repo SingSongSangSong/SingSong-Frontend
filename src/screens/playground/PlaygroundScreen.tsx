@@ -137,7 +137,7 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
           <TouchableOpacity
             onPress={playgroundHandler.handleOnPressWritePost}
             style={[
-              tw`bg-[${designatedColor.VIOLET}] pl-4 pr-5 py-2 rounded-full`,
+              tw`bg-[${designatedColor.VIOLET}] pl-4 pr-5 py-2 rounded-[14px]`,
               tw`absolute bottom-4`,
             ]}
             activeOpacity={0.9}>
@@ -162,7 +162,7 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
           />
           <TouchableOpacity
             onPress={playgroundHandler.handleOnPressWritePost}
-            style={tw`bg-[${designatedColor.VIOLET}] pl-4 pr-5 py-2 rounded-full mt-5`}
+            style={tw`bg-[${designatedColor.VIOLET}] pl-4 pr-5 py-2 rounded-[14px] mt-5`}
             activeOpacity={0.9}>
             <View style={tw`flex-row items-center`}>
               <PencilIcon
@@ -177,7 +177,7 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={playgroundHandler.focusOnRefresh}
-            style={tw`bg-[${designatedColor.SURFACE}] pl-4 pr-5 py-2 rounded-full mt-5`}
+            style={tw`bg-[${designatedColor.SURFACE}] pl-4 pr-5 py-2 rounded-[10px] mt-5`}
             activeOpacity={0.9}>
             <View style={tw`flex-row items-center`}>
               {/* <PencilIcon width={20} height={20} /> */}

@@ -40,7 +40,7 @@ const PostItem = ({
     <TouchableOpacity
       onPress={onPressPost}
       style={[
-        tw`w-full px-4 py-4 border-b-[0.5px] border-[${designatedColor.GRAY5}]`,
+        tw`w-full px-4 py-4`,
         // {position: 'absolute'},
       ]}
       activeOpacity={0.8}
@@ -78,7 +78,7 @@ const PostItem = ({
             <View style={tw`flex-row items-center`}>
               <LikeIcon width={12} height={12} />
               <CustomText
-                style={tw`text-[${designatedColor.PINK}] text-[12px] pl-1`}>
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] pl-1`}>
                 {likes}
               </CustomText>
             </View>
@@ -87,7 +87,7 @@ const PostItem = ({
             <View style={tw`flex-row items-center ml-2`}>
               <CommentIcon width={12} height={12} />
               <CustomText
-                style={tw`text-[${designatedColor.MINT}] text-[12px] pl-1`}>
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] pl-1`}>
                 {commentCount}
               </CustomText>
             </View>

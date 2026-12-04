@@ -95,14 +95,14 @@ PostRecommentItemProps) => {
       <CornerDownIcon color={designatedColor.TEXT} width={14} height={14} />
       <View
         style={[
-          tw`flex-1 ml-2 px-2 py-2 border-b-[0.5px] border-[${designatedColor.GRAY5}] bg-[${designatedColor.GRAY5}] bg-opacity-50 rounded-lg`,
+          tw`flex-1 ml-2 my-1 px-2 py-2 bg-[${designatedColor.SURFACE}] rounded-[10px]`,
         ]}>
         <View
           style={tw`flex-row justify-between items-center
         `}>
           <View style={tw`flex-row items-center mb-1`}>
             <CustomText
-              style={tw`text-[${designatedColor.TEXT}] font-bold text-[14px]`}>
+              style={tw`text-[${designatedColor.TEXT_MUTED}] font-bold text-[14px]`}>
               {nickname}
             </CustomText>
             <CustomText
@@ -150,9 +150,7 @@ PostRecommentItemProps) => {
 
             <CustomText
               style={[
-                isLike
-                  ? tw`text-[${designatedColor.PINK}]`
-                  : tw`text-[${designatedColor.GRAY1}]`,
+                tw`text-[${designatedColor.TEXT_MUTED}]`,
                 tw`text-[11px]`,
               ]}>
               {likeCount}

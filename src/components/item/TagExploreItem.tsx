@@ -31,7 +31,7 @@ const TagExploreItem = ({tag, index, onPress, Icon}: TagExploreItemProps) => {
     // <View style={[tw`justify-center items-center my-1`]}>
     <TouchableOpacity
       onPress={onPress}
-      style={tw`flex-1 flex-row justify-center items-center bg-[${designatedColor.GRAY5}] mx-2 my-1 rounded-lg py-2 px-4`}
+      style={tw`flex-1 flex-row justify-center items-center bg-[${designatedColor.SURFACE}] mx-2 my-1 rounded-[14px] py-2 px-4`}
       activeOpacity={0.8}>
       <Icon width={48} height={48} onPress={onPress} />
       <CustomText

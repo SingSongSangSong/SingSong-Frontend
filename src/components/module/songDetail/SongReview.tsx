@@ -140,7 +140,7 @@ const SongReview = ({songId}: SongReviewProps) => {
     <View>
       <View style={tw`mt-4 px-2 py-1 flex-row items-center`}>
         <View
-          style={tw`rounded-full px-2 py-1 bg-[${designatedColor.VIOLET2}]`}>
+          style={tw`rounded-[10px] px-2 py-1 bg-[${designatedColor.VIOLET2}]`}>
           {easyCount > hardCount ? (
             // <View style={tw`flex-row items-center`}>
             //   <Text style={tw`text-[${designatedColor.PINK2}]`}>

@@ -210,7 +210,7 @@ function KeepScreen(props: KeepScreenProps) {
                 정확한 추천을 할 수 있도록 보관함에 노래를 추가해주세요
               </CustomText>
               <TouchableOpacity
-                style={tw`w-3/5 py-3 rounded-full bg-[${designatedColor.VIOLET}] justify-center items-center`}
+                style={tw`w-3/5 py-3 rounded-[14px] bg-[${designatedColor.VIOLET}] justify-center items-center`}
                 onPress={() => {
                   props.navigation.navigate(
                     keepStackNavigations.KEEP_SONG_ADDITION,

@@ -152,7 +152,7 @@ SongItemProps) => {
                     <View />
                   )}
                   {isLive ? (
-                    <CommonTag name="LIVE" color={designatedColor.ORANGE} />
+                    <CommonTag name="LIVE" color={designatedColor.TEXT_MUTED} />
                   ) : (
                     <View />
                   )}

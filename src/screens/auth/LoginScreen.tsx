@@ -1,7 +1,6 @@
 import {
   ActivityIndicator,
   Dimensions,
-  Image,
   TouchableOpacity,
   View,
   Platform,
@@ -10,6 +9,8 @@ import React, {useEffect} from 'react';
 import {LargeButton} from '../../components';
 import KaKaoIcon from '../../assets/svg/kakao.svg';
 import LogoBlackIcon from '../../assets/svg/logoBlack.svg';
+import LogoWhiteIcon from '../../assets/svg/whiteLogo.svg';
+import CharactersIcon from '../../assets/svg/singsongsangsong.svg';
 import {useThemeStore} from '../../store/useThemeStore';
 import tw from 'twrnc';
 import {appStackNavigations, designatedColor} from '../../constants';
@@ -49,16 +50,13 @@ function LoginScreen({navigation}: LoginScreenProps) {
         {paddingTop: deviceHeight * 0.25},
       ]}>
       <View style={tw`items-center`}>
-        <View style={{position: 'absolute'}}>
-          {mode === 'dark' ? (
-            <Image
-              source={require('../../assets/png/shinedLogo.png')}
-              style={{width: 196.8, height: 103.2}}
-            />
-          ) : (
-            <LogoBlackIcon width={196.8} height={103.2} />
-          )}
-        </View>
+        <CharactersIcon width={184} height={90} />
+        {/* whiteLogo.svg에는 그림자 여백이 있어 검정 로고보다 크게 그려야 같은 크기로 보인다 */}
+        {mode === 'dark' ? (
+          <LogoWhiteIcon width={300} height={157} style={tw`-my-6`} />
+        ) : (
+          <LogoBlackIcon width={132} height={69} style={tw`mt-4`} />
+        )}
       </View>
 
       <View style={tw`absolute bottom-0 mb-20 w-full items-center`}>

@@ -111,7 +111,7 @@ const HotTrendingItem = ({
                 {isNew && <CommonTag name="NEW" color={designatedColor.MINT} />}
                 {isMr && <CommonTag name="MR" color={designatedColor.PURPLE} />}
                 {isLive && (
-                  <CommonTag name="LIVE" color={designatedColor.ORANGE} />
+                  <CommonTag name="LIVE" color={designatedColor.TEXT_MUTED} />
                 )}
                 <CustomText
                   style={tw`text-[${designatedColor.TEXT}] font-bold flex-1`}

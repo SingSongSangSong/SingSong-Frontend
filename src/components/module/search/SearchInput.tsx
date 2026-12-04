@@ -32,7 +32,7 @@ const SearchInput = ({
         <ArrowLeftIcon width={20} height={20} style={tw`mr-3`} />
       </TouchableOpacity>
       <View
-        style={tw`flex-1 flex-row items-center bg-[${designatedColor.GRAY4}] rounded-lg px-3`}>
+        style={tw`flex-1 flex-row items-center bg-[${designatedColor.SURFACE}] rounded-[14px] px-3`}>
         {Platform.OS === 'ios' ? (
           <SearchIcon
             color={designatedColor.TEXT}

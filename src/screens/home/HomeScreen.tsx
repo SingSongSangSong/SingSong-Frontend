@@ -432,23 +432,23 @@ const HomeScreen = (props: HomeScreenProps) => {
         </View>
         {isGuest && (
           <View
-            style={tw`bg-[${designatedColor.GRAY5}] p-2 items-center py-4`}
+            style={tw`bg-[${designatedColor.SURFACE}] px-4 py-3 items-center`}
             // onLayout={handleOnGuestLayout}
           >
-            <Text style={tw`text-[${designatedColor.TEXT}]`}>
+            <Text style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
               로그인 후 사용하시면 더욱 멋진 경험을 할 수 있습니다
             </Text>
             <TouchableOpacity
               onPress={handleOnPressLoginButton}
-              style={tw`mt-2 p-2 border-[1px] border-[${designatedColor.WHITE}] rounded-full px-6`}
+              style={tw`mt-2 py-2 px-4 rounded-[10px] bg-[${designatedColor.ACCENT}]`}
               activeOpacity={0.8}>
               <View style={tw`flex-row items-center`}>
                 <CustomText
-                  style={tw`text-[${designatedColor.WHITE}] font-bold`}>
+                  style={tw`text-[${designatedColor.ON_ACCENT}] font-bold`}>
                   로그인하러 가기
                 </CustomText>
                 <ArrowRightIcon
-                  color={designatedColor.TEXT}
+                  color={designatedColor.ON_ACCENT}
                   width={16}
                   height={16}
                 />

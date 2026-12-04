@@ -197,7 +197,7 @@ PostCommentItemProps) => {
     <>
       <View
         style={[
-          tw`pb-2 pt-3 px-4 border-b-[0.5px] border-[${designatedColor.GRAY5}]`,
+          tw`pb-2 pt-3 px-4`,
           isFocused && tw`bg-[${designatedColor.GRAY5}] bg-opacity-70`,
         ]}>
         <Popover
@@ -266,7 +266,7 @@ PostCommentItemProps) => {
         `}>
           <View style={tw`flex-row items-center mb-1`}>
             <CustomText
-              style={tw`text-[${designatedColor.TEXT}] font-bold text-[14px]`}>
+              style={tw`text-[${designatedColor.TEXT_MUTED}] font-bold text-[14px]`}>
               {nickname}
             </CustomText>
             <CustomText
@@ -291,7 +291,7 @@ PostCommentItemProps) => {
         /> */}
         </View>
         <View>
-          <CustomText style={tw`text-[${designatedColor.GRAY1}] pl-1 pt-1`}>
+          <CustomText style={tw`text-[${designatedColor.TEXT}] pl-1 pt-1`}>
             {content}
           </CustomText>
         </View>
@@ -346,9 +346,7 @@ PostCommentItemProps) => {
 
             <CustomText
               style={[
-                isLike
-                  ? tw`text-[${designatedColor.PINK}]`
-                  : tw`text-[${designatedColor.GRAY1}]`,
+                tw`text-[${designatedColor.TEXT_MUTED}]`,
                 tw`text-[11px]`,
               ]}>
               {likeCount}

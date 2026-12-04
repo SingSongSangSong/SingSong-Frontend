@@ -56,8 +56,7 @@ const RecommentItem = ({
   };
 
   return (
-    <View
-      style={tw`w-full flex-row border-b-[0.5px] border-[${designatedColor.GRAY5}]`}>
+    <View style={tw`w-full flex-row py-1`}>
       {/* <View style={tw`mt-2`}>
         <ArrowRecommentIcon width={16} height={16} />
       </View> */}
@@ -67,7 +66,7 @@ const RecommentItem = ({
           style={tw`flex-row justify-between mb-2 items-center 
         `}>
           <View style={tw`flex-row items-center`}>
-            <CustomText style={tw`text-[${designatedColor.TEXT}] ml-2`}>
+            <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] ml-2`}>
               {nickname}
             </CustomText>
             <CustomText
@@ -118,12 +117,7 @@ const RecommentItem = ({
               </View>
             )}
 
-            <CustomText
-              style={
-                isLiked
-                  ? tw`text-[${designatedColor.PINK}]`
-                  : tw`text-[${designatedColor.TEXT}]`
-              }>
+            <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
               {likes}
             </CustomText>
           </TouchableOpacity>

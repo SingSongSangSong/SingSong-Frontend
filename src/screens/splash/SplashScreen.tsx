@@ -1,8 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
-import {View, Animated, Dimensions, Image, Platform} from 'react-native';
-import LogoBlackIcon from '../../assets/svg/logoBlack.svg';
-import {useThemeStore} from '../../store/useThemeStore';
+import {View, Animated, Dimensions, Platform} from 'react-native';
+import CharactersIcon from '../../assets/svg/singsongsangsong.svg';
 import tw from 'twrnc';
 import {appStackNavigations, designatedColor} from '../../constants';
 import {CustomModal, InfoModal} from '../../components';
@@ -15,13 +14,11 @@ type SplashScreenProps = StackScreenProps<
 >;
 
 export default function SplashScreen({navigation}: SplashScreenProps) {
-  const mode = useThemeStore(state => state.mode);
   const initHandler = useInit();
   const logoOpacity = useRef(new Animated.Value(0)).current;
   const firstTextOpacity = useRef(new Animated.Value(0)).current;
   const secondTextOpacity = useRef(new Animated.Value(0)).current;
   const textFadeOutOpacity = useRef(new Animated.Value(1)).current;
-  const effectOpacity = useRef(new Animated.Value(1)).current;
   const [isValidToken, setIsValidToken] = useState(false);
 
   useEffect(() => {
@@ -71,11 +68,6 @@ export default function SplashScreen({navigation}: SplashScreenProps) {
                     duration: 500,
                     useNativeDriver: true,
                   }).start(() => {
-                    Animated.timing(effectOpacity, {
-                      toValue: 0, // 이미지 투명하게
-                      duration: 500,
-                      useNativeDriver: true,
-                    }).start();
                     // setShowLogo(true);
                     Animated.timing(logoOpacity, {
                       toValue: 1,
@@ -154,23 +146,6 @@ export default function SplashScreen({navigation}: SplashScreenProps) {
         />
         <Animated.View
           style={{flex: 1, position: 'relative', alignItems: 'center'}}>
-          <Animated.View
-            style={{
-              position: 'absolute',
-              flex: 1,
-              justifyContent: 'flex-start',
-              top: -deviceHeight * 0.1,
-              opacity: effectOpacity,
-            }}>
-            <Image
-              source={require('../../assets/png/effect.png')}
-              style={{
-                width: 492,
-                height: 246,
-              }}
-            />
-          </Animated.View>
-
           {/* 싱숭생숭한 기분을 텍스트 */}
           <Animated.View style={{opacity: firstTextOpacity}}>
             <Animated.Text
@@ -198,14 +173,7 @@ export default function SplashScreen({navigation}: SplashScreenProps) {
             opacity: logoOpacity,
             position: 'absolute',
           }}>
-          {mode === 'dark' ? (
-            <Image
-              source={require('../../assets/png/shinedLogo.png')}
-              style={{width: 196.8, height: 103.2}}
-            />
-          ) : (
-            <LogoBlackIcon width={196.8} height={103.2} />
-          )}
+          <CharactersIcon width={184} height={90} />
         </Animated.View>
       </View>
     </View>

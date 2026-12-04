@@ -60,6 +60,7 @@ function HomeStackNavigator() {
           borderBottomWidth: 0, // 모든 플랫폼에서 경계선 제거
         },
         headerTintColor: designatedColor.TEXT, // 공통 헤더 텍스트 색상
+        headerShadowVisible: false, // 헤더 아래 그림자 없음
         headerTitleAlign: 'center', // 공통 헤더 제목 가운데 정렬
         headerTitleStyle: {
           fontSize: 18, // 공통 헤더 제목 글씨 크기

@@ -215,17 +215,17 @@ const SongInfo2 = ({
                   onPress={() => {
                     setIsModalVisible(true);
                   }}
-                  style={tw`mt-5 rounded-lg justify-center items-center`}
+                  style={tw`mt-5 rounded-[14px] justify-center items-center`}
                   activeOpacity={1.0}>
                   <Image
                     source={{uri: album}}
-                    style={tw`w-50 h-50 rounded-md`}
+                    style={tw`w-50 h-50 rounded-[14px]`}
                     resizeMode="cover" // 이미지가 크기에 맞게 잘리도록 조정
                   />
                 </TouchableOpacity>
               ) : (
                 <View
-                  style={tw`mt-5 w-50 h-50 bg-[${designatedColor.FIXED_BLACK}] rounded-lg justify-center items-center border border-[${designatedColor.GRAY4}]`}>
+                  style={tw`mt-5 w-50 h-50 bg-[${designatedColor.FIXED_BLACK}] rounded-[14px] justify-center items-center`}>
                   <WhiteLogoIcon width={108} height={76} />
                 </View>
               )}
@@ -249,7 +249,7 @@ const SongInfo2 = ({
             </View>
             <View style={tw`items-center`}>
               {isLive && (
-                <CommonTag name="LIVE" color={designatedColor.ORANGE} />
+                <CommonTag name="LIVE" color={designatedColor.TEXT_MUTED} />
               )}
             </View>
 
@@ -281,18 +281,22 @@ const SongInfo2 = ({
           </TouchableOpacity> */}
         </View>
 
-        <View style={tw`flex-row items-center mt-2`}>
-          <View style={tw`items-center justify-center`}>
-            <CustomText style={tw`text-[${designatedColor.VIOLET}]`}>
-              {songInfo?.songNumber}
-            </CustomText>
-          </View>
+        <View style={tw`flex-row items-center mt-1 mx-1`}>
           <CustomText
-            style={tw`text-[${designatedColor.TEXT}] mx-2`}
+            style={tw`flex-shrink text-[${designatedColor.TEXT_MUTED}] text-[15px] mr-2`}
             numberOfLines={1}
             ellipsizeMode="tail">
             {singerName}
           </CustomText>
+          {songInfo && (
+            <View
+              style={tw`rounded-[10px] px-2 py-0.5 bg-[${designatedColor.SURFACE}]`}>
+              <CustomText
+                style={tw`text-[${designatedColor.ACCENT}] text-[13px] font-bold`}>
+                {songInfo.songNumber}
+              </CustomText>
+            </View>
+          )}
         </View>
       </View>
       {album && album != '' && melonLink && (
@@ -367,7 +371,7 @@ const SongInfo2 = ({
         <View style={tw`flex-row justify-between px-3 pb-3 pt-5 items-center`}>
           <View style={tw`flex-row items-center`}>
             <TouchableOpacity
-              style={tw` flex-row items-center rounded-full py-1.5 px-3 mx-1 border border-[${designatedColor.TJORANGE}] bg-[${designatedColor.BLACK}]`}
+              style={tw`flex-row items-center rounded-[10px] py-1.5 px-3 mx-1 bg-[${designatedColor.SURFACE}]`}
               activeOpacity={0.8}
               onPress={() => {
                 logTrack('song_tj_button_click');
@@ -380,12 +384,12 @@ const SongInfo2 = ({
               <TjIcon width={22} height={22} />
 
               <CustomText
-                style={tw`text-[${designatedColor.TJORANGE}] text-[12px] pl-1`}>
+                style={tw`text-[${designatedColor.TEXT}] text-[12px] pl-1`}>
                 TJ
               </CustomText>
             </TouchableOpacity>
             <TouchableOpacity
-              style={tw` flex-row items-center rounded-full py-1.5 px-3 mx-1 border border-[${designatedColor.GRAY1}] bg-[${designatedColor.BLACK}]`}
+              style={tw`flex-row items-center rounded-[10px] py-1.5 px-3 mx-1 bg-[${designatedColor.SURFACE}]`}
               activeOpacity={0.8}
               onPress={() => {
                 logTrack('song_youtube_button_click');
@@ -398,7 +402,7 @@ const SongInfo2 = ({
               <MelonIcon width={22} height={22} />
 
               <CustomText
-                style={tw`text-[${designatedColor.TEXT_WHITE}] text-[12px] pl-1`}>
+                style={tw`text-[${designatedColor.TEXT}] text-[12px] pl-1`}>
                 Melon
               </CustomText>
             </TouchableOpacity>

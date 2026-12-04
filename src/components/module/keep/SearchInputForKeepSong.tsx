@@ -28,7 +28,7 @@ const SearchInputForKeepSong = ({
     <View
       style={tw`flex-row items-center bg-[${designatedColor.BACKGROUND_BLACK}] p-3`}>
       <View
-        style={tw`flex-1 flex-row items-center rounded-lg px-3 border-b-[0.5px] border-[${designatedColor.WHITE}]`}>
+        style={tw`flex-1 flex-row items-center rounded-[14px] px-3 bg-[${designatedColor.SURFACE}]`}>
         {Platform.OS === 'ios' ? (
           <SearchIcon
             color={designatedColor.TEXT}

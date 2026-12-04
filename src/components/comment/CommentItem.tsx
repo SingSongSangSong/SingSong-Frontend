@@ -58,13 +58,12 @@ const CommentItem = ({
     }
   };
   return (
-    <View
-      style={tw`w-full border-b-[0.5px] border-[${designatedColor.GRAY5}] py-2`}>
+    <View style={tw`w-full py-3`}>
       <View
         style={tw`flex-row justify-between mb-2 items-center 
         `}>
         <View style={tw`flex-row items-center`}>
-          <CustomText style={tw`text-[${designatedColor.TEXT}] ml-2`}>
+          <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] ml-2`}>
             {nickname}
           </CustomText>
           <CustomText
@@ -103,12 +102,7 @@ const CommentItem = ({
           )}
 
           <CustomText
-            style={[
-              isLiked
-                ? tw`text-[${designatedColor.PINK}]`
-                : tw`text-[${designatedColor.TEXT}]`,
-              tw`text-[11px]`,
-            ]}>
+            style={[tw`text-[${designatedColor.TEXT_MUTED}]`, tw`text-[11px]`]}>
             {likes}
           </CustomText>
         </TouchableOpacity>

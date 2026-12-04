@@ -107,7 +107,9 @@ PostInSongItemProps) => {
         <View style={tw`flex-1 h-full ml-4 mr-2`}>
           <View style={tw`flex-row items-center`}>
             {isMr && <CommonTag name="MR" color={designatedColor.PURPLE} />}
-            {isLive && <CommonTag name="LIVE" color={designatedColor.ORANGE} />}
+            {isLive && (
+              <CommonTag name="LIVE" color={designatedColor.TEXT_MUTED} />
+            )}
             <CustomText
               style={tw`text-[${designatedColor.TEXT}] text-sm font-bold flex-1`}
               numberOfLines={1}

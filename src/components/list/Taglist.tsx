@@ -43,10 +43,10 @@ const Taglist = ({tags, handleOnTagButton}: TaglistProps) => {
       <TouchableOpacity
         onPress={rotateArrow}
         activeOpacity={0.8}
-        style={tw`flex-row justify-between px-4 items-center mb-2`}>
+        style={tw`flex-row justify-between px-4 items-center mb-3`}>
         <View style={tw`flex-row items-center`}>
           <CustomText
-            style={tw`text-[${designatedColor.VIOLET3}] text-lg mr-2 items-center`}>
+            style={tw`text-[${designatedColor.TEXT}] font-bold text-lg mr-2 items-center`}>
             장르별 노래
           </CustomText>
           <CustomText style={tw`text-[${designatedColor.GRAY1}] text-[13px]`}>

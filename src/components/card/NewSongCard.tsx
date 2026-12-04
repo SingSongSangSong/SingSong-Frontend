@@ -110,7 +110,7 @@ const NewSongCard = ({
               )}
               {isMr && <CommonTag name="MR" color={designatedColor.PURPLE} />}
               {isLive && (
-                <CommonTag name="LIVE" color={designatedColor.ORANGE} />
+                <CommonTag name="LIVE" color={designatedColor.TEXT_MUTED} />
               )}
               <CustomText
                 style={[

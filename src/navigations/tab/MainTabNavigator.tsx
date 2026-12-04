@@ -106,13 +106,14 @@ const MainTabNavigator = () => {
           tabBarIcon: ({color, size, focused}) => {
             const IconComponent = getTabBarIcon(route.name, focused);
             return IconComponent ? (
-              <IconComponent width={size} height={size} fill={color} />
+              <IconComponent width={size} height={size} color={color} />
             ) : null;
           },
           headerShown: false,
           tabBarStyle: {
             backgroundColor: designatedColor.BG,
             borderTopWidth: 0,
+            elevation: 0, // 안드로이드 탭 바 위 그림자 없음
             ...(shouldHideTabBar()
               ? isIOS
                 ? // display: 'none' opacity: 0, height: 0
@@ -137,8 +138,8 @@ const MainTabNavigator = () => {
           //   shouldHideTabBar() && isIOS ? null : ( // iOS일 때 숨길 때 버튼을 null로 처리
           //     <TouchableOpacity {...props} />
           //   ), // 버튼을 기본 Touchable로 사용
-          tabBarActiveTintColor: designatedColor.VIOLET2,
-          tabBarInactiveTintColor: 'gray',
+          tabBarActiveTintColor: designatedColor.ACCENT,
+          tabBarInactiveTintColor: designatedColor.TEXT_MUTED,
           tabBarHideOnKeyboard: Platform.OS !== 'ios',
         };
       }}>

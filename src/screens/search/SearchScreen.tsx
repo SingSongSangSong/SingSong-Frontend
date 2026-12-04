@@ -55,7 +55,7 @@ function SearchScreen(props: SearchScreenProps) {
         <View
           style={tw`flex-row items-center bg-[${designatedColor.BACKGROUND_BLACK}] p-3`}>
           <TouchableOpacity
-            style={tw`flex-1 flex-row items-center bg-[${designatedColor.GRAY4}] rounded-lg px-3 h-10`}
+            style={tw`flex-1 flex-row items-center bg-[${designatedColor.SURFACE}] rounded-[14px] px-3 h-10`}
             onPress={() =>
               props.navigation.navigate(searchStackNavigations.SEARCH_FOCUSED, {
                 keyword: '',

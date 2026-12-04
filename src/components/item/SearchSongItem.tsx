@@ -134,7 +134,7 @@ const SearchSongItem = ({
               <View style={tw`flex-row items-center`}>
                 {isMr && <CommonTag name="MR" color={designatedColor.PURPLE} />}
                 {isLive && (
-                  <CommonTag name="LIVE" color={designatedColor.ORANGE} />
+                  <CommonTag name="LIVE" color={designatedColor.TEXT_MUTED} />
                 )}
                 <CustomText
                   style={tw`text-[${designatedColor.TEXT}] text-sm font-bold flex-1`}
