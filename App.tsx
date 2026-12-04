@@ -23,6 +23,8 @@ import {
   KeyboardAvoidingView,
   Linking,
   Platform,
+  StatusBar,
+  View,
 } from 'react-native';
 import TrackingStore from './src/store/TrackingStore';
 import {navigationRef} from './src/navigations/rootNavigation';
@@ -43,8 +45,10 @@ import {
   designatedColor,
   homeStackNavigations,
   mainTabNavigations,
+  palettes,
   playgroundStackNavigations,
 } from './src/constants';
+import {useThemeStore} from './src/store/useThemeStore';
 import tw from 'twrnc';
 import useDeeplinkStore from './src/store/useDeeplinkStore';
 import useSongStore from './src/store/useSongStore';
@@ -52,7 +56,22 @@ import {isAppDeepLink, setupNotificationChannel, showToast} from './src/utils';
 
 const ANDROID_EDGES = ['top', 'bottom', 'left', 'right'] as const;
 
+// 테마 전환으로 하위 트리가 다시 올라와도 앱 시작 링크는 한 번만 처리한다.
+export function initialUrlOnce(): () => Promise<string | null> {
+  let used = false;
+  return () => {
+    if (used) {
+      return Promise.resolve(null);
+    }
+    used = true;
+    return Linking.getInitialURL().then(url => url ?? null);
+  };
+}
+const getInitialURL = initialUrlOnce();
+
 function App(): React.JSX.Element {
+  const mode = useThemeStore(state => state.mode);
+  const themeReady = useThemeStore(state => state.ready);
   const setDeeplink = useDeeplinkStore(state => state.setDeeplink);
   const setIsDeepLinkReceived = useDeeplinkStore(
     state => state.setIsDeepLinkReceived,
@@ -67,6 +86,10 @@ function App(): React.JSX.Element {
   const appState = useRef(AppState.currentState);
   const timeoutRef = useRef<number | null>(null);
   const TIMEOUT_DURATION = 10 * 60 * 1000;
+
+  useEffect(() => {
+    useThemeStore.getState().init();
+  }, []);
 
   useEffect(() => {
     registerDeviceForRemoteMessages(getMessaging());
@@ -107,6 +130,7 @@ function App(): React.JSX.Element {
   //딥링크 설정
   const linking = {
     prefixes: ['singsongsangsong://'],
+    getInitialURL,
     config: {
       screens: {
         [appStackNavigations.MAIN]: {
@@ -327,15 +351,20 @@ function App(): React.JSX.Element {
   //fallback component 정의
   const FallBackComponent = () => {
     return (
-      <SafeAreaView style={tw`flex-1 justify-center items-center bg-black`}>
-        <ActivityIndicator size="large" color="#0000ff" />
+      <SafeAreaView style={tw`flex-1 justify-center items-center bg-[${designatedColor.BG}]`}>
+        <ActivityIndicator size="large" color={designatedColor.ACCENT} />
       </SafeAreaView>
     );
   };
 
+  if (!themeReady) {
+    return <View style={{flex: 1, backgroundColor: palettes.dark.BG}} />;
+  }
+
   return (
     <GestureHandlerRootView style={{flex: 1}}>
-      <SafeAreaProvider>
+      <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} />
+      <SafeAreaProvider key={mode}>
         {/* 안드로이드 edge-to-edge: 앱 전체를 시스템 바 안쪽에 둔다.
             안쪽 Provider라서 화면들이 받는 inset은 0(예전 안드로이드와 같음). */}
         <SafeAreaView

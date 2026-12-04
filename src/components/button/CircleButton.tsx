@@ -44,9 +44,14 @@ const CircleButton = ({
   return (
     <TouchableOpacity
       onPress={handlePress}
-      style={styles.button}
+      style={[styles.button, {backgroundColor: designatedColor.BLACK}]}
       activeOpacity={0.8}>
-      <View style={[styles.circle, isPressed && styles.circlePressed]}>
+      <View
+        style={[
+          styles.circle,
+          {borderColor: designatedColor.GRAY4},
+          isPressed && {backgroundColor: designatedColor.VIOLET},
+        ]}>
         {isPressed &&
           (Platform.OS === 'ios' ? (
             <CheckIcon width={12} height={12} />
@@ -62,19 +67,14 @@ const styles = StyleSheet.create({
   button: {
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: designatedColor.BLACK,
   },
   circle: {
     width: 18,
     height: 18,
     borderRadius: 30,
     borderWidth: 1,
-    borderColor: designatedColor.GRAY4,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  circlePressed: {
-    backgroundColor: designatedColor.VIOLET,
   },
 });
 

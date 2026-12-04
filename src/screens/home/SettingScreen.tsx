@@ -26,7 +26,7 @@ import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
 import GuestStore from '../../store/GuestStore';
 import TokenStore from '../../store/TokenStore';
 import {logPageView, logTrack} from '../../utils';
-import {ToggleButton} from '../../components/button/ToggleButton';
+import {useThemeStore} from '../../store/useThemeStore';
 
 type SettingScreenProps = StackScreenProps<
   HomeStackParamList,
@@ -42,6 +42,8 @@ function SettingScreen(props: SettingScreenProps) {
   // const isGuest = getGuestState();
   const {removeSecureValue} = TokenStore();
   const [isGuest, setIsGuest] = useState();
+  const mode = useThemeStore(state => state.mode);
+  const setMode = useThemeStore(state => state.setMode);
 
   useEffect(() => {
     initIsGuest();
@@ -209,6 +211,28 @@ function SettingScreen(props: SettingScreenProps) {
           </CustomText>
           <View style={tw`mt-4`}>
             <View style={tw`items-start mb-4`}>
+              <View
+                style={tw`w-full flex-row justify-between items-center p-2 mb-2`}>
+                <CustomText style={tw`text-white`}>화면 모드</CustomText>
+                <View style={tw`flex-row items-center`}>
+                  {(['dark', 'light'] as const).map(m => (
+                    <TouchableOpacity
+                      key={m}
+                      activeOpacity={0.8}
+                      onPress={() => setMode(m)}
+                      style={tw`ml-4`}>
+                      <CustomText
+                        style={tw`text-[${
+                          mode === m
+                            ? designatedColor.ACCENT
+                            : designatedColor.TEXT_MUTED
+                        }]`}>
+                        {m === 'dark' ? '다크' : '라이트'}
+                      </CustomText>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
               <View
                 style={tw`w-full flex-row justify-between items-center p-2 mb-2`}>
                 <CustomText style={tw`text-white`}>앱 버전 정보</CustomText>
