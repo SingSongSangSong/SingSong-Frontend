@@ -1,4 +1,8 @@
-import {DefaultTheme, NavigationContainer} from '@react-navigation/native';
+import {
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 import React, {useEffect, useRef} from 'react';
 import {QueryClientProvider} from '@tanstack/react-query';
 import AppStackNavigator from './src/navigations/stack/AppStackNavigator';
@@ -52,21 +56,15 @@ import {useThemeStore} from './src/store/useThemeStore';
 import tw from 'twrnc';
 import useDeeplinkStore from './src/store/useDeeplinkStore';
 import useSongStore from './src/store/useSongStore';
-import {isAppDeepLink, setupNotificationChannel, showToast} from './src/utils';
+import {
+  initialUrlOnce,
+  isAppDeepLink,
+  setupNotificationChannel,
+  showToast,
+} from './src/utils';
 
 const ANDROID_EDGES = ['top', 'bottom', 'left', 'right'] as const;
 
-// 테마 전환으로 하위 트리가 다시 올라와도 앱 시작 링크는 한 번만 처리한다.
-export function initialUrlOnce(): () => Promise<string | null> {
-  let used = false;
-  return () => {
-    if (used) {
-      return Promise.resolve(null);
-    }
-    used = true;
-    return Linking.getInitialURL().then(url => url ?? null);
-  };
-}
 const getInitialURL = initialUrlOnce();
 
 function App(): React.JSX.Element {
@@ -346,6 +344,8 @@ function App(): React.JSX.Element {
     };
   }, []);
 
+  const baseTheme = mode === 'dark' ? DarkTheme : DefaultTheme;
+
   //fallback component 정의
   const FallBackComponent = () => {
     return (
@@ -382,9 +382,9 @@ function App(): React.JSX.Element {
                   ref={navigationRef}
                   linking={linking}
                   theme={{
-                    ...DefaultTheme,
+                    ...baseTheme,
                     colors: {
-                      ...DefaultTheme.colors,
+                      ...baseTheme.colors,
                       primary: designatedColor.ACCENT,
                       background: designatedColor.BG,
                       card: designatedColor.BG,

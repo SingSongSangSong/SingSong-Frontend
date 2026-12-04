@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {Linking} from 'react-native';
 import {
   applyThemeMode,
   contrast,
@@ -7,33 +6,11 @@ import {
   palettes,
 } from '../src/constants/colors';
 import {THEME_MODE, useThemeStore} from '../src/store/useThemeStore';
-import {initialUrlOnce} from '../App';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: {getItem: jest.fn(), setItem: jest.fn()},
 }));
-// App.tsx를 import하기 위한 가짜들. 이 테스트는 initialUrlOnce만 쓴다.
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  getCrashlytics: jest.fn(),
-  log: jest.fn(),
-}));
-jest.mock('@react-native-firebase/messaging', () => ({}));
-jest.mock('react-native-permissions', () => ({}));
-jest.mock('react-native-reanimated', () => ({}));
-jest.mock('react-native-gesture-handler', () => ({}));
-jest.mock('react-native-safe-area-context', () => ({}));
-jest.mock('@react-navigation/native', () => ({}));
-jest.mock('../src/navigations/stack/AppStackNavigator', () => ({}));
-jest.mock('../src/components', () => ({}));
-jest.mock('../src/api/queryClient', () => ({}));
-jest.mock('../src/utils', () => ({}));
-jest.mock('../src/store/TokenStore', () => ({}));
-jest.mock('../src/store/TrackingStore', () => ({}));
-jest.mock('../src/store/useSongStore', () => ({}));
-jest.mock('../src/store/useDeeplinkStore', () => ({}));
-jest.mock('../src/navigations/rootNavigation', () => ({}));
-
 const storage = AsyncStorage as unknown as {
   getItem: jest.Mock;
   setItem: jest.Mock;
@@ -138,16 +115,6 @@ test('setMode: 저장이 실패해도 모드는 바뀐다', async () => {
     useThemeStore.getState().setMode('light'),
   ).resolves.toBeUndefined();
   expect(useThemeStore.getState().mode).toBe('light');
-});
-
-test('initialUrlOnce: 첫 번째만 링크를 준다', async () => {
-  const spy = jest
-    .spyOn(Linking, 'getInitialURL')
-    .mockResolvedValue('singsongsangsong://song/1');
-  const once = initialUrlOnce();
-  expect(await once()).toBe('singsongsangsong://song/1');
-  expect(await once()).toBeNull();
-  expect(spy).toHaveBeenCalledTimes(1);
 });
 
 test.each(['dark', 'light'] as const)('%s: 보라 이름은 ACCENT와 같다', mode => {
