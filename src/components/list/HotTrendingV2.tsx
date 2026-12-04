@@ -214,7 +214,7 @@ const HotTrendingV2 = ({
             ]}>
             <ErrorIcon width={36} height={36} />
             <CustomText style={tw`text-[${designatedColor.GRAY3}] mt-2`}>
-              곧 업데이트 예정이에요
+              아직 순위 정보가 없어요
             </CustomText>
           </View>
         )}
