@@ -73,7 +73,11 @@ axiosInstance.interceptors.response.use(
           originalRequest.headers.Authorization = `Bearer ${reissueData.data.accessToken}`;
           return axios(originalRequest);
         }
-      } catch {
+      } catch (reissueError: any) {
+        // 오프라인/타임아웃이면 로그인 만료가 아니므로 토스트·이동 없이 거절만 한다.
+        if (!reissueError?.response) {
+          return Promise.reject(reissueError);
+        }
         showToast('접속 권한이 만료되었습니다. 다시 로그인 해주세요.');
         navigateToLogin();
       }

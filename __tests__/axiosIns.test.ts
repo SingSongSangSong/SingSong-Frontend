@@ -5,6 +5,7 @@ import {postMemberReissue} from '../src/api/member-api';
 import {navigateToLogin} from '../src/navigations/rootNavigation';
 import {ACCESS_TOKEN, REFRESH_TOKEN} from '../src/constants';
 import {API_MEMBER} from '../src/constants/api';
+import {showToast} from '../src/utils';
 
 jest.mock('@react-native-async-storage/async-storage', () => {
   const store = new Map<string, string>();
@@ -116,10 +117,20 @@ test('401 reissues once, stores new tokens, retries once', async () => {
 
 test('failed reissue sends the user to login once and rejects', async () => {
   adapter.mockRejectedValue(http(401));
-  reissue.mockRejectedValue(new Error('expired'));
+  reissue.mockRejectedValue(http(401));
   await expect(axiosInstance.get('v2/keep')).rejects.toBeDefined();
   expect(navigateToLogin).toHaveBeenCalledTimes(1);
+  expect(showToast).toHaveBeenCalledTimes(1);
   expect(adapter).toHaveBeenCalledTimes(1);
+});
+
+test('reissue failing without a server response (offline) does not toast or go to login', async () => {
+  adapter.mockRejectedValue(http(401));
+  const offline = Object.assign(new Error('Network Error'), {isAxiosError: true});
+  reissue.mockRejectedValue(offline);
+  await expect(axiosInstance.get('v2/keep')).rejects.toBeDefined();
+  expect(navigateToLogin).not.toHaveBeenCalled();
+  expect(showToast).not.toHaveBeenCalled();
 });
 
 test('User-Agent carries the real version, timeout is 10s', () => {
