@@ -106,6 +106,9 @@
 | SafeAreaView deprecated 경고 | 이번에 손댄 파일(`App.tsx`, `RecommentScreen`)은 바꿈. 경고는 아직 남음: 다른 화면 12곳이 RN `SafeAreaView`를 씀(안드로이드에선 동작 차이 없음, 2단계) |
 | 약관 체크박스 화면 | 미확인(카카오 새 회원 필요) |
 | NewSongModule 팝오버 | 안 됐음 → 고침 |
+| 나머지 팝오버 4곳(Playground, PostDetail, PostCommentItem, PostRecommentItem) | 같은 `statusBarTranslucent={false}` 추가(코드 점검만, 기기 확인 안 함) |
+| 게스트 로그인 실패 시 로딩 화면이 안 풀림 | 고침: 실패하면 토스트를 띄우고 로딩을 끈다(`__tests__/useLogin.test.tsx`) |
+| 토큰 재발급이 네트워크 오류로 실패하면 로그아웃됨 | 고침: 서버 응답이 없으면 토큰을 지우지 않는다(`__tests__/TokenStore.test.ts`). 게스트는 재로그인하면 새 회원이라 킵 목록을 잃기 때문 |
 | AI 결과 popTo 흐름 | 미확인(AI 숨김, 서버 AI 빈 결과) |
 | keep·playground·post 화면 | 위 기능 표대로 확인. 곡 추가 두 화면이 죽던 것 고침 |
 | HomeScreen setNativeProps(pointerEvents, opacity) | 됨: 홈을 끌다 놓은 뒤에도 차트 곡이 눌림 |
@@ -124,7 +127,7 @@
 
 앱에서 억지로 맞추지 않았다. 백엔드 정비로 넘긴다.
 
-1. 클러스터 Secret `singsong-env`에 `DEEP_LINK_BASE`가 없다.
+1. 서버 설정에 `DEEP_LINK_BASE`가 없다.
    푸시의 딥링크가 스킴 없이 나가 앱이 무시한다(알림을 눌러도 해당 화면으로 안 감).
 2. 곡 데이터: 가수 "아이유"가 "IU"로 저장돼 한글 이름으로 못 찾는다.
    결과가 하나여도 `nextPage=2`. 멜론 주소가 기본값이고 앨범·유튜브가 비어 있어
@@ -158,6 +161,13 @@
 | 실제 갤럭시 기기 | 사용자가 확인 |
 | 게시글 딥링크 | 확인할 때 서버에 글이 없었음 |
 | 게시글 신고 제출 | 신고를 더 남기지 않으려고 화면까지만 봄 |
+| 안드로이드 10 이하(API 24~29) 키보드 동작 | API 36에서만 확인함 |
+| 스토어 1.5.8 위에 덮어 설치(업그레이드) | 로그인 세션이 AsyncStorage RKStorage → Room 이전 뒤에도 남는지. 업로드 키 재설정 뒤 내부 테스트 트랙에서 확인 |
+
+## 참고: 동시 401 재발급
+
+401이 동시에 여러 번 나도 지금 서버에서는 안전하다. 백엔드 `jwtReissue.go`가 옛 리프레시 토큰을 지우지 않는다(`redis.Del`이 주석 처리됨, 55~59줄 근처).
+백엔드가 토큰 회전을 켜면 앱이 요청들 사이에서 재발급 Promise 하나를 같이 써야 한다.
 
 ## 실제 서버에 남긴 것
 
