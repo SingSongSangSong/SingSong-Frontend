@@ -6,3 +6,5 @@ export * from './firebase';
 export * from './amplitude';
 export * from './toast';
 export * from './alarm';
+export * from './link';
+export * from './notification';

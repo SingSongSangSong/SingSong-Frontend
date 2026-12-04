@@ -31,6 +31,7 @@ import {
   AuthorizationStatus,
   getInitialNotification,
   getMessaging,
+  onMessage,
   onNotificationOpenedApp,
   registerDeviceForRemoteMessages,
   requestPermission,
@@ -46,6 +47,7 @@ import {
 import tw from 'twrnc';
 import useDeeplinkStore from './src/store/useDeeplinkStore';
 import useSongStore from './src/store/useSongStore';
+import {isAppDeepLink, setupNotificationChannel, showToast} from './src/utils';
 
 function App(): React.JSX.Element {
   const setDeeplink = useDeeplinkStore(state => state.setDeeplink);
@@ -73,7 +75,9 @@ function App(): React.JSX.Element {
   //알림 수신 후 딥링크 처리
   useEffect(() => {
     if (!loadingVisible && deeplink && isDeepLinkReceived) {
-      Linking.openURL(deeplink);
+      if (isAppDeepLink(deeplink)) {
+        Linking.openURL(deeplink).catch(() => {});
+      }
       setIsDeepLinkReceived(false);
     }
   }, [loadingVisible, deeplink, isDeepLinkReceived]);
@@ -88,10 +92,12 @@ function App(): React.JSX.Element {
     };
   }, []);
 
-  // 딥링크 이동
-  const handleOpenDeepLink = async (deepLink: string) => {
-    // console.log('handleOpenDeepLink', deepLink);
-    setDeeplink(deepLink);
+  // 푸시 data.deepLink는 앱 스킴일 때만 저장한다. 나머지는 조용히 무시.
+  const handleOpenDeepLink = (deepLink: unknown) => {
+    if (!isAppDeepLink(deepLink)) {
+      return;
+    }
+    setDeeplink(deepLink as string);
     setIsDeepLinkReceived(true);
   };
 
@@ -166,26 +172,29 @@ function App(): React.JSX.Element {
       const timeDiff = Date.now() - (timeoutRef.current ?? Date.now());
       if (timeDiff > TIMEOUT_DURATION) {
         // 타임아웃이 지난 경우 토큰 받기
-        getAccessToken();
+        getAccessToken().catch(error =>
+          console.warn('토큰 갱신 실패:', error),
+        );
       }
     }
     appState.current = nextAppState;
   };
 
-  let isPermissionRequested = false;
+  // 렌더마다 초기화되지 않도록 ref로 둔다.
+  const isPermissionRequested = useRef(false);
 
   const requestNotificationPermissions = () => {
-    if (isPermissionRequested) {
+    if (isPermissionRequested.current) {
       return; // 이미 요청 중이면 추가 요청 방지
     }
 
-    isPermissionRequested = true;
+    isPermissionRequested.current = true;
 
     // 현재 권한 상태 확인
     checkNotifications()
       .then(({status}) => {
         if (status === 'granted') {
-          isPermissionRequested = false; // 요청 상태 초기화
+          isPermissionRequested.current = false; // 요청 상태 초기화
           return;
         }
 
@@ -202,16 +211,16 @@ function App(): React.JSX.Element {
             } else {
               console.log('알림 권한 요청이 거부되었습니다.');
             }
-            isPermissionRequested = false; // 요청 상태 초기화
+            isPermissionRequested.current = false; // 요청 상태 초기화
           })
           .catch(error => {
             console.error('알림 권한 요청 중 에러 발생:', error);
-            isPermissionRequested = false; // 요청 상태 초기화
+            isPermissionRequested.current = false; // 요청 상태 초기화
           });
       })
       .catch(error => {
         console.error('알림 권한 상태 확인 중 에러 발생:', error);
-        isPermissionRequested = false; // 요청 상태 초기화
+        isPermissionRequested.current = false; // 요청 상태 초기화
       });
   };
 
@@ -282,27 +291,34 @@ function App(): React.JSX.Element {
 
   //알람 수신시 처리
   useEffect(() => {
-    // 앱이 종료된 상태에서 알림을 클릭했을 때의 초기 URL 처리
-    getInitialNotification(getMessaging()).then(remoteMessage => {
-      if (remoteMessage) {
-        const deepLink = remoteMessage.data?.deepLink;
-        if (typeof deepLink === 'string') {
-          handleOpenDeepLink(deepLink);
-        } else {
-          console.warn('Invalid deep link:', deepLink);
-        }
+    setupNotificationChannel().catch(error =>
+      console.warn('알림 채널 생성 실패:', error),
+    );
+
+    // 앱이 종료된 상태에서 알림을 클릭했을 때
+    getInitialNotification(getMessaging())
+      .then(remoteMessage => handleOpenDeepLink(remoteMessage?.data?.deepLink))
+      .catch(() => {});
+
+    // 백그라운드에서 알림을 클릭했을 때
+    const unsubscribeOpened = onNotificationOpenedApp(
+      getMessaging(),
+      remoteMessage => handleOpenDeepLink(remoteMessage?.data?.deepLink),
+    );
+
+    // 앱이 켜져 있을 때 받은 메시지는 토스트로 보여 준다.
+    const unsubscribeMessage = onMessage(getMessaging(), remoteMessage => {
+      const {title, body} = remoteMessage.notification ?? {};
+      const text = [title, body].filter(Boolean).join('\n');
+      if (text) {
+        showToast(text);
       }
     });
 
-    // 백그라운드에서 알림을 클릭했을 때의 딥링크 처리
-    onNotificationOpenedApp(getMessaging(), remoteMessage => {
-      const deepLink = remoteMessage?.data?.deepLink;
-      if (typeof deepLink === 'string') {
-        handleOpenDeepLink(deepLink);
-      } else {
-        console.warn('Invalid deep link:', deepLink);
-      }
-    });
+    return () => {
+      unsubscribeOpened();
+      unsubscribeMessage();
+    };
   }, []);
 
   //fallback component 정의

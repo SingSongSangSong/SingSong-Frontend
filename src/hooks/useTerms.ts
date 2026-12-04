@@ -8,7 +8,6 @@ import {RadioButtonProps} from 'react-native-radio-buttons-group';
 import {Keyboard, Platform} from 'react-native';
 import {logTrack, scheduleNotification} from '../utils';
 import {
-  canScheduleExactAlarms,
   check,
   PERMISSIONS,
   RESULTS,
@@ -152,10 +151,8 @@ const useTerms = ({navigation}: UseTermsProps) => {
             scheduleNotification();
           }
         } else {
-          const isScheduled = await canScheduleExactAlarms();
-          if (isScheduled) {
-            scheduleNotification();
-          }
+          // 부정확 알람으로 예약하므로 정확한 알람 권한을 묻지 않는다.
+          scheduleNotification();
           // if (Number(Platform.Version) === 33) {
           //   const notificationPermission = await check(
           //     PERMISSIONS.ANDROID.POST_NOTIFICATIONS,
