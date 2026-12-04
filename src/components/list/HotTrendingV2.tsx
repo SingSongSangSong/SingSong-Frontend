@@ -4,7 +4,7 @@ import tw from 'twrnc';
 import {HotTrendingItem} from '../item/HotTrendingItem';
 import {designatedColor} from '../../constants';
 import useChartV2Store from '../../store/useChartV2Store';
-import ErrorIcon from '../../assets/svg/error.svg';
+import {EmptyState} from '../message/EmptyState';
 import CustomText from '../text/CustomText';
 
 interface HotTrendingV2Props {
@@ -187,7 +187,7 @@ const HotTrendingV2 = ({
                       />
                     ) : (
                       <View
-                        style={tw`flex-row items-center p-2 mx-2 my-1 rounded-lg bg-[${designatedColor.HOT_TRENDING_COLOR}] h-16`}
+                        style={tw`flex-row items-center p-2 mx-2 my-1 rounded-[14px] bg-[${designatedColor.SURFACE}] h-16`}
                       />
                     )}
                   </View>
@@ -198,10 +198,7 @@ const HotTrendingV2 = ({
                     tw`justify-center items-center h-[91]`,
                     {width: itemWidth},
                   ]}>
-                  <ErrorIcon width={36} height={36} />
-                  <CustomText style={tw`text-[${designatedColor.GRAY3}] mt-2`}>
-                    곧 업데이트 예정이에요
-                  </CustomText>
+                  <EmptyState message="곧 업데이트 예정이에요" size={70} />
                 </View>
               )}
             </View>
@@ -212,10 +209,7 @@ const HotTrendingV2 = ({
               tw`justify-center items-center h-[91] `,
               {width: itemWidth},
             ]}>
-            <ErrorIcon width={36} height={36} />
-            <CustomText style={tw`text-[${designatedColor.GRAY3}] mt-2`}>
-              아직 순위 정보가 없어요
-            </CustomText>
+            <EmptyState message="아직 순위 정보가 없어요" size={70} />
           </View>
         )}
       </ScrollView>

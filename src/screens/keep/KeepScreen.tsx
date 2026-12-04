@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Modal,
   TouchableWithoutFeedback,
-  Dimensions,
 } from 'react-native';
 import {
   AddTextButton,
@@ -23,7 +22,7 @@ import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
 import ArrowBottomIcon from '../../assets/svg/arrowBottom.svg';
 import CheckFilled2Icon from '../../assets/svg/CheckFilled2.svg';
-import KeepInfoIcon from '../../assets/svg/keepInfo.svg';
+import {EmptyState} from '../../components/message/EmptyState';
 
 type KeepScreenProps = StackScreenProps<
   KeepStackParamList,
@@ -100,7 +99,6 @@ function KeepScreen(props: KeepScreenProps) {
   // };
 
   const insets = useSafeAreaInsets();
-  const screen = Dimensions.get('window');
 
   const showFilter = (filter: string) => {
     switch (filter) {
@@ -206,17 +204,11 @@ function KeepScreen(props: KeepScreenProps) {
               isShowed={true}
             /> */}
             <View style={tw`w-full items-center justify-center`}>
+              <EmptyState message="보관함이 비어있어요" character="sangsong" />
               <CustomText
-                style={tw`text-[${designatedColor.VIOLET2}] font-bold text-[18px] py-2`}>
-                보관함이 비어있어요
-              </CustomText>
-              <CustomText style={tw`text-[${designatedColor.GRAY1}] font-bold`}>
+                style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1 mb-6`}>
                 정확한 추천을 할 수 있도록 보관함에 노래를 추가해주세요
               </CustomText>
-              <KeepInfoIcon
-                width={screen.width * 0.9}
-                height={screen.height * 0.2}
-              />
               <TouchableOpacity
                 style={tw`w-3/5 py-3 rounded-full bg-[${designatedColor.VIOLET}] justify-center items-center`}
                 onPress={() => {

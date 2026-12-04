@@ -92,7 +92,7 @@ const NewSongModule = ({
               <View style={tw`flex-row justify-between items-center`}>
                 <View style={tw`flex-row items-center`}>
                   <CustomText
-                    style={tw`text-[${designatedColor.VIOLET3}] text-lg mr-2 items-center`}>
+                    style={tw`text-[${designatedColor.TEXT}] font-bold text-lg mr-2 items-center`}>
                     이달의 노래방 신곡
                   </CustomText>
                   <Popover
@@ -126,13 +126,13 @@ const NewSongModule = ({
                   activeOpacity={0.8}
                   style={tw`p-2`}>
                   <CustomText
-                    style={tw`text-[${designatedColor.GRAY3}] text-[3]`}>
+                    style={tw`text-[${designatedColor.TEXT_MUTED}] text-[3]`}>
                     전체보기
                   </CustomText>
                 </TouchableOpacity>
               </View>
               <CustomText
-                style={tw`text-[${designatedColor.GRAY1}] text-[13px]`}>
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
                 가장 최신에 발매된 노래부터 확인할 수 있어요
               </CustomText>
             </View>

@@ -29,10 +29,10 @@ import {
   TextButton,
 } from '../../components';
 // import Modal from 'react-native-modal';
-import ErrorIcon from '../../assets/svg/error.svg';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
 import {logPageView, logTrack} from '../../utils';
+import {EmptyState} from '../../components/message/EmptyState';
 
 type CommentScreenProps =
   | StackScreenProps<
@@ -150,10 +150,7 @@ function CommentScreen(props: CommentScreenProps) {
             ListEmptyComponent={
               <View style={tw`w-full h-full justify-center items-center`}>
                 <View style={tw`flex-1 justify-center items-center`}>
-                  <ErrorIcon width={50} height={50} />
-                  <CustomText style={tw`text-[${designatedColor.VIOLET}] mt-4`}>
-                    댓글이 없어요
-                  </CustomText>
+                  <EmptyState message="댓글이 없어요" />
                 </View>
               </View>
             }

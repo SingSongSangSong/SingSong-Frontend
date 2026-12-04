@@ -23,6 +23,7 @@ import useRecomment from '../../hooks/useRecomment';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
 import {logPageView} from '../../utils';
+import {EmptyState} from '../../components/message/EmptyState';
 
 type RecommentScreenProps =
   | StackScreenProps<
@@ -98,9 +99,7 @@ function RecommentScreen(props: RecommentScreenProps) {
           />
         ) : (
           <View style={tw`flex-1 justify-center items-center`}>
-            <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-              답글이 없어요
-            </CustomText>
+            <EmptyState message="답글이 없어요" />
           </View>
         )}
       </View>

@@ -10,10 +10,9 @@ import {
   searchStackNavigations,
 } from '../../constants';
 import {RefreshSongsList} from '../../components';
-import CustomText from '../../components/text/CustomText';
-import ErrorIcon from '../../assets/svg/error.svg';
 import {logButtonClick, logPageView} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
+import {EmptyState} from '../../components/message/EmptyState';
 
 type RcdHomeScreenProps =
   | StackScreenProps<HomeStackParamList, typeof homeStackNavigations.RCD_DETAIL>
@@ -86,10 +85,7 @@ function RcdHomeScreen(props: RcdHomeScreenProps) {
         <View style={tw`flex-1 h-[50%]`}>
           {songHandler.songLst && songHandler.songLst.length === 0 && (
             <View style={tw`flex-1 justify-center items-center`}>
-              <ErrorIcon width={50} height={50} />
-              <CustomText style={tw`text-[${designatedColor.VIOLET}] mt-4`}>
-                아직 이 장르에 등록된 곡이 없어요
-              </CustomText>
+              <EmptyState message="아직 이 장르에 등록된 곡이 없어요" />
             </View>
           )}
           {songHandler.songLst && songHandler.songLst.length > 0 && (

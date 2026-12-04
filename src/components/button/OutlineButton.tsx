@@ -2,6 +2,7 @@ import React from 'react';
 import {View, Text, TouchableOpacity} from 'react-native';
 import tw from 'twrnc';
 import CustomText from '../text/CustomText';
+import {designatedColor} from '../../constants';
 
 type OutlineButtonProps = {
   title: string;
@@ -16,7 +17,7 @@ const OutlineButton: React.FC<OutlineButtonProps> = ({
 }) => {
   return (
     <View
-      style={tw`flex-row justify-center rounded-full border border-[${color}] mx-1`}>
+      style={tw`flex-row justify-center rounded-[10px] bg-[${designatedColor.SURFACE}] mx-1`}>
       <TouchableOpacity
         style={tw`flex-row justify-center items-center px-4 py-2`}
         onPress={onPress}

@@ -21,6 +21,7 @@ import {useFocusEffect} from '@react-navigation/native';
 import {logPageView} from '../../utils';
 import MoreVerticalIcon from '../../assets/svg/moreVertical.svg';
 import Popover from 'react-native-popover-view';
+import {EmptyState} from '../../components/message/EmptyState';
 
 type PlaygroundScreenProps = StackScreenProps<
   PlaygroundStackParamList,
@@ -155,11 +156,10 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
       ) : playgroundHandler.isLengthZero ? (
         // 게시글이 없는 경우
         <View style={tw`items-center mt-4 mb-12`}>
-          <SangSongIcon width={100} height={100} />
-          <CustomText
-            style={tw`text-[${designatedColor.GRAY3}] text-[18px] font-bold mt-2`}>
-            아직 작성된 게시글이 없어요
-          </CustomText>
+          <EmptyState
+            message="아직 작성된 게시글이 없어요"
+            character="sangsong"
+          />
           <TouchableOpacity
             onPress={playgroundHandler.handleOnPressWritePost}
             style={tw`bg-[${designatedColor.VIOLET}] pl-4 pr-5 py-2 rounded-full mt-5`}

@@ -3,13 +3,7 @@ import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
 import {GetSearchSong, SearchStackParamList} from '../../types';
 import {designatedColor, searchStackNavigations} from '../../constants';
-import {
-  ActivityIndicator,
-  Keyboard,
-  SafeAreaView,
-  Text,
-  View,
-} from 'react-native';
+import {ActivityIndicator, Keyboard, SafeAreaView, View} from 'react-native';
 import type {TextInputInstance} from 'react-native';
 import {SearchInput, SearchRecent, SearchResult} from '../../components';
 
@@ -20,6 +14,7 @@ import Toast from 'react-native-toast-message';
 import useKeepV2Store from '../../store/useKeepV2Store';
 import {getSearch} from '../../api/search-api';
 import {deleteKeep, getKeepV2, postKeep} from '../../api/keep-api';
+import {EmptyState} from '../../components/message/EmptyState';
 // import {useFocusEffect} from '@react-navigation/native';
 
 type SearchFocusScreenProps = StackScreenProps<
@@ -207,9 +202,7 @@ function SearchFocusScreen(props: SearchFocusScreenProps) {
         (isAllKeysEmpty(searchData) ? ( // isEmptyObject 대신 isAllKeysEmpty 사용
           <View style={tw`flex-1 justify-center items-center`}>
             <View style={tw`justify-center items-center pb-20`}>
-              <Text style={tw`text-[${designatedColor.GRAY2}]`}>
-                검색 결과가 없습니다.
-              </Text>
+              <EmptyState message="검색 결과가 없습니다." />
               {/* <Text style={tw`text-[${designatedColor.GRAY2}] mt-2 mb-6`}>
                 원하는 노래가 없으신가요?
               </Text>

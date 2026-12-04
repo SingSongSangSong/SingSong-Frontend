@@ -162,18 +162,18 @@ const HotTrendingModule = ({
       <View style={tw`flex-row justify-between mx-4 mt-6`}>
         <View style={tw`flex-row items-end mb-2`}>
           <CustomText
-            style={tw`text-[${designatedColor.VIOLET2}] font-bold text-xl`}>
+            style={tw`text-[${designatedColor.TEXT}] font-bold text-xl`}>
             HOT TRENDING
           </CustomText>
           {time && (
             <CustomText
-              style={tw`text-[${designatedColor.VIOLET}] text-[10px] mx-3`}>
+              style={tw`text-[${designatedColor.TEXT_MUTED}] text-[10px] mx-3`}>
               {formatDateString(time)}
             </CustomText>
           )}
         </View>
         <TouchableOpacity
-          style={tw`flex-row items-center rounded-lg bg-[${designatedColor.GRAY5}] px-2`}
+          style={tw`flex-row items-center rounded-[10px] bg-[${designatedColor.SURFACE}] px-2`}
           activeOpacity={0.8}
           onPress={handleOnPressGender}>
           <CustomText style={tw`text-[${designatedColor.TEXT}] text-[10px]`}>
@@ -191,7 +191,8 @@ const HotTrendingModule = ({
         </View> */}
       </View>
       <View style={tw`pl-4 pb-2`}>
-        <CustomText style={tw`text-[${designatedColor.GRAY1}] text-[13px]`}>
+        <CustomText
+          style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
           다른 사람들이 관심 가지고 있는 노래에요
         </CustomText>
       </View>

@@ -62,13 +62,13 @@ const RecentCommentSongModule = ({
               <View style={tw`flex-row justify-between items-center`}>
                 <View style={tw`flex-row items-center`}>
                   <CustomText
-                    style={tw`text-[${designatedColor.VIOLET3}] text-lg mr-2 items-center`}>
+                    style={tw`text-[${designatedColor.TEXT}] font-bold text-lg mr-2 items-center`}>
                     최근 댓글이 달린 노래
                   </CustomText>
                 </View>
               </View>
               <CustomText
-                style={tw`text-[${designatedColor.GRAY1}] text-[13px] mt-1`}>
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-1`}>
                 다른 사람들이 댓글을 단 노래를 확인해보세요
               </CustomText>
             </View>

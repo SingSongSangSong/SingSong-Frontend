@@ -24,6 +24,7 @@ import SingsongIcon from '../../assets/svg/singsong.svg';
 import SangsongIcon from '../../assets/svg/sangsong.svg';
 import {logPageView} from '../../utils';
 import ArrowRightIcon from '../../assets/svg/arrowRightGray.svg';
+import {EmptyState} from '../../components/message/EmptyState';
 
 type AiLlmResultScreenProps =
   | StackScreenProps<
@@ -157,10 +158,7 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
 
   const renderEmptyComponent = () => (
     <View style={tw`flex-1 justify-center py-8`}>
-      <CustomText
-        style={tw`text-[${designatedColor.VIOLET3}] text-lg font-bold text-center`}>
-        추천 노래가 없어요
-      </CustomText>
+      <EmptyState message="추천 노래가 없어요" character="sangsong" />
 
       <View style={tw`w-full py-6 px-4`}>
         <CustomText

@@ -20,7 +20,7 @@ const LargeButton: React.FC<LargeButtonProps> = ({
   return (
     <Pressable
       onPress={onPress}
-      style={tw`bg-[${color}] rounded-xl justify-center items-center flex-row h-[56px] w-[280px]`}>
+      style={tw`bg-[${color}] rounded-[14px] justify-center items-center flex-row h-[56px] w-[280px]`}>
       <View style={tw`flex-row items-center justify-center`}>
         {Icon && <Icon height="60px" />}
         <CustomText
