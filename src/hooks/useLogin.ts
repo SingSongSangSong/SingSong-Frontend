@@ -214,13 +214,22 @@ const useLogin = ({navigation}: UseLoginProps) => {
     setIsInitialized(false);
     setGuestState(true);
     setIsLoggedProcess(true);
-    // const token = await getToken();
-    const data = await postMemberLoginV2('', '', 'Anonymous');
-    setSecureValue(ACCESS_TOKEN, data.data.accessToken);
-    setSecureValue(REFRESH_TOKEN, data.data.refreshToken);
-    setIsLoggedProcess(false);
-    logTrack('guest_login_button_click');
-    navigation.replace(appStackNavigations.MAIN);
+    try {
+      const data = await postMemberLoginV2('', '', 'Anonymous');
+      setSecureValue(ACCESS_TOKEN, data.data.accessToken);
+      setSecureValue(REFRESH_TOKEN, data.data.refreshToken);
+      setIsLoggedProcess(false);
+      logTrack('guest_login_button_click');
+      navigation.replace(appStackNavigations.MAIN);
+    } catch (err) {
+      console.error('Guest login failed', err);
+      setIsLoggedProcess(false);
+      Toast.show({
+        type: 'selectedToast',
+        text1: '로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+        position: 'bottom',
+      });
+    }
   };
 
   //모달에서 완료 버튼 클릭
