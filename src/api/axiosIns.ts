@@ -23,6 +23,7 @@ const currentVersion = getCurrentVersion();
 const axiosInstance = axios.create({
   baseURL: Config.HOST,
   withCredentials: true,
+  timeout: 10000,
   headers: {
     'User-Agent': `Singsongsangsong/${currentVersion} (${
       platform === 'ios' ? 'iOS' : 'Android'
@@ -44,8 +45,8 @@ const noAuthRequiredEndpoints: string[] = [
 ];
 
 axiosInstance.interceptors.request.use(
-  config => {
-    const token = AsyncStorage.getItem(ACCESS_TOKEN);
+  async config => {
+    const token = await AsyncStorage.getItem(ACCESS_TOKEN);
     if (token && !noAuthRequiredEndpoints.includes(config.url as string)) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -62,7 +63,7 @@ axiosInstance.interceptors.response.use(
   },
   async error => {
     const originalRequest = error.config;
-    if (error.response.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
       try {
         const reissueData = await postMemberReissue();
