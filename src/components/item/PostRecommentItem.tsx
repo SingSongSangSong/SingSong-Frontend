@@ -160,6 +160,7 @@ PostRecommentItemProps) => {
         </View>
       </View>
       <Popover
+        statusBarTranslucent={false}
         isVisible={isVisible}
         onRequestClose={() => setIsVisible(false)}
         from={iconRef} // Popover를 MoreVerticalIcon에서 시작하도록 설정

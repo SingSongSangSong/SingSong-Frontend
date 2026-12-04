@@ -70,6 +70,7 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
         tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}] justify-center items-center`,
       ]}>
       <Popover
+        statusBarTranslucent={false}
         isVisible={isVisible}
         onRequestClose={() => setIsVisible(false)}
         from={iconRef} // Popover를 MoreVerticalIcon에서 시작하도록 설정

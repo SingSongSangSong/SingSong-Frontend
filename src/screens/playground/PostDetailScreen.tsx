@@ -188,6 +188,7 @@ function PostDetailScreen(props: PostDetailScreenProps) {
       <View
         style={tw`px-4 pt-2 py-5 border-b-[0.5px] border-[${designatedColor.GRAY5}]`}>
         <Popover
+          statusBarTranslucent={false}
           isVisible={isVisible}
           onRequestClose={() => setIsVisible(false)}
           from={iconRef} // Popover를 MoreVerticalIcon에서 시작하도록 설정

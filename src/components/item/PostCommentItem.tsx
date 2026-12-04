@@ -201,6 +201,7 @@ PostCommentItemProps) => {
           isFocused && tw`bg-[${designatedColor.GRAY5}] bg-opacity-70`,
         ]}>
         <Popover
+          statusBarTranslucent={false}
           isVisible={isVisible}
           onRequestClose={() => setIsVisible(false)}
           from={iconRef} // Popover를 MoreVerticalIcon에서 시작하도록 설정
