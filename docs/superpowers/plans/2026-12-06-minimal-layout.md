@@ -110,7 +110,9 @@
   type SectionHeaderProps = {title: string; right?: React.ReactNode; actionLabel?: string; onPressAction?: () => void};
   export const SectionHeader; // 제목 굵게 16 TEXT; actionLabel은 12 TEXT_MUTED 버튼; right는 그 자리에 임의 요소
   type HomeSearchBarProps = {onPress: () => void};
-  export const HomeSearchBar; // SURFACE, 모서리 12, px-3.5 py-2.5, 돋보기(TEXT_MUTED 16) + "노래 제목 / 가수 / 노래방 번호"
+  export const HomeSearchBar; // 한 덩어리 전체가 누르는 곳(onPress). 위: 인사 줄, 아래: 검색창
+  // 인사 줄: 높이 38, 아래 정렬, 왼쪽 "오늘은 뭐 부를까?"(굵게 16 TEXT, 아래 여백 8), 오른쪽 `singsongsangsong.svg`(SplashScreen이 쓰는 그림) 높이 58·폭 119, marginBottom -22
+  // 검색창: 인사 줄 뒤에 그려 그림 아래쪽을 가린다. SURFACE, 모서리 12, px-3.5 py-2.5, 돋보기(TEXT_MUTED 16) + "노래 제목 / 가수 / 노래방 번호"
   ```
 - HomeScreen의 검색창 `onPress`: `navigation.navigate(mainTabNavigations.SEARCH, {screen: searchStackNavigations.SEARCH_FOCUSED})` (지금 `SearchScreen.tsx:47`이 넘기는 params가 있으면 똑같이).
 - 글자 로고: `<CustomText>`두 개 "싱송"(ACCENT) "생송"(SECONDARY), 굵게 20. 지금 로고 svg import 제거.
@@ -120,7 +122,7 @@
   - `Taglist` 태그 12개 → 칩 글자 8개, "전체 보기" 누르면 12개 + "접기".
   - `Taglist` 태그 5개 → 칩 5개, "전체 보기" 없음.
   - 칩 누르면 `handleOnTagButton('발라드송')`.
-  - `HomeSearchBar` 누르면 `onPress` 1회, 문구 `'노래 제목 / 가수 / 노래방 번호'`.
+  - `HomeSearchBar` 검색창 문구 `'노래 제목 / 가수 / 노래방 번호'`를 누르면 `onPress` 1회, 인사 `'오늘은 뭐 부를까?'`를 눌러도 `onPress` 1회.
   - `SectionHeader` `actionLabel="전체 보기"` 누르면 `onPressAction` 1회; `actionLabel` 없으면 버튼 없음.
 - [ ] **Step 2:** 실행 → FAIL.
 - [ ] **Step 3:** 구현.
