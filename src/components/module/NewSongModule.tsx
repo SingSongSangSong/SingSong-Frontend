@@ -86,9 +86,8 @@ const NewSongModule = ({
   return (
     <View>
       {newSongsLst && newSongsLst.length > 0 ? (
-        <View
-          style={tw`w-full flex-wrap flex-row justify-center items-center border-t-[0.5px] border-[${designatedColor.GRAY5}] pb-2`}>
-          <View key="newSong">
+        <View style={tw`w-full pb-2`}>
+          <View key="newSong" style={tw`w-full`}>
             <View style={tw`pt-6`}>
               <SectionHeader
                 title="이달의 노래방 신곡"

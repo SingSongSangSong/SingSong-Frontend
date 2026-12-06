@@ -315,6 +315,7 @@ const HomeScreen = (props: HomeScreenProps) => {
   const handleOnPressSearch = () => {
     props.navigation.getParent()?.navigate(mainTabNavigations.SEARCH, {
       screen: searchStackNavigations.SEARCH_FOCUSED,
+      initial: false, // 스택을 [SEARCH, SEARCH_FOCUSED]로 만들어 뒤로가기가 검색 탭으로 돌아오게 한다
       params: {keyword: ''},
     });
   };
@@ -353,7 +354,6 @@ const HomeScreen = (props: HomeScreenProps) => {
         },
       ]}>
       <View
-        style={tw`border-[${designatedColor.BACKGROUND}] border-b`}
         onLayout={handleOnLayout}>
         <View style={tw`justify-between flex-row p-3 pl-0 items-center`}>
           <View style={tw`flex-row ml-4`}>

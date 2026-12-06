@@ -24,12 +24,12 @@ const CommentInfoItem = ({
   content,
 }: CommentInfoItemProps) => (
   <TouchableOpacity
-    style={tw`mr-2 mt-2 h-10 flex-row items-center bg-[${designatedColor.SURFACE}] rounded-[12px] px-4`}
+    style={tw`mt-2 h-10 flex-row items-center bg-[${designatedColor.SURFACE}] rounded-[12px] px-4`}
     onPress={onCommentPress}
     activeOpacity={1}>
     <CommentIcon width={16} height={16} />
     <CustomText
-      style={tw`text-[13px] text-[${designatedColor.TEXT_MUTED}] px-2`}
+      style={tw`max-w-[40%] text-[13px] text-[${designatedColor.TEXT_MUTED}] px-2`}
       numberOfLines={1}>
       {nickname}
     </CustomText>

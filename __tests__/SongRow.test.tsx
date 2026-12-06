@@ -1,5 +1,5 @@
 import React from 'react';
-import {Image, TouchableOpacity, View} from 'react-native';
+import {Image, StyleSheet, TouchableOpacity, View} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {SongRow} from '../src/components/item/SongRow';
 
@@ -79,4 +79,10 @@ it('keeps the info text on one line', () => {
     root.find(n => String(n.props.children) === '★ 3 · 댓글 2').props
       .numberOfLines,
   ).toBe(1);
+});
+
+it('insets the row 16dp from both screen edges', () => {
+  const root = render(<SongRow {...base} testID="row" />);
+  const style = StyleSheet.flatten(hosts(root, 'row')[0].props.style);
+  expect([style.paddingLeft, style.paddingRight]).toEqual([16, 16]);
 });

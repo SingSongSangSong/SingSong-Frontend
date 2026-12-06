@@ -78,7 +78,7 @@ const SearchSongItem = ({
             testID="keep-button"
             onPress={handleOnKeepPress}
             activeOpacity={0.8}
-            style={tw`pl-2`}>
+            style={tw`p-2`}>
             {isKeepPressed ? (
               <KeepFilledIcon
                 color={designatedColor.ACCENT}

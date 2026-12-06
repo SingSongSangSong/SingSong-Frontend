@@ -39,7 +39,7 @@ const TaglistModule = React.memo(({onPressTagButton}: TaglistModuleProps) => {
 
   return (
     <View
-      style={tw`flex-1 border-t-[0.5px] border-[${designatedColor.GRAY5}] mt-6 pt-4 pb-2 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
+      style={tw`flex-1 mt-6 pt-4 pb-2 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
       <Taglist tags={memoizedTags} handleOnTagButton={onPressTagButton} />
     </View>
   );

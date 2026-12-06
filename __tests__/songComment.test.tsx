@@ -80,6 +80,17 @@ describe('SongComment', () => {
     expect(texts(root)).toContain('댓글 모두 보기');
   });
 
+  it('refetches the preview when the comment count changes', async () => {
+    mockGet.mockResolvedValue(comments(1));
+    await render(1);
+    expect(mockGet).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      useCommentStore.setState({commentCount: 2});
+      await new Promise<void>(res => setTimeout(res, 20));
+    });
+    expect(mockGet).toHaveBeenCalledTimes(2);
+  });
+
   it('tap fires handler once', async () => {
     const {root, onPress} = await render(0);
     act(() => {

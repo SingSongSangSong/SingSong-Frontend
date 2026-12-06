@@ -17,7 +17,7 @@ type SongCommentProps = {
 const SongComment = ({songId, handleOnPressComment}: SongCommentProps) => {
   const commentCount = useCommentStore(state => state.commentCount);
   const {data} = useQuery({
-    queryKey: ['songCommentsPreview', songId],
+    queryKey: ['songCommentsPreview', songId, commentCount],
     queryFn: () => getComment(String(songId)),
     enabled: commentCount > 0,
   });

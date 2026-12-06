@@ -2,7 +2,6 @@ import React, {useEffect, useState} from 'react';
 import {View} from 'react-native';
 import tw from 'twrnc';
 import {useQuery} from '@tanstack/react-query';
-import {designatedColor} from '../../constants';
 import {SectionHeader} from './SectionHeader';
 import {Song} from '../../types';
 import {RecentKeepSongCardList} from '..';
@@ -56,9 +55,8 @@ const RecentKeepModule = ({
   return (
     <View>
       {recentKeepSongsLst ? (
-        <View
-          style={tw`w-full flex-wrap flex-row justify-center items-center border-t-[0.5px] border-[${designatedColor.GRAY5}] pb-2`}>
-          <View key="newSong">
+        <View style={tw`w-full pb-2`}>
+          <View key="newSong" style={tw`w-full`}>
             <View style={tw`pt-6`}>
               <SectionHeader title="최근 보관한 노래" />
             </View>

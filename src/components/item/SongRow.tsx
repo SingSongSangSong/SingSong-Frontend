@@ -40,7 +40,7 @@ const SongRow = ({
     testID={testID}
     onPress={onPress}
     activeOpacity={0.8}
-    style={tw`flex-row items-center py-2`}>
+    style={tw`flex-row items-center px-4 py-2`}>
     {rank !== undefined && (
       <CustomText
         style={tw`w-5 text-center text-[15px] font-bold text-[${designatedColor.ACCENT}] mr-2`}>
