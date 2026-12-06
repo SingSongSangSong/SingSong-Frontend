@@ -65,7 +65,7 @@ const LatestCommentModule = ({
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const itemHeight = 100; // CommentInfoItem의 높이를 설정하세요
+  const itemHeight = 48; // CommentInfoItem 한 줄 띠 높이(40) + 위 여백(8)
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -108,7 +108,7 @@ const LatestCommentModule = ({
   }
 
   return (
-    <View style={tw`w-full mx-1`}>
+    <View style={tw`w-full px-4`}>
       {/* <CustomText
         style={tw`text-[${designatedColor.VIOLET3}] text-[16px] mr-2 items-center`}>
         최신 댓글이 달린 노래
@@ -118,7 +118,6 @@ const LatestCommentModule = ({
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={tw`px-1`}
         snapToInterval={itemHeight}
         decelerationRate="normal"
         style={{height: itemHeight}} // ScrollView 높이를 CommentInfoItem 높이와 동일하게 설정

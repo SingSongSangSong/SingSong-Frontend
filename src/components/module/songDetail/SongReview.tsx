@@ -1,16 +1,11 @@
 import React, {useEffect, useState} from 'react';
-import {View} from 'react-native';
+import {TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import {SongInfoReview} from '../../../types';
 import {designatedColor} from '../../../constants';
 import {logButtonClick} from '../../../utils';
+import {reviewSummary} from '../../../utils/review';
 import * as amplitude from '@amplitude/analytics-react-native';
-import MusicIcon from '../../../assets/svg/music.svg';
-import {LikeButton} from '../../button/LikeButton';
-import LikeIcon from '../../../assets/svg/like.svg';
-import FilledLikeIcon from '../../../assets/svg/FilledLikeViolet.svg';
-import DislikeIcon from '../../../assets/svg/dislike.svg';
-import FilledDislikeIcon from '../../../assets/svg/FilledDislikeViolet.svg';
 import CustomText from '../../text/CustomText';
 import {
   deleteSongsReviews,
@@ -25,7 +20,6 @@ type SongReviewProps = {
 const SongReview = ({songId}: SongReviewProps) => {
   const [songReviews, setSongReviews] = useState<SongInfoReview[]>([]);
   const [selectedId, setSelectedId] = useState<number>();
-  const [maxSum, setMaxSum] = useState<number>(1); // 기본 분모는 1로 설정
   const [isLikePressed, setIsLikePressed] = useState(false);
   const [isDislikePressed, setIsDislikePressed] = useState(false);
 
@@ -39,13 +33,6 @@ const SongReview = ({songId}: SongReviewProps) => {
       // console.log('tempSongsReviews', tempSongsReviews);
       const reviews: SongInfoReview[] = tempSongsReviews.data;
       setSongReviews(reviews);
-
-      // 전체 리뷰 카운트의 총합을 계산
-      const totalReviewCount = reviews.reduce(
-        (sum, review) => sum + review.count,
-        0,
-      );
-      setMaxSum(totalReviewCount);
 
       const selectedItem = reviews.find(item => item.selected);
       if (selectedItem) {
@@ -74,7 +61,6 @@ const SongReview = ({songId}: SongReviewProps) => {
             : review,
         ),
       );
-      setMaxSum(prevMaxSum => prevMaxSum - 1); // 전체 합계를 1 감소
       if (selectedId == 1) {
         setIsLikePressed(false);
       } else if (selectedId == 2) {
@@ -91,7 +77,6 @@ const SongReview = ({songId}: SongReviewProps) => {
               : review,
           ),
         );
-        setMaxSum(prevMaxSum => prevMaxSum - 1); // 전체 합계를 1 감소 (기존 선택 해제)
         if (selectedId == 1) {
           setIsLikePressed(false);
         } else if (selectedId == 2) {
@@ -111,7 +96,6 @@ const SongReview = ({songId}: SongReviewProps) => {
       } else if (songReviewOptionId == 2) {
         setIsDislikePressed(true);
       }
-      setMaxSum(prevMaxSum => prevMaxSum + 1); // 전체 합계를 1 증가 (새 선택)
       await handleOnAddPressReviewlist(songReviewOptionId);
     }
   };
@@ -124,91 +108,45 @@ const SongReview = ({songId}: SongReviewProps) => {
     await deleteSongsReviews(String(songId));
   };
 
-  // "쉬워요"와 "어려워요"에 대한 각각의 리뷰 수를 계산
-  const easyCount =
-    songReviews.find(review => review.songReviewOptionId === 1)?.count || 0;
-  const hardCount =
-    songReviews.find(review => review.songReviewOptionId === 2)?.count || 0;
-
-  // 총 리뷰 수로 퍼센트 계산
-  const easyPercentage =
-    maxSum > 0 ? Math.round((easyCount / maxSum) * 100) : 0;
-  const hardPercentage =
-    maxSum > 0 ? Math.round((hardCount / maxSum) * 100) : 0;
+  const {total, label, percent} = reviewSummary(songReviews);
 
   return (
-    <View>
-      <View style={tw`mt-4 px-2 py-1 flex-row items-center`}>
-        <View
-          style={tw`rounded-[10px] px-2 py-1 bg-[${designatedColor.VIOLET2}]`}>
-          {easyCount > hardCount ? (
-            // <View style={tw`flex-row items-center`}>
-            //   <Text style={tw`text-[${designatedColor.PINK2}]`}>
-            //     쉬워요 {easyPercentage}%
-            //   </Text>
-            //   <Text style={tw`text-[${designatedColor.PINK2}] mx-2 font-bold`}>
-            //     VS
-            //   </Text>
-            //   <Text style={tw`text-[${designatedColor.GRAY3}]`}>
-            //     {hardPercentage}% 어려워요
-            //   </Text>
-            // </View>
-            <View style={tw`flex-row items-center`}>
-              <CustomText
-                style={tw`text-[${designatedColor.ON_ACCENT}] font-bold text-[3]`}>
-                부르기 쉬워요
-              </CustomText>
-              <CustomText
-                style={tw`text-[${designatedColor.ON_ACCENT}] font-bold text-[3] ml-1`}>
-                {easyPercentage}%
-              </CustomText>
-            </View>
-          ) : (
-            <View style={tw`flex-row items-center`}>
-              <CustomText
-                style={tw`text-[${designatedColor.ON_ACCENT}] font-bold text-[3]`}>
-                부르기 어려워요
-              </CustomText>
-              <CustomText
-                style={tw`text-[${designatedColor.ON_ACCENT}] font-bold text-[3] ml-1`}>
-                {hardPercentage}%
-              </CustomText>
-            </View>
-          )}
-        </View>
-        <CustomText style={tw`text-[${designatedColor.GRAY3}] ml-2 text-[3]`}>
-          {maxSum}명 참여
+    <View
+      style={tw`mx-4 mt-4 p-3 rounded-[14px] bg-[${designatedColor.SURFACE}]`}>
+      <View style={tw`flex-row justify-between items-center`}>
+        <CustomText
+          style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
+          부르기 난이도 · {total}명 참여
+        </CustomText>
+        <CustomText
+          style={tw`text-[13px] font-bold text-[${designatedColor.SECONDARY}]`}>
+          {label ? `${label} ${percent}%` : '아직 없어요'}
         </CustomText>
       </View>
-      <View style={tw`flex-row items-center pt-4 pl-4`}>
-        <MusicIcon width={24} height={24} />
-        <CustomText style={tw`text-[${designatedColor.GRAY1}] ml-2 text-sm`}>
-          나의 평가는?
-        </CustomText>
-      </View>
-      <View style={tw`items-end mr-4`}>
-        <View style={tw`flex-row`}>
-          <LikeButton
-            title="쉬워요"
-            color={designatedColor.VIOLET2}
+      <View style={tw`flex-row justify-end mt-3`}>
+        {(
+          [
+            [1, '쉬워요', isLikePressed],
+            [2, '어려워요', isDislikePressed],
+          ] as const
+        ).map(([id, title, pressed]) => (
+          <TouchableOpacity
+            key={id}
             onPress={() => {
-              handleOnPressReview(1);
+              handleOnPressReview(id);
             }}
-            Icon={LikeIcon}
-            PressIcon={FilledLikeIcon}
-            isPressed={isLikePressed}
-          />
-          <LikeButton
-            title="어려워요"
-            color={designatedColor.VIOLET2}
-            onPress={() => {
-              handleOnPressReview(2);
-            }}
-            Icon={DislikeIcon}
-            PressIcon={FilledDislikeIcon}
-            isPressed={isDislikePressed}
-          />
-        </View>
+            activeOpacity={0.8}
+            style={tw`ml-2 px-3 py-1.5 rounded-[10px] bg-[${
+              pressed ? designatedColor.ACCENT : designatedColor.BG
+            }]`}>
+            <CustomText
+              style={tw`text-[12px] text-[${
+                pressed ? designatedColor.ON_ACCENT : designatedColor.TEXT
+              }]`}>
+              {title}
+            </CustomText>
+          </TouchableOpacity>
+        ))}
       </View>
     </View>
   );
@@ -227,12 +165,8 @@ export {SongReview};
 // import getSongReviewOptions from '../../../api/songs/getSongReviewOptions';
 // import {logButtonClick} from '../../../utils';
 // import * as amplitude from '@amplitude/analytics-react-native';
-// import MusicIcon from '../../../assets/svg/music.svg';
-// import {LikeButton} from '../../button/LikeButton';
-// import LikeIcon from '../../../assets/svg/like.svg';
-// import FilledLikeIcon from '../../../assets/svg/filledLike.svg';
-// import DislikeIcon from '../../../assets/svg/dislike.svg';
-// import FilledDislikeIcon from '../../../assets/svg/filledDislike.svg';
+// // // // import FilledLikeIcon from '../../../assets/svg/filledLike.svg';
+// // import FilledDislikeIcon from '../../../assets/svg/filledDislike.svg';
 
 // type SongReviewProps = {
 //   songId: number;

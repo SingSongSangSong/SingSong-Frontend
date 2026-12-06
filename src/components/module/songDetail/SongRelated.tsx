@@ -1,13 +1,12 @@
 import React, {useEffect, useState} from 'react';
 import {View} from 'react-native';
-import {designatedColor} from '../../../constants';
 import tw from 'twrnc';
 import {Relatedlist} from '../../list/Relatedlist';
 import {Song} from '../../../types';
 import {logButtonClick, logRefresh} from '../../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import Toast from 'react-native-toast-message';
-import CustomText from '../../text/CustomText';
+import {SectionHeader} from '../SectionHeader';
 import useKeepV2Store from '../../../store/useKeepV2Store';
 import {getSongsRelated} from '../../../api/song-api';
 import {deleteKeep, getKeepV2, postKeep} from '../../../api/keep-api';
@@ -125,14 +124,12 @@ const SongRelated = ({songId, onSongPress}: SongRelatedProps) => {
   };
 
   return (
-    <View
-      style={tw`mt-7 mb-4 border-t-[0.5px] border-[${designatedColor.GRAY5}]`}>
+    <View style={tw`mt-7 mb-4`}>
       {songRelated && songRelated.length > 0 && (
         <>
-          <CustomText
-            style={tw`text-[${designatedColor.TEXT}] font-bold text-lg my-4 mx-2`}>
-            다른 노래는 어떻송
-          </CustomText>
+          <View style={tw`mt-4`}>
+            <SectionHeader title="다른 노래는 어떻송" />
+          </View>
           <View style={tw`h-full w-full`}>
             {/* {songDetailHandler.songRelated && ( */}
             <Relatedlist

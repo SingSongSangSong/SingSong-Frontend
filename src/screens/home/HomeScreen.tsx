@@ -1,15 +1,13 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import {
   ActivityIndicator,
   Modal,
   ScrollView,
-  Text,
   View,
   LayoutChangeEvent,
   Platform,
   Dimensions,
-  TouchableOpacity,
   RefreshControl,
   Linking,
   PermissionsAndroid,
@@ -19,6 +17,7 @@ import {
   HotTrendingModule,
   IconButton,
   LatestCommentModule,
+  HomeSearchBar,
   LlmModule,
   NewSongModule,
   RecentCommentSongModule,
@@ -28,26 +27,17 @@ import {
 import {HomeStackParamList} from '../../types';
 import {
   AI_ENABLED,
-  appStackNavigations,
+  mainTabNavigations,
+  searchStackNavigations,
   designatedColor,
   homeStackNavigations,
 } from '../../constants';
 import SettingsIcon from '../../assets/svg/settings.svg';
-// import LogoIcon from '../../assets/svg/logo.svg';
-import LogoIcon from '../../assets/svg/whiteLogo.svg';
-import LogoBlackIcon from '../../assets/svg/logoBlack.svg';
-import {useThemeStore} from '../../store/useThemeStore';
 import {logButtonClick, logPageView, logTrack} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import useSongStore from '../../store/useSongStore';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import GuestStore from '../../store/GuestStore';
 import CustomText from '../../components/text/CustomText';
-import {CommonActions} from '@react-navigation/native';
-import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
-import {ACCESS_TOKEN, REFRESH_TOKEN} from '../../constants';
-import TokenStore from '../../store/TokenStore';
-import useMemberStore from '../../store/useMemberStore';
 // import {AppEventsLogger} from 'react-native-fbsdk-next';
 // import {getTrackingStatus} from 'react-native-tracking-transparency';
 import {RESULTS} from 'react-native-permissions';
@@ -61,18 +51,12 @@ type HomeScreenProps = StackScreenProps<
 >;
 
 const HomeScreen = (props: HomeScreenProps) => {
-  const mode = useThemeStore(state => state.mode);
   const [headerHeight, setHeaderHeight] = useState(0);
   // const [guestHeight, setGuestHeight] = useState(0);
   const loadingVisible = useSongStore(state => state.loadingVisible);
   // const isGuest = GuestStore(state => state.isGuest);
-  const {setGuestState, getGuestState} = GuestStore();
   // const isGuest = getGuestState();
   const screen = Dimensions.get('window');
-  const {removeSecureValue} = TokenStore();
-  const [isGuest, setIsGuest] = useState();
-  const clearMemberInfo = useMemberStore(state => state.clearMemberInfo);
-  const clearProvider = useMemberStore(state => state.clearProvider);
   const [refreshing, setRefreshing] = useState<boolean>(false);
 
   // useEffect(() => {
@@ -120,15 +104,9 @@ const HomeScreen = (props: HomeScreenProps) => {
   }, []);
 
   useEffect(() => {
-    initIsGuest();
     logPageView(props.route.name);
     setFbLogEvent();
   }, []);
-
-  const initIsGuest = async () => {
-    const tempIsGuest = await getGuestState();
-    setIsGuest(tempIsGuest);
-  };
 
   const setFbLogEvent = async () => {
     // const trackingStatus = await getTrackingStatus();
@@ -177,29 +155,6 @@ const HomeScreen = (props: HomeScreenProps) => {
     },
     [props.navigation],
   );
-
-  // const touchableRef = useRef(null);
-  const touchableRef = useRef<React.ComponentRef<typeof View>>(null);
-
-  const disableButton = () => {
-    if (touchableRef.current) {
-      // console.log('disableButton');
-      touchableRef.current.setNativeProps({
-        pointerEvents: 'none',
-        opacity: 0.5,
-      });
-    }
-  };
-
-  const enableButton = () => {
-    if (touchableRef.current) {
-      // console.log('enableButton');
-      touchableRef.current.setNativeProps({
-        pointerEvents: 'auto',
-        opacity: 1,
-      });
-    }
-  };
 
   // const handleOnPreviewTagPress = (tag: string) => {
   //   amplitude.track('preview_tag_button_click');
@@ -268,21 +223,6 @@ const HomeScreen = (props: HomeScreenProps) => {
   const handleOnPressNewSongTotalButton = () => {
     logTrack('new_song_total_button_click');
     props.navigation.navigate(homeStackNavigations.NEW_SONG);
-  };
-
-  const handleOnPressLoginButton = async () => {
-    removeSecureValue(ACCESS_TOKEN);
-    removeSecureValue(REFRESH_TOKEN);
-    await setGuestState(false);
-    clearMemberInfo();
-    clearProvider();
-    logTrack('in_guest_login_button_click');
-    props.navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{name: appStackNavigations.LOGIN}],
-      }),
-    );
   };
 
   const handleOnHotTrendingSongPress = (
@@ -372,6 +312,14 @@ const HomeScreen = (props: HomeScreenProps) => {
     });
   };
 
+  const handleOnPressSearch = () => {
+    props.navigation.getParent()?.navigate(mainTabNavigations.SEARCH, {
+      screen: searchStackNavigations.SEARCH_FOCUSED,
+      initial: false, // 스택을 [SEARCH, SEARCH_FOCUSED]로 만들어 뒤로가기가 검색 탭으로 돌아오게 한다
+      params: {keyword: ''},
+    });
+  };
+
   const handleOnPressSetting = () => {
     props.navigation.navigate(homeStackNavigations.SETTING);
   };
@@ -406,14 +354,18 @@ const HomeScreen = (props: HomeScreenProps) => {
         },
       ]}>
       <View
-        style={tw`border-[${designatedColor.BACKGROUND}] border-b`}
         onLayout={handleOnLayout}>
         <View style={tw`justify-between flex-row p-3 pl-0 items-center`}>
-          {mode === 'dark' ? (
-            <LogoIcon width={90} height={48} />
-          ) : (
-            <LogoBlackIcon width={59.04} height={30.96} style={tw`ml-3`} />
-          )}
+          <View style={tw`flex-row ml-4`}>
+            <CustomText
+              style={tw`text-[${designatedColor.ACCENT}] font-bold text-[20px]`}>
+              싱송
+            </CustomText>
+            <CustomText
+              style={tw`text-[${designatedColor.SECONDARY}] font-bold text-[20px]`}>
+              생송
+            </CustomText>
+          </View>
           <View style={tw`flex-row`}>
             {/* <View style={tw`mr-2`}>
               <IconButton
@@ -430,43 +382,10 @@ const HomeScreen = (props: HomeScreenProps) => {
             />
           </View>
         </View>
-        {isGuest && (
-          <View
-            style={tw`bg-[${designatedColor.SURFACE}] px-4 py-3 items-center`}
-            // onLayout={handleOnGuestLayout}
-          >
-            <Text style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
-              로그인 후 사용하시면 더욱 멋진 경험을 할 수 있습니다
-            </Text>
-            <TouchableOpacity
-              onPress={handleOnPressLoginButton}
-              style={tw`mt-2 py-2 px-4 rounded-[10px] bg-[${designatedColor.ACCENT}]`}
-              activeOpacity={0.8}>
-              <View style={tw`flex-row items-center`}>
-                <CustomText
-                  style={tw`text-[${designatedColor.ON_ACCENT}] font-bold`}>
-                  로그인하러 가기
-                </CustomText>
-                <ArrowRightIcon
-                  color={designatedColor.ON_ACCENT}
-                  width={16}
-                  height={16}
-                />
-              </View>
-            </TouchableOpacity>
-          </View>
-        )}
       </View>
       <View style={tw`flex-1`}>
         <ScrollView
           contentContainerStyle={tw`w-full flex-grow`}
-          // onScrollBeginDrag={() => setIsScrollingHome(true)} // 스크롤이 시작될 때
-          // onScrollEndDrag={() => setIsScrollingHome(false)} // 스크롤이 멈출 때
-          onScrollBeginDrag={disableButton} // 스크롤 시작 시 버튼 비활성화
-          // style={{
-          //   paddingTop: guestHeight,
-          // }}
-          onScrollEndDrag={enableButton}
           scrollEventThrottle={16}
           refreshControl={
             <RefreshControl
@@ -476,7 +395,7 @@ const HomeScreen = (props: HomeScreenProps) => {
               colors={[designatedColor.VIOLET]} // Android 로딩 아이콘 색상 배열
             />
           }>
-          {/* {!isGuest && ( */}
+          <HomeSearchBar onPress={handleOnPressSearch} />
           <LatestCommentModule
             onPressCommentButton={handleOnCommentPress}
             refreshing={refreshing}
@@ -511,8 +430,6 @@ const HomeScreen = (props: HomeScreenProps) => {
           /> */}
           <HotTrendingModule
             onPressSongButton={handleOnHotTrendingSongPress}
-            // isScrollingHome={isScrollingHome}
-            isScrollingHome={touchableRef}
             refreshing={refreshing}
           />
           <NewSongModule

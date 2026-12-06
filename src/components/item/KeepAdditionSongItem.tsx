@@ -1,10 +1,8 @@
 import React, {useEffect, useState} from 'react';
-import {View, TouchableOpacity, Image} from 'react-native';
+import {TouchableOpacity} from 'react-native';
 import tw from 'twrnc';
+import {SongRow} from './SongRow';
 import {designatedColor} from '../../constants';
-import {CommonTag} from '../tag/CommonTag';
-import CustomText from '../text/CustomText';
-import WhiteLogoIcon from '../../assets/svg/whiteLogo.svg';
 import {Song} from '../../types';
 import CheckCircleIcon from '../../assets/svg/checkCircle.svg';
 import PlusCircleIcon from '../../assets/svg/plusCircle.svg';
@@ -80,71 +78,31 @@ const KeepAdditionSongItem = ({
   }, [keepAdditionSong, songId]);
 
   return (
-    <View style={tw`flex-row items-center justify-between py-2.5 px-2 mx-2`}>
-      <View style={tw`flex-row flex-1`}>
-        <View style={tw`items-center justify-center w-[12] h-[12]`}>
-          {album == '' ? (
-            <View
-              style={tw`flex-1 w-full h-full bg-[${designatedColor.FIXED_BLACK}] rounded-lg justify-center items-center`}>
-              <WhiteLogoIcon width={43.2} height={30.4} />
-            </View>
+    <SongRow
+      songNumber={songNumber}
+      songName={songName}
+      singerName={singerName}
+      album={album}
+      isMr={isMr}
+      isLive={isLive}
+      trailing={
+        <TouchableOpacity style={tw`p-2`} onPress={handleOnPressSearchSong}>
+          {isPressed ? (
+            <CheckCircleIcon
+              color={designatedColor.ACCENT}
+              width={30}
+              height={30}
+            />
           ) : (
-            <TouchableOpacity style={tw`w-[12] h-[12]`} activeOpacity={1.0}>
-              <Image
-                source={{uri: album}}
-                style={tw`w-full h-full rounded-lg`}
-              />
-            </TouchableOpacity>
+            <PlusCircleIcon
+              color={designatedColor.TEXT_MUTED}
+              width={30}
+              height={30}
+            />
           )}
-        </View>
-
-        <View style={tw`flex-1 h-full ml-4 mr-2`}>
-          <View style={tw`flex-row items-center`}>
-            {isMr && <CommonTag name="MR" color={designatedColor.PURPLE} />}
-            {isLive && (
-              <CommonTag name="LIVE" color={designatedColor.TEXT_MUTED} />
-            )}
-            <CustomText
-              style={tw`text-[${designatedColor.TEXT}] text-sm font-bold flex-1`}
-              numberOfLines={1}
-              ellipsizeMode="tail">
-              {songName}
-            </CustomText>
-            <View
-              style={tw`ml-2 px-2 py-0.5 rounded-[10px] bg-[${designatedColor.SURFACE}]`}>
-              <CustomText style={tw`text-xs text-[${designatedColor.ACCENT}]`}>
-                {songNumber}
-              </CustomText>
-            </View>
-          </View>
-          <CustomText
-            style={tw`text-sm mt-1 flex-1 text-[${designatedColor.TEXT_MUTED}]`}
-            numberOfLines={1}
-            ellipsizeMode="tail">
-            {singerName}
-          </CustomText>
-        </View>
-        <View style={tw`items-center justify-center`}>
-          <TouchableOpacity
-            style={tw`p-2 mr-1`}
-            onPress={handleOnPressSearchSong}>
-            {isPressed ? (
-              <CheckCircleIcon
-                color={designatedColor.ACCENT}
-                width={30}
-                height={30}
-              />
-            ) : (
-              <PlusCircleIcon
-                color={designatedColor.TEXT_MUTED}
-                width={30}
-                height={30}
-              />
-            )}
-          </TouchableOpacity>
-        </View>
-      </View>
-    </View>
+        </TouchableOpacity>
+      }
+    />
   );
 };
 
