@@ -65,7 +65,7 @@ const LatestCommentModule = ({
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const itemHeight = 100; // CommentInfoItem의 높이를 설정하세요
+  const itemHeight = 48; // CommentInfoItem 한 줄 띠 높이(40) + 위 여백(8)
 
   useEffect(() => {
     const interval = setInterval(() => {
