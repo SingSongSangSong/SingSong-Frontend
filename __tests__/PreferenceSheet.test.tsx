@@ -1,3 +1,6 @@
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
+}));
 import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
 import {PreferenceSheet} from '../src/components/message/PreferenceSheet';
@@ -91,4 +94,26 @@ describe('search flow', () => {
     expect(run).toHaveBeenCalledTimes(1);
     expect(run).toHaveBeenCalledWith('발라드');
   });
+});
+
+it('selected chip label uses ACCENT and bold', () => {
+  const {designatedColor} = require('../src/constants');
+  const CustomText = require('../src/components/text/CustomText').default;
+  let r: any;
+  act(() => {
+    r = TestRenderer.create(
+      <PreferenceSheet
+        visible
+        onSave={jest.fn()}
+        onSkip={jest.fn()}
+        onClose={jest.fn()}
+      />,
+    );
+  });
+  act(() => r.root.findByProps({testID: 'pref-high'}).props.onPress());
+  const label = r.root
+    .findByProps({testID: 'pref-high'})
+    .findAllByType(CustomText)[0];
+  expect(label.props.style.color).toBe(designatedColor.ACCENT);
+  expect(label.props.style.fontWeight).toBe('bold');
 });

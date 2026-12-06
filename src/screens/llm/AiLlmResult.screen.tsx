@@ -98,13 +98,17 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
         <Animated.View style={[{transform: [{translateY}]}]}>
           <ArrowBottomIcon />
         </Animated.View>
-        <ResultMessage message={props.route.params.resultMessage} />
+        {/* empty list: the empty view already says it */}
+        {props.route.params.resultSong.length > 0 && (
+          <ResultMessage message={props.route.params.resultMessage} />
+        )}
       </View>
     ),
     [
       translateY,
       aiLlmResultHandler.characterIcon,
       props.route.params.resultMessage,
+      props.route.params.resultSong.length,
     ],
   );
 

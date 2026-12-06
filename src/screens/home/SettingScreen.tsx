@@ -27,6 +27,7 @@ import GuestStore from '../../store/GuestStore';
 import TokenStore from '../../store/TokenStore';
 import {logPageView, logTrack} from '../../utils';
 import {useThemeStore} from '../../store/useThemeStore';
+import Toast from 'react-native-toast-message';
 import usePreference from '../../hooks/usePreference';
 import {PreferenceSheet} from '../../components/message/PreferenceSheet';
 import {preferenceSummary} from '../../utils/preferenceSummary';
@@ -341,8 +342,16 @@ function SettingScreen(props: SettingScreenProps) {
           initial={preference}
           saveLabel="저장"
           onSave={async p => {
-            await save(p);
+            const ok = await save(p);
             setPrefOpen(false);
+            if (!ok) {
+              Toast.show({
+                type: 'selectedToast',
+                text1: '저장하지 못했어요. 잠시 후 다시 시도해 주세요.',
+                position: 'bottom',
+                visibilityTime: 2000,
+              });
+            }
           }}
           onSkip={() => setPrefOpen(false)}
           onClose={() => setPrefOpen(false)}

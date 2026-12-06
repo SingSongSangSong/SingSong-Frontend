@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {Modal, Pressable, Switch, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import type {VocalRange} from '../../types/userInfo';
@@ -30,6 +31,7 @@ const PreferenceSheet = ({
   onClose,
   saveLabel = '저장하고 검색',
 }: PreferenceSheetProps) => {
+  const insets = useSafeAreaInsets();
   const [vocalRange, setVocalRange] = useState<VocalRange | null>(
     initial?.vocalRange ?? null,
   );
@@ -44,16 +46,21 @@ const PreferenceSheet = ({
       <View style={tw`flex-1 justify-end`}>
         <Pressable
           testID="pref-backdrop"
+          accessibilityRole="button"
           accessibilityLabel="닫기"
           style={tw`absolute inset-0 bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}
           onPress={onClose}
         />
-        <View style={tw`bg-[${designatedColor.SURFACE}] px-6 pt-6 pb-8`}>
+        <View
+          style={[
+            tw`bg-[${designatedColor.SURFACE}] px-6 pt-6 pb-8`,
+            {paddingBottom: 32 + insets.bottom},
+          ]}>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[18px] mb-4`}>
             노래 취향을 알려주세요
           </CustomText>
-          <View style={tw`flex-row`}>
+          <View style={tw`flex-row gap-2`}>
             {RANGES.map(({value, label}) => {
               const selected = vocalRange === value;
               return (
@@ -62,7 +69,7 @@ const PreferenceSheet = ({
                   testID={`pref-${value}`}
                   accessibilityRole="button"
                   accessibilityState={{selected}}
-                  style={tw`flex-1 items-center py-3 mr-2 border border-[${
+                  style={tw`flex-1 items-center py-3 border border-[${
                     selected ? designatedColor.ACCENT : designatedColor.LINE
                   }] bg-[${
                     selected
@@ -71,7 +78,9 @@ const PreferenceSheet = ({
                   }]`}
                   onPress={() => setVocalRange(selected ? null : value)}>
                   <CustomText
-                    style={tw`text-[${designatedColor.TEXT}] text-[13px]`}>
+                    style={tw`text-[${
+                      selected ? designatedColor.ACCENT : designatedColor.TEXT
+                    }] text-[13px]${selected ? ' font-bold' : ''}`}>
                     {label}
                   </CustomText>
                 </TouchableOpacity>

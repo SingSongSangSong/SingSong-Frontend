@@ -9,7 +9,7 @@ import Toast from 'react-native-toast-message';
 import {Keyboard, Platform} from 'react-native';
 import type {TextInputInstance} from 'react-native';
 import type {VocalRange} from '../types/userInfo';
-import {createSearchFlow} from './searchFlow';
+import {createSearchFlow, saveThenResume} from './searchFlow';
 import usePreference from './usePreference';
 
 type UseAiLlmProps = {
@@ -88,22 +88,21 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
     mutateAsync(sentence).catch(() => {}); // onError already toasts
   };
 
-  // save/skip are fire-and-forget: the search never waits for (or fails with) the PUT
-  const resumeAfterSheet = () => {
+  // close: no PUT. save/skip: hide the sheet, show the loading overlay, and search only after the PUT settles
+  const handleSheetClose = () => {
     setSheetVisible(false);
     flowRef.current.resume();
+  };
+  const saveAndSearch = (doSave: () => Promise<unknown>) => {
+    setSheetVisible(false);
+    setIsLoading(true);
+    saveThenResume(doSave, () => flowRef.current.resume());
   };
   const handleSheetSave = (p: {
     vocalRange: VocalRange | null;
     preferEasy: boolean;
-  }) => {
-    save(p);
-    resumeAfterSheet();
-  };
-  const handleSheetSkip = () => {
-    skip();
-    resumeAfterSheet();
-  };
+  }) => saveAndSearch(() => save(p));
+  const handleSheetSkip = () => saveAndSearch(skip);
 
   const {mutateAsync} = useMutation({
     mutationFn: async (sentence: string) => {
@@ -201,7 +200,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
     preference,
     handleSheetSave,
     handleSheetSkip,
-    handleSheetClose: resumeAfterSheet,
+    handleSheetClose,
   };
 };
 

@@ -27,15 +27,17 @@ const usePreference = () => {
     retry: false, // old server answers 404; do not retry
   });
 
-  const save = async (p: Saved) => {
+  const save = async (p: Saved): Promise<boolean> => {
     try {
       await putMemberPreference(p);
       queryClient.setQueryData<MemberPreference>(['memberPreference'], {
         ...p,
         answered: true,
       });
+      return true;
     } catch {
       // never block the search on a failed save
+      return false;
     }
   };
 

@@ -21,4 +21,16 @@ const createSearchFlow = (runSearch: (text: string) => void) => {
   };
 };
 
-export {createSearchFlow};
+// The server reads member_preference while handling the search, so resume only after save/skip settles (they never throw).
+const saveThenResume = async (
+  save: () => Promise<unknown>,
+  resume: () => void,
+) => {
+  try {
+    await save();
+  } finally {
+    resume();
+  }
+};
+
+export {createSearchFlow, saveThenResume};
