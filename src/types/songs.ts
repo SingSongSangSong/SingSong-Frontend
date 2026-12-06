@@ -29,6 +29,7 @@ interface Song {
   songName: string;
   songNumber: number;
   tags?: string[];
+  reasons?: string[];
   isMr: boolean;
   isLive?: boolean;
   keepCount?: number;
@@ -41,7 +42,7 @@ interface Song {
 }
 
 interface LlmSongResponse {
-  data: {songs: Song[]};
+  data: {songs: Song[]; message?: string};
   message: string;
 }
 
