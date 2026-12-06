@@ -134,3 +134,14 @@ test('다크 기준값', () => {
   expect(palettes.dark.ACCENT).toBe('#2BB3E0');
   expect(palettes.dark.BG).toBe('#0E0F12');
 });
+
+test('모드에 맞춰 내비게이션 바 버튼 색을 정한다', async () => {
+  const {NativeModules} = require('react-native');
+  const setNavigationBarLight = jest.fn();
+  NativeModules.SystemBars = {setNavigationBarLight};
+  storage.getItem.mockResolvedValueOnce('light');
+  await useThemeStore.getState().init();
+  await useThemeStore.getState().setMode('dark');
+  expect(setNavigationBarLight.mock.calls).toEqual([[true], [false]]);
+  delete NativeModules.SystemBars;
+});
