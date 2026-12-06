@@ -1,5 +1,6 @@
 package com.singsongsangsong_frontend
 
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.WindowCompat
 import com.facebook.react.ReactPackage
 import com.facebook.react.bridge.ReactApplicationContext
@@ -15,6 +16,10 @@ class SystemBarsModule(context: ReactApplicationContext) : ReactContextBaseJavaM
   fun setNavigationBarLight(light: Boolean) {
     val activity = reactApplicationContext.currentActivity ?: return
     activity.runOnUiThread {
+      // Modal 창은 RN이 밤 모드 설정을 보고 바 색을 정하므로 앱 모드를 밤 모드로도 알린다(uiMode는 configChanges라 다시 만들지 않는다)
+      AppCompatDelegate.setDefaultNightMode(
+        if (light) AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES,
+      )
       WindowCompat.getInsetsController(activity.window, activity.window.decorView)
         .isAppearanceLightNavigationBars = light
     }
