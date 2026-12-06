@@ -3,7 +3,7 @@ import {View} from 'react-native';
 import tw from 'twrnc';
 import {useQuery} from '@tanstack/react-query';
 import {designatedColor} from '../../constants';
-import CustomText from '../text/CustomText';
+import {SectionHeader} from './SectionHeader';
 import {Song} from '../../types';
 import {RecentKeepSongCardList} from '..';
 import {getRecentComment} from '../../api/comment-api';
@@ -58,19 +58,8 @@ const RecentCommentSongModule = ({
         <View
           style={tw`w-full flex-wrap flex-row justify-center items-center border-t-[0.5px] mb-15 border-[${designatedColor.GRAY5}] pb-2`}>
           <View key="newSong">
-            <View style={tw`px-2 px-8 mb-4 pt-6`}>
-              <View style={tw`flex-row justify-between items-center`}>
-                <View style={tw`flex-row items-center`}>
-                  <CustomText
-                    style={tw`text-[${designatedColor.TEXT}] font-bold text-lg mr-2 items-center`}>
-                    최근 댓글이 달린 노래
-                  </CustomText>
-                </View>
-              </View>
-              <CustomText
-                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-1`}>
-                다른 사람들이 댓글을 단 노래를 확인해보세요
-              </CustomText>
+            <View style={tw`pt-6`}>
+              <SectionHeader title="최근 댓글이 달린 노래" />
             </View>
             <RecentKeepSongCardList
               data={recentCommentSongsLst}

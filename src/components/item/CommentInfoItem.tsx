@@ -38,7 +38,7 @@ const CommentInfoItem = ({
     <>
       <TouchableOpacity
         style={[
-          tw`mr-2 mt-4 bg-[${designatedColor.BACKGROUND_GRAY}] rounded-[14px] justify-center px-4 py-4`,
+          tw`mr-2 mt-4 bg-[${designatedColor.BACKGROUND_GRAY}] rounded-[12px] justify-center px-4 py-3`,
           //   {
           //     width: commentWidth,
           //     // height: commentHeight,
@@ -57,7 +57,7 @@ const CommentInfoItem = ({
             </CustomText>
             <CustomText
               style={tw`flex-1 text-[13px] text-[${designatedColor.WHITE}] leading-[16px] pr-1`}
-              numberOfLines={2}
+              numberOfLines={1}
               ellipsizeMode="tail">
               {content}
             </CustomText>

@@ -30,6 +30,8 @@ export * from './button/CheckButton';
 export * from './message/CustomModal';
 export * from './list/EmptyHotTrending';
 export * from './module/TaglistModule';
+export * from './module/SectionHeader';
+export * from './module/HomeSearchBar';
 export * from './module/HotTrendingModule';
 export * from './module/search/SearchInput';
 export * from './list/SearchRecentList';
