@@ -1,4 +1,4 @@
-import React, {RefObject, useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Modal,
@@ -20,6 +20,7 @@ import ArrowBottomIcon from '../../assets/svg/arrowBottom.svg';
 // import CheckIcon from '../../assets/svg/check.svg';
 import CheckFilled2Icon from '../../assets/svg/CheckFilled2.svg';
 import CustomText from '../text/CustomText';
+import {SectionHeader} from './SectionHeader';
 import {getV2Chart} from '../../api/song-api';
 interface HotTrendingModuleProps {
   onPressSongButton: (
@@ -33,13 +34,11 @@ interface HotTrendingModuleProps {
     isLive: boolean,
     lyricsVideoId: string,
   ) => void;
-  isScrollingHome: RefObject<React.ComponentRef<typeof View> | null>;
   refreshing: boolean;
 }
 
 const HotTrendingModule = ({
   onPressSongButton,
-  isScrollingHome,
   refreshing,
 }: HotTrendingModuleProps) => {
   // const selectedGender = useChartStore(state => state.selectedGender);
@@ -156,46 +155,32 @@ const HotTrendingModule = ({
   };
 
   return (
-    <View
-      style={tw`flex-1 pb-2 border-t-[0.5px] border-[${designatedColor.GRAY5}]`}>
-      {/* Header Section */}
-      <View style={tw`flex-row justify-between mx-4 mt-6`}>
-        <View style={tw`flex-row items-end mb-2`}>
-          <CustomText
-            style={tw`text-[${designatedColor.TEXT}] font-bold text-xl`}>
-            HOT TRENDING
-          </CustomText>
-          {time && (
-            <CustomText
-              style={tw`text-[${designatedColor.TEXT_MUTED}] text-[10px] mx-3`}>
-              {formatDateString(time)}
-            </CustomText>
-          )}
-        </View>
-        <TouchableOpacity
-          style={tw`flex-row items-center rounded-[10px] bg-[${designatedColor.SURFACE}] px-2`}
-          activeOpacity={0.8}
-          onPress={handleOnPressGender}>
-          <CustomText style={tw`text-[${designatedColor.TEXT}] text-[10px]`}>
-            {showGender(selectedGender)}
-          </CustomText>
-          <View style={tw`ml-2`}>
-            <ArrowBottomIcon width={12} height={12} />
+    <View style={tw`pb-2 mt-6`}>
+      <SectionHeader
+        title="HOT TRENDING"
+        right={
+          <View style={tw`flex-row items-center`}>
+            {time && (
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[10px] mr-3`}>
+                {formatDateString(time)}
+              </CustomText>
+            )}
+            <TouchableOpacity
+              style={tw`flex-row items-center rounded-[10px] bg-[${designatedColor.SURFACE}] px-2`}
+              activeOpacity={0.8}
+              onPress={handleOnPressGender}>
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT}] text-[10px]`}>
+                {showGender(selectedGender)}
+              </CustomText>
+              <View style={tw`ml-2`}>
+                <ArrowBottomIcon width={12} height={12} />
+              </View>
+            </TouchableOpacity>
           </View>
-        </TouchableOpacity>
-        {/* <View style={tw`flex-row items-center`}>
-          <Text style={tw`text-[${designatedColor.GRAY3}] mr-2`}>
-            {selectedGender === 'FEMALE' ? '여자' : '남자'}
-          </Text>
-          <ToggleButton toggleSwitch={toggleSwitch} />
-        </View> */}
-      </View>
-      <View style={tw`pl-4 pb-2`}>
-        <CustomText
-          style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
-          다른 사람들이 관심 가지고 있는 노래에요
-        </CustomText>
-      </View>
+        }
+      />
       {/* Trending Content */}
       <View>
         {selectedGender != '' ? (
@@ -207,7 +192,6 @@ const HotTrendingModule = ({
             key={selectedGender} // 성별이 바뀔 때마다 컴포넌트 재마운트
             // key={`${tempCharts}-${selectedGender}`} // 성별이 바뀔 때마다 컴포넌트 재마운트
             onPressSongButton={onPressSongButton}
-            isScrollingHome={isScrollingHome}
           />
         ) : (
           <EmptyHotTrending />

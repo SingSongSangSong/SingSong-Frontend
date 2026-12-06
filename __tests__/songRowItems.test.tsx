@@ -128,13 +128,11 @@ it('HotTrendingItem passes ranking as rank', () => {
       isMr={false}
       isNew
       ranking={4}
-      rankingChange={0}
       songName="가시"
       songNumber={14684}
       isLive={false}
       album=""
       melonLink=""
-      isScrollingHome={{current: null}}
     />,
   );
   expect(root.findByType(SongRow).props.rank).toBe(4);
@@ -187,13 +185,11 @@ describe('HotTrendingItem press', () => {
         isMr={false}
         isNew={false}
         ranking={1}
-        rankingChange={0}
         songName="가시"
         songNumber={14684}
         isLive={false}
         album=""
         melonLink=""
-        isScrollingHome={{current: null}}
         {...extra}
       />,
     );

@@ -1,5 +1,4 @@
-import React, {RefObject} from 'react';
-import {View} from 'react-native';
+import React from 'react';
 import {SongRow} from './SongRow';
 
 type HotTrendingItemProps = {
@@ -7,7 +6,6 @@ type HotTrendingItemProps = {
   isMr: boolean;
   isNew: boolean;
   ranking: number;
-  rankingChange: number;
   songName: string;
   songNumber: number;
   isLive: boolean;
@@ -15,7 +13,6 @@ type HotTrendingItemProps = {
   melonLink: string;
   disabled?: boolean;
   onPress?: () => void;
-  isScrollingHome: RefObject<React.ComponentRef<typeof View> | null>;
 };
 
 const HotTrendingItem = ({
@@ -23,7 +20,6 @@ const HotTrendingItem = ({
   isMr,
   isNew,
   ranking,
-  rankingChange,
   songName,
   songNumber,
   isLive,
@@ -31,9 +27,7 @@ const HotTrendingItem = ({
   melonLink,
   disabled = true,
   onPress,
-  isScrollingHome,
 }: HotTrendingItemProps) => (
-  // rankingChange·isScrollingHome은 호출부 정리 전까지 받기만 한다.
   <SongRow
     rank={ranking}
     isNew={isNew}

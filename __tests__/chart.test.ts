@@ -1,0 +1,25 @@
+import {firstSongs} from '../src/utils/chart';
+import {ChartSong} from '../src/types/songs';
+
+const song = (ranking: number, songId = ranking) =>
+  ({ranking, songId} as ChartSong);
+const page = (from: number, n: number) =>
+  Array.from({length: n}, (_, i) => song(from + i));
+
+it('joins pages and keeps the first n in order', () => {
+  const out = firstSongs([page(1, 5), page(6, 5), page(11, 5)], 10);
+  expect(out.map(s => s.ranking)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+});
+
+it('skips placeholder songs (songId 0)', () => {
+  const out = firstSongs([[song(1), song(2, 0), song(3)]], 10);
+  expect(out.map(s => s.ranking)).toEqual([1, 3]);
+});
+
+it('returns [] when every slot is a placeholder', () => {
+  expect(firstSongs([[song(1, 0), song(2, 0)]], 10)).toEqual([]);
+});
+
+it('returns all when fewer than n', () => {
+  expect(firstSongs([page(1, 5), page(6, 2)], 10)).toHaveLength(7);
+});
