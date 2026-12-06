@@ -16,6 +16,7 @@ type SongRowProps = {
   isLive?: boolean;
   isNew?: boolean;
   info?: string;
+  reasons?: string[];
   trailing?: React.ReactNode;
   onPress?: () => void;
   testID?: string;
@@ -32,6 +33,7 @@ const SongRow = ({
   isLive,
   isNew,
   info,
+  reasons,
   trailing,
   onPress,
   testID,
@@ -80,6 +82,22 @@ const SongRow = ({
           </CustomText>
         ) : null}
       </View>
+      {reasons && reasons.length > 0 && (
+        <View style={tw`flex-row items-center mt-1 overflow-hidden`}>
+          {reasons.slice(0, 3).map(reason => (
+            <View
+              key={reason}
+              testID="reason-chip"
+              style={tw`flex-shrink mr-1 px-1.5 py-0.5 rounded-[8px] bg-[${designatedColor.ACCENT_SOFT}]`}>
+              <CustomText
+                style={tw`text-[10px] text-[${designatedColor.ACCENT}]`}
+                numberOfLines={1}>
+                {reason}
+              </CustomText>
+            </View>
+          ))}
+        </View>
+      )}
     </View>
     <View
       style={tw`px-2 py-0.5 rounded-[10px] bg-[${designatedColor.ACCENT_SOFT}]`}>

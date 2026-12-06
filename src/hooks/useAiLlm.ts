@@ -128,6 +128,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
           ).navigate(searchStackNavigations.SEARCH_AI_LLM_RESULT, {
             resultSong: tempData.data.songs || [],
             character: selectedGif === 0 ? 'singsong' : 'sangsong',
+            resultMessage: tempData.data.message,
           });
         } else if (routeName === homeStackNavigations.AI_LLM) {
           (
@@ -135,6 +136,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
           ).navigate(homeStackNavigations.AI_LLM_RESULT, {
             resultSong: tempData.data.songs || [],
             character: selectedGif === 0 ? 'singsong' : 'sangsong',
+            resultMessage: tempData.data.message,
           });
         }
       }
