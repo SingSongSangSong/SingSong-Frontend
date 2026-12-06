@@ -58,13 +58,14 @@ const CommentItem = ({
     }
   };
   return (
-    <View
-      style={tw`w-full border-b-[0.5px] border-[${designatedColor.GRAY5}] py-2`}>
+    <View style={tw`w-full py-3`}>
       <View
         style={tw`flex-row justify-between mb-2 items-center 
         `}>
         <View style={tw`flex-row items-center`}>
-          <CustomText style={tw`text-white ml-2`}>{nickname}</CustomText>
+          <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] ml-2`}>
+            {nickname}
+          </CustomText>
           <CustomText
             style={tw`text-[${designatedColor.GRAY3}] ml-2 text-[12px]`}>
             {formatDateComment(createdAt)}
@@ -79,7 +80,9 @@ const CommentItem = ({
         )}
       </View>
       <View>
-        <CustomText style={tw`text-white ml-4`}>{content}</CustomText>
+        <CustomText style={tw`text-[${designatedColor.TEXT}] ml-4`}>
+          {content}
+        </CustomText>
       </View>
 
       <View style={tw`justify-start flex-row my-1 items-center`}>
@@ -94,13 +97,19 @@ const CommentItem = ({
             </View>
           ) : (
             <View style={tw`p-2 pr-1 justify-center items-center`}>
-              <FilledLikeIcon width={20} height={20} />
+              <FilledLikeIcon
+                color={designatedColor.SECONDARY}
+                width={20}
+                height={20}
+              />
             </View>
           )}
 
           <CustomText
             style={[
-              isLiked ? tw`text-[${designatedColor.PINK}]` : tw`text-white`,
+              tw`text-[${
+                isLiked ? designatedColor.TEXT : designatedColor.TEXT_MUTED
+              }]`,
               tw`text-[11px]`,
             ]}>
             {likes}

@@ -26,7 +26,7 @@ import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
 import GuestStore from '../../store/GuestStore';
 import TokenStore from '../../store/TokenStore';
 import {logPageView, logTrack} from '../../utils';
-import {ToggleButton} from '../../components/button/ToggleButton';
+import {useThemeStore} from '../../store/useThemeStore';
 
 type SettingScreenProps = StackScreenProps<
   HomeStackParamList,
@@ -42,6 +42,8 @@ function SettingScreen(props: SettingScreenProps) {
   // const isGuest = getGuestState();
   const {removeSecureValue} = TokenStore();
   const [isGuest, setIsGuest] = useState();
+  const mode = useThemeStore(state => state.mode);
+  const setMode = useThemeStore(state => state.setMode);
 
   useEffect(() => {
     initIsGuest();
@@ -106,24 +108,31 @@ function SettingScreen(props: SettingScreenProps) {
   return (
     <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
       <View style={tw`flex-1`}>
-        <View style={tw`m-4`}>
+        <View style={tw`mx-4 py-4`}>
           <CustomText style={tw`text-[${designatedColor.DARK_GRAY}]`}>
             내 계정
           </CustomText>
           {isGuest ? (
             <TouchableOpacity
               onPress={handleOnPressLoginButton}
-              style={tw`flex-row justify-between items-center mt-4 p-2`}>
-              <CustomText style={tw`text-white`}>Guest</CustomText>
+              style={tw`flex-row justify-between items-center mt-2 py-3 px-2`}>
+              <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                Guest
+              </CustomText>
               <View style={tw`flex-row items-center`}>
                 <CustomText style={tw`text-[${designatedColor.GRAY3}] mr-2`}>
                   로그인
                 </CustomText>
-                <ArrowRightIcon width={20} height={20} />
+                <ArrowRightIcon
+                  color={designatedColor.TEXT}
+                  width={20}
+                  height={20}
+                />
               </View>
             </TouchableOpacity>
           ) : (
-            <View style={tw`flex-row justify-between items-center mt-4 ml-2`}>
+            <View
+              style={tw`flex-row justify-between items-center mt-2 py-3 px-2`}>
               <View style={tw`flex-row items-center`}>
                 {settingHandler.provider == 'KAKAO_KEY' ? (
                   <Image
@@ -135,7 +144,7 @@ function SettingScreen(props: SettingScreenProps) {
                   <AppleIcon width={32} height={32} />
                 )}
 
-                <CustomText style={tw`text-white ml-2`}>
+                <CustomText style={tw`text-[${designatedColor.TEXT}] ml-2`}>
                   {settingHandler.provider == 'KAKAO_KEY'
                     ? settingHandler.memberInfo?.email
                     : 'Apple'}
@@ -143,7 +152,7 @@ function SettingScreen(props: SettingScreenProps) {
               </View>
               <TouchableOpacity
                 onPress={handleLogoutButton}
-                style={tw`py-2 px-3 border rounded-full border-[${designatedColor.GRAY3}]`}
+                style={tw`py-2 px-3 rounded-[10px] bg-[${designatedColor.SURFACE}]`}
                 activeOpacity={0.8}>
                 <CustomText
                   style={tw`text-[${designatedColor.GRAY3}] text-[3]`}>
@@ -153,11 +162,13 @@ function SettingScreen(props: SettingScreenProps) {
             </View>
           )}
           <TouchableOpacity
-            style={tw`p-2 mt-3`}
+            style={tw`py-3 px-2`}
             activeOpacity={0.8}
             onPress={handleOnPressNicknameChange}>
             <View style={tw`w-full justify-between flex-row items-center`}>
-              <CustomText style={tw`text-white`}>닉네임</CustomText>
+              <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                닉네임
+              </CustomText>
               <View style={tw`flex-row items-center`}>
                 <CustomText style={tw`text-[${designatedColor.GRAY3}] mr-2`}>
                   {settingHandler.memberInfo?.nickname &&
@@ -165,59 +176,104 @@ function SettingScreen(props: SettingScreenProps) {
                     ? settingHandler.memberInfo.nickname
                     : '닉네임을 설정해주세요'}
                 </CustomText>
-                <ArrowRightIcon width={20} height={20} />
+                <ArrowRightIcon
+                  color={designatedColor.TEXT}
+                  width={20}
+                  height={20}
+                />
               </View>
             </View>
           </TouchableOpacity>
         </View>
-        <View style={tw`m-4`}>
+        <View
+          style={tw`mx-4 py-4 border-t-[0.5px] border-[${designatedColor.LINE}]`}>
           <CustomText style={tw`text-[${designatedColor.DARK_GRAY}]`}>
             개인 / 보안
           </CustomText>
-          <View style={tw`mt-4`}>
-            <View style={tw`items-start mb-4`}>
+          <View style={tw`mt-2`}>
+            <View style={tw`items-start`}>
               {/* <View style={tw`p-2 mb-2`}>
                 <View style={tw`w-full justify-between flex-row items-center`}>
-                  <CustomText style={tw`text-white`}>알림</CustomText>
+                  <CustomText style={tw`text-[${designatedColor.TEXT}]`}>알림</CustomText>
                   <ToggleButton toggleSwitch={() => {}} />
                 </View>
               </View> */}
               <TouchableOpacity
-                style={tw`p-2 mb-2`}
+                style={tw`py-3 px-2`}
                 activeOpacity={0.8}
                 onPress={handleOnBlacklistButton}>
                 <View style={tw`w-full justify-between flex-row`}>
-                  <CustomText style={tw`text-white`}>댓글 차단 관리</CustomText>
-                  <ArrowRightIcon width={20} height={20} />
+                  <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                    댓글 차단 관리
+                  </CustomText>
+                  <ArrowRightIcon
+                    color={designatedColor.TEXT}
+                    width={20}
+                    height={20}
+                  />
                 </View>
               </TouchableOpacity>
               <TouchableOpacity
-                style={tw`p-2`}
+                style={tw`py-3 px-2`}
                 activeOpacity={0.8}
                 onPress={() => setIsWithdraw(true)}>
                 <View style={tw`w-full justify-between flex-row`}>
-                  <CustomText style={tw`text-white`}>회원 탈퇴</CustomText>
-                  <ArrowRightIcon width={20} height={20} />
+                  <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                    회원 탈퇴
+                  </CustomText>
+                  <ArrowRightIcon
+                    color={designatedColor.TEXT}
+                    width={20}
+                    height={20}
+                  />
                 </View>
               </TouchableOpacity>
             </View>
           </View>
         </View>
-        <View style={tw`m-4`}>
+        <View
+          style={tw`mx-4 py-4 border-t-[0.5px] border-[${designatedColor.LINE}]`}>
           <CustomText style={tw`text-[${designatedColor.DARK_GRAY}]`}>
             기타
           </CustomText>
-          <View style={tw`mt-4`}>
-            <View style={tw`items-start mb-4`}>
+          <View style={tw`mt-2`}>
+            <View style={tw`items-start`}>
               <View
-                style={tw`w-full flex-row justify-between items-center p-2 mb-2`}>
-                <CustomText style={tw`text-white`}>앱 버전 정보</CustomText>
-                <CustomText style={tw`text-[${designatedColor.VIOLET}]`}>
+                style={tw`w-full flex-row justify-between items-center py-3 px-2`}>
+                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                  화면 모드
+                </CustomText>
+                <View style={tw`flex-row items-center`}>
+                  {(['dark', 'light'] as const).map(m => (
+                    <TouchableOpacity
+                      key={m}
+                      activeOpacity={0.8}
+                      onPress={() => setMode(m)}
+                      hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}
+                      style={tw`ml-4`}>
+                      <CustomText
+                        style={tw`text-[${
+                          mode === m
+                            ? designatedColor.ACCENT
+                            : designatedColor.TEXT_MUTED
+                        }]`}>
+                        {m === 'dark' ? '다크' : '라이트'}
+                      </CustomText>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+              <View
+                style={tw`w-full flex-row justify-between items-center py-3 px-2`}>
+                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                  앱 버전 정보
+                </CustomText>
+                <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
                   {currentVersion}
                 </CustomText>
               </View>
               <TouchableOpacity
-                style={tw`p-2`}
+                style={tw`py-3 px-2`}
                 activeOpacity={0.8}
                 onPress={() => {
                   Linking.openURL(
@@ -225,8 +281,14 @@ function SettingScreen(props: SettingScreenProps) {
                   );
                 }}>
                 <View style={tw`w-full justify-between flex-row`}>
-                  <CustomText style={tw`text-white`}>서비스 정책</CustomText>
-                  <ArrowRightIcon width={20} height={20} />
+                  <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                    서비스 정책
+                  </CustomText>
+                  <ArrowRightIcon
+                    color={designatedColor.TEXT}
+                    width={20}
+                    height={20}
+                  />
                 </View>
               </TouchableOpacity>
             </View>

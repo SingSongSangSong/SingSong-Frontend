@@ -62,15 +62,16 @@ const SearchKeyboard: React.FC<SearchKeyboardProps> = ({
       <View
         style={tw`flex-row items-center my-4 bg-[${designatedColor.GRAY5}] rounded-full mx-4 px-4 px-2 border-[0.5px] border-[${designatedColor.VIOLET}]`}>
         <TextInput
+          cursorColor={designatedColor.ACCENT}
           style={[
-            tw`flex-1 text-white py-2 mx-2`,
+            tw`flex-1 text-[${designatedColor.TEXT}] py-2 mx-2`,
             // {height: Math.min(Math.max(40, inputHeight), 60)},
           ]}
           value={sentence}
           ref={inputRef}
           onChangeText={setSentence}
           placeholder={text}
-          placeholderTextColor="gray"
+          placeholderTextColor={designatedColor.TEXT_MUTED}
           multiline={true} // 멀티라인 활성화
           scrollEnabled={true} // 입력이 많아지면 스크롤 가능
           blurOnSubmit={true} // 엔터 눌렀을 때 멀티라인에서도 제출 가능하게
@@ -83,7 +84,7 @@ const SearchKeyboard: React.FC<SearchKeyboardProps> = ({
           onPress={handleOnSubmitEditing}
           disabled={sentence == ''}
           activeOpacity={0.8}>
-          <SearchIcon />
+          <SearchIcon color={designatedColor.TEXT} />
         </TouchableOpacity>
       </View>
     </View>

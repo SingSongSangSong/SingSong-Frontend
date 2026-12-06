@@ -33,7 +33,7 @@ const KeepSongV2Item = ({
     <>
       <TouchableOpacity onPress={onSongPress} activeOpacity={0.9}>
         <View
-          style={tw`flex-row items-center justify-between border-b-[0.5px] border-[${designatedColor.GRAY5}] py-4 px-2 mx-2`}>
+          style={tw`flex-row items-center justify-between py-2.5 px-2 mx-2`}>
           <View style={tw`flex-row flex-1`}>
             <View style={tw`items-center justify-center w-[12] h-[12]`}>
               {album == '' ? (
@@ -49,14 +49,14 @@ const KeepSongV2Item = ({
                 //   <MusicIcon width={16} height={16} />
                 // </View>
                 <View
-                  style={tw`flex-1 w-full h-full bg-[${designatedColor.BLACK}] rounded-sm justify-center items-center`}>
+                  style={tw`flex-1 w-full h-full bg-[${designatedColor.FIXED_BLACK}] rounded-lg justify-center items-center`}>
                   <WhiteLogoIcon width={43.2} height={30.4} />
                 </View>
               ) : (
                 <View style={tw`w-[12] h-[12]`}>
                   <Image
                     source={{uri: album}}
-                    style={tw`w-full h-full rounded-sm`}
+                    style={tw`w-full h-full rounded-lg`}
                   />
                 </View>
               )}
@@ -64,23 +64,26 @@ const KeepSongV2Item = ({
 
             <View style={tw`flex-1 h-full ml-4 mr-2`}>
               <View style={tw`flex-row items-center`}>
-                <CustomText
-                  style={tw`text-white text-sm text-[${designatedColor.VIOLET}] mr-1`}>
-                  {songNumber}
-                </CustomText>
                 {isMr && <CommonTag name="MR" color={designatedColor.PURPLE} />}
                 {isLive && (
-                  <CommonTag name="LIVE" color={designatedColor.ORANGE} />
+                  <CommonTag name="LIVE" color={designatedColor.TEXT_MUTED} />
                 )}
                 <CustomText
-                  style={tw`text-white text-sm flex-1`}
+                  style={tw`text-[${designatedColor.TEXT}] text-sm font-bold flex-1`}
                   numberOfLines={1}
                   ellipsizeMode="tail">
                   {songName}
                 </CustomText>
+                <View
+                  style={tw`ml-2 px-2 py-0.5 rounded-[10px] bg-[${designatedColor.SURFACE}]`}>
+                  <CustomText
+                    style={tw`text-xs text-[${designatedColor.ACCENT}]`}>
+                    {songNumber}
+                  </CustomText>
+                </View>
               </View>
               <CustomText
-                style={tw`text-white text-sm mt-1 flex-1 text-[${designatedColor.GRAY2}]`}
+                style={tw`text-sm mt-1 flex-1 text-[${designatedColor.TEXT_MUTED}]`}
                 numberOfLines={1}
                 ellipsizeMode="tail">
                 {singerName}

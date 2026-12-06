@@ -93,7 +93,7 @@ const KeywordModule = ({refreshing}: KeywordModuleProps) => {
           <InfoIcon width={14} height={14} />
         </Tooltip>
         <CustomText
-          style={tw`text-[11px] text-white py-1 ml-1 text-[${designatedColor.GRAY1}]`}>
+          style={tw`text-[11px] py-1 ml-1 text-[${designatedColor.GRAY1}]`}>
           다른 사용자들이 검색한 키워드
         </CustomText>
       </View> */}

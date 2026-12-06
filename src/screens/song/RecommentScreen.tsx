@@ -23,6 +23,7 @@ import useRecomment from '../../hooks/useRecomment';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
 import {logPageView} from '../../utils';
+import {EmptyState} from '../../components/message/EmptyState';
 
 type RecommentScreenProps =
   | StackScreenProps<
@@ -98,7 +99,7 @@ function RecommentScreen(props: RecommentScreenProps) {
           />
         ) : (
           <View style={tw`flex-1 justify-center items-center`}>
-            <CustomText style={tw`text-white`}>답글이 없어요</CustomText>
+            <EmptyState message="답글이 없어요" />
           </View>
         )}
       </View>
@@ -133,8 +134,11 @@ function RecommentScreen(props: RecommentScreenProps) {
           }}>
           <View style={tw`flex-1 bg-[rgba(0,0,0,0.5)] justify-end`}>
             <TouchableWithoutFeedback>
-              <SafeAreaView edges={['bottom']} style={tw`bg-black`}>
-                <CustomText style={tw`text-white font-bold text-xl my-4 px-4`}>
+              <SafeAreaView
+                edges={['bottom']}
+                style={tw`bg-[${designatedColor.BG}]`}>
+                <CustomText
+                  style={tw`text-[${designatedColor.TEXT}] font-bold text-xl my-4 px-4`}>
                   답글
                 </CustomText>
                 <View
@@ -144,7 +148,7 @@ function RecommentScreen(props: RecommentScreenProps) {
                       <TextButton
                         title="삭제하기"
                         onPress={recommentHandler.handleOnPressDeleteRecomment}
-                        color="white"
+                        color={designatedColor.TEXT}
                         size={4}
                       />
                     </View>
@@ -153,7 +157,7 @@ function RecommentScreen(props: RecommentScreenProps) {
                     <TextButton
                       title="신고하기"
                       onPress={handleOnPressReport}
-                      color="white"
+                      color={designatedColor.TEXT}
                       size={4}
                     />
                   </View>
@@ -163,7 +167,7 @@ function RecommentScreen(props: RecommentScreenProps) {
                       onPress={() => {
                         recommentHandler.handleOnPressBlacklistForIOS();
                       }}
-                      color="white"
+                      color={designatedColor.TEXT}
                       size={4}
                     />
                   </View>
@@ -176,7 +180,7 @@ function RecommentScreen(props: RecommentScreenProps) {
                       recommentHandler.setIsModalVisible(false);
                       recommentHandler.setIsWriter(false);
                     }}
-                    color="white"
+                    color={designatedColor.TEXT}
                     size={4}
                   />
                 </View>

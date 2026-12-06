@@ -6,24 +6,24 @@
 <path d="M20.1101 32.0195L19.9501 33.1695C19.8401 33.9295 19.2401 34.5295 18.4801 34.6395L17.3301 34.7995V35.4995L18.4801 35.6595C19.2401 35.7695 19.8401 36.3695 19.9501 37.1295L20.0501 37.8295C20.0901 38.0895 20.3101 38.2795 20.5701 38.2795H20.8101L20.9701 37.1295C21.0801 36.3695 21.6801 35.7695 22.4401 35.6595L23.5901 35.4995V34.7995L22.4401 34.6395C21.6801 34.5295 21.0801 33.9295 20.9701 33.1695L20.8101 32.0195H20.1101Z" fill="url(#paint4_linear_2001_5324)"/>
 <defs>
 <linearGradient id="paint0_linear_2001_5324" x1="19.2445" y1="14.1215" x2="40.4133" y2="56.8427" gradientUnits="userSpaceOnUse">
-<stop stop-color="white"/>
-<stop offset="1" stop-color="#5867FE"/>
+<stop stop-color="#86D7F0"/>
+<stop offset="1" stop-color="#1898C7"/>
 </linearGradient>
 <linearGradient id="paint1_linear_2001_5324" x1="25.7262" y1="18.1492" x2="44.499" y2="51.8595" gradientUnits="userSpaceOnUse">
-<stop stop-color="white"/>
-<stop offset="1" stop-color="#5867FE"/>
+<stop stop-color="#86D7F0"/>
+<stop offset="1" stop-color="#1898C7"/>
 </linearGradient>
 <linearGradient id="paint2_linear_2001_5324" x1="14.6869" y1="13.7295" x2="18.3199" y2="21.5288" gradientUnits="userSpaceOnUse">
-<stop stop-color="white"/>
-<stop offset="1" stop-color="#5867FE"/>
+<stop stop-color="#86D7F0"/>
+<stop offset="1" stop-color="#1898C7"/>
 </linearGradient>
 <linearGradient id="paint3_linear_2001_5324" x1="29.0385" y1="26.0596" x2="32.6715" y2="33.8589" gradientUnits="userSpaceOnUse">
-<stop stop-color="white"/>
-<stop offset="1" stop-color="#5867FE"/>
+<stop stop-color="#86D7F0"/>
+<stop offset="1" stop-color="#1898C7"/>
 </linearGradient>
 <linearGradient id="paint4_linear_2001_5324" x1="18.1594" y1="32.4612" x2="20.9753" y2="38.5138" gradientUnits="userSpaceOnUse">
-<stop stop-color="white"/>
-<stop offset="1" stop-color="#5867FE"/>
+<stop stop-color="#86D7F0"/>
+<stop offset="1" stop-color="#1898C7"/>
 </linearGradient>
 </defs>
 </svg>

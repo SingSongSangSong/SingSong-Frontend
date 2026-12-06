@@ -68,7 +68,11 @@ function PostDetailScreen(props: PostDetailScreenProps) {
             // console.log('more button clicked');
           }}
           style={tw`p-2 px-4`}>
-          <MoreVerticalIcon width={20} height={20} />
+          <MoreVerticalIcon
+            color={designatedColor.TEXT}
+            width={20}
+            height={20}
+          />
         </TouchableOpacity>
       ),
     });
@@ -205,7 +209,9 @@ function PostDetailScreen(props: PostDetailScreenProps) {
                 postDetailHandler.onRefresh();
                 setIsVisible(false);
               }}>
-              <CustomText style={tw`text-white`}>새로고침</CustomText>
+              <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                새로고침
+              </CustomText>
             </TouchableOpacity>
             <TouchableOpacity
               style={tw`p-4`}
@@ -213,7 +219,9 @@ function PostDetailScreen(props: PostDetailScreenProps) {
                 postDetailHandler.handleOnPressPostReport();
                 setIsVisible(false);
               }}>
-              <CustomText style={tw`text-white`}>신고</CustomText>
+              <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                신고
+              </CustomText>
             </TouchableOpacity>
             {postDetailHandler.postDetailed?.isWriter && (
               <TouchableOpacity
@@ -223,13 +231,15 @@ function PostDetailScreen(props: PostDetailScreenProps) {
                   // postDetailHandler.setIsShowDeleteModal(true); //삭제 모달 표시
                   handleOnOnPressDelete();
                 }}>
-                <CustomText style={tw`text-white`}>삭제</CustomText>
+                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                  삭제
+                </CustomText>
               </TouchableOpacity>
             )}
           </View>
         </Popover>
         <View style={tw`flex-row items-center`}>
-          <CustomText style={tw`text-[${designatedColor.VIOLET3}] py-1`}>
+          <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] py-1`}>
             {props.route.params.nickname}
           </CustomText>
           <CustomText
@@ -267,11 +277,15 @@ function PostDetailScreen(props: PostDetailScreenProps) {
         </View>
         <View style={tw`flex-row items-center justify-between`}>
           <TouchableOpacity
-            style={tw`flex-row items-center py-2 px-3 rounded-lg bg-[${designatedColor.GRAY5}]`}
+            style={tw`flex-row items-center py-2 px-3 rounded-[10px] bg-[${designatedColor.SURFACE}]`}
             activeOpacity={0.9}
             onPress={postDetailHandler.onPressPostLikeButton}>
             {postDetailHandler.postDetailed?.isLiked ? (
-              <LikeIcon width={16} height={16} />
+              <LikeIcon
+                color={designatedColor.SECONDARY}
+                width={16}
+                height={16}
+              />
             ) : (
               <LikeGrayIcon width={16} height={16} />
             )}
@@ -291,17 +305,25 @@ function PostDetailScreen(props: PostDetailScreenProps) {
               style={tw`flex-row items-center`}
               onPress={postDetailHandler.onPressPostLikeButton}
               activeOpacity={0.9}>
-              <LikeIcon width={14} height={14} />
+              <LikeIcon
+                color={designatedColor.SECONDARY}
+                width={14}
+                height={14}
+              />
               <CustomText
-                style={tw`text-[${designatedColor.PINK}] pl-1 text-[14px]`}>
+                style={tw`text-[${designatedColor.TEXT_MUTED}] pl-1 text-[14px]`}>
                 {postDetailHandler.likes}
               </CustomText>
             </TouchableOpacity>
             {/* </View> */}
             <View style={tw`flex-row items-center pl-2`}>
-              <CommentIcon width={14} height={14} />
+              <CommentIcon
+                color={designatedColor.TEXT_MUTED}
+                width={14}
+                height={14}
+              />
               <CustomText
-                style={tw`text-[${designatedColor.MINT}] pl-1 text-[14px]`}>
+                style={tw`text-[${designatedColor.TEXT_MUTED}] pl-1 text-[14px]`}>
                 {postDetailHandler.commentCount}
               </CustomText>
             </View>

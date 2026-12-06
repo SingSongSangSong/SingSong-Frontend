@@ -157,26 +157,26 @@ const HotTrendingModule = ({
 
   return (
     <View
-      style={tw`flex-1 pb-2 mt-5 border-t-[0.5px] border-[${designatedColor.GRAY5}]`}>
+      style={tw`flex-1 pb-2 border-t-[0.5px] border-[${designatedColor.GRAY5}]`}>
       {/* Header Section */}
       <View style={tw`flex-row justify-between mx-4 mt-6`}>
         <View style={tw`flex-row items-end mb-2`}>
           <CustomText
-            style={tw`text-[${designatedColor.VIOLET2}] font-bold text-xl`}>
+            style={tw`text-[${designatedColor.TEXT}] font-bold text-xl`}>
             HOT TRENDING
           </CustomText>
           {time && (
             <CustomText
-              style={tw`text-[${designatedColor.VIOLET}] text-[10px] mx-3`}>
+              style={tw`text-[${designatedColor.TEXT_MUTED}] text-[10px] mx-3`}>
               {formatDateString(time)}
             </CustomText>
           )}
         </View>
         <TouchableOpacity
-          style={tw`flex-row items-center rounded-lg bg-[${designatedColor.GRAY5}] px-2`}
+          style={tw`flex-row items-center rounded-[10px] bg-[${designatedColor.SURFACE}] px-2`}
           activeOpacity={0.8}
           onPress={handleOnPressGender}>
-          <CustomText style={tw`text-white text-[10px]`}>
+          <CustomText style={tw`text-[${designatedColor.TEXT}] text-[10px]`}>
             {showGender(selectedGender)}
           </CustomText>
           <View style={tw`ml-2`}>
@@ -191,7 +191,8 @@ const HotTrendingModule = ({
         </View> */}
       </View>
       <View style={tw`pl-4 pb-2`}>
-        <CustomText style={tw`text-[${designatedColor.GRAY1}] text-[13px]`}>
+        <CustomText
+          style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
           다른 사람들이 관심 가지고 있는 노래에요
         </CustomText>
       </View>
@@ -224,14 +225,15 @@ const HotTrendingModule = ({
             <TouchableWithoutFeedback>
               <SafeAreaView
                 edges={['bottom']}
-                style={tw`bg-black p-6 rounded-t-xl`}>
+                style={tw`bg-[${designatedColor.BG}] p-6 rounded-t-xl`}>
                 {/* 상단 헤더 */}
                 <View style={tw`flex-row justify-between items-center`}>
-                  <CustomText style={tw`text-white text-lg font-bold`}>
+                  <CustomText
+                    style={tw`text-[${designatedColor.TEXT}] text-lg font-bold`}>
                     성별 변경
                   </CustomText>
                   {/* <TouchableOpacity onPress={() => setIsModalVisible(false)}>
-                    <Text style={tw`text-white text-lg`}>✕</Text>
+                    <Text style={tw`text-[${designatedColor.TEXT}] text-lg`}>✕</Text>
                   </TouchableOpacity> */}
                 </View>
 
@@ -255,12 +257,16 @@ const HotTrendingModule = ({
                               tw`text-sm`,
                               gender === selectedGender
                                 ? tw`text-[${designatedColor.VIOLET2}] font-bold` // userGender가 'FEMALE'이면 핑크색과 굵은 폰트
-                                : tw`text-white`, // 그 외에는 기본 흰색
+                                : tw`text-[${designatedColor.TEXT}]`, // 그 외에는 기본 흰색
                             ]}>
                             {showGender(gender)}
                           </CustomText>
                           {gender === selectedGender ? (
-                            <CheckFilled2Icon width={16} height={16} />
+                            <CheckFilled2Icon
+                              color={designatedColor.ACCENT}
+                              width={16}
+                              height={16}
+                            />
                           ) : (
                             // <CheckIcon width={16} height={16} />
                             <></>
@@ -275,7 +281,8 @@ const HotTrendingModule = ({
                 <TouchableOpacity
                   onPress={() => setIsModalVisible(false)}
                   style={tw`py-4 mt-2 border-t-[0.4px] border-[${designatedColor.GRAY5}]`}>
-                  <CustomText style={tw`text-center text-white`}>
+                  <CustomText
+                    style={tw`text-center text-[${designatedColor.TEXT}]`}>
                     닫기
                   </CustomText>
                 </TouchableOpacity>

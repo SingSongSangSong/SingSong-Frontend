@@ -2,6 +2,7 @@ import React, {useState, useCallback} from 'react';
 import {View, Text, TouchableOpacity} from 'react-native';
 import tw from 'twrnc';
 import {useFocusEffect} from '@react-navigation/native';
+import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 
 interface TagDetailListItemProps {
@@ -35,7 +36,9 @@ const TagDetailListItem = ({tag, Icon, onPress}: TagDetailListItemProps) => {
         <View style={tw`w-13 h-13 rounded-full justify-center items-center`}>
           <Icon width={48} height={48} />
         </View>
-        <CustomText style={tw`text-white ml-4`}>{tag}</CustomText>
+        <CustomText style={tw`text-[${designatedColor.TEXT}] ml-4`}>
+          {tag}
+        </CustomText>
       </View>
     </TouchableOpacity>
   );

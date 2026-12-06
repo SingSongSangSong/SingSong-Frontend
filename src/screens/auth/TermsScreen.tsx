@@ -16,6 +16,8 @@ import {AppStackParamList} from '../../types';
 import {appStackNavigations, designatedColor} from '../../constants';
 import tw from 'twrnc';
 import LogoBlackIcon from '../../assets/svg/logoBlack.svg';
+import LogoWhiteIcon from '../../assets/svg/whiteLogo.svg';
+import {useThemeStore} from '../../store/useThemeStore';
 import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
 import useTerms from '../../hooks/useTerms';
 import CustomText from '../../components/text/CustomText';
@@ -38,7 +40,7 @@ const CheckBox = ({
     <Icon
       name={value ? 'check-box' : 'check-box-outline-blank'}
       size={24}
-      color={value ? 'black' : designatedColor.GRAY4}
+      color={value ? designatedColor.ACCENT : designatedColor.LINE_STRONG}
     />
   </Pressable>
 );
@@ -59,16 +61,22 @@ function TermsScreen(props: TermsScreenProps) {
     logPageView(props.route.name);
   }, []);
 
+  const mode = useThemeStore(state => state.mode);
   const {width, height} = useWindowDimensions(); // 화면의 너비와 높이를 가져옴
   const isLandscape = width > height;
 
   return (
-    <View style={tw`flex-1 items-center bg-white p-6`}>
+    <View style={tw`flex-1 items-center bg-[${designatedColor.BG}] p-6`}>
       {!termsHandler.isNextStep ? (
         <View style={[tw`flex-1 pt-20`, isLandscape && tw`pt-2`]}>
           <View style={tw`flex-row items-center `}>
-            <LogoBlackIcon width={59.04} height={30.96} />
-            <CustomText style={tw`text-black text-xl font-bold ml-2`}>
+            {mode === 'dark' ? (
+              <LogoWhiteIcon width={59.04} height={30.96} />
+            ) : (
+              <LogoBlackIcon width={59.04} height={30.96} />
+            )}
+            <CustomText
+              style={tw`text-[${designatedColor.TEXT}] text-xl font-bold ml-2`}>
               고객님 환영합니다!
             </CustomText>
           </View>
@@ -85,7 +93,7 @@ function TermsScreen(props: TermsScreenProps) {
                   onValueChange={termsHandler.handleAllChecked}
                 />
                 <CustomText
-                  style={tw`text-sm text-[${designatedColor.GRAY4}] ml-2`}>
+                  style={tw`text-sm text-[${designatedColor.TEXT}] ml-2`}>
                   약관 전체 동의
                 </CustomText>
               </View>
@@ -106,7 +114,7 @@ function TermsScreen(props: TermsScreenProps) {
                     }
                   />
                   <CustomText
-                    style={tw`text-sm text-[${designatedColor.GRAY4}] ml-2`}>
+                    style={tw`text-sm text-[${designatedColor.TEXT}] ml-2`}>
                     {item.label}
                   </CustomText>
                 </View>
@@ -115,7 +123,7 @@ function TermsScreen(props: TermsScreenProps) {
                   onPress={() => {
                     Linking.openURL(item.url);
                   }}>
-                  <ArrowRightIcon />
+                  <ArrowRightIcon color={designatedColor.TEXT} />
                 </TouchableOpacity>
               </View>
             ))}
@@ -123,7 +131,7 @@ function TermsScreen(props: TermsScreenProps) {
 
           <TouchableOpacity
             style={[
-              tw`mt-6 bg-[${designatedColor.GRAY2}] py-3 rounded-full items-center`,
+              tw`mt-6 bg-[${designatedColor.LINE_STRONG}] py-3 rounded-full items-center`,
               {
                 position: 'absolute',
                 bottom: 40,
@@ -132,7 +140,7 @@ function TermsScreen(props: TermsScreenProps) {
               }, // 좌우 여백을 화면의 5%로 조정
               termsHandler.terms.termsOfService &&
                 termsHandler.terms.personalInfo &&
-                tw`bg-[${designatedColor.BLACK}]`,
+                tw`bg-[${designatedColor.ACCENT}]`,
             ]}
             disabled={
               !(
@@ -143,7 +151,15 @@ function TermsScreen(props: TermsScreenProps) {
             onPress={() => {
               termsHandler.setIsNextStep(true);
             }}>
-            <CustomText style={tw`text-white text-sm`}>다음</CustomText>
+            <CustomText
+              style={tw`text-[${
+                termsHandler.terms.termsOfService &&
+                termsHandler.terms.personalInfo
+                  ? designatedColor.ON_ACCENT
+                  : designatedColor.TEXT
+              }] text-sm`}>
+              다음
+            </CustomText>
           </TouchableOpacity>
         </View>
       ) : (
@@ -154,7 +170,8 @@ function TermsScreen(props: TermsScreenProps) {
           accessible={false}>
           <View style={[tw`flex-1 w-full pt-20`, isLandscape && tw`pt-2`]}>
             <View>
-              <CustomText style={tw`text-black text-lg font-bold my-4 ml-2`}>
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT}] text-lg font-bold my-4 ml-2`}>
                 출생연도와 성별을 입력해주세요
               </CustomText>
 
@@ -163,11 +180,15 @@ function TermsScreen(props: TermsScreenProps) {
                 <View style={tw`flex-row items-center`}>
                   <View
                     style={tw`my-4 mr-4 w-[16] justify-center items-center`}>
-                    <CustomText style={tw`text-black`}>출생연도</CustomText>
+                    <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                      출생연도
+                    </CustomText>
                   </View>
 
                   <TextInput
-                    style={tw`flex-1 border border-gray-400 rounded p-2`}
+                    style={tw`flex-1 border border-[${designatedColor.LINE_STRONG}] text-[${designatedColor.TEXT}] rounded p-2`}
+                    placeholderTextColor={designatedColor.TEXT_MUTED}
+                    cursorColor={designatedColor.ACCENT}
                     placeholder="ex) 1990"
                     keyboardType="numeric"
                     value={termsHandler.birthYear}
@@ -180,7 +201,9 @@ function TermsScreen(props: TermsScreenProps) {
                 <View style={tw`flex-row items-center mt-2`}>
                   <View
                     style={tw`my-4 mr-4 w-[16] justify-center items-center`}>
-                    <CustomText style={tw`text-black`}>성별</CustomText>
+                    <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                      성별
+                    </CustomText>
                   </View>
 
                   {/* 성별 선택 Radio 버튼 */}
@@ -199,7 +222,7 @@ function TermsScreen(props: TermsScreenProps) {
             {/* 완료 버튼 */}
             <TouchableOpacity
               style={[
-                tw`mt-6 bg-[${designatedColor.GRAY2}] py-3 rounded-full items-center`,
+                tw`mt-6 bg-[${designatedColor.LINE_STRONG}] py-3 rounded-full items-center`,
                 {
                   position: 'absolute',
                   bottom: 40,
@@ -208,10 +231,17 @@ function TermsScreen(props: TermsScreenProps) {
                 }, // 좌우 여백을 화면의 5%로 조정
                 termsHandler.gender &&
                   termsHandler.birthYear &&
-                  tw`bg-[${designatedColor.BLACK}]`,
+                  tw`bg-[${designatedColor.ACCENT}]`,
               ]}
               onPress={termsHandler.handleOnPressSubmission}>
-              <CustomText style={tw`text-white text-sm`}>완료</CustomText>
+              <CustomText
+                style={tw`text-[${
+                  termsHandler.gender && termsHandler.birthYear
+                    ? designatedColor.ON_ACCENT
+                    : designatedColor.TEXT
+                }] text-sm`}>
+                완료
+              </CustomText>
             </TouchableOpacity>
           </View>
         </TouchableWithoutFeedback>
@@ -219,7 +249,7 @@ function TermsScreen(props: TermsScreenProps) {
       {termsHandler.isLoggedProcess && (
         <View
           style={tw`absolute top-0 left-0 right-0 bottom-0 justify-center items-center`}>
-          <ActivityIndicator size="large" color="#D2E0FB" />
+          <ActivityIndicator size="large" color={designatedColor.ACCENT} />
         </View>
       )}
     </View>

@@ -50,7 +50,7 @@ const HotTrendingItem = ({
         activeOpacity={1.0}
         ref={isScrollingHome}
         disabled={disabled}
-        style={tw`flex-row items-center p-2 mx-2 my-1 border-b-[0.5px] border-[${designatedColor.GRAY5}] rounded-lg bg-[${designatedColor.HOT_TRENDING_COLOR}]`}>
+        style={tw`flex-row items-center p-2 mx-2 my-1 rounded-[14px] bg-[${designatedColor.SURFACE}]`}>
         <View style={tw`flex-1 mx-2`}>
           <View style={tw`flex-row items-center`}>
             <TouchableOpacity
@@ -63,29 +63,29 @@ const HotTrendingItem = ({
               activeOpacity={1.0}>
               {!album || album == '' ? (
                 <View
-                  style={tw`w-12 h-12 bg-[${designatedColor.BACKGROUND_BLACK}] rounded-lg justify-center items-center`}>
+                  style={tw`w-12 h-12 bg-[${designatedColor.FIXED_BLACK}] rounded-lg justify-center items-center`}>
                   <WhiteLogoIcon width={54} height={38} />
                 </View>
               ) : (
                 <Image
                   source={{uri: album}}
-                  style={tw`w-12 h-12 rounded-md`}
+                  style={tw`w-12 h-12 rounded-lg`}
                   resizeMode="cover" // 이미지가 크기에 맞게 잘리도록 조정
                 />
               )}
               {/* <View
-                style={tw`w-12 h-12 bg-[${designatedColor.BACKGROUND_BLACK}] rounded-lg justify-center items-center`}>
+                style={tw`w-12 h-12 bg-[${designatedColor.FIXED_BLACK}] rounded-lg justify-center items-center`}>
                 <WhiteLogoIcon width={54} height={38} />
               </View> */}
               {/* <View
-                style={tw`w-12 h-12 bg-[${designatedColor.BACKGROUND_BLACK}] rounded-lg justify-center items-center`}>
+                style={tw`w-12 h-12 bg-[${designatedColor.FIXED_BLACK}] rounded-lg justify-center items-center`}>
                 <WhiteLogoIcon width={54} height={38} />
               </View> */}
             </TouchableOpacity>
             {/* </View> */}
             <View style={tw`items-center mx-1`}>
               <CustomText
-                style={tw`text-[${designatedColor.VIOLET}] text-lg font-bold w-10 text-center`}>
+                style={tw`text-[${designatedColor.ACCENT}] text-lg font-bold w-10 text-center`}>
                 {ranking}
               </CustomText>
               {rankingChange == 0 ? (
@@ -99,7 +99,11 @@ const HotTrendingItem = ({
               ) : (
                 <>
                   {rankingChange < 0 ? (
-                    <DownIcon width={14} height={14} />
+                    <DownIcon
+                      color={designatedColor.TEXT_MUTED}
+                      width={14}
+                      height={14}
+                    />
                   ) : (
                     <UpIcon width={14} height={14} />
                   )}
@@ -111,22 +115,25 @@ const HotTrendingItem = ({
                 {isNew && <CommonTag name="NEW" color={designatedColor.MINT} />}
                 {isMr && <CommonTag name="MR" color={designatedColor.PURPLE} />}
                 {isLive && (
-                  <CommonTag name="LIVE" color={designatedColor.ORANGE} />
+                  <CommonTag name="LIVE" color={designatedColor.TEXT_MUTED} />
                 )}
                 <CustomText
-                  style={tw`text-white flex-1`}
+                  style={tw`text-[${designatedColor.TEXT}] font-bold flex-1`}
                   numberOfLines={1}
                   ellipsizeMode="tail">
                   {songName}
                 </CustomText>
               </View>
               <View style={tw`flex-row items-center`}>
+                <View
+                  style={tw`mr-2 px-2 py-0.5 rounded-[10px] bg-[${designatedColor.BG}]`}>
+                  <CustomText
+                    style={tw`text-xs text-[${designatedColor.ACCENT}]`}>
+                    {songNumber}
+                  </CustomText>
+                </View>
                 <CustomText
-                  style={tw`text-[${designatedColor.VIOLET2}] mr-2 text-[3]`}>
-                  {songNumber}
-                </CustomText>
-                <CustomText
-                  style={tw`text-[${designatedColor.GRAY3}] flex-1 text-[3]`} // flex-1을 추가하여 가로 확장을 제한
+                  style={tw`text-[${designatedColor.TEXT_MUTED}] flex-1 text-[3]`} // flex-1을 추가하여 가로 확장을 제한
                   numberOfLines={1}
                   ellipsizeMode="tail">
                   {artistName}

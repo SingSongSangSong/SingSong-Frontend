@@ -32,7 +32,7 @@ const ExploreTagList = ({handleOnTagButton}: ExploreTagListProps) => {
       <View style={tw`flex-row justify-between px-4 items-center mb-2`}>
         <View style={tw`flex-row items-center p-2 mt-4`}>
           <CustomText
-            style={tw`text-[${designatedColor.TEXT_WHITE}] text-lg mr-2 items-center`}>
+            style={tw`text-[${designatedColor.TEXT}] font-bold text-lg mr-2 items-center`}>
             장르 탐색
           </CustomText>
         </View>

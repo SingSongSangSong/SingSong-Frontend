@@ -35,6 +35,7 @@ const useKeep = () => {
     data: tempKeep,
     error: keepError,
     isFetching: isFetchingKeep,
+    isFetchedAfterMount,
   } = useQuery({
     queryKey: ['keeps'],
     queryFn: () => getKeepV2(selectedFilter, -1, size),
@@ -45,7 +46,8 @@ const useKeep = () => {
   });
 
   useEffect(() => {
-    if (tempKeep) {
+    // 리마운트(테마 전환)로 캐시된 옛 응답이 스토어를 덮어쓰지 않게 이번 마운트에서 받은 응답만 반영
+    if (tempKeep && isFetchedAfterMount) {
       setIsInitialized(true);
       if (tempKeep.songs.length == 0) {
         // console.log('length is zero');
@@ -56,7 +58,7 @@ const useKeep = () => {
         setLastCursor(tempKeep.lastCursor);
       }
     }
-  }, [tempKeep]);
+  }, [tempKeep, isFetchedAfterMount]);
 
   useEffect(() => {
     if (keepList && !isFetchingKeep) {

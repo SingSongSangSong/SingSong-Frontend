@@ -56,8 +56,7 @@ const RecommentItem = ({
   };
 
   return (
-    <View
-      style={tw`w-full flex-row border-b-[0.5px] border-[${designatedColor.GRAY5}]`}>
+    <View style={tw`w-full flex-row py-1`}>
       {/* <View style={tw`mt-2`}>
         <ArrowRecommentIcon width={16} height={16} />
       </View> */}
@@ -67,7 +66,9 @@ const RecommentItem = ({
           style={tw`flex-row justify-between mb-2 items-center 
         `}>
           <View style={tw`flex-row items-center`}>
-            <CustomText style={tw`text-white ml-2`}>{nickname}</CustomText>
+            <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] ml-2`}>
+              {nickname}
+            </CustomText>
             <CustomText
               style={tw`text-[${designatedColor.GRAY3}] ml-2 text-[12px]`}>
               {formatDateComment(createdAt)}
@@ -80,7 +81,9 @@ const RecommentItem = ({
           />
         </View>
         <View>
-          <CustomText style={tw`text-white ml-4`}>{content}</CustomText>
+          <CustomText style={tw`text-[${designatedColor.TEXT}] ml-4`}>
+            {content}
+          </CustomText>
         </View>
 
         <View style={tw`justify-between flex-row my-2 items-center`}>
@@ -93,10 +96,14 @@ const RecommentItem = ({
               </TouchableOpacity>
             ) : (
               <View style={tw`p-2 pr-1`}>
-                <FilledLikeIcon width={20} height={20} />
+                <FilledLikeIcon
+                  color={designatedColor.SECONDARY}
+                  width={20}
+                  height={20}
+                />
               </View>
             )}
-            <Text style={tw`text-white`}>{likes}</Text>
+            <Text style={tw`text-[${designatedColor.TEXT}]`}>{likes}</Text>
           </View> */}
 
           <TouchableOpacity
@@ -110,14 +117,18 @@ const RecommentItem = ({
               </View>
             ) : (
               <View style={tw`p-2 pr-1 justify-center items-center`}>
-                <FilledLikeIcon width={20} height={20} />
+                <FilledLikeIcon
+                  color={designatedColor.SECONDARY}
+                  width={20}
+                  height={20}
+                />
               </View>
             )}
 
             <CustomText
-              style={
-                isLiked ? tw`text-[${designatedColor.PINK}]` : tw`text-white`
-              }>
+              style={tw`text-[${
+                isLiked ? designatedColor.TEXT : designatedColor.TEXT_MUTED
+              }]`}>
               {likes}
             </CustomText>
           </TouchableOpacity>
@@ -129,7 +140,7 @@ const RecommentItem = ({
                 size={20}
                 onPress={onPressRecomment}
               />
-              <CustomText style={tw`text-white`}>
+              <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
                 {recomments.length}
               </CustomText>
             </View>

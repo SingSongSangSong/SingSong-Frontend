@@ -93,7 +93,7 @@ SongItemProps) => {
     <>
       <TouchableOpacity onPress={handleOnPress} activeOpacity={0.9}>
         <View
-          style={tw`flex-row items-center justify-between border-b-[0.5px] border-[${designatedColor.GRAY5}] py-3 px-2 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
+          style={tw`flex-row items-center justify-between py-2.5 px-2 bg-[${designatedColor.BG}]`}>
           <View style={tw`flex-row items-center`}>
             <View style={tw`items-center justify-center w-[16] h-[16]`}>
               {/* <View
@@ -109,7 +109,7 @@ SongItemProps) => {
               </View> */}
               {album === '' ? (
                 <View
-                  style={tw`flex-1 w-full bg-[${designatedColor.BLACK}] rounded-sm justify-center items-center`}>
+                  style={tw`flex-1 w-full bg-[${designatedColor.FIXED_BLACK}] rounded-lg justify-center items-center`}>
                   <WhiteLogoIcon width={54} height={38} />
                 </View>
               ) : (
@@ -121,7 +121,7 @@ SongItemProps) => {
                   style={tw`w-[16] h-[16]`}>
                   <Image
                     source={{uri: album}}
-                    style={tw`w-full h-full rounded-sm`}
+                    style={tw`w-full h-full rounded-lg`}
                   />
                 </TouchableOpacity>
               )}
@@ -141,12 +141,6 @@ SongItemProps) => {
             <View style={tw`flex-1 h-full ml-4 mr-2`}>
               <View style={tw`flex-row items-center justify-between`}>
                 <View style={tw`flex-row items-center flex-1`}>
-                  <View
-                    style={tw`px-2 py-0.3 rounded-full items-center justify-center bg-[${designatedColor.GRAY5}] mr-1`}>
-                    <CustomText style={tw`text-white text-[3] text-white`}>
-                      {songNumber}
-                    </CustomText>
-                  </View>
                   {isRecentlyUpdated ? (
                     <CommonTag name="NOW" color={designatedColor.MINT} />
                   ) : (
@@ -158,15 +152,22 @@ SongItemProps) => {
                     <View />
                   )}
                   {isLive ? (
-                    <CommonTag name="LIVE" color={designatedColor.ORANGE} />
+                    <CommonTag name="LIVE" color={designatedColor.TEXT_MUTED} />
                   ) : (
                     <View />
                   )}
                   <CustomText
-                    style={tw`text-white text-sm flex-1`}
+                    style={tw`text-[${designatedColor.TEXT}] text-sm font-bold flex-1`}
                     numberOfLines={1}
                     ellipsizeMode="tail">
                     {songName}
+                  </CustomText>
+                </View>
+                <View
+                  style={tw`ml-2 px-2 py-0.5 rounded-[10px] bg-[${designatedColor.SURFACE}]`}>
+                  <CustomText
+                    style={tw`text-xs text-[${designatedColor.ACCENT}]`}>
+                    {songNumber}
                   </CustomText>
                 </View>
 
@@ -181,7 +182,7 @@ SongItemProps) => {
               <View style={tw`flex-row items-center justify-between mt-1 ml-1`}>
                 <View style={tw`flex-1`}>
                   <CustomText
-                    style={tw`pl-1 text-white text-sm text-[${designatedColor.GRAY2}]`}
+                    style={tw`pl-1 text-sm text-[${designatedColor.TEXT_MUTED}]`}
                     numberOfLines={1}
                     ellipsizeMode="tail">
                     {singerName}
@@ -197,7 +198,7 @@ SongItemProps) => {
                             <View style={tw`flex-row items-center`}>
                               <OutLineKeepIcon width={12} height={12} />
                               <CustomText
-                                style={tw`text-white text-[3] text-[${designatedColor.VIOLET2}] ml-1`}>
+                                style={tw`text-[3] text-[${designatedColor.VIOLET2}] ml-1`}>
                                 {keepCounts}
                               </CustomText>
                             </View>
@@ -205,7 +206,7 @@ SongItemProps) => {
                             <View style={tw`flex-row items-center`}>
                               <KeepIcon width={12} height={12} />
                               <CustomText
-                                style={tw`text-white text-[3] text-[${designatedColor.GRAY3}] ml-1`}>
+                                style={tw`text-[3] text-[${designatedColor.GRAY3}] ml-1`}>
                                 {keepCounts}
                               </CustomText>
                             </View>
@@ -215,13 +216,17 @@ SongItemProps) => {
 
                       <View style={tw`flex-row items-center ml-0.5`}>
                         {commentCount > 0 ? (
-                          <OutlineCommentIcon width={12} height={12} />
+                          <OutlineCommentIcon
+                            color={designatedColor.TEXT_MUTED}
+                            width={12}
+                            height={12}
+                          />
                         ) : (
                           <CommentIcon width={12} height={12} />
                         )}
                         <CustomText
                           style={[
-                            tw`text-white text-[3] text-[${designatedColor.GRAY3}] ml-1`,
+                            tw`text-[3] text-[${designatedColor.GRAY3}] ml-1`,
                             commentCount > 0 &&
                               tw`text-[${designatedColor.MINT}]`,
                           ]}>
@@ -238,7 +243,11 @@ SongItemProps) => {
                     activeOpacity={0.8}
                     style={tw`pl-1 pr-2`}>
                     {isKeepPressed ? (
-                      <KeepFilledIcon width={20} height={20} />
+                      <KeepFilledIcon
+                        color={designatedColor.ACCENT}
+                        width={20}
+                        height={20}
+                      />
                     ) : (
                       <KeepIcon width={20} height={20} />
                     )}
@@ -278,15 +287,15 @@ SongItemProps) => {
           },
           Platform.OS == 'ios' && {paddingBottom: insets.bottom},
         ]}>
-        <View style={tw`bg-black w-full px-4`}>
-          <Text style={tw`text-white font-bold text-xl my-4`}>곡 정보</Text>
+        <View style={tw`bg-[${designatedColor.BG}] w-full px-4`}>
+          <Text style={tw`text-[${designatedColor.TEXT}] font-bold text-xl my-4`}>곡 정보</Text>
           <View
             style={tw`items-start border-b border-[${designatedColor.GRAY4}] py-4`}>
             <View style={tw`items-start mb-3`}>
               <TextButton
                 title="KEEP에 추가"
                 onPress={handleOnKeepPress}
-                color="white"
+                color={designatedColor.TEXT}
                 size={4}
               />
             </View>
@@ -297,7 +306,7 @@ SongItemProps) => {
               onPress={() => {
                 setIsModalVisible(false);
               }}
-              color="white"
+              color={designatedColor.TEXT}
               size={4}
             />
           </View>

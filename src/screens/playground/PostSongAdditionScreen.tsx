@@ -22,6 +22,7 @@ import {
 } from '../../components';
 import Toast from 'react-native-toast-message';
 import {getSearch} from '../../api/search-api';
+import {EmptyState} from '../../components/message/EmptyState';
 
 // const screenHeight = Dimensions.get('window').height;
 
@@ -173,9 +174,7 @@ function PostSongAdditionScreen(props: PostSongAdditionScreenProps) {
         (isAllKeysEmpty(searchData) ? ( // isEmptyObject 대신 isAllKeysEmpty 사용
           <View style={tw`flex-1 justify-center items-center`}>
             <View style={tw`justify-center items-center pb-20`}>
-              <CustomText style={tw`text-[${designatedColor.GRAY2}]`}>
-                검색 결과가 없습니다.
-              </CustomText>
+              <EmptyState message="검색 결과가 없습니다." />
               {/* <Text style={tw`text-[${designatedColor.GRAY2}] mt-2 mb-6`}>
                 원하는 노래가 없으신가요?
               </Text>

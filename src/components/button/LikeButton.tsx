@@ -24,8 +24,7 @@ const LikeButton: React.FC<LikeButtonProps> = ({
   return (
     <View
       style={[
-        tw`flex-row justify-center rounded-full border border-[${designatedColor.GRAY1}] m-1`,
-        isPressed && tw`border-[${color}]`,
+        tw`flex-row justify-center rounded-[10px] bg-[${designatedColor.SURFACE}] m-1`,
       ]}>
       <TouchableOpacity
         style={tw`flex-row justify-center items-center px-3 py-2`}
@@ -38,8 +37,8 @@ const LikeButton: React.FC<LikeButtonProps> = ({
         )}
         <CustomText
           style={[
-            tw`text-white text-[3] text-[${designatedColor.GRAY1}] ml-1`,
-            isPressed && tw`text-[${color}]`,
+            tw`text-[3] text-[${designatedColor.GRAY1}] ml-1`,
+            isPressed && tw`text-[${color}] font-bold`,
           ]}>
           {title}
         </CustomText>

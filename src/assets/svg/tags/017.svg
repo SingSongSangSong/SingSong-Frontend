@@ -6,16 +6,16 @@
 </g>
 <defs>
 <linearGradient id="paint0_linear_2001_5337" x1="15.9249" y1="10.6123" x2="40.9333" y2="57.4898" gradientUnits="userSpaceOnUse">
-<stop stop-color="white"/>
-<stop offset="1" stop-color="#5867FE"/>
+<stop stop-color="#86D7F0"/>
+<stop offset="1" stop-color="#1898C7"/>
 </linearGradient>
 <linearGradient id="paint1_linear_2001_5337" x1="21.2665" y1="38.0146" x2="21.5715" y2="42.1262" gradientUnits="userSpaceOnUse">
-<stop stop-color="white"/>
-<stop offset="1" stop-color="#5867FE"/>
+<stop stop-color="#86D7F0"/>
+<stop offset="1" stop-color="#1898C7"/>
 </linearGradient>
 <linearGradient id="paint2_linear_2001_5337" x1="21.1055" y1="37.8005" x2="21.4955" y2="42.5003" gradientUnits="userSpaceOnUse">
-<stop stop-color="white"/>
-<stop offset="1" stop-color="#5867FE"/>
+<stop stop-color="#86D7F0"/>
+<stop offset="1" stop-color="#1898C7"/>
 </linearGradient>
 <clipPath id="clip0_2001_5337">
 <rect width="44.66" height="51.19" fill="white" transform="translate(10 7)"/>

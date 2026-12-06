@@ -31,11 +31,11 @@ const TagExploreItem = ({tag, index, onPress, Icon}: TagExploreItemProps) => {
     // <View style={[tw`justify-center items-center my-1`]}>
     <TouchableOpacity
       onPress={onPress}
-      style={tw`flex-1 flex-row justify-center items-center bg-[${designatedColor.GRAY5}] mx-2 my-1 rounded-lg py-2 px-4`}
+      style={tw`flex-1 flex-row justify-center items-center bg-[${designatedColor.SURFACE}] mx-2 my-1 rounded-[14px] py-2 px-4`}
       activeOpacity={0.8}>
       <Icon width={48} height={48} onPress={onPress} />
       <CustomText
-        style={tw`flex-1 text-white text-[14px] text-center font-bold`}
+        style={tw`flex-1 text-[${designatedColor.TEXT}] text-[14px] text-center font-bold`}
         numberOfLines={2} // 최대 두 줄로 표시되도록 설정
         ellipsizeMode="tail" // 텍스트가 넘칠 경우 말줄임표(...)로 표시
       >

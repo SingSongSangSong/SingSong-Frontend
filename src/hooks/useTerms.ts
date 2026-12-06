@@ -7,11 +7,7 @@ import {AppStackParamList, TermItem} from '../types';
 import {RadioButtonProps} from 'react-native-radio-buttons-group';
 import {Keyboard, Platform} from 'react-native';
 import {logTrack, scheduleNotification} from '../utils';
-import {
-  check,
-  PERMISSIONS,
-  RESULTS,
-} from 'react-native-permissions';
+import {check, PERMISSIONS, RESULTS} from 'react-native-permissions';
 import {
   AuthorizationStatus,
   getMessaging,
@@ -56,16 +52,16 @@ const useTerms = ({navigation}: UseTermsProps) => {
       id: '1', // unique id for each button
       label: '남성',
       value: 'MALE',
-      color: designatedColor.BLACK, // 라디오 버튼 색상
-      labelStyle: {color: 'black'},
+      color: designatedColor.ACCENT, // 라디오 버튼 색상
+      labelStyle: {color: designatedColor.TEXT},
       selected: false,
     },
     {
       id: '2',
       label: '여성',
       value: 'FEMALE',
-      color: designatedColor.BLACK,
-      labelStyle: {color: 'black'},
+      color: designatedColor.ACCENT,
+      labelStyle: {color: designatedColor.TEXT},
       selected: false,
     },
   ]);

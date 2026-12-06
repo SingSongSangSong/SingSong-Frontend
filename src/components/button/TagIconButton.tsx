@@ -26,10 +26,10 @@ const TagIconButton = ({tag, index, onPress, Icon}: TagIconButtonProps) => {
   const maxLength = 7; // 한 줄에 표시할 최대 글자 수
 
   return (
-    <View style={[tw`justify-center items-center my-1`, {width: 90}]}>
+    <View style={[tw`justify-center items-center my-1`, {width: 84}]}>
       <TouchableOpacity
         onPress={onPress}
-        style={tw`w-full justify-center items-center`}
+        style={tw`w-full justify-center items-center py-2 rounded-[14px] bg-[${designatedColor.SURFACE}]`}
         activeOpacity={0.8}>
         {/* {index >= 0 && index < 4 && (
           <View
@@ -54,7 +54,7 @@ const TagIconButton = ({tag, index, onPress, Icon}: TagIconButtonProps) => {
 
         {/* 텍스트 */}
         <CustomText
-          style={tw`w-full text-white text-[11px] mx-2 text-center mt-0.4`}
+          style={tw`w-full text-[${designatedColor.TEXT}] text-[11px] mx-2 text-center mt-0.4`}
           numberOfLines={2} // 최대 두 줄로 표시되도록 설정
           ellipsizeMode="tail" // 텍스트가 넘칠 경우 말줄임표(...)로 표시
         >

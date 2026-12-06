@@ -58,7 +58,7 @@ const NewSongCard = ({
                 width: cardWidth,
                 height: cardWidth,
               },
-              tw`m-1 rounded-sm justify-center items-center`,
+              tw`m-1 rounded-lg justify-center items-center`,
             ]}
             // onPress={() => {
             //   setIsModalVisible(true);
@@ -68,7 +68,7 @@ const NewSongCard = ({
             <Image
               source={{uri: album}}
               style={[
-                tw`rounded-md`,
+                tw`rounded-lg`,
                 {
                   width: cardWidth,
                   height: cardWidth,
@@ -86,7 +86,7 @@ const NewSongCard = ({
                 width: cardWidth,
                 height: cardWidth,
               },
-              tw`m-1 rounded-lg justify-center items-center border border-[${designatedColor.GRAY5}]`,
+              tw`m-1 rounded-lg justify-center items-center`,
             ]}>
             <WhiteLogoIcon width={108} height={76} />
           </View>
@@ -94,9 +94,9 @@ const NewSongCard = ({
 
         <View style={tw`flex-row m-1`}>
           <View
-            style={tw`px-2 py-0.5 border border-[${designatedColor.VIOLET}] rounded-full`}>
+            style={tw`px-2 py-0.5 rounded-[10px] bg-[${designatedColor.SURFACE}]`}>
             <CustomText
-              style={tw`text-[${designatedColor.VIOLET}] text-center text-[10px]`}>
+              style={tw`text-[${designatedColor.ACCENT}] text-center text-[10px]`}>
               {songNumber}
             </CustomText>
           </View>
@@ -110,11 +110,11 @@ const NewSongCard = ({
               )}
               {isMr && <CommonTag name="MR" color={designatedColor.PURPLE} />}
               {isLive && (
-                <CommonTag name="LIVE" color={designatedColor.ORANGE} />
+                <CommonTag name="LIVE" color={designatedColor.TEXT_MUTED} />
               )}
               <CustomText
                 style={[
-                  tw`text-white text-[11px] mr-1 flex-1`, // flex-1로 공간을 차지하도록 설정
+                  tw`text-[${designatedColor.TEXT}] text-[11px] font-bold mr-1 flex-1`, // flex-1로 공간을 차지하도록 설정
                 ]}
                 numberOfLines={1} // 최대 한 줄로 표시되도록 설정
                 ellipsizeMode="tail" // 텍스트가 넘칠 경우 말줄임표(...)로 표시
@@ -126,7 +126,7 @@ const NewSongCard = ({
 
             <CustomText
               style={[
-                tw`text-[${designatedColor.GRAY3}] text-[11px] mt-1`,
+                tw`text-[${designatedColor.TEXT_MUTED}] text-[11px] mt-1`,
                 {width: cardWidth}, // 카드의 너비에 맞추어 텍스트 너비 설정
               ]}
               numberOfLines={1} // 최대 한 줄로 표시되도록 설정

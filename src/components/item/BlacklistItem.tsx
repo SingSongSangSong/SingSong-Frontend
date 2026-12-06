@@ -21,7 +21,9 @@ const BlacklistItem = ({
     <View
       style={tw`flex-row justify-between p-2 border-b-[0.5px] border-[${designatedColor.GRAY5}]`}>
       <View>
-        <CustomText style={tw`text-white my-2`}>{nickname}</CustomText>
+        <CustomText style={tw`text-[${designatedColor.TEXT}] my-2`}>
+          {nickname}
+        </CustomText>
         <CustomText style={tw`text-[${designatedColor.GRAY1}]`}>
           {formatDateComment(blockDate)}
         </CustomText>

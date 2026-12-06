@@ -135,7 +135,7 @@ const SearchResultForPostSong = ({
       <View key={key} style={tw`my-4`}>
         {category === 'all' && (
           <View style={tw`flex-row justify-between items-center my-2 px-2`}>
-            <CustomText style={tw`text-[${designatedColor.VIOLET2}]`}>
+            <CustomText style={tw`text-[${designatedColor.TEXT}] font-bold`}>
               {title}
             </CustomText>
             <TouchableOpacity
@@ -143,7 +143,7 @@ const SearchResultForPostSong = ({
                 onTotalPress(value!);
               }}>
               <CustomText
-                style={tw`text-[${designatedColor.GRAY3}] text-3 px-2 py-2`}>
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-3 px-2 py-2`}>
                 전체보기
               </CustomText>
             </TouchableOpacity>

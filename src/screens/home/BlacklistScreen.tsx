@@ -6,9 +6,8 @@ import {designatedColor, homeStackNavigations} from '../../constants';
 import {SafeAreaView, View} from 'react-native';
 import useBlacklist from '../../hooks/useBlacklist';
 import {BlacklistList} from '../../components';
-import ErrorIcon from '../../assets/svg/error.svg';
-import CustomText from '../../components/text/CustomText';
 import {logPageView} from '../../utils';
+import {EmptyState} from '../../components/message/EmptyState';
 
 type BlacklistScreenProps = StackScreenProps<
   HomeStackParamList,
@@ -39,11 +38,7 @@ function BlacklistScreen(props: BlacklistScreenProps) {
           ) : (
             <View style={tw`flex-1 justify-center items-center`}>
               <View style={tw`flex-1 items-center justify-center`}>
-                <ErrorIcon width={50} height={50} />
-                <CustomText
-                  style={tw`text-[${designatedColor.VIOLET}] font-bold mt-4`}>
-                  차단한 유저가 없어요
-                </CustomText>
+                <EmptyState message="차단한 유저가 없어요" />
               </View>
             </View>
           ))}

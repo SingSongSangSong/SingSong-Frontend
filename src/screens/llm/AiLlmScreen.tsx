@@ -102,7 +102,8 @@ function AiLlmScreen(props: AiLlmScreenProps) {
             ]}>
             <View style={tw`w-full pl-2 pt-4 pb-10`}>
               <AiSangsongIcon />
-              <CustomText style={tw`text-white text-[15px] mt-2`}>
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT}] text-[15px] mt-2`}>
                 안녕하세요! 저에게 부르고 싶은 노래를 물어보세요!
               </CustomText>
             </View>
@@ -134,7 +135,11 @@ function AiLlmScreen(props: AiLlmScreenProps) {
               <CustomText style={tw`text-[${designatedColor.GRAY2}]`}>
                 더 정확한 추천을 받고 싶다면?
               </CustomText>
-              <ArrowRightIcon width={24} height={24} />
+              <ArrowRightIcon
+                color={designatedColor.TEXT}
+                width={24}
+                height={24}
+              />
             </TouchableOpacity>
 
             <SearchKeyboard

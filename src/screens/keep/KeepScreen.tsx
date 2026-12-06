@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Modal,
   TouchableWithoutFeedback,
-  Dimensions,
 } from 'react-native';
 import {
   AddTextButton,
@@ -23,7 +22,7 @@ import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
 import ArrowBottomIcon from '../../assets/svg/arrowBottom.svg';
 import CheckFilled2Icon from '../../assets/svg/CheckFilled2.svg';
-import KeepInfoIcon from '../../assets/svg/keepInfo.svg';
+import {EmptyState} from '../../components/message/EmptyState';
 
 type KeepScreenProps = StackScreenProps<
   KeepStackParamList,
@@ -100,7 +99,6 @@ function KeepScreen(props: KeepScreenProps) {
   // };
 
   const insets = useSafeAreaInsets();
-  const screen = Dimensions.get('window');
 
   const showFilter = (filter: string) => {
     switch (filter) {
@@ -167,7 +165,8 @@ function KeepScreen(props: KeepScreenProps) {
                 style={tw`flex-row items-center rounded-lg bg-[${designatedColor.GRAY5}] px-2 py-2`}
                 activeOpacity={0.8}
                 onPress={keepHandler.handleOnPressFilter}>
-                <CustomText style={tw`text-white text-[14px]`}>
+                <CustomText
+                  style={tw`text-[${designatedColor.TEXT}] text-[14px]`}>
                   {showFilter(keepHandler.selectedFilter)}
                 </CustomText>
                 <View style={tw`ml-2`}>
@@ -205,19 +204,13 @@ function KeepScreen(props: KeepScreenProps) {
               isShowed={true}
             /> */}
             <View style={tw`w-full items-center justify-center`}>
+              <EmptyState message="보관함이 비어있어요" character="sangsong" />
               <CustomText
-                style={tw`text-[${designatedColor.VIOLET2}] font-bold text-[18px] py-2`}>
-                보관함이 비어있어요
-              </CustomText>
-              <CustomText style={tw`text-[${designatedColor.GRAY1}] font-bold`}>
+                style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1 mb-6`}>
                 정확한 추천을 할 수 있도록 보관함에 노래를 추가해주세요
               </CustomText>
-              <KeepInfoIcon
-                width={screen.width * 0.9}
-                height={screen.height * 0.2}
-              />
               <TouchableOpacity
-                style={tw`w-3/5 py-3 rounded-full bg-[${designatedColor.VIOLET}] justify-center items-center`}
+                style={tw`w-3/5 py-3 rounded-[14px] bg-[${designatedColor.VIOLET}] justify-center items-center`}
                 onPress={() => {
                   props.navigation.navigate(
                     keepStackNavigations.KEEP_SONG_ADDITION,
@@ -225,7 +218,7 @@ function KeepScreen(props: KeepScreenProps) {
                 }}
                 activeOpacity={0.9}>
                 <CustomText
-                  style={tw`text-[${designatedColor.WHITE}] font-bold text-[16px]`}>
+                  style={tw`text-[${designatedColor.ON_ACCENT}] font-bold text-[16px]`}>
                   곡 추가하기
                 </CustomText>
               </TouchableOpacity>
@@ -248,14 +241,15 @@ function KeepScreen(props: KeepScreenProps) {
             <TouchableWithoutFeedback>
               <SafeAreaView
                 edges={['bottom']}
-                style={tw`bg-black p-6 rounded-t-xl`}>
+                style={tw`bg-[${designatedColor.BG}] p-6 rounded-t-xl`}>
                 {/* 상단 헤더 */}
                 <View style={tw`flex-row justify-between items-center`}>
-                  <CustomText style={tw`text-white text-lg font-bold`}>
+                  <CustomText
+                    style={tw`text-[${designatedColor.TEXT}] text-lg font-bold`}>
                     정렬 방식
                   </CustomText>
                   {/* <TouchableOpacity onPress={() => setIsModalVisible(false)}>
-                    <Text style={tw`text-white text-lg`}>✕</Text>
+                    <Text style={tw`text-[${designatedColor.TEXT}] text-lg`}>✕</Text>
                   </TouchableOpacity> */}
                 </View>
 
@@ -279,12 +273,16 @@ function KeepScreen(props: KeepScreenProps) {
                               tw`text-sm`,
                               filter === keepHandler.selectedFilter
                                 ? tw`text-[${designatedColor.VIOLET2}] font-bold` // userGender가 'FEMALE'이면 핑크색과 굵은 폰트
-                                : tw`text-white`, // 그 외에는 기본 흰색
+                                : tw`text-[${designatedColor.TEXT}]`, // 그 외에는 기본 흰색
                             ]}>
                             {showFilter(filter)}
                           </CustomText>
                           {filter === keepHandler.selectedFilter ? (
-                            <CheckFilled2Icon width={16} height={16} />
+                            <CheckFilled2Icon
+                              color={designatedColor.ACCENT}
+                              width={16}
+                              height={16}
+                            />
                           ) : (
                             // <CheckIcon width={16} height={16} />
                             <></>
@@ -299,7 +297,8 @@ function KeepScreen(props: KeepScreenProps) {
                 <TouchableOpacity
                   onPress={() => keepHandler.setIsModalVisible(false)}
                   style={tw`py-4 mt-2 border-t-[0.4px] border-[${designatedColor.GRAY5}]`}>
-                  <CustomText style={tw`text-center text-white`}>
+                  <CustomText
+                    style={tw`text-center text-[${designatedColor.TEXT}]`}>
                     닫기
                   </CustomText>
                 </TouchableOpacity>
