@@ -17,15 +17,7 @@ import {SongInfo} from '../../../types';
 import useCommentStore from '../../../store/useCommentStore';
 import useKeepV2Store from '../../../store/useKeepV2Store';
 import {logButtonClick, logTrack, showToast} from '../../../utils';
-import MelonIcon from '../../../assets/svg/melon.svg';
-import TjIcon from '../../../assets/svg/tj.svg';
-import KeepCountIcon from '../../../assets/svg/keepGray.svg';
-import CommentCountIcon from '../../../assets/svg/commentGray.svg';
-import OutlineKeepIcon from '../../../assets/svg/outlineKeep.svg';
-import KeepFilledIcon from '../../../assets/svg/keepFilledIcon.svg';
-import KeepIcon from '../../../assets/svg/keepIcon.svg';
 import YoutubePlayer from 'react-native-youtube-iframe';
-import RecordIcon from '../../../assets/svg/record.svg';
 import {deleteKeep, getKeepV2, postKeep} from '../../../api/keep-api';
 import {getSongs} from '../../../api/song-api';
 
@@ -185,7 +177,6 @@ const SongInfo2 = ({
     } else {
       handleOnPressComment(songNumber, songId);
     }
-    handleOnPressComment(songNumber, songId);
   };
 
   // const handleOnToggleSwitch = () => {
@@ -196,10 +187,14 @@ const SongInfo2 = ({
   //     showToast(`현재 곡은 ${currentYoutubeVideoId} 유튜브만 제공합니다.`);
   //   }
   // };
+  const isKept = !!songInfo?.isKeep;
+  const octave = songInfo ? songInfo.octave || '없음' : '없음';
+
   return (
     <View>
       <View style={tw`justify-center items-center overflow-hidden`}>
-        <View style={{height: videoHeight}}>
+        <View
+          style={{height: songInfo?.lyricsVideoId?.length ? videoHeight : 170}}>
           {songInfo && (
             <>
               {songInfo.lyricsVideoId!.length > 0 ? (
@@ -219,85 +214,116 @@ const SongInfo2 = ({
                   activeOpacity={1.0}>
                   <Image
                     source={{uri: album}}
-                    style={tw`w-50 h-50 rounded-[14px]`}
+                    style={tw`w-[150px] h-[150px] rounded-[14px]`}
                     resizeMode="cover" // 이미지가 크기에 맞게 잘리도록 조정
                   />
                 </TouchableOpacity>
               ) : (
                 <View
-                  style={tw`mt-5 w-50 h-50 bg-[${designatedColor.FIXED_BLACK}] rounded-[14px] justify-center items-center`}>
+                  style={tw`mt-5 w-[150px] h-[150px] bg-[${designatedColor.FIXED_BLACK}] rounded-[14px] justify-center items-center`}>
                   <WhiteLogoIcon width={108} height={76} />
                 </View>
               )}
-              <View />
             </>
           )}
         </View>
       </View>
-      {/* <View style={tw`flex-row justify-end py-3 pr-4 items-center`}>
-        <ToggleButton toggleSwitch={handleOnToggleSwitch} />
-        <CustomText
-          style={tw`text-[16px] text-[${designatedColor.WHITE}] pl-2`}>
-          {currentYoutubeVideoId}
-        </CustomText>
-      </View> */}
-      <View style={tw`px-3 pt-3`}>
-        <View style={tw`justify-between flex-row mx-1`}>
-          <View style={tw`flex-1 flex-row items-center`}>
-            <View style={tw`items-center`}>
-              {isMr && <CommonTag name="MR" color={designatedColor.PURPLE} />}
-            </View>
-            <View style={tw`items-center`}>
-              {isLive && (
-                <CommonTag name="LIVE" color={designatedColor.TEXT_MUTED} />
-              )}
-            </View>
-
-            <CustomText
-              style={tw`flex-1 text-[${designatedColor.TEXT}] text-2xl font-bold`}
-              numberOfLines={1}
-              ellipsizeMode="tail">
-              {songName}
-            </CustomText>
-          </View>
-
-          {/* <TouchableOpacity
-            style={tw` flex-row items-center rounded-full py-1.5 px-3 mx-1 border border-[${designatedColor.VIOLET2}] bg-[${designatedColor.BLACK}]`}
-            activeOpacity={0.8}
-            onPress={() => {
-              logTrack('song_tj_button_click');
-              if (songInfo && songInfo.tjYoutubeLink) {
-                Linking.openURL(songInfo.tjYoutubeLink);
-              } else {
-                showToast('곧 업데이트 될 예정입니다.');
-              }
-            }}>
-            <RecordIcon width={22} height={22} />
-
-            <CustomText
-              style={tw`text-[${designatedColor.VIOLET2}] text-[12px] pl-1`}>
-              녹음하기
-            </CustomText>
-          </TouchableOpacity> */}
-        </View>
-
-        <View style={tw`flex-row items-center mt-1 mx-1`}>
+      <View style={tw`px-4 pt-3`}>
+        <View style={tw`flex-row items-center`}>
+          {isMr && <CommonTag name="MR" color={designatedColor.PURPLE} />}
+          {isLive && (
+            <CommonTag name="LIVE" color={designatedColor.TEXT_MUTED} />
+          )}
           <CustomText
-            style={tw`flex-shrink text-[${designatedColor.TEXT_MUTED}] text-[15px] mr-2`}
+            style={tw`flex-1 text-[${designatedColor.TEXT}] text-[20px] font-bold`}
             numberOfLines={1}
             ellipsizeMode="tail">
-            {singerName}
+            {songName}
           </CustomText>
+        </View>
+
+        <View style={tw`flex-row items-center mt-1`}>
           {songInfo && (
             <View
-              style={tw`rounded-[10px] px-2 py-0.5 bg-[${designatedColor.SURFACE}]`}>
+              style={tw`rounded-[10px] px-2 py-0.5 mr-2 bg-[${designatedColor.ACCENT_SOFT}]`}>
               <CustomText
-                style={tw`text-[${designatedColor.ACCENT}] text-[13px] font-bold`}>
+                style={tw`text-[${designatedColor.ACCENT}] text-[11px] font-bold`}>
                 {songInfo.songNumber}
               </CustomText>
             </View>
           )}
+          <CustomText
+            style={tw`flex-shrink text-[${designatedColor.TEXT_MUTED}] text-[13px]`}
+            numberOfLines={1}
+            ellipsizeMode="tail">
+            {singerName}
+          </CustomText>
         </View>
+
+        <View style={tw`flex-row items-center mt-2`}>
+          <CustomText
+            style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
+            ★ 보관 {songInfo ? songInfo.keepCount : 0} ·{' '}
+          </CustomText>
+          <TouchableOpacity onPress={_handleOnPressComment} activeOpacity={0.8}>
+            <CustomText
+              style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
+              댓글 {commentCount}
+            </CustomText>
+          </TouchableOpacity>
+          <CustomText
+            style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
+            {' '}
+            · 최고 음역대 {octave}
+          </CustomText>
+        </View>
+
+        <View style={tw`flex-row mt-4`}>
+          <TouchableOpacity
+            onPress={handleOnPressKeep}
+            activeOpacity={0.8}
+            style={tw`flex-1 mr-2 py-2.5 rounded-[12px] items-center bg-[${
+              isKept ? designatedColor.SURFACE : designatedColor.ACCENT
+            }]`}>
+            <CustomText
+              style={tw`text-[13px] font-bold text-[${
+                isKept ? designatedColor.TEXT : designatedColor.ON_ACCENT
+              }]`}>
+              {isKept ? '보관함에서 빼기' : '보관함에 담기'}
+            </CustomText>
+          </TouchableOpacity>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            style={tw`flex-1 py-2.5 rounded-[12px] items-center bg-[${designatedColor.SURFACE}]`}
+            onPress={() => {
+              logTrack('song_youtube_button_click');
+              if (songInfo && songInfo.album && songInfo.melonLink) {
+                Linking.openURL(songInfo.melonLink);
+              } else {
+                showToast('곧 업데이트 될 예정입니다.');
+              }
+            }}>
+            <CustomText style={tw`text-[13px] text-[${designatedColor.TEXT}]`}>
+              멜론에서 듣기
+            </CustomText>
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          style={tw`items-center py-3`}
+          onPress={() => {
+            logTrack('song_tj_button_click');
+            if (songInfo && songInfo.tjYoutubeLink) {
+              Linking.openURL(songInfo.tjYoutubeLink);
+            } else {
+              showToast('곧 업데이트 될 예정입니다.');
+            }
+          }}>
+          <CustomText
+            style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
+            TJ 노래방 영상
+          </CustomText>
+        </TouchableOpacity>
       </View>
       {album && album != '' && melonLink && (
         <CustomModal
@@ -316,110 +342,6 @@ const SongInfo2 = ({
           cancelText="취소"
         />
       )}
-      <View style={tw`border-b-[0.5px] border-[${designatedColor.GRAY5}]`}>
-        <View style={tw`flex-row items-center justify-between px-3 py-2`}>
-          <View style={tw`flex-row items-center`}>
-            <View style={tw`flex-row mr-2 items-center`}>
-              {!songInfo || !songInfo.isKeep ? (
-                <KeepCountIcon width={18} height={18} />
-              ) : (
-                <OutlineKeepIcon width={18} height={18} />
-              )}
-              <CustomText style={tw`text-[${designatedColor.GRAY1}] ml-1`}>
-                {!songInfo ? <>0</> : <>{songInfo.keepCount}</>}
-              </CustomText>
-            </View>
-            <TouchableOpacity
-              style={tw`flex-row items-center`}
-              onPress={_handleOnPressComment}
-              activeOpacity={0.8}>
-              <CommentCountIcon width={18} height={18} />
-              <CustomText style={tw`text-[${designatedColor.GRAY1}] ml-1`}>
-                {commentCount}
-              </CustomText>
-            </TouchableOpacity>
-          </View>
-          <View style={tw`flex-row items-center mr-2`}>
-            <CustomText
-              style={tw`text-[${designatedColor.TEXT}] text-[3] mr-2`}>
-              최고 음역대{' '}
-            </CustomText>
-            {songInfo &&
-              (songInfo.octave == '' ? (
-                <CustomText
-                  style={tw`text-[3] text-[${designatedColor.DARK_GRAY}]`}>
-                  없음
-                </CustomText>
-              ) : (
-                <CustomText
-                  style={tw`text-[3] text-[${designatedColor.GREEN}]`}>
-                  {songInfo.octave}
-                </CustomText>
-              ))}
-          </View>
-
-          {/* <View style={tw`m-1`}>
-          {songInfo && songInfo.description != '' ? (
-            <Text style={tw`text-[${designatedColor.PINK2}]`}>
-              {songInfo.description}
-            </Text>
-          ) : (
-            <Text>''</Text>
-          )}
-        </View> */}
-        </View>
-        <View style={tw`flex-row justify-between px-3 pb-3 pt-5 items-center`}>
-          <View style={tw`flex-row items-center`}>
-            <TouchableOpacity
-              style={tw`flex-row items-center rounded-[10px] py-1.5 px-3 mx-1 bg-[${designatedColor.SURFACE}]`}
-              activeOpacity={0.8}
-              onPress={() => {
-                logTrack('song_tj_button_click');
-                if (songInfo && songInfo.tjYoutubeLink) {
-                  Linking.openURL(songInfo.tjYoutubeLink);
-                } else {
-                  showToast('곧 업데이트 될 예정입니다.');
-                }
-              }}>
-              <TjIcon width={22} height={22} />
-
-              <CustomText
-                style={tw`text-[${designatedColor.TEXT}] text-[12px] pl-1`}>
-                TJ
-              </CustomText>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={tw`flex-row items-center rounded-[10px] py-1.5 px-3 mx-1 bg-[${designatedColor.SURFACE}]`}
-              activeOpacity={0.8}
-              onPress={() => {
-                logTrack('song_youtube_button_click');
-                if (songInfo && songInfo.album && songInfo.melonLink) {
-                  Linking.openURL(songInfo.melonLink);
-                } else {
-                  showToast('곧 업데이트 될 예정입니다.');
-                }
-              }}>
-              <MelonIcon width={22} height={22} />
-
-              <CustomText
-                style={tw`text-[${designatedColor.TEXT}] text-[12px] pl-1`}>
-                Melon
-              </CustomText>
-            </TouchableOpacity>
-          </View>
-          <TouchableOpacity onPress={handleOnPressKeep} style={tw`p-2 pr-4`}>
-            {!songInfo || !songInfo.isKeep ? (
-              <KeepIcon width={24} height={24} />
-            ) : (
-              <KeepFilledIcon
-                color={designatedColor.ACCENT}
-                width={24}
-                height={24}
-              />
-            )}
-          </TouchableOpacity>
-        </View>
-      </View>
     </View>
   );
 };

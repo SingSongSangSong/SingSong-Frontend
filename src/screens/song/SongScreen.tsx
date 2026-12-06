@@ -169,6 +169,7 @@ function SongScreen(props: SongScreenProps) {
         </Text> */}
         <SongReview songId={songId} />
         <SongComment
+          songId={songId}
           handleOnPressComment={() => {
             _onPressComment(songNumber || 0, songId);
           }}
