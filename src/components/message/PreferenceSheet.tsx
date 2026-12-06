@@ -13,6 +13,7 @@ type PreferenceSheetProps = {
   onSave: (p: Picked) => void;
   onSkip: () => void;
   onClose: () => void;
+  saveLabel?: string;
 };
 
 const RANGES: {value: VocalRange; label: string}[] = [
@@ -27,6 +28,7 @@ const PreferenceSheet = ({
   onSave,
   onSkip,
   onClose,
+  saveLabel = '저장하고 검색',
 }: PreferenceSheetProps) => {
   const [vocalRange, setVocalRange] = useState<VocalRange | null>(
     initial?.vocalRange ?? null,
@@ -98,7 +100,7 @@ const PreferenceSheet = ({
             onPress={() => onSave({vocalRange, preferEasy})}>
             <CustomText
               style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
-              저장하고 검색
+              {saveLabel}
             </CustomText>
           </TouchableOpacity>
           <TouchableOpacity
