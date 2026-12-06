@@ -13,7 +13,7 @@ import {
 import {logPageView} from '../../utils';
 import CustomText from '../../components/text/CustomText';
 import SearchIcon from '../../assets/svg/search.svg';
-import {Icon} from 'react-native-elements';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import AiSangsongIcon from '../../assets/svg/aiSangsong.svg';
 // import ArrowRightIcon from '../../assets/svg/arrowRightGray.svg';
 import {ExploreTagList, SearchRecentKeyword} from '../../components';

@@ -19,7 +19,7 @@ import {designatedColor, keepStackNavigations} from '../../constants';
 import useKeep from '../../hooks/useKeep';
 import {logButtonClick, logPageView} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
 import ArrowBottomIcon from '../../assets/svg/arrowBottom.svg';
 import CheckFilled2Icon from '../../assets/svg/CheckFilled2.svg';
@@ -246,7 +246,9 @@ function KeepScreen(props: KeepScreenProps) {
           <View style={tw`flex-1 bg-[rgba(0,0,0,0.5)] justify-end`}>
             {/* 모달 안쪽 영역만 따로 터치 가능하도록 분리 */}
             <TouchableWithoutFeedback>
-              <View style={tw`bg-black p-6 rounded-t-xl`}>
+              <SafeAreaView
+                edges={['bottom']}
+                style={tw`bg-black p-6 rounded-t-xl`}>
                 {/* 상단 헤더 */}
                 <View style={tw`flex-row justify-between items-center`}>
                   <CustomText style={tw`text-white text-lg font-bold`}>
@@ -301,7 +303,7 @@ function KeepScreen(props: KeepScreenProps) {
                     닫기
                   </CustomText>
                 </TouchableOpacity>
-              </View>
+              </SafeAreaView>
             </TouchableWithoutFeedback>
           </View>
         </TouchableWithoutFeedback>

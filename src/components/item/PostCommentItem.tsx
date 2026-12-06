@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {View, TextInput, TouchableOpacity} from 'react-native';
+import {View, TouchableOpacity} from 'react-native';
+import type {TextInputInstance} from 'react-native';
 import tw from 'twrnc';
 import {PostComments, SongOnPostComment} from '../../types';
 import MoreVerticalIcon from '../../assets/svg/moreVertical.svg';
@@ -31,7 +32,7 @@ interface PostCommentItemProps {
   songOnPostComment: SongOnPostComment[];
   onPressCommentLike: (postCommentId: number) => void;
   setIsRecomment: (isRecomment: boolean) => void;
-  inputRef: React.RefObject<TextInput>;
+  inputRef: React.RefObject<TextInputInstance | null>;
   // onPressRecomment: () => void;
   setParentCommentId: (parentCommentId: number) => void;
   isFocused: boolean; // 포커싱된 상태 전달
@@ -189,7 +190,8 @@ PostCommentItemProps) => {
   };
 
   const [isVisible, setIsVisible] = useState(false);
-  const iconRef = useRef(null); // MoreVerticalIcon의 위치를 참조할 ref 생성
+  // any: react-native-popover-view types still expect a class-component ref
+  const iconRef = useRef<any>(null); // MoreVerticalIcon의 위치를 참조할 ref 생성
 
   return (
     <>
@@ -199,6 +201,7 @@ PostCommentItemProps) => {
           isFocused && tw`bg-[${designatedColor.GRAY5}] bg-opacity-70`,
         ]}>
         <Popover
+          statusBarTranslucent={false}
           isVisible={isVisible}
           onRequestClose={() => setIsVisible(false)}
           from={iconRef} // Popover를 MoreVerticalIcon에서 시작하도록 설정

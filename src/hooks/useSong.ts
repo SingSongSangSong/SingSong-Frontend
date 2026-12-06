@@ -43,7 +43,7 @@ const useSong = ({initTag}: UseSongProps) => {
   //초기 노래 리스트 세팅하는 함수
   const setInitSongs = async () => {
     const initSongs = await postRcdRefreshV2(1, initTag);
-    setSongLst(initSongs.data.songs);
+    setSongLst(initSongs.data.songs ?? []);
     setPage(initSongs.data.nextPage);
   };
 

@@ -67,7 +67,7 @@ const SongInfo2 = ({
   const youtubeAspectRatio = 9 / 16; // 16:9 aspect ratio
   const videoHeight = deviceWidth * youtubeAspectRatio; // height based on aspect ratio
   const [playing, setPlaying] = useState<boolean>(false);
-  const [appState, setAppState] = useState<string>(AppState.currentState);
+  const [appState, setAppState] = useState(AppState.currentState);
   const [currentYoutubeVideoId, setCurrentYoutubeVideoId] =
     useState<string>(lyricsVideoId);
 

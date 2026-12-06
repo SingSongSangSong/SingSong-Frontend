@@ -1,12 +1,12 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {ScrollView, View} from 'react-native';
+import type {ScrollViewInstance} from 'react-native';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import tw from 'twrnc';
-import {Tooltip} from 'react-native-elements';
 import InfoIcon from '../../assets/svg/Info.svg';
 import {useQuery} from '@tanstack/react-query';
-import getRcdRecommendationSearchLog from '../../api/recommendation/getRcdRecommendationSearchLog';
+import {getRcdRecommendationSearchLog} from '../../api/song-api';
 
 interface KeywordModuleProps {
   refreshing: boolean;
@@ -14,7 +14,7 @@ interface KeywordModuleProps {
 
 const KeywordModule = ({refreshing}: KeywordModuleProps) => {
   const [sampleKeywords, setSampleKeywords] = useState<string[]>([]);
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const {data: tempSearchLogs, refetch} = useQuery({
@@ -48,13 +48,13 @@ const KeywordModule = ({refreshing}: KeywordModuleProps) => {
 
           if (nextIndex < sampleKeywords.length) {
             // 마지막 항목이 아닐 때
-            scrollViewRef.current.scrollTo({
+            scrollViewRef.current?.scrollTo({
               y: itemHeight * nextIndex,
               animated: true,
             });
           } else {
             // 마지막 항목에서 첫 번째로 부드럽게 이동
-            scrollViewRef.current.scrollTo({
+            scrollViewRef.current?.scrollTo({
               y: 0,
               animated: false,
             });

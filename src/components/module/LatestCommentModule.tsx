@@ -1,6 +1,7 @@
 import {useQuery} from '@tanstack/react-query';
 import React, {useEffect, useRef, useState} from 'react';
 import {ScrollView, View} from 'react-native';
+import type {ScrollViewInstance} from 'react-native';
 import tw from 'twrnc';
 import {CommentLatest} from '../../types';
 import {CommentInfoItem} from '..';
@@ -61,7 +62,7 @@ const LatestCommentModule = ({
     }
   }, [tempLatestComments]);
 
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const itemHeight = 100; // CommentInfoItem의 높이를 설정하세요
@@ -74,13 +75,13 @@ const LatestCommentModule = ({
 
           if (nextIndex < latestComments.length) {
             // 마지막 항목이 아닐 때
-            scrollViewRef.current.scrollTo({
+            scrollViewRef.current?.scrollTo({
               y: itemHeight * nextIndex,
               animated: true,
             });
           } else {
             // 마지막 항목에서 첫 번째로 부드럽게 이동
-            scrollViewRef.current.scrollTo({
+            scrollViewRef.current?.scrollTo({
               y: 0,
               animated: false,
             });
@@ -100,6 +101,11 @@ const LatestCommentModule = ({
       setLatestComments([...tempLatestComments, ...tempLatestComments]); // 리스트를 두 번 반복
     }
   }, [tempLatestComments]);
+
+  // 댓글이 없으면 높이 100짜리 빈 ScrollView가 홈에 빈 띠로 남으므로 그리지 않는다.
+  if (latestComments.length === 0) {
+    return null;
+  }
 
   return (
     <View style={tw`w-full mx-1`}>

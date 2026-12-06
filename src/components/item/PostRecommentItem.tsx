@@ -70,7 +70,8 @@ PostRecommentItemProps) => {
   // const [lastCursor, setLastCursor] = useState<number>(-1);
   // const [isFocusRecomment, setIsFocusRecomment] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState(false);
-  const iconRef = useRef(null); // MoreVerticalIcon의 위치를 참조할 ref 생성
+  // any: react-native-popover-view types still expect a class-component ref
+  const iconRef = useRef<any>(null); // MoreVerticalIcon의 위치를 참조할 ref 생성
   const [isShowBlacklistModal, setIsShowBlacklistModal] = useState(false);
 
   const handleOnPressCommentLike = () => {
@@ -159,6 +160,7 @@ PostRecommentItemProps) => {
         </View>
       </View>
       <Popover
+        statusBarTranslucent={false}
         isVisible={isVisible}
         onRequestClose={() => setIsVisible(false)}
         from={iconRef} // Popover를 MoreVerticalIcon에서 시작하도록 설정

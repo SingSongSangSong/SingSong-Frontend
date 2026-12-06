@@ -3,7 +3,7 @@ import {View} from 'react-native';
 import tw from 'twrnc';
 import {SearchKeepList} from '../..';
 import useKeepListStore from '../../../store/useKeepStore';
-import getKeep from '../../../api/keep/getKeep';
+import {getKeep} from '../../../api/keep-api';
 
 // interface SearchKeepProps {
 //   onPressRecent: (searchText: string) => void;

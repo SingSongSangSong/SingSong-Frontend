@@ -7,10 +7,10 @@ import {designatedColor} from '../../constants';
 
 import CustomText from '../text/CustomText';
 import {NewSongCardList} from '..';
-import {Tooltip} from 'react-native-elements';
+import Popover from 'react-native-popover-view';
 import InfoIcon from '../../assets/svg/Info.svg';
 import {NewSong} from '../../types';
-import {getSongsNew} from '../../api/song-api';
+import {getSongsNew, toNewSongs} from '../../api/song-api';
 
 interface NewSongModuleProps {
   onPressTotalButton: () => void;
@@ -45,7 +45,7 @@ const NewSongModule = ({
     queryKey: ['newSongs'],
     queryFn: () => getSongsNew(-1, 10),
     staleTime: 3600000,
-    select: data => data.data.songs,
+    select: data => toNewSongs(data.data),
   });
 
   useEffect(() => {
@@ -84,7 +84,7 @@ const NewSongModule = ({
 
   return (
     <View>
-      {newSongsLst ? (
+      {newSongsLst && newSongsLst.length > 0 ? (
         <View
           style={tw`w-full flex-wrap flex-row justify-center items-center border-t-[0.5px] border-[${designatedColor.GRAY5}] pb-2`}>
           <View key="newSong">
@@ -95,27 +95,30 @@ const NewSongModule = ({
                     style={tw`text-[${designatedColor.VIOLET3}] text-lg mr-2 items-center`}>
                     이달의 노래방 신곡
                   </CustomText>
-                  <Tooltip
-                    popover={
-                      <CustomText
-                        style={[
-                          tw`text-[10px] text-[${designatedColor.WHITE}]`,
-                          {lineHeight: 18},
-                        ]}>
-                        노래방에 최신으로 발매된 순으로 확인 가능하며, 일주일
-                        사이 발매된 노래는 NOW로 표시됩니다.
-                      </CustomText>
-                    } // 툴팁에 표시할 내용
-                    backgroundColor={designatedColor.GRAY5} // 툴팁 배경 색상
-                    height={90} // 툴팁 높이
-                    width={200} // 툴팁 너비
-                    containerStyle={{borderRadius: 10}} // 툴팁 컨테이너 스타일
-                    withOverlay={false} // 배경이 흐려지는 효과를 없앰
-                    skipAndroidStatusBar // 안드로이드 상태 표시줄을 피해서 위치가 밀리는 현상을 줄임
-                  >
-                    {/* <Icon name="info" type="material" color="purple" size={24} /> */}
-                    <InfoIcon width={14} height={14} />
-                  </Tooltip>
+                  <Popover
+                    // edge-to-edge라 창 좌표에 상태바가 이미 들어 있다. 라이브러리가 상태바 높이를 한 번 더 더하지 않게 한다.
+                    statusBarTranslucent={false}
+                    from={
+                      <TouchableOpacity>
+                        <InfoIcon width={14} height={14} />
+                      </TouchableOpacity>
+                    }
+                    popoverStyle={{
+                      backgroundColor: designatedColor.GRAY5,
+                      borderRadius: 10,
+                      width: 200,
+                      padding: 10,
+                    }}
+                    backgroundStyle={{backgroundColor: 'transparent'}}>
+                    <CustomText
+                      style={[
+                        tw`text-[10px] text-[${designatedColor.WHITE}]`,
+                        {lineHeight: 18},
+                      ]}>
+                      노래방에 최신으로 발매된 순으로 확인 가능하며, 일주일 사이
+                      발매된 노래는 NOW로 표시됩니다.
+                    </CustomText>
+                  </Popover>
                 </View>
 
                 <TouchableOpacity

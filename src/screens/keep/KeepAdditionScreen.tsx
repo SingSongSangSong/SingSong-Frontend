@@ -2,12 +2,12 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {
   View,
   TouchableOpacity,
-  TextInput,
   Keyboard,
   SafeAreaView,
   ActivityIndicator,
 } from 'react-native';
-import {designatedColor, keepStackNavigations} from '../../constants';
+import type {TextInputInstance} from 'react-native';
+import {AI_ENABLED, designatedColor, keepStackNavigations} from '../../constants';
 import tw from 'twrnc';
 import {StackScreenProps} from '@react-navigation/stack';
 import {GetSearchSong, KeepStackParamList} from '../../types';
@@ -100,7 +100,7 @@ function KeepSongAdditionScreen(props: KeepSongAdditionScreenProps) {
     logPageView(props.route.name);
   }, []);
 
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const handleOnGoBack = () => {
     Keyboard.dismiss();
@@ -145,7 +145,7 @@ function KeepSongAdditionScreen(props: KeepSongAdditionScreenProps) {
       />
       {inputText === '' ? (
         <View style={tw`flex-1 w-full`}>
-          <SearchAiSong />
+          {AI_ENABLED && <SearchAiSong />}
         </View>
       ) : (
         <>

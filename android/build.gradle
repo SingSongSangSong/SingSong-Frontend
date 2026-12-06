@@ -1,13 +1,11 @@
 buildscript {
     ext {
-        buildToolsVersion = "34.0.0"
+        buildToolsVersion = "37.0.0"
         minSdkVersion = 24
-        compileSdkVersion = 34
-        targetSdkVersion = 34
-        // ndkVersion = "26.1.10909125"
-        //ndkVersion = "27.0.11902837"
-        ndkVersion = "21.4.7075529"
-        kotlinVersion = "1.9.22"
+        compileSdkVersion = 37
+        targetSdkVersion = 36
+        ndkVersion = "27.1.12297006"
+        kotlinVersion = "2.2.0"
     }
     repositories {
         google()
@@ -17,27 +15,16 @@ buildscript {
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
-        classpath('com.google.gms:google-services:4.4.2')
-        classpath('com.google.firebase:firebase-crashlytics-gradle:3.0.2')
-        // classpath('com.google.firebase:firebase-appdistribution-gradle:4.0.0')
-        // classpath('com.google.firebase.crashlytics:2.9.9')
-    }
-}
-
-allprojects {
-    repositories {
-        maven {
-            url "https://devrepo.kakao.com/nexus/content/groups/public/"
-        }
-        google()
-        mavenCentral()
+        classpath("com.google.gms:google-services:4.5.0")
+        classpath("com.google.firebase:firebase-crashlytics-gradle:3.0.8")
     }
 }
 
 apply plugin: "com.facebook.react.rootproject"
-// apply plugin: 'com.google.gms.google-services' version '4.4.2' apply false
 
-// plugins {
-//     id "com.facebook.react.rootproject"
-//     id 'com.google.gms.google-services' version '4.4.2' apply false
-// }
+allprojects {
+    repositories {
+        // Kakao SDK is not on Maven Central
+        maven { url "https://devrepo.kakao.com/nexus/content/groups/public/" }
+    }
+}

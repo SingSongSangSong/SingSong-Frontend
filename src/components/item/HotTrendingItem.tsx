@@ -23,7 +23,7 @@ type HotTrendingItemProps = {
   melonLink: string;
   disabled?: boolean;
   onPress?: () => void;
-  isScrollingHome: RefObject<View>;
+  isScrollingHome: RefObject<React.ComponentRef<typeof View> | null>;
 };
 
 const HotTrendingItem = ({

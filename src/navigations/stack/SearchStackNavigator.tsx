@@ -6,7 +6,6 @@ import {
   TransitionSpecs,
 } from '@react-navigation/stack';
 import {designatedColor, searchStackNavigations} from '../../constants';
-import {NavigationProp} from '@react-navigation/native';
 import {IconButton} from '../../components';
 import ArrowLeftIcon from '../../assets/svg/arrowLeft.svg';
 import {Platform} from 'react-native';
@@ -26,15 +25,12 @@ import AiLlmInfoScreen from '../../screens/llm/AiLlmInfoScreen';
 
 const Stack = createStackNavigator<SearchStackParamList>();
 
-type SearchStackNavigatorProps = {
-  navigation: NavigationProp<SearchStackParamList>;
-};
-
-function SearchStackNavigator({navigation}: SearchStackNavigatorProps) {
+function SearchStackNavigator() {
   return (
     <Stack.Navigator
       initialRouteName={searchStackNavigations.SEARCH}
-      screenOptions={{
+      // 화살표는 이 스택의 navigation으로 돌아가야 한다(탭의 navigation.goBack()은 React Navigation 7에서 처리되지 않음).
+      screenOptions={({navigation}) => ({
         headerLeft: () => (
           <IconButton
             onPress={() => navigation.goBack()}
@@ -63,7 +59,7 @@ function SearchStackNavigator({navigation}: SearchStackNavigatorProps) {
               cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
               gestureDirection: 'horizontal', // Android에서만 적용
             }),
-      }}>
+      })}>
       <Stack.Screen
         name={searchStackNavigations.SEARCH}
         component={SearchScreen}

@@ -6,6 +6,7 @@ import {
   InputAccessoryView,
   useWindowDimensions,
 } from 'react-native';
+import type {TextInputInstance} from 'react-native';
 import tw from 'twrnc';
 import SendIcon from '../../assets/svg/send.svg';
 import {IconButton} from '../button/IconButton';
@@ -14,7 +15,7 @@ import {designatedColor} from '../../constants';
 interface CommentKeyboardProps {
   onSendPress: (content: string) => void;
   text: string;
-  inputRef?: React.RefObject<TextInput>;
+  inputRef?: React.RefObject<TextInputInstance | null>;
 }
 
 export const CommentKeyboard: React.FC<CommentKeyboardProps> = ({

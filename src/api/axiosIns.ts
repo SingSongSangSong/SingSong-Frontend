@@ -23,6 +23,7 @@ const currentVersion = getCurrentVersion();
 const axiosInstance = axios.create({
   baseURL: Config.HOST,
   withCredentials: true,
+  timeout: 10000,
   headers: {
     'User-Agent': `Singsongsangsong/${currentVersion} (${
       platform === 'ios' ? 'iOS' : 'Android'
@@ -44,8 +45,8 @@ const noAuthRequiredEndpoints: string[] = [
 ];
 
 axiosInstance.interceptors.request.use(
-  config => {
-    const token = AsyncStorage.getItem(ACCESS_TOKEN);
+  async config => {
+    const token = await AsyncStorage.getItem(ACCESS_TOKEN);
     if (token && !noAuthRequiredEndpoints.includes(config.url as string)) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -62,17 +63,21 @@ axiosInstance.interceptors.response.use(
   },
   async error => {
     const originalRequest = error.config;
-    if (error.response.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
       try {
         const reissueData = await postMemberReissue();
         if (reissueData.data.accessToken) {
-          AsyncStorage.setItem(ACCESS_TOKEN, reissueData.data.accessToken);
-          AsyncStorage.setItem(REFRESH_TOKEN, reissueData.data.refreshToken);
+          await AsyncStorage.setItem(ACCESS_TOKEN, reissueData.data.accessToken);
+          await AsyncStorage.setItem(REFRESH_TOKEN, reissueData.data.refreshToken);
           originalRequest.headers.Authorization = `Bearer ${reissueData.data.accessToken}`;
           return axios(originalRequest);
         }
-      } catch {
+      } catch (reissueError: any) {
+        // 오프라인/타임아웃이면 로그인 만료가 아니므로 토스트·이동 없이 거절만 한다.
+        if (!reissueError?.response) {
+          return Promise.reject(reissueError);
+        }
         showToast('접속 권한이 만료되었습니다. 다시 로그인 해주세요.');
         navigateToLogin();
       }

@@ -2,11 +2,11 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {
   View,
   TouchableOpacity,
-  TextInput,
   Keyboard,
   SafeAreaView,
   ActivityIndicator,
 } from 'react-native';
+import type {TextInputInstance} from 'react-native';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import tw from 'twrnc';
 import {StackScreenProps} from '@react-navigation/stack';
@@ -100,7 +100,7 @@ function PostSongAdditionScreen(props: PostSongAdditionScreenProps) {
     logPageView(props.route.name);
   }, []);
 
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const handleOnGoBack = () => {
     Keyboard.dismiss();

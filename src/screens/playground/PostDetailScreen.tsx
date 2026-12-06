@@ -1,11 +1,5 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  RefreshControl,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {FlatList, RefreshControl, TouchableOpacity, View} from 'react-native';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import tw from 'twrnc';
 import {StackScreenProps} from '@react-navigation/stack';
@@ -45,7 +39,8 @@ function PostDetailScreen(props: PostDetailScreenProps) {
   }, []);
 
   const [isVisible, setIsVisible] = useState(false);
-  const iconRef = useRef(null); // MoreVerticalIcon의 위치를 참조할 ref 생성
+  // any: react-native-popover-view types still expect a class-component ref
+  const iconRef = useRef<any>(null); // MoreVerticalIcon의 위치를 참조할 ref 생성
   const [inputVisible, setInputVisible] = useState<boolean>(true);
 
   useEffect(() => {
@@ -193,6 +188,7 @@ function PostDetailScreen(props: PostDetailScreenProps) {
       <View
         style={tw`px-4 pt-2 py-5 border-b-[0.5px] border-[${designatedColor.GRAY5}]`}>
         <Popover
+          statusBarTranslucent={false}
           isVisible={isVisible}
           onRequestClose={() => setIsVisible(false)}
           from={iconRef} // Popover를 MoreVerticalIcon에서 시작하도록 설정
@@ -393,18 +389,8 @@ function PostDetailScreen(props: PostDetailScreenProps) {
                   colors={[designatedColor.VIOLET2]}
                 /> // RefreshControl indicator colors (Android)/>
               }
-              ListFooterComponent={() =>
-                postDetailHandler.isLoading ? (
-                  <View style={tw`py-10`}>
-                    <ActivityIndicator
-                      size="large"
-                      color={designatedColor.VIOLET}
-                    />
-                  </View>
-                ) : (
-                  <View style={{height: 120}} />
-                )
-              }
+              // usePostDetail never exposed a loading flag, so only the spacer ever rendered.
+              ListFooterComponent={() => <View style={{height: 120}} />}
             />
           </View>
         </View>

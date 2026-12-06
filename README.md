@@ -67,3 +67,50 @@
 - [이슈 7 : Android 빌드 오류](https://velog.io/@shhyunn/React-Native-%EB%B2%84%EC%A0%84-%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8-%ED%9B%84-android-%EB%B9%8C%EB%93%9C%EC%8B%9C-auto-linking-%EC%97%90%EB%9F%AC)
 - [이슈 8 : iOS 빌드 오류](https://velog.io/@shhyunn/React-Native-4.-%ED%94%84%EB%A1%9C%EB%B9%84%EC%A0%80%EB%8B%9D-%ED%94%84%EB%A1%9C%ED%95%84%EC%97%90%EC%84%9C-%EC%9D%B8%EC%A6%9D%EC%84%9C%EA%B0%80-%ED%8F%AC%ED%95%A8%EB%90%98%EC%A7%80-%EC%95%8A%EB%8A%94%EB%8B%A4%EB%8A%94-%EC%97%90%EB%9F%AC)
 
+## 빌드·출시 (Android)
+
+### 준비
+- `.env`: `.env.example`을 복사해 `.env`를 만들고 값을 채운다(`cp .env.example .env`). `.env`는 git에 올리지 않는다.
+  - `HOST`: API 서버 주소
+  - `KAKAO_API_KEY`: 카카오 네이티브 앱 키. `android/app/src/main/AndroidManifest.xml`의 `kakao…` 스킴에 든 키와 같아야 한다(키 값은 여기에 적지 않는다).
+  - `AMPLITUDE_KEY`: Amplitude 키(비우면 Amplitude를 켜지 않는다)
+- 서명 키: 레포 밖에 두고, 아래 네 속성을 `~/.gradle/gradle.properties`에 적는다(레포 안 `android/gradle.properties`에 적지 않는다). 아래 값은 자리표시다.
+
+  ```properties
+  SINGSONG_UPLOAD_STORE_FILE=/절대/경로/upload-key.jks
+  SINGSONG_UPLOAD_KEY_ALIAS=<키 별칭>
+  SINGSONG_UPLOAD_STORE_PASSWORD=<키 저장소 비밀번호>
+  SINGSONG_UPLOAD_KEY_PASSWORD=<키 비밀번호>
+  ```
+
+  네 개가 모두 있어야 릴리스가 서명된다. 하나라도 없으면 서명 없는 릴리스가 나온다(Play에 올릴 수 없다).
+
+### 릴리스 빌드
+- 레포 폴더 경로에 한글 등 ASCII가 아닌 글자가 없어야 한다.
+  macOS가 한글 폴더 이름을 분해형(NFD)으로 저장해, 릴리스 JS 번들 단계(`createBundleReleaseJsAndAssets`)가 `Failed to get the SHA-1 for: …/index.js`로 실패한다(디버그 빌드는 된다).
+  경로에 한글이 있으면 ASCII 경로에 복제해서 빌드한다:
+
+  ```bash
+  git clone --branch <브랜치> <지금 레포 경로> /tmp/singsong-release
+  cp <지금 레포 경로>/.env /tmp/singsong-release/.env
+  cd /tmp/singsong-release && npm ci
+  ```
+
+- 빌드:
+
+  ```bash
+  cd android && ./gradlew bundleRelease
+  ```
+
+  결과물: `android/app/build/outputs/bundle/release/app-release.aab` (Play Console에 올리는 파일).
+  에뮬레이터에 깔아 볼 APK는 `./gradlew assembleRelease` → `android/app/build/outputs/apk/release/app-release.apk`.
+- 버전 올리기: `android/app/build.gradle`의 `defaultConfig` 안 `versionCode`(올릴 때마다 1 이상 커져야 함)와 `versionName`.
+
+### 출시 전 확인 목록
+- [ ] Play Console에서 Play 앱 서명이 켜져 있는지 확인하고, 업로드 키 재설정을 요청해 새 업로드 키를 등록한다(예전 키는 잃어버렸다).
+- [ ] 카카오 개발자 콘솔에 키 해시 등록: 새 업로드 키, 디버그 키, 그리고 Play 앱 서명 키(Play Console의 "앱 서명" 화면에 있는 인증서).
+- [ ] Play Console 광고 ID 신고: 앱 매니페스트에서 `com.google.android.gms.permission.AD_ID`를 뺐으므로 "광고 ID를 사용하지 않음"으로 답한다.
+- [ ] Firebase: `android/app/google-services.json`이 실제 프로젝트 것인지, Remote Config의 `latestVersion`·`forceUpdateVersion`·`updateUrl` 값이 새 버전과 맞는지 확인한다. 안드로이드가 읽는 키는 `latestVersion`, `forceUpdateVersion`, `updateUrl`이다(iOS는 `…ForIOS`). 중단 점검 키 `stopCheckForAndroid`(iOS는 `stopCheck`)는 코드에 있지만 `SplashScreen`에서 호출이 주석 처리돼 지금은 쓰이지 않는다.
+- [ ] 경고: 1.6.0이 Play에서 전체 배포되기 전에는 `forceUpdateVersion`을 1.6.0으로 올리지 않는다. 단계적 배포 대상이 아닌 사용자가 강제 업데이트 창에 갇힌다.
+- [ ] Play Console: 데이터 보안(Data safety) 양식과 계정 삭제 URL을 입력한다.
+- [ ] Amplitude: 쓰려면 `.env`의 `AMPLITUDE_KEY`를 채우고 빌드한다.

@@ -2,7 +2,9 @@ import {API_POST} from '../constants/api';
 import axiosInstance from './axiosIns';
 
 export async function deletePostComment(postCommentId: number) {
-  const res = await axiosInstance.get(API_POST.POST_RECOMMENT(postCommentId));
+  const res = await axiosInstance.delete(
+    API_POST.POST_COMMENT_DELETE(postCommentId),
+  );
   return res.data;
 }
 

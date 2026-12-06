@@ -1,7 +1,7 @@
 import React from 'react';
 import {createStackNavigator} from '@react-navigation/stack';
 import {appStackNavigations} from '../../constants';
-import SplashScreen from '../../screens/\bsplash/SplashScreen';
+import SplashScreen from '../../screens/splash/SplashScreen';
 import MainTabNavigator from '../tab/MainTabNavigator';
 import {AppStackParamList} from '../../types';
 import LoginScreen from '../../screens/auth/LoginScreen';
@@ -18,7 +18,7 @@ function AppStackNavigator() {
       screenOptions={{
         headerShown: false,
         // ...TransitionPresets.FadeFromBottomAndroid, // iOS 스타일의 슬라이드 애니메이션
-        animationEnabled: false,
+        animation: 'none',
       }}>
       <Stack.Screen
         name={appStackNavigations.SPLASH}

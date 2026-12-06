@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
 } from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import tw from 'twrnc';
 // import useChartStore from '../../store/useChartStore';
 import {formatDateString} from '../../utils';
@@ -32,7 +33,7 @@ interface HotTrendingModuleProps {
     isLive: boolean,
     lyricsVideoId: string,
   ) => void;
-  isScrollingHome: RefObject<View>;
+  isScrollingHome: RefObject<React.ComponentRef<typeof View> | null>;
   refreshing: boolean;
 }
 
@@ -221,7 +222,9 @@ const HotTrendingModule = ({
           <View style={tw`flex-1 bg-[rgba(0,0,0,0.5)] justify-end`}>
             {/* 모달 안쪽 영역만 따로 터치 가능하도록 분리 */}
             <TouchableWithoutFeedback>
-              <View style={tw`bg-black p-6 rounded-t-xl`}>
+              <SafeAreaView
+                edges={['bottom']}
+                style={tw`bg-black p-6 rounded-t-xl`}>
                 {/* 상단 헤더 */}
                 <View style={tw`flex-row justify-between items-center`}>
                   <CustomText style={tw`text-white text-lg font-bold`}>
@@ -276,7 +279,7 @@ const HotTrendingModule = ({
                     닫기
                   </CustomText>
                 </TouchableOpacity>
-              </View>
+              </SafeAreaView>
             </TouchableWithoutFeedback>
           </View>
         </TouchableWithoutFeedback>

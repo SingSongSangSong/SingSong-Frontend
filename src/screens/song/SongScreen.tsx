@@ -13,6 +13,7 @@ import {
   keepStackNavigations,
   searchStackNavigations,
 } from '../../constants';
+import CustomText from '../../components/text/CustomText';
 import {SongComment, SongInfo2, SongReview} from '../../components';
 import {SongRelated} from '../../components/module/songDetail/SongRelated';
 import {logButtonClick, logPageView, logTrack} from '../../utils';
@@ -199,9 +200,15 @@ function SongScreen(props: SongScreenProps) {
       <FlatList
         ListHeaderComponent={renderHeader}
         data={[]} // Empty data for the main FlatList as we only need it for scrolling
-        renderItem={null} // No need to render any items
+        renderItem={() => null} // No need to render any items
         ListFooterComponent={
-          <SongRelated songId={songId} onSongPress={_onSongPress} />
+          <>
+            <SongRelated songId={songId} onSongPress={_onSongPress} />
+            <CustomText
+              style={tw`text-[${designatedColor.GRAY2}] text-[10px] text-center py-4`}>
+              곡 정보 출처: TJ미디어
+            </CustomText>
+          </>
         }
         keyExtractor={(item, index) => index.toString()} // Key extractor for FlatList
       />

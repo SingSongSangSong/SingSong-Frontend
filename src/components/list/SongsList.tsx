@@ -19,8 +19,8 @@ interface SongsListProps {
   ) => void;
   onKeepAddPress?: (songId: number) => void;
   onKeepRemovePress?: (songId: number) => void;
-  listHeader?: () => React.ReactNode;
-  listFooter?: () => React.ReactNode;
+  listHeader?: React.ComponentType<any> | React.ReactElement;
+  listFooter?: React.ComponentType<any> | React.ReactElement;
   isShowInfo?: boolean;
 }
 
