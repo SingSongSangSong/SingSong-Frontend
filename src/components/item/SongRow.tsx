@@ -74,7 +74,8 @@ const SongRow = ({
         </CustomText>
         {info ? (
           <CustomText
-            style={tw`ml-2 text-[11px] text-[${designatedColor.TEXT_MUTED}]`}>
+            style={tw`ml-2 text-[11px] text-[${designatedColor.TEXT_MUTED}]`}
+            numberOfLines={1}>
             {info}
           </CustomText>
         ) : null}

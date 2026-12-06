@@ -72,3 +72,11 @@ it('shows MR, LIVE, NEW tags only when set', () => {
   const all = render(<SongRow {...base} isMr isLive isNew />);
   ['MR', 'LIVE', 'NEW'].forEach(t => expect(hasText(all, t)).toBe(true));
 });
+
+it('keeps the info text on one line', () => {
+  const root = render(<SongRow {...base} info="★ 3 · 댓글 2" />);
+  expect(
+    root.find(n => String(n.props.children) === '★ 3 · 댓글 2').props
+      .numberOfLines,
+  ).toBe(1);
+});
