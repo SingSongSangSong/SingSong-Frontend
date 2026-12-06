@@ -17,7 +17,7 @@
 - 모서리: 카드 14, 작은 것 10, 버튼·검색창 12, 표지 8. 테두리·그림자 없음.
 - 새 의존성 추가 금지. 서버 API·요청 모양 변경 금지.
 - 지금 되는 동작(태그 이동, 차트 성별·나이 고르기, 보관 넣기/빼기, 평가 토글, 댓글 이동, 멜론·TJ 링크, 당겨서 새로 고침, 분석 이벤트)은 그대로 유지.
-- 각 작업 끝에 `npx tsc --noEmit`과 `npx jest`가 통과해야 한다. 커밋 끝줄: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- 각 작업 끝에 `npx tsc --noEmit`과 `npx jest`가 통과해야 한다. 커밋 끝줄: `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`.
 - svg는 jest에서 변환되지 않으므로 테스트에서 `jest.mock('<path>.svg', ...)`로 가짜 컴포넌트를 쓴다(`__tests__/EmptyState.test.tsx` 방식).
 
 ## Review Focus
