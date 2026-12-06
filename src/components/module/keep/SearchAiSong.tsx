@@ -26,7 +26,9 @@ const SearchAiSong = () => {
 
   return (
     <View style={tw`flex-1 w-full justify-center items-center`}>
-      {searchAiSongsList && <SearchAiSongsList songData={searchAiSongsList} />}
+      {!!searchAiSongsList?.length && (
+        <SearchAiSongsList songData={searchAiSongsList} />
+      )}
     </View>
   );
 };
