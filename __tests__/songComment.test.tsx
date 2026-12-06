@@ -27,7 +27,9 @@ const comments = (n: number) => ({
 let mounted: TestRenderer.ReactTestRenderer[] = [];
 const render = async (count: number, onPress = jest.fn()) => {
   act(() => useCommentStore.setState({commentCount: count}));
-  const client = new QueryClient({defaultOptions: {queries: {retry: false}}});
+  const client = new QueryClient({
+    defaultOptions: {queries: {retry: false, gcTime: Infinity}},
+  });
   let r: TestRenderer.ReactTestRenderer;
   await act(async () => {
     r = TestRenderer.create(
