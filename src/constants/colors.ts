@@ -22,6 +22,7 @@ type Semantic = {
   TEXT: string;
   TEXT_MUTED: string;
   ACCENT: string;
+  ACCENT_SOFT: string;
   ON_ACCENT: string;
   SECONDARY: string;
 };
@@ -35,6 +36,7 @@ const palette = (c: Semantic) =>
     TEXT: c.TEXT,
     TEXT_MUTED: c.TEXT_MUTED,
     ACCENT: c.ACCENT,
+    ACCENT_SOFT: c.ACCENT_SOFT,
     ON_ACCENT: c.ON_ACCENT,
     SECONDARY: c.SECONDARY,
     FIXED_WHITE: '#FFFFFF',
@@ -92,6 +94,7 @@ const palettes: Record<ThemeMode, Palette> = {
     TEXT: '#F2F4F7',
     TEXT_MUTED: '#8B93A1',
     ACCENT: '#2BB3E0',
+    ACCENT_SOFT: '#17191E',
     ON_ACCENT: '#06222C',
     SECONDARY: '#FFC533',
   }),
@@ -103,6 +106,7 @@ const palettes: Record<ThemeMode, Palette> = {
     TEXT: '#14171C',
     TEXT_MUTED: '#5F6875',
     ACCENT: '#0B6F96',
+    ACCENT_SOFT: '#E8F5FA',
     ON_ACCENT: '#FFFFFF',
     SECONDARY: '#B78600',
   }),

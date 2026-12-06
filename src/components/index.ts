@@ -23,6 +23,7 @@ export * from './item/TagDetailListItem';
 export * from './list/BlacklistList';
 export * from './item/BlacklistItem';
 export * from './item/SongItem';
+export * from './item/SongRow';
 export * from './list/SongsList';
 export * from './list/RefreshSongsList';
 export * from './button/CheckButton';
