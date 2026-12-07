@@ -46,6 +46,7 @@ const SongInfo2 = ({
   handleOnPressComment,
 }: SongInfo2Props) => {
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+  const [descOpen, setDescOpen] = useState<boolean>(false);
   const [songInfo, setSongInfo] = useState<SongInfo>();
   // const setKeepList = useKeepListStore(state => state.setKeepList);
   const [loading, setLoading] = useState<boolean>(true); // 로딩 상태 추가
@@ -324,6 +325,23 @@ const SongInfo2 = ({
             TJ 노래방 영상
           </CustomText>
         </TouchableOpacity>
+        {!!songInfo?.description && (
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => setDescOpen(open => !open)}
+            style={tw`mb-3 px-3 py-2.5 rounded-[12px] bg-[${designatedColor.SURFACE}]`}>
+            <CustomText
+              style={tw`text-[13px] font-bold text-[${designatedColor.TEXT}]`}>
+              곡 소개 {descOpen ? '▲' : '▼'}
+            </CustomText>
+            {descOpen && (
+              <CustomText
+                style={tw`mt-1.5 text-[13px] leading-5 text-[${designatedColor.TEXT_MUTED}]`}>
+                {songInfo.description}
+              </CustomText>
+            )}
+          </TouchableOpacity>
+        )}
       </View>
       {album && album != '' && melonLink && (
         <CustomModal
