@@ -24,6 +24,7 @@ import {StackScreenProps} from '@react-navigation/stack';
 // import SingsongsangsongIcon from '../../assets/svg/singsongsangsong.svg';
 import {
   RcdKeywordModule,
+  PreferenceSheet,
   RecentKeywordModule,
   SearchKeyboard,
 } from '../../components';
@@ -152,6 +153,14 @@ function AiLlmScreen(props: AiLlmScreenProps) {
           // </InputAccessoryView>
         )}
       </View>
+
+      <PreferenceSheet
+        visible={aiLlmHandler.sheetVisible}
+        initial={aiLlmHandler.preference}
+        onSave={aiLlmHandler.handleSheetSave}
+        onSkip={aiLlmHandler.handleSheetSkip}
+        onClose={aiLlmHandler.handleSheetClose}
+      />
 
       {aiLlmHandler.isLoading && (
         <View

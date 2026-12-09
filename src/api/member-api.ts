@@ -3,6 +3,7 @@ import {API_MEMBER} from '../constants/api';
 import axiosInstance from './axiosIns';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
+import type {MemberPreference, VocalRange} from '../types/userInfo';
 
 // : Promise<Tarot>
 
@@ -87,4 +88,16 @@ export async function deleteBlacklist(memberIds: number[]) {
 export async function getBlacklist() {
   const res = await axiosInstance.get(API_MEMBER.BLACKLIST);
   return res.data;
+}
+
+export async function getMemberPreference(): Promise<MemberPreference> {
+  const res = await axiosInstance.get(API_MEMBER.PREFERENCE);
+  return res.data.data;
+}
+
+export async function putMemberPreference(p: {
+  vocalRange: VocalRange | null;
+  preferEasy: boolean | null;
+}): Promise<void> {
+  await axiosInstance.put(API_MEMBER.PREFERENCE, p);
 }

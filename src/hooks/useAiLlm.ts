@@ -8,6 +8,9 @@ import {useMutation} from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import {Keyboard, Platform} from 'react-native';
 import type {TextInputInstance} from 'react-native';
+import type {VocalRange} from '../types/userInfo';
+import {createSearchFlow, saveThenResume} from './searchFlow';
+import usePreference from './usePreference';
 
 type UseAiLlmProps = {
   navigation:
@@ -29,6 +32,11 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
   const [sampleText, setSampleText] = useState<string>('');
   const [selectedGif, setSelectedGif] = useState<number>(0);
   const inputRef = useRef<TextInputInstance>(null);
+
+  const [sheetVisible, setSheetVisible] = useState<boolean>(false);
+  const {preference, shouldAsk, save, skip} = usePreference();
+  const runSearchRef = useRef<(text: string) => void>(() => {});
+  const flowRef = useRef(createSearchFlow(t => runSearchRef.current(t)));
 
   const [isKeyboardVisible, setIsKeyboardVisible] = useState<boolean>(false);
 
@@ -67,15 +75,34 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
         visibilityTime: 2000,
       });
       return;
-    } else {
-      setIsLoading(true);
-      logTrack('ai_llm_search_button_click');
-      await mutateAsync(sentence);
     }
+    flowRef.current.start(sentence, shouldAsk, () => setSheetVisible(true));
 
     // setSearchResult(tempData.data.songs);
     // setIsLoading(false);
   };
+
+  runSearchRef.current = (sentence: string) => {
+    setIsLoading(true);
+    logTrack('ai_llm_search_button_click');
+    mutateAsync(sentence).catch(() => {}); // onError already toasts
+  };
+
+  // close: no PUT. save/skip: hide the sheet, show the loading overlay, and search only after the PUT settles
+  const handleSheetClose = () => {
+    setSheetVisible(false);
+    flowRef.current.resume();
+  };
+  const saveAndSearch = (doSave: () => Promise<unknown>) => {
+    setSheetVisible(false);
+    setIsLoading(true);
+    saveThenResume(doSave, () => flowRef.current.resume());
+  };
+  const handleSheetSave = (p: {
+    vocalRange: VocalRange | null;
+    preferEasy: boolean;
+  }) => saveAndSearch(() => save(p));
+  const handleSheetSkip = () => saveAndSearch(skip);
 
   const {mutateAsync} = useMutation({
     mutationFn: async (sentence: string) => {
@@ -100,6 +127,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
           ).navigate(searchStackNavigations.SEARCH_AI_LLM_RESULT, {
             resultSong: tempData.data.songs || [],
             character: selectedGif === 0 ? 'singsong' : 'sangsong',
+            resultMessage: tempData.data.message,
           });
         } else if (routeName === homeStackNavigations.AI_LLM) {
           (
@@ -107,6 +135,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
           ).navigate(homeStackNavigations.AI_LLM_RESULT, {
             resultSong: tempData.data.songs || [],
             character: selectedGif === 0 ? 'singsong' : 'sangsong',
+            resultMessage: tempData.data.message,
           });
         }
       }
@@ -167,6 +196,11 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
     inputRef,
     handleOnPressInfo,
     handleOnPressRcdKeyword,
+    sheetVisible,
+    preference,
+    handleSheetSave,
+    handleSheetSkip,
+    handleSheetClose,
   };
 };
 

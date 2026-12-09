@@ -22,6 +22,7 @@ interface SongsListProps {
   listHeader?: React.ComponentType<any> | React.ReactElement;
   listFooter?: React.ComponentType<any> | React.ReactElement;
   isShowInfo?: boolean;
+  isShowReasons?: boolean;
 }
 
 const SongsList = ({
@@ -33,6 +34,7 @@ const SongsList = ({
   listHeader,
   listFooter,
   isShowInfo = true,
+  isShowReasons = false,
 }: SongsListProps) => {
   // console.log('SongsList:', songlistData);
   const renderItem = ({item}: {item: Song}) => (
@@ -69,6 +71,7 @@ const SongsList = ({
           onKeepRemovePress ? () => onKeepRemovePress(item.songId) : () => {}
         }
         isShowInfo={isShowInfo}
+        reasons={isShowReasons ? item.reasons : undefined}
       />
     </View>
   );

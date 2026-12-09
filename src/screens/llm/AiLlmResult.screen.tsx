@@ -25,6 +25,7 @@ import SangsongIcon from '../../assets/svg/sangsong.svg';
 import {logPageView} from '../../utils';
 import ArrowRightIcon from '../../assets/svg/arrowRightGray.svg';
 import {EmptyState} from '../../components/message/EmptyState';
+import {ResultMessage} from '../../components/message/ResultMessage';
 
 type AiLlmResultScreenProps =
   | StackScreenProps<
@@ -97,9 +98,18 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
         <Animated.View style={[{transform: [{translateY}]}]}>
           <ArrowBottomIcon />
         </Animated.View>
+        {/* empty list: the empty view already says it */}
+        {props.route.params.resultSong.length > 0 && (
+          <ResultMessage message={props.route.params.resultMessage} />
+        )}
       </View>
     ),
-    [translateY, aiLlmResultHandler.characterIcon],
+    [
+      translateY,
+      aiLlmResultHandler.characterIcon,
+      props.route.params.resultMessage,
+      props.route.params.resultSong.length,
+    ],
   );
 
   const handleOnNavigateYes = () => {
@@ -217,6 +227,7 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
           listHeader={renderHeader}
           listFooter={renderFooter}
           isShowInfo={true}
+          isShowReasons={true}
         />
       )}
     </View>

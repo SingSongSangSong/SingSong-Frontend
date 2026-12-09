@@ -27,6 +27,10 @@ import GuestStore from '../../store/GuestStore';
 import TokenStore from '../../store/TokenStore';
 import {logPageView, logTrack} from '../../utils';
 import {useThemeStore} from '../../store/useThemeStore';
+import Toast from 'react-native-toast-message';
+import usePreference from '../../hooks/usePreference';
+import {PreferenceSheet} from '../../components/message/PreferenceSheet';
+import {preferenceSummary} from '../../utils/preferenceSummary';
 
 type SettingScreenProps = StackScreenProps<
   HomeStackParamList,
@@ -42,6 +46,8 @@ function SettingScreen(props: SettingScreenProps) {
   // const isGuest = getGuestState();
   const {removeSecureValue} = TokenStore();
   const [isGuest, setIsGuest] = useState();
+  const {preference, save} = usePreference();
+  const [prefOpen, setPrefOpen] = useState(false);
   const mode = useThemeStore(state => state.mode);
   const setMode = useThemeStore(state => state.setMode);
 
@@ -198,6 +204,30 @@ function SettingScreen(props: SettingScreenProps) {
                   <ToggleButton toggleSwitch={() => {}} />
                 </View>
               </View> */}
+              {preference && (
+                <TouchableOpacity
+                  style={tw`w-full py-3 px-2`}
+                  activeOpacity={0.8}
+                  onPress={() => setPrefOpen(true)}>
+                  <View
+                    style={tw`w-full justify-between flex-row items-center`}>
+                    <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                      노래 취향
+                    </CustomText>
+                    <View style={tw`flex-row items-center`}>
+                      <CustomText
+                        style={tw`text-[${designatedColor.GRAY3}] mr-2`}>
+                        {preferenceSummary(preference)}
+                      </CustomText>
+                      <ArrowRightIcon
+                        color={designatedColor.TEXT}
+                        width={20}
+                        height={20}
+                      />
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              )}
               <TouchableOpacity
                 style={tw`py-3 px-2`}
                 activeOpacity={0.8}
@@ -306,6 +336,27 @@ function SettingScreen(props: SettingScreenProps) {
           />
         </View>
       </View>
+      {prefOpen && (
+        <PreferenceSheet
+          visible
+          initial={preference}
+          saveLabel="저장"
+          onSave={async p => {
+            const ok = await save(p);
+            setPrefOpen(false);
+            if (!ok) {
+              Toast.show({
+                type: 'selectedToast',
+                text1: '저장하지 못했어요. 잠시 후 다시 시도해 주세요.',
+                position: 'bottom',
+                visibilityTime: 2000,
+              });
+            }
+          }}
+          onSkip={() => setPrefOpen(false)}
+          onClose={() => setPrefOpen(false)}
+        />
+      )}
     </SafeAreaView>
   );
 }
