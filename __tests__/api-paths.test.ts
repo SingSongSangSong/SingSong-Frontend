@@ -1,10 +1,14 @@
-import {API_POST, API_SEARCH} from '../src/constants/api';
+import {API_MEMBER, API_POST, API_SEARCH} from '../src/constants/api';
 import {deletePostComment} from '../src/api/post-api';
+import {getMemberPreference, putMemberPreference} from '../src/api/member-api';
 import axiosInstance from '../src/api/axiosIns';
+
+jest.mock('@react-native-async-storage/async-storage', () => ({}));
+jest.mock('react-native-permissions', () => ({}));
 
 jest.mock('../src/api/axiosIns', () => ({
   __esModule: true,
-  default: {get: jest.fn(), delete: jest.fn(), post: jest.fn()},
+  default: {get: jest.fn(), delete: jest.fn(), post: jest.fn(), put: jest.fn()},
 }));
 
 test('search keyword is encoded', () => {
@@ -21,4 +25,23 @@ test('deletePostComment uses DELETE', async () => {
   await deletePostComment(7);
   expect(axiosInstance.delete).toHaveBeenCalledWith('/v1/posts/comments/7');
   expect(axiosInstance.get).not.toHaveBeenCalled();
+});
+
+test('member preference path', () => {
+  expect(API_MEMBER.PREFERENCE).toBe('/v1/member/preference');
+});
+
+test('putMemberPreference uses PUT with the body', async () => {
+  (axiosInstance.put as jest.Mock).mockResolvedValue({data: {}});
+  await putMemberPreference({vocalRange: 'high', preferEasy: true});
+  expect(axiosInstance.put).toHaveBeenCalledWith('/v1/member/preference', {
+    vocalRange: 'high',
+    preferEasy: true,
+  });
+});
+
+test('getMemberPreference unwraps res.data.data', async () => {
+  const pref = {vocalRange: 'mid', preferEasy: false, answered: true};
+  (axiosInstance.get as jest.Mock).mockResolvedValue({data: {data: pref}});
+  expect(await getMemberPreference()).toEqual(pref);
 });

@@ -25,6 +25,7 @@ interface SongItemProps {
   onKeepRemovePress?: () => void | undefined;
   melonLink?: string;
   isRecentlyUpdated?: boolean;
+  reasons?: string[];
 }
 
 const SongItem = ({
@@ -43,6 +44,7 @@ const SongItem = ({
   onKeepAddPress = () => {},
   onKeepRemovePress = () => {},
   isRecentlyUpdated = false,
+  reasons,
 }: SongItemProps) => {
   const [isKeepPressed, setIsKeepPressed] = useState(isKeep);
   const [isPressed, setIsPressed] = useState(false);
@@ -83,6 +85,7 @@ const SongItem = ({
       isLive={isLive}
       isNew={isRecentlyUpdated}
       info={isShowInfo ? `★ ${keepCounts} · 댓글 ${commentCount}` : undefined}
+      reasons={reasons}
       onPress={handleOnPress}
       trailing={
         isShowKeepIcon ? (

@@ -86,3 +86,44 @@ it('insets the row 16dp from both screen edges', () => {
   const style = StyleSheet.flatten(hosts(root, 'row')[0].props.style);
   expect([style.paddingLeft, style.paddingRight]).toEqual([16, 16]);
 });
+
+describe('reason chips', () => {
+  it('renders one chip per reason', () => {
+    const root = render(
+      <SongRow {...base} reasons={['동경과 비슷', '인기', '쉬움']} />,
+    );
+    expect(hosts(root, 'reason-chip')).toHaveLength(3);
+    expect(hasText(root, '동경과 비슷')).toBe(true);
+  });
+
+  it('shows only the first 3 of 4 reasons', () => {
+    const root = render(<SongRow {...base} reasons={['a', 'b', 'c', 'd']} />);
+    expect(hosts(root, 'reason-chip')).toHaveLength(3);
+    expect(hasText(root, 'd')).toBe(false);
+  });
+
+  it('no reasons renders like before', () => {
+    [undefined, []].forEach(reasons => {
+      const root = render(<SongRow {...base} reasons={reasons} />);
+      expect(hosts(root, 'reason-chip')).toHaveLength(0);
+    });
+    const json = (el: React.ReactElement) => {
+      let r: TestRenderer.ReactTestRenderer;
+      act(() => {
+        r = TestRenderer.create(el);
+      });
+      return JSON.stringify(r!.toJSON());
+    };
+    expect(json(<SongRow {...base} reasons={[]} />)).toBe(
+      json(<SongRow {...base} />),
+    );
+  });
+
+  it('keeps chips on one line', () => {
+    const root = render(<SongRow {...base} reasons={['긴 라벨']} />);
+    expect(
+      root.find(n => String(n.props.children) === '긴 라벨').props
+        .numberOfLines,
+    ).toBe(1);
+  });
+});

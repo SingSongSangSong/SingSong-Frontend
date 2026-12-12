@@ -7,6 +7,7 @@ export const API_MEMBER = Object.freeze({
   REISSUE: 'v1/member/reissue',
   WITHDRAW: 'v1/member/withdraw',
   BLACKLIST: 'v1/blacklist',
+  PREFERENCE: '/v1/member/preference',
 });
 
 export const API_COMMENT = Object.freeze({

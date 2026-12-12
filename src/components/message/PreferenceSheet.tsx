@@ -1,0 +1,131 @@
+import React, {useState} from 'react';
+import {Modal, Pressable, Switch, TouchableOpacity, View} from 'react-native';
+import tw from 'twrnc';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {designatedColor} from '../../constants';
+import CustomText from '../text/CustomText';
+import type {VocalRange} from '../../types/userInfo';
+
+type Picked = {vocalRange: VocalRange | null; preferEasy: boolean};
+
+type PreferenceSheetProps = {
+  visible: boolean;
+  initial?: {vocalRange: VocalRange | null; preferEasy: boolean | null};
+  onSave: (p: Picked) => void;
+  onSkip: () => void;
+  onClose: () => void;
+  saveLabel?: string;
+};
+
+const RANGES: {value: VocalRange; label: string}[] = [
+  {value: 'high', label: '고음 자신 있어요'},
+  {value: 'mid', label: '보통이에요'},
+  {value: 'low', label: '저음이 편해요'},
+];
+
+const PreferenceSheet = ({
+  visible,
+  initial,
+  onSave,
+  onSkip,
+  onClose,
+  saveLabel = '저장하고 검색',
+}: PreferenceSheetProps) => {
+  const insets = useSafeAreaInsets();
+  const [vocalRange, setVocalRange] = useState<VocalRange | null>(
+    initial?.vocalRange ?? null,
+  );
+  const [preferEasy, setPreferEasy] = useState<boolean>(!!initial?.preferEasy);
+
+  return (
+    <Modal
+      transparent
+      visible={visible}
+      animationType="slide"
+      onRequestClose={onClose}>
+      <View style={tw`flex-1 justify-end`}>
+        <Pressable
+          testID="pref-backdrop"
+          accessibilityRole="button"
+          accessibilityLabel="닫기"
+          style={tw`absolute inset-0 bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}
+          onPress={onClose}
+        />
+        <View
+          style={[
+            tw`bg-[${designatedColor.SURFACE}] px-6 pt-6 pb-8`,
+            {paddingBottom: 32 + insets.bottom},
+          ]}>
+          <CustomText
+            style={tw`text-[${designatedColor.TEXT}] text-[18px] mb-4`}>
+            노래 취향을 알려주세요
+          </CustomText>
+          <View style={tw`flex-row gap-2`}>
+            {RANGES.map(({value, label}) => {
+              const selected = vocalRange === value;
+              return (
+                <TouchableOpacity
+                  key={value}
+                  testID={`pref-${value}`}
+                  accessibilityRole="button"
+                  accessibilityState={{selected}}
+                  style={tw`flex-1 items-center py-3 border border-[${
+                    selected ? designatedColor.ACCENT : designatedColor.LINE
+                  }] bg-[${
+                    selected
+                      ? designatedColor.ACCENT_SOFT
+                      : designatedColor.SURFACE
+                  }]`}
+                  onPress={() => setVocalRange(selected ? null : value)}>
+                  <CustomText
+                    style={tw`text-[${
+                      selected ? designatedColor.ACCENT : designatedColor.TEXT
+                    }] text-[13px]${selected ? ' font-bold' : ''}`}>
+                    {label}
+                  </CustomText>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          <View style={tw`flex-row justify-between items-center mt-5`}>
+            <CustomText style={tw`text-[${designatedColor.TEXT}] text-[15px]`}>
+              쉬운 곡이 좋아요
+            </CustomText>
+            <Switch
+              testID="pref-easy"
+              accessibilityLabel="쉬운 곡이 좋아요"
+              value={preferEasy}
+              onValueChange={setPreferEasy}
+              trackColor={{
+                false: designatedColor.LINE_STRONG,
+                true: designatedColor.ACCENT,
+              }}
+            />
+          </View>
+          <TouchableOpacity
+            testID="pref-save"
+            accessibilityRole="button"
+            style={tw`bg-[${designatedColor.ACCENT}] py-3 mt-6`}
+            onPress={() => onSave({vocalRange, preferEasy})}>
+            <CustomText
+              style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
+              {saveLabel}
+            </CustomText>
+          </TouchableOpacity>
+          <TouchableOpacity
+            testID="pref-skip"
+            accessibilityRole="button"
+            style={tw`py-3 mt-1`}
+            onPress={onSkip}>
+            <CustomText
+              style={tw`text-[${designatedColor.TEXT_MUTED}] text-center`}>
+              건너뛰기
+            </CustomText>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+export {PreferenceSheet};

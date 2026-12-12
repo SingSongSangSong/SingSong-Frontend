@@ -80,7 +80,17 @@ type Tokens = {
   refreshToken: string;
 };
 
+type VocalRange = 'high' | 'mid' | 'low';
+
+interface MemberPreference {
+  vocalRange: VocalRange | null;
+  preferEasy: boolean | null;
+  answered: boolean;
+}
+
 export type {
+  VocalRange,
+  MemberPreference,
   LoginResult,
   ProfileResult,
   LoginResponse,
