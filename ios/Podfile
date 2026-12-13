@@ -16,6 +16,9 @@ end
 
 target 'singsongsangsong_frontend' do
   config = use_native_modules!
+  # Firebase(RNFB) iOS는 정적 프레임워크로 묶어야 한다
+  use_frameworks! :linkage => :static
+  $RNFirebaseAsStaticFramework = true
 
   use_react_native!(
     :path => config[:reactNativePath],
