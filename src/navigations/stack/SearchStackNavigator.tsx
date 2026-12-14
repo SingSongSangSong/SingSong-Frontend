@@ -96,7 +96,7 @@ function SearchStackNavigator() {
         name={searchStackNavigations.SEARCH_AI_LLM_RESULT}
         component={AiLlmResultScreen}
         options={() => ({
-          headerTitle: '',
+          headerTitle: 'AI 추천',
         })}
       />
       {/* <Stack.Screen

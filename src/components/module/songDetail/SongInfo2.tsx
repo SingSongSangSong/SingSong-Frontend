@@ -283,7 +283,7 @@ const SongInfo2 = ({
           <TouchableOpacity
             onPress={handleOnPressKeep}
             activeOpacity={0.8}
-            style={tw`flex-1 mr-2 py-2.5 rounded-[12px] items-center bg-[${
+            style={tw`flex-1 py-2.5 rounded-[12px] items-center bg-[${
               isKept ? designatedColor.SURFACE : designatedColor.ACCENT
             }]`}>
             <CustomText
@@ -291,21 +291,6 @@ const SongInfo2 = ({
                 isKept ? designatedColor.TEXT : designatedColor.ON_ACCENT
               }]`}>
               {isKept ? '보관함에서 빼기' : '보관함에 담기'}
-            </CustomText>
-          </TouchableOpacity>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={tw`flex-1 py-2.5 rounded-[12px] items-center bg-[${designatedColor.SURFACE}]`}
-            onPress={() => {
-              logTrack('song_youtube_button_click');
-              if (songInfo && songInfo.album && songInfo.melonLink) {
-                Linking.openURL(songInfo.melonLink);
-              } else {
-                showToast('곧 업데이트 될 예정입니다.');
-              }
-            }}>
-            <CustomText style={tw`text-[13px] text-[${designatedColor.TEXT}]`}>
-              멜론에서 듣기
             </CustomText>
           </TouchableOpacity>
         </View>
