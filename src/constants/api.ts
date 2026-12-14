@@ -36,6 +36,7 @@ export const API_SONG = Object.freeze({
   SONG_RECOMMEND_HOME: 'v1/recommend/home',
   SONG_RECOMMEND_REFRESH: 'v2/recommend/refresh',
   SONG_TAG: 'v4/tags',
+  SING_NOW: 'v1/recommend/sing-now',
 });
 
 export const API_POST = Object.freeze({

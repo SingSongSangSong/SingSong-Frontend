@@ -323,6 +323,8 @@ function SettingScreen(props: SettingScreenProps) {
         <PreferenceSheet
           visible
           initial={preference}
+          initialTags={preference?.tags}
+          showTags
           saveLabel="저장"
           onSave={async p => {
             const ok = await save(p);

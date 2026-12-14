@@ -7,3 +7,12 @@ export function firstSongs(pages: ChartSong[][], n: number): ChartSong[] {
     .filter(song => song.songId !== 0)
     .slice(0, n);
 }
+
+// 곡 목록을 size개씩 쪽으로 나눈다. 마지막 쪽은 짧을 수 있다.
+export function chunkSongs<T>(songs: T[], size: number): T[][] {
+  const pages: T[][] = [];
+  for (let i = 0; i < songs.length; i += size) {
+    pages.push(songs.slice(i, i + size));
+  }
+  return pages;
+}

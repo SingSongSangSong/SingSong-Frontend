@@ -2,11 +2,17 @@ import React, {useState} from 'react';
 import {Modal, Pressable, Switch, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {designatedColor} from '../../constants';
+import {designatedColor, TASTE_TAGS} from '../../constants';
 import CustomText from '../text/CustomText';
 import type {VocalRange} from '../../types/userInfo';
 
-type Picked = {vocalRange: VocalRange | null; preferEasy: boolean};
+type Picked = {
+  vocalRange: VocalRange | null;
+  preferEasy: boolean;
+  tags?: string[];
+};
+
+const MAX_TAGS = 3;
 
 type PreferenceSheetProps = {
   visible: boolean;
@@ -15,6 +21,8 @@ type PreferenceSheetProps = {
   onSkip: () => void;
   onClose: () => void;
   saveLabel?: string;
+  initialTags?: string[];
+  showTags?: boolean;
 };
 
 const RANGES: {value: VocalRange; label: string}[] = [
@@ -30,12 +38,24 @@ const PreferenceSheet = ({
   onSkip,
   onClose,
   saveLabel = '저장하고 검색',
+  initialTags,
+  showTags = false,
 }: PreferenceSheetProps) => {
   const insets = useSafeAreaInsets();
   const [vocalRange, setVocalRange] = useState<VocalRange | null>(
     initial?.vocalRange ?? null,
   );
   const [preferEasy, setPreferEasy] = useState<boolean>(!!initial?.preferEasy);
+  const [tags, setTags] = useState<string[]>(initialTags ?? []);
+
+  const toggleTag = (key: string) =>
+    setTags(cur =>
+      cur.includes(key)
+        ? cur.filter(k => k !== key)
+        : cur.length < MAX_TAGS
+        ? [...cur, key]
+        : cur,
+    );
 
   return (
     <Modal
@@ -102,11 +122,54 @@ const PreferenceSheet = ({
               }}
             />
           </View>
+          {showTags && (
+            <View style={tw`mt-5`}>
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT}] text-[15px] mb-2`}>
+                좋아하는 분위기 (최대 3개)
+              </CustomText>
+              <View style={tw`flex-row flex-wrap gap-2`}>
+                {TASTE_TAGS.map(({key, label}) => {
+                  const selected = tags.includes(key);
+                  return (
+                    <TouchableOpacity
+                      key={key}
+                      testID={`pref-tag-${key}`}
+                      accessibilityRole="button"
+                      accessibilityState={{selected}}
+                      style={tw`px-3 py-2 border border-[${
+                        selected ? designatedColor.ACCENT : designatedColor.LINE
+                      }] bg-[${
+                        selected
+                          ? designatedColor.ACCENT_SOFT
+                          : designatedColor.SURFACE
+                      }]`}
+                      onPress={() => toggleTag(key)}>
+                      <CustomText
+                        style={tw`text-[${
+                          selected
+                            ? designatedColor.ACCENT
+                            : designatedColor.TEXT
+                        }] text-[13px]${selected ? ' font-bold' : ''}`}>
+                        {label}
+                      </CustomText>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
           <TouchableOpacity
             testID="pref-save"
             accessibilityRole="button"
             style={tw`bg-[${designatedColor.ACCENT}] py-3 mt-6`}
-            onPress={() => onSave({vocalRange, preferEasy})}>
+            onPress={() =>
+              onSave(
+                showTags
+                  ? {vocalRange, preferEasy, tags}
+                  : {vocalRange, preferEasy},
+              )
+            }>
             <CustomText
               style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
               {saveLabel}

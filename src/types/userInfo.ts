@@ -85,6 +85,7 @@ type VocalRange = 'high' | 'mid' | 'low';
 interface MemberPreference {
   vocalRange: VocalRange | null;
   preferEasy: boolean | null;
+  tags: string[];
   answered: boolean;
 }
 

@@ -157,6 +157,8 @@ function AiLlmScreen(props: AiLlmScreenProps) {
       <PreferenceSheet
         visible={aiLlmHandler.sheetVisible}
         initial={aiLlmHandler.preference}
+        initialTags={aiLlmHandler.preference?.tags}
+        showTags
         onSave={aiLlmHandler.handleSheetSave}
         onSkip={aiLlmHandler.handleSheetSkip}
         onClose={aiLlmHandler.handleSheetClose}

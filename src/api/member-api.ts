@@ -95,9 +95,19 @@ export async function getMemberPreference(): Promise<MemberPreference> {
   return res.data.data;
 }
 
+// tags omitted (key absent) = server keeps the stored tags.
 export async function putMemberPreference(p: {
   vocalRange: VocalRange | null;
   preferEasy: boolean | null;
+  tags?: string[];
 }): Promise<void> {
-  await axiosInstance.put(API_MEMBER.PREFERENCE, p);
+  const body: {
+    vocalRange: VocalRange | null;
+    preferEasy: boolean | null;
+    tags?: string[];
+  } = {vocalRange: p.vocalRange, preferEasy: p.preferEasy};
+  if (p.tags !== undefined) {
+    body.tags = p.tags;
+  }
+  await axiosInstance.put(API_MEMBER.PREFERENCE, body);
 }

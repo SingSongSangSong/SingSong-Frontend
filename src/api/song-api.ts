@@ -4,6 +4,7 @@ import {
   LlmSongResponse,
   NewSong,
   SearchLogResponse,
+  Song,
   TagProps,
 } from '../types';
 import axiosInstance from './axiosIns';
@@ -108,6 +109,18 @@ export async function getRcdRecommendationSearchLog() {
     'v2/recommend/recommendation/searchLog',
   );
   return res.data;
+}
+
+// Same Song shape as the AI search result, so no mapping is needed.
+export async function getSingNow(): Promise<{
+  songs: Song[];
+  needsTaste: boolean;
+}> {
+  const res = await axiosInstance.get<{
+    data: {songs: Song[]; needsTaste: boolean};
+    message: string;
+  }>(API_SONG.SING_NOW);
+  return res.data.data;
 }
 
 export async function postRcdRecommendationLlm(userInput: string) {
