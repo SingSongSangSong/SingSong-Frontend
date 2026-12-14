@@ -31,7 +31,9 @@ const render = async (isGuest: string) => {
   mockStorage.isGuest = isGuest;
   let r: TestRenderer.ReactTestRenderer;
   await act(async () => {
-    r = TestRenderer.create(<CommentKeyboard onSendPress={jest.fn()} text="댓글" />);
+    r = TestRenderer.create(
+      <CommentKeyboard onSendPress={jest.fn()} text="댓글" />,
+    );
   });
   return r!;
 };
@@ -52,7 +54,9 @@ it('renders nothing before the guest state is read', () => {
   mockStorage.isGuest = 'false';
   let r: TestRenderer.ReactTestRenderer;
   act(() => {
-    r = TestRenderer.create(<CommentKeyboard onSendPress={jest.fn()} text="댓글" />);
+    r = TestRenderer.create(
+      <CommentKeyboard onSendPress={jest.fn()} text="댓글" />,
+    );
   });
   expect(r!.toJSON()).toBeNull();
 });
