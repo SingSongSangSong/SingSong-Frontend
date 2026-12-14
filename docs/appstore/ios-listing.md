@@ -90,7 +90,8 @@ App Store Connect에 그대로 옮겨 적을 값이다. 화면 순서대로 적�
 7만 곡이 넘는 노래방 곡 중에서 오늘 부를 노래를 찾아 드려요.
 
 ■ AI에게 물어보기
-"비 오는 날 부르기 좋은 발라드", "90년대 여자 가수 신나는 노래"처럼 문장으로 물어보면 AI가 조건에 맞는 노래를 찾아 드려요.
+"비 오는 날 부르기 좋은 발라드", "90년대 여자 가수 신나는 노래"처럼 문장으로 물어보면 싱송이와 생송이가 대화하듯 답해 줘요.
+오늘의 1순위 곡과 함께 "잔잔한 발라드", "비 오는 날"처럼 왜 골랐는지 이유도 보여 드려요.
 
 ■ 인기 차트
 지금 노래방에서 많이 부르는 노래를 나이대별로 볼 수 있어요.
@@ -115,7 +116,7 @@ App Store Connect에 그대로 옮겨 적을 값이다. 화면 순서대로 적�
 
 ■ 다크 모드 / 라이트 모드
 
-로그인 없이 게스트로 바로 둘러볼 수 있어요.
+로그인 없이 게스트로 바로 둘러볼 수 있어요. 댓글과 글쓰기는 로그인 후에 할 수 있어요.
 
 싱송생송은 노래방 기기 회사와 관계없는 독립 서비스입니다.
 ```
@@ -136,6 +137,7 @@ App Store Connect에 그대로 옮겨 적을 값이다. 화면 순서대로 적�
 
 ### 스크린샷
 - **iPhone 6.9형 디스플레이** (1320×2868, 알파 없음): `docs/appstore/screenshots/iphone-6.9/` 안의 파일을 이 순서대로 올린다.
+- **iPhone 6.3형 디스플레이** (1206×2622, 알파 없음): 같은 그림을 줄인 `docs/appstore/screenshots/iphone-6.3/`. 앱스토어 커넥트가 6.3형 칸을 따로 요구할 때만 올린다.
 
 | 파일 | 문구 | 화면 |
 |---|---|---|
@@ -143,14 +145,26 @@ App Store Connect에 그대로 옮겨 적을 값이다. 화면 순서대로 적�
 | `02-ai.png` | 문장으로 물어보면 AI가 골라줘요 | AI 추천 결과 ("비 오는 날 부르기 좋은 잔잔한 발라드") |
 | `03-search.png` | 제목 · 가수 · 번호로 바로 찾기 | "성시경" 검색 결과 |
 | `04-genre.png` | 기분 따라 장르별로 골라 보기 | 검색 탭 장르 탐색 |
-| `05-song.png` | 이 노래 어때? 곡 소개와 평가 | 곡 상세 "거리에서" (위쪽 유튜브 영상은 흐리게 처리) |
+| `05-song.png` | 이 노래 어때? 곡 소개와 평가 | 곡 상세 "거리에서" (위쪽 유튜브 영상과 노래방 번호는 흐리게 처리) |
 
 - 2026-12-14 운영 서버 데이터로 게스트 상태에서 찍었다(시뮬레이터 iPhone 17 Pro Max, 한국어).
+- `[ ]` `01-home.png`의 실시간 띠에 아직 `Anonymous ***`가 보인다. 서버(게스트·빈 댓글 거르기)를 배포한 뒤 홈을 다시 찍어 01만 바꾼다.
 - 다시 만들 때는 원본 화면을 같은 크기로 찍고 문구 틀(HTML)에 넣어 headless Chrome으로 그린다.
 - 게시판(놀이터) 화면은 넣지 않았다. 옛 사용자 글을 샘플 계정으로 옮긴 데이터라 광고용 사진에 쓰기 애매하다.
 - 6.5형 이하 크기는 애플이 6.9형을 줄여서 쓴다. 따로 안 올려도 된다.
 - **iPad**: 아이폰 전용(`TARGETED_DEVICE_FAMILY = 1`, 2026-12-14 결정)이라 아이패드 스크린샷은 필요 없다.
   - 아이패드에서도 아이폰 앱 호환 모드로 설치는 된다.
+
+### 앱 미리보기 (영상)
+- `docs/appstore/preview/app-preview-886x1920.mp4`: 21초, 886×1920, 30fps, H.264, 무음 스테레오 AAC. 6.9형 칸에 올린다.
+- 흐름: 홈 → AI 검색에 문장 입력 → 대화형 결과 → 1순위 곡 상세.
+- 홈의 실시간 띠, 곡 상세의 유튜브 영상과 노래방 번호는 흐리게 처리했다. `[ ]` 서버 배포 뒤 다시 녹화하면 홈 띠 흐림은 빼도 된다.
+- 다시 만들 때: `xcrun simctl io <기기> recordVideo --codec=h264 raw.mov`로 녹화하고, ffmpeg로 구간을 잘라 `scale=886:-2,crop=886:1920`과 `anullsrc` 무음 트랙을 붙인다.
+
+### 헤더 그림
+- `docs/appstore/header/header-5244x2950.jpg`, `header-3840x1646.jpg`: 캐릭터, 싱송생송 로고 글자, "오늘 노래방에서 뭐 부르지?", AI 결과·장르 화면 두 대.
+- 글자와 폰은 가운데 쪽에 모아서 잘려도 괜찮게 했다.
+- `[ ]` "검색 결과" 그림은 칸에 적힌 크기를 알려 주면 같은 틀로 만든다.
 
 ### 빌드
 - Xcode Archive로 올린 1.7.0 (29) 빌드를 고른다.
@@ -160,7 +174,7 @@ App Store Connect에 그대로 옮겨 적을 값이다. 화면 순서대로 적�
 ### 일반 앱 정보
 | 칸 | 값 |
 |---|---|
-| 저작권 | `2026 싱송생송` |
+| 저작권 | `2026 싱송생송` `[ ]` 사업자 등록이 끝나면 `2026 상호명`으로 |
 | 연락처 (라우팅 앱 범위 등) | 해당 없음 |
 
 ## 7. 앱 심사 정보
@@ -174,7 +188,7 @@ App Store Connect에 그대로 옮겨 적을 값이다. 화면 순서대로 적�
 ```
 No account is required. On the start screen, tap "Guest" to browse charts, genres, search, song details and AI recommendations.
 
-Writing comments/posts and saving songs require an account. You can create one instantly with "Sign in with Apple".
+Writing comments and posts requires an account (guests see a "로그인하고 댓글 남기기" button instead of the input). You can create one instantly with "Sign in with Apple".
 
 Account deletion: Settings (gear icon on Home) > 회원 탈퇴 (Delete account).
 User-generated content can be reported from the "..." menu on any post or comment, and users can be blocked. Blocked users are listed in Settings.
