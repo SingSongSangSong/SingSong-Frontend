@@ -1,0 +1,125 @@
+import React from 'react';
+import TestRenderer, {act} from 'react-test-renderer';
+import {Text} from 'react-native';
+import {aiPickMessage} from '../src/utils/aiPickMessage';
+import {AiResultHeader} from '../src/components/module/ai/AiResultHeader';
+import {Song} from '../src/types';
+
+const svg = () => {
+  const {View: V} = require('react-native');
+  return (p: object) => <V {...p} />;
+};
+jest.mock('../src/assets/svg/singsong.svg', () => svg());
+jest.mock('../src/assets/svg/sangsong.svg', () => svg());
+jest.mock('../src/assets/svg/whiteLogo.svg', () => svg());
+jest.mock('../src/assets/svg/keepIcon.svg', () => svg());
+jest.mock('../src/assets/svg/keepFilledIcon.svg', () => svg());
+
+const song = (over: Partial<Song> = {}): Song => ({
+  songId: 1,
+  songName: '거리에서',
+  singerName: '성시경',
+  songNumber: 16503,
+  album: '',
+  isMr: false,
+  reasons: ['발라드', '비 오는 날'],
+  ...over,
+});
+const three = [
+  song(),
+  song({songId: 2, songName: '비가 내리는 날에는'}),
+  song({songId: 3, songName: '신청곡'}),
+];
+
+const render = (
+  props: Partial<React.ComponentProps<typeof AiResultHeader>> = {},
+) => {
+  const p = {
+    query: '비 오는 날 부르기 좋은 잔잔한 발라드',
+    songs: three,
+    message: '',
+    character: 'sangsong',
+    onPressSong: jest.fn(),
+    onKeepAddPress: jest.fn(),
+    onKeepRemovePress: jest.fn(),
+    ...props,
+  };
+  let r: TestRenderer.ReactTestRenderer;
+  act(() => {
+    r = TestRenderer.create(<AiResultHeader {...p} />);
+  });
+  return {r: r!, p, text: JSON.stringify(r!.toJSON())};
+};
+
+describe('aiPickMessage', () => {
+  it('names the query and count', () => {
+    expect(aiPickMessage('비 오는 날 발라드', 20, '')).toEqual([
+      '‘비 오는 날 발라드’에 맞는 노래 20곡을 골랐어요.',
+    ]);
+  });
+  it('adds the server message as a second line', () => {
+    const lines = aiPickMessage('x', 3, '고음 자신 있음 기준으로 골랐어요');
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toBe('고음 자신 있음 기준으로 골랐어요');
+  });
+  it('says nothing was found for zero songs', () => {
+    expect(aiPickMessage('x', 0, '검색 결과가 없습니다.')).toEqual([
+      '맞는 노래를 찾지 못했어요.',
+    ]);
+  });
+  it('works without a query', () => {
+    expect(aiPickMessage(undefined, 5)).toEqual(['맞는 노래 5곡을 골랐어요.']);
+  });
+  it('drops the no-results server message', () => {
+    expect(aiPickMessage('x', 2, '검색 결과가 없습니다.')).toHaveLength(1);
+  });
+});
+
+describe('AiResultHeader', () => {
+  it('shows query, top pick and the list title', () => {
+    const {text} = render();
+    for (const s of [
+      '비 오는 날 부르기 좋은 잔잔한 발라드',
+      '생송이의 1순위',
+      '거리에서',
+      '16503',
+      '비 오는 날',
+      '이런 곡도 어때요',
+    ]) {
+      expect(text).toContain(s);
+    }
+  });
+  it('no songs: no top pick, says not found', () => {
+    const {text} = render({songs: []});
+    expect(text).not.toContain('1순위');
+    expect(text).not.toContain('이런 곡도 어때요');
+    expect(text).toContain('찾지 못했어요');
+  });
+  it('one song: top pick but no list title', () => {
+    const {text} = render({songs: [song()]});
+    expect(text).toContain('1순위');
+    expect(text).not.toContain('이런 곡도 어때요');
+  });
+  it('no query: hides my bubble, keeps the reply', () => {
+    const {r, text} = render({query: undefined});
+    expect(r.root.findAllByProps({testID: 'my-bubble'})).toHaveLength(0);
+    expect(text).toContain('3곡을 골랐어요');
+  });
+  it('long query wraps instead of truncating', () => {
+    const long = '가'.repeat(120);
+    const {r} = render({query: long});
+    const t = r.root.findAllByType(Text).find(n => n.props.children === long);
+    expect(t).toBeDefined();
+    expect(t!.props.numberOfLines).toBeUndefined();
+  });
+  it('tapping the card opens the top song; the star keeps it', () => {
+    const {r, p} = render();
+    act(() => r.root.findByProps({testID: 'top-pick'}).props.onPress());
+    expect(p.onPressSong).toHaveBeenCalledWith(three[0]);
+    act(() => r.root.findByProps({testID: 'top-pick-keep'}).props.onPress());
+    expect(p.onKeepAddPress).toHaveBeenCalledWith(1);
+  });
+  it('singsong character title', () => {
+    expect(render({character: 'singsong'}).text).toContain('싱송이의 1순위');
+  });
+});

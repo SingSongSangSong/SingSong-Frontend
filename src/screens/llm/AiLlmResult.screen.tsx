@@ -1,12 +1,5 @@
-import React, {useEffect, useMemo, useRef} from 'react';
-import {
-  Animated,
-  Easing,
-  FlatList,
-  TouchableOpacity,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import React, {useEffect} from 'react';
+import {FlatList, TouchableOpacity, View} from 'react-native';
 import {
   designatedColor,
   homeStackNavigations,
@@ -14,18 +7,15 @@ import {
   searchStackNavigations,
 } from '../../constants';
 import tw from 'twrnc';
-import {HomeStackParamList, SearchStackParamList} from '../../types';
+import {HomeStackParamList, SearchStackParamList, Song} from '../../types';
 import {StackScreenProps} from '@react-navigation/stack';
 import useAiLlmResult from '../../hooks/useAiLlmResult';
 import {OutlineButton, SongsList} from '../../components';
 import CustomText from '../../components/text/CustomText';
-import ArrowBottomIcon from '../../assets/svg/arrowBottom.svg';
-import SingsongIcon from '../../assets/svg/singsong.svg';
-import SangsongIcon from '../../assets/svg/sangsong.svg';
 import {logPageView} from '../../utils';
 import ArrowRightIcon from '../../assets/svg/arrowRightGray.svg';
 import {EmptyState} from '../../components/message/EmptyState';
-import {ResultMessage} from '../../components/message/ResultMessage';
+import {AiResultHeader} from '../../components/module/ai/AiResultHeader';
 
 type AiLlmResultScreenProps =
   | StackScreenProps<
@@ -44,72 +34,35 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
     character: props.route.params.character,
     routeName: props.route.name,
   });
-  const {width} = useWindowDimensions();
-  const translateY = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    const floatingAnimation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(translateY, {
-          toValue: -10, // 화살표를 위로 10px 이동
-          duration: 1000, // 이동 시간
-          easing: Easing.linear, // 일정한 속도로 이동
-          useNativeDriver: true, // 네이티브 드라이버 사용
-        }),
-        Animated.timing(translateY, {
-          toValue: 0, // 원래 위치로 돌아옴
-          duration: 1000, // 이동 시간
-          easing: Easing.linear,
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-
-    floatingAnimation.start(); // 애니메이션 시작
-
-    return () => floatingAnimation.stop(); // 컴포넌트 언마운트 시 애니메이션 정지
-  }, [translateY]);
-
   useEffect(() => {
     logPageView(props.route.name);
   }, []);
 
-  // ListHeaderComponent를 useMemo로 캐싱
-  const renderHeader = useMemo(
-    () => (
-      <View style={tw`justify-center items-center py-6`}>
-        {aiLlmResultHandler.characterIcon === 'singsong' ? (
-          <View style={tw`flex-row items-center`}>
-            <SingsongIcon width={width * 0.2} height={186} />
-            <CustomText
-              style={tw`text-[${designatedColor.WHITE}] text-lg font-bold ml-4`}>
-              싱송's PICK은?
-            </CustomText>
-          </View>
-        ) : (
-          <View style={tw`flex-row items-center`}>
-            <CustomText
-              style={tw`text-[${designatedColor.WHITE}] text-lg font-bold mr-4`}>
-              생송's PICK은?
-            </CustomText>
-            <SangsongIcon width={width * 0.2} height={186} />
-          </View>
-        )}
-        <Animated.View style={[{transform: [{translateY}]}]}>
-          <ArrowBottomIcon />
-        </Animated.View>
-        {/* empty list: the empty view already says it */}
-        {props.route.params.resultSong.length > 0 && (
-          <ResultMessage message={props.route.params.resultMessage} />
-        )}
-      </View>
-    ),
-    [
-      translateY,
-      aiLlmResultHandler.characterIcon,
-      props.route.params.resultMessage,
-      props.route.params.resultSong.length,
-    ],
+  // searchResult는 params.resultSong을 첫 렌더 뒤에 복사한 것이라 params를 바로 쓴다(빈 화면 깜빡임 방지)
+  const songs = props.route.params.resultSong;
+  const handleOnPressSong = (song: Song) =>
+    aiLlmResultHandler.handleOnSongPress(
+      song.songId,
+      song.songNumber,
+      song.songName,
+      song.singerName,
+      song.album,
+      song.melonLink || '',
+      song.isMr,
+      song.isLive || false,
+      song.lyricsVideoId || '',
+    );
+
+  const renderHeader = (
+    <AiResultHeader
+      query={props.route.params.query}
+      songs={songs}
+      message={props.route.params.resultMessage}
+      character={props.route.params.character}
+      onPressSong={handleOnPressSong}
+      onKeepAddPress={aiLlmResultHandler.handleOnKeepAddPress}
+      onKeepRemovePress={aiLlmResultHandler.handleOnKeepRemovePress}
+    />
   );
 
   const handleOnNavigateYes = () => {
@@ -198,7 +151,7 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
   return (
     <View
       style={[
-        tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}] items-center`,
+        tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`,
       ]}>
       {/* <View style={tw`justify-center items-center py-12`}>
         <CustomText style={tw`text-lg text-[${designatedColor.TEXT}] font-bold`}>
@@ -208,7 +161,7 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
           <ArrowBottomIcon />
         </Animated.View>
       </View> */}
-      {aiLlmResultHandler.searchResult?.length === 0 ? (
+      {songs.length === 0 ? (
         <FlatList
           data={aiLlmResultHandler.searchResult}
           // renderItem={renderItem}
@@ -219,7 +172,7 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
         />
       ) : (
         <SongsList
-          songlistData={aiLlmResultHandler.searchResult || []}
+          songlistData={songs.slice(1)}
           isShowKeepIcon={true}
           onSongPress={aiLlmResultHandler.handleOnSongPress}
           onKeepAddPress={aiLlmResultHandler.handleOnKeepAddPress}

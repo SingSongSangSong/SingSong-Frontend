@@ -75,3 +75,7 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# iOS Firebase 설정(콘솔에서 받음). 로컬에만 둔다
+ios/singsongsangsong_frontend/GoogleService-Info.plist
+.superpowers/

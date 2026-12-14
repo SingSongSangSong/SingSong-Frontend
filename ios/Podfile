@@ -16,6 +16,8 @@ end
 
 target 'singsongsangsong_frontend' do
   config = use_native_modules!
+  # Firebase(RNFB 27, SPM)는 동적 프레임워크만 된다(정적이면 pod install이 막음)
+  use_frameworks! :linkage => :dynamic
 
   use_react_native!(
     :path => config[:reactNativePath],

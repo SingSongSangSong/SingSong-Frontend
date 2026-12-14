@@ -315,7 +315,7 @@ function HomeStackNavigator() {
         component={AiLlmResultScreen}
         options={({navigation}) => ({
           // headerShown: false,
-          headerTitle: '',
+          headerTitle: 'AI 추천',
           headerLeft: () => (
             <IconButton
               onPress={() => {
