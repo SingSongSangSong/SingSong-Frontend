@@ -8,12 +8,12 @@ import {SingNowCard} from '../card/SingNowCard';
 import {PreferenceSheet} from '../message/PreferenceSheet';
 import CustomText from '../text/CustomText';
 import {designatedColor} from '../../constants';
-import {getRecentKeep} from '../../api/keep-api';
+import {getKeepV2} from '../../api/keep-api';
 import {getSingNow} from '../../api/song-api';
 import usePreference from '../../hooks/usePreference';
 import useMemberStore from '../../store/useMemberStore';
 import {mergeSingNow} from '../../utils/singNow';
-import {Song} from '../../types';
+import {KeepSongV2} from '../../types';
 
 interface SingNowModuleProps {
   onPressSongButton: (
@@ -36,12 +36,12 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
   // guests have no provider; there is no login prompt to send them to, so they get no taste entry
   const loggedIn = !!useMemberStore(state => state.provider);
 
-  // same key and options as the old RecentKeepModule so the cache is shared
+  // the viewer's own keeps, newest first (same call as the 보관함 screen); guests have none
   const keepQ = useQuery({
-    queryKey: ['recentKeepSongs'],
-    queryFn: () => getRecentKeep(10),
-    staleTime: 3600000,
-    select: (data: {data: Song[]}) => data.data,
+    queryKey: ['singNowKeeps'],
+    queryFn: () => getKeepV2('recent', -1, 10),
+    select: (data: {data: {songs: KeepSongV2[]}}) => data.data.songs,
+    enabled: loggedIn,
   });
   const singNowQ = useQuery({
     queryKey: ['singNow'],
@@ -58,7 +58,8 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
     }
   }, [refreshing, refetchKeep, refetchSingNow]);
 
-  const loading = keepQ.isPending || singNowQ.isPending;
+  // isLoading, not isPending: the guest keep query is disabled and would stay pending forever
+  const loading = keepQ.isLoading || singNowQ.isPending;
   const items = mergeSingNow(keepQ.data ?? [], singNowQ.data?.songs ?? []);
   const showTaste = loggedIn && !!singNowQ.data?.needsTaste;
 
@@ -72,7 +73,8 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
     <View style={tw`w-full pt-6 pb-2`}>
       <SectionHeader
         title="지금 부를 노래"
-        actionLabel={loggedIn ? '취향 바꾸기' : undefined}
+        // only once the saved preference is loaded, or saving would wipe stored tags and range
+        actionLabel={loggedIn && preference ? '취향 바꾸기' : undefined}
         onPressAction={() => setOpen(true)}
       />
       {loading ? (
