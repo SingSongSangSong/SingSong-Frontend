@@ -107,6 +107,7 @@ test('추천이 실패하면 보관곡만, 보관곡도 없으면 모듈을 그�
 });
 
 test('needsTaste면 취향 고르기 카드가 맨 앞', async () => {
+  mockPref.current = {vocalRange: null, preferEasy: false, tags: []};
   (getKeepV2 as jest.Mock).mockResolvedValue(keeps([keep(1)]));
   (getSingNow as jest.Mock).mockResolvedValue({songs: [], needsTaste: true});
   const json = texts(await mountModule());
@@ -150,13 +151,26 @@ test('취향이 아직 안 불러와졌으면 취향 바꾸기를 숨긴다', as
   expect(texts(await mountModule())).toContain('취향 바꾸기');
 });
 
-test('게스트는 보관곡을 부르지 않고 추천만 본다', async () => {
+test('게스트도 보관곡을 부르고, 취향이 불러와지면 취향 고르기를 본다', async () => {
   mockProvider.current = '';
+  mockPref.current = {vocalRange: 'mid', preferEasy: false, tags: []};
+  (getKeepV2 as jest.Mock).mockResolvedValue(keeps([keep(1)]));
   (getSingNow as jest.Mock).mockResolvedValue({
     songs: [rec(2, '발라드')],
-    needsTaste: false,
+    needsTaste: true,
   });
   const json = texts(await mountModule());
-  expect(getKeepV2).not.toHaveBeenCalled();
+  expect(getKeepV2).toHaveBeenCalled();
+  expect(json).toContain('노래1');
   expect(json).toContain('노래2');
+  expect(json).toContain('취향 고르기');
+  expect(json).toContain('취향 바꾸기');
+});
+
+test('취향이 아직 안 불러와졌으면 취향 고르기 카드를 숨긴다', async () => {
+  (getKeepV2 as jest.Mock).mockResolvedValue(keeps([keep(1)]));
+  (getSingNow as jest.Mock).mockResolvedValue({songs: [], needsTaste: true});
+  const json = texts(await mountModule());
+  expect(json).toContain('노래1');
+  expect(json).not.toContain('취향 고르기');
 });

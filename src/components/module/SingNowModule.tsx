@@ -11,7 +11,6 @@ import {designatedColor} from '../../constants';
 import {getKeepV2} from '../../api/keep-api';
 import {getSingNow} from '../../api/song-api';
 import usePreference from '../../hooks/usePreference';
-import useMemberStore from '../../store/useMemberStore';
 import {mergeSingNow} from '../../utils/singNow';
 import {KeepSongV2} from '../../types';
 
@@ -33,15 +32,12 @@ interface SingNowModuleProps {
 const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
   const [open, setOpen] = useState(false);
   const {preference, save} = usePreference();
-  // guests have no provider; there is no login prompt to send them to, so they get no taste entry
-  const loggedIn = !!useMemberStore(state => state.provider);
 
-  // the viewer's own keeps, newest first (same call as the 보관함 screen); guests have none
+  // the viewer's own keeps, newest first (same call as the 보관함 screen); guests have a member row and token too
   const keepQ = useQuery({
     queryKey: ['singNowKeeps'],
     queryFn: () => getKeepV2('recent', -1, 10),
     select: (data: {data: {songs: KeepSongV2[]}}) => data.data.songs,
-    enabled: loggedIn,
   });
   const singNowQ = useQuery({
     queryKey: ['singNow'],
@@ -58,10 +54,10 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
     }
   }, [refreshing, refetchKeep, refetchSingNow]);
 
-  // isLoading, not isPending: the guest keep query is disabled and would stay pending forever
   const loading = keepQ.isLoading || singNowQ.isPending;
   const items = mergeSingNow(keepQ.data ?? [], singNowQ.data?.songs ?? []);
-  const showTaste = loggedIn && !!singNowQ.data?.needsTaste;
+  // wait for the saved preference: saving before it loads would overwrite the stored range
+  const showTaste = !!preference && !!singNowQ.data?.needsTaste;
 
   if (!loading && items.length === 0 && !showTaste) {
     return null; // 추천도 보관곡도 없으면 모듈을 숨긴다
@@ -74,7 +70,7 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
       <SectionHeader
         title="지금 부를 노래"
         // only once the saved preference is loaded, or saving would wipe stored tags and range
-        actionLabel={loggedIn && preference ? '취향 바꾸기' : undefined}
+        actionLabel={preference ? '취향 바꾸기' : undefined}
         onPressAction={() => setOpen(true)}
       />
       {loading ? (

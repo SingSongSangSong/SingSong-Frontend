@@ -27,7 +27,6 @@ const usePreference = () => {
   const {data, status} = useQuery({
     queryKey: ['memberPreference'],
     queryFn: getMemberPreference,
-    enabled: loggedIn,
     retry: false, // old server answers 404; do not retry
   });
 
