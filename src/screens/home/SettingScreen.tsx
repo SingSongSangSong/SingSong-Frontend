@@ -3,11 +3,9 @@ import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
 import {HomeStackParamList} from '../../types';
 import {
-  ACCESS_TOKEN,
   appStackNavigations,
   designatedColor,
   homeStackNavigations,
-  REFRESH_TOKEN,
 } from '../../constants';
 import {
   Image,
@@ -24,7 +22,7 @@ import AppleIcon from '../../assets/svg/appleWhiteLogo.svg';
 import CustomText from '../../components/text/CustomText';
 import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
 import GuestStore from '../../store/GuestStore';
-import TokenStore from '../../store/TokenStore';
+import useGuestLogin from '../../hooks/useGuestLogin';
 import {logPageView, logTrack} from '../../utils';
 import {useThemeStore} from '../../store/useThemeStore';
 import Toast from 'react-native-toast-message';
@@ -42,9 +40,8 @@ function SettingScreen(props: SettingScreenProps) {
   const [isWithdraw, setIsWithdraw] = useState(false);
   const currentVersion = VersionStore(state => state.currentVersion);
   // const isGuest = GuestStore(state => state.isGuest);
-  const {setGuestState, getGuestState} = GuestStore();
+  const {getGuestState} = GuestStore();
   // const isGuest = getGuestState();
-  const {removeSecureValue} = TokenStore();
   const [isGuest, setIsGuest] = useState();
   const {preference, save} = usePreference();
   const [prefOpen, setPrefOpen] = useState(false);
@@ -95,21 +92,7 @@ function SettingScreen(props: SettingScreenProps) {
     });
   };
 
-  const handleOnPressLoginButton = async () => {
-    removeSecureValue(ACCESS_TOKEN);
-    removeSecureValue(REFRESH_TOKEN);
-    settingHandler.clearMemberInfo();
-    settingHandler.clearProvider();
-    settingHandler.resetKeepList();
-    // settingHandler.setIsInitalized(true);
-    await setGuestState(false);
-    props.navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{name: appStackNavigations.LOGIN}],
-      }),
-    );
-  };
+  const {goLogin: handleOnPressLoginButton} = useGuestLogin();
 
   return (
     <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}>

@@ -9,6 +9,7 @@ import {ActivityIndicator, TouchableOpacity, View} from 'react-native';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import tw from 'twrnc';
 import usePlayground from '../../hooks/usePlayground';
+import useGuestLogin from '../../hooks/useGuestLogin';
 import {StackScreenProps} from '@react-navigation/stack';
 import {PlaygroundStackParamList} from '../../types';
 import CustomText from '../../components/text/CustomText';
@@ -30,6 +31,12 @@ type PlaygroundScreenProps = StackScreenProps<
 
 function PlaygroundScreen(props: PlaygroundScreenProps) {
   const playgroundHandler = usePlayground({navigation: props.navigation});
+  const {isGuest, goLogin} = useGuestLogin();
+  // 게스트는 글을 쓸 수 없어 로그인으로 보낸다
+  const handleOnPressWrite = isGuest
+    ? goLogin
+    : playgroundHandler.handleOnPressWritePost;
+  const writeLabel = isGuest ? '로그인하고 글쓰기' : '글쓰기';
 
   useEffect(() => {
     logPageView(props.route.name);
@@ -101,10 +108,10 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
             style={tw`p-4`}
             onPress={() => {
               setIsVisible(false);
-              playgroundHandler.handleOnPressWritePost();
+              handleOnPressWrite();
             }}>
             <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-              글쓰기
+              {writeLabel}
             </CustomText>
           </TouchableOpacity>
         </View>
@@ -139,7 +146,7 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
             />
           </View>
           <TouchableOpacity
-            onPress={playgroundHandler.handleOnPressWritePost}
+            onPress={handleOnPressWrite}
             style={[
               tw`bg-[${designatedColor.VIOLET}] pl-4 pr-5 py-2 rounded-[14px]`,
               tw`absolute bottom-4`,
@@ -152,7 +159,7 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
                 height={20}
               />
               <CustomText style={tw`text-[${designatedColor.ON_ACCENT}] ml-1`}>
-                글쓰기
+                {writeLabel}
               </CustomText>
             </View>
           </TouchableOpacity>
@@ -165,7 +172,7 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
             character="sangsong"
           />
           <TouchableOpacity
-            onPress={playgroundHandler.handleOnPressWritePost}
+            onPress={handleOnPressWrite}
             style={tw`bg-[${designatedColor.VIOLET}] pl-4 pr-5 py-2 rounded-[14px] mt-5`}
             activeOpacity={0.9}>
             <View style={tw`flex-row items-center`}>
@@ -175,7 +182,7 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
                 height={20}
               />
               <CustomText style={tw`text-[${designatedColor.ON_ACCENT}] ml-1`}>
-                글쓰기
+                {writeLabel}
               </CustomText>
             </View>
           </TouchableOpacity>

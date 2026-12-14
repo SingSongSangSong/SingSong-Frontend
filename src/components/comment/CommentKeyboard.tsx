@@ -2,6 +2,7 @@ import React, {useState} from 'react';
 import {
   View,
   TextInput,
+  TouchableOpacity,
   Keyboard,
   InputAccessoryView,
   useWindowDimensions,
@@ -11,6 +12,8 @@ import tw from 'twrnc';
 import SendIcon from '../../assets/svg/send.svg';
 import {IconButton} from '../button/IconButton';
 import {designatedColor} from '../../constants';
+import CustomText from '../text/CustomText';
+import useGuestLogin from '../../hooks/useGuestLogin';
 
 // IconButton 은 TEXT 색을 넣으므로, 보내기 아이콘만 강조색으로 덮는다.
 const AccentSendIcon = (props: any) => (
@@ -30,6 +33,7 @@ export const CommentKeyboard: React.FC<CommentKeyboardProps> = ({
 }) => {
   const [comment, setComment] = useState('');
   const [inputHeight, setInputHeight] = useState(0);
+  const {isGuest, goLogin} = useGuestLogin();
   const handleOnSendPress = () => {
     onSendPress(comment);
     setComment('');
@@ -37,6 +41,25 @@ export const CommentKeyboard: React.FC<CommentKeyboardProps> = ({
   };
 
   // const {width} = useWindowDimensions();
+
+  if (isGuest === null) {
+    return null;
+  }
+  if (isGuest) {
+    return (
+      <View style={tw`bg-[${designatedColor.BACKGROUND_BLACK}] w-full py-4`}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          activeOpacity={0.8}
+          onPress={goLogin}
+          style={tw`mx-2 p-3 rounded-xl items-center bg-[${designatedColor.SURFACE}]`}>
+          <CustomText style={tw`text-[${designatedColor.ACCENT}] font-bold`}>
+            로그인하고 댓글 남기기
+          </CustomText>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   return (
     // <InputAccessoryView
