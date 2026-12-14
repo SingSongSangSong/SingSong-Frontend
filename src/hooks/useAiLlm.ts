@@ -118,7 +118,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
         visibilityTime: 2000,
       });
     },
-    onSuccess: tempData => {
+    onSuccess: (tempData, sentence) => {
       setIsLoading(false);
       if ('navigate' in navigation) {
         if (routeName === searchStackNavigations.SEARCH_AI_LLM) {
@@ -128,6 +128,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
             resultSong: tempData.data.songs || [],
             character: selectedGif === 0 ? 'singsong' : 'sangsong',
             resultMessage: tempData.data.message,
+            query: sentence,
           });
         } else if (routeName === homeStackNavigations.AI_LLM) {
           (
@@ -136,6 +137,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
             resultSong: tempData.data.songs || [],
             character: selectedGif === 0 ? 'singsong' : 'sangsong',
             resultMessage: tempData.data.message,
+            query: sentence,
           });
         }
       }
