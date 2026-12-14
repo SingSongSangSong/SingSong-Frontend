@@ -1,4 +1,4 @@
-import {firstSongs} from '../src/utils/chart';
+import {firstSongs, chunkSongs} from '../src/utils/chart';
 import {ChartSong} from '../src/types/songs';
 
 const song = (ranking: number, songId = ranking) =>
@@ -22,4 +22,20 @@ it('returns [] when every slot is a placeholder', () => {
 
 it('returns all when fewer than n', () => {
   expect(firstSongs([page(1, 5), page(6, 2)], 10)).toHaveLength(7);
+});
+
+describe('chunkSongs', () => {
+  const nums = (n: number) => Array.from({length: n}, (_, i) => i + 1);
+  it('splits 10 into two pages of 5', () => {
+    expect(chunkSongs(nums(10), 5)).toEqual([
+      [1, 2, 3, 4, 5],
+      [6, 7, 8, 9, 10],
+    ]);
+  });
+  it('keeps the remainder as a short last page', () => {
+    expect(chunkSongs(nums(7), 5).map(p => p.length)).toEqual([5, 2]);
+  });
+  it('returns [] for an empty list', () => {
+    expect(chunkSongs([], 5)).toEqual([]);
+  });
 });
