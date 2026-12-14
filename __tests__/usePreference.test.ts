@@ -8,7 +8,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 jest.mock('react-native-permissions', () => ({}));
 jest.mock('../src/api/axiosIns', () => ({__esModule: true, default: {}}));
 
-const unanswered = {vocalRange: null, preferEasy: null, answered: false};
+const unanswered = {vocalRange: null, preferEasy: null, tags: [], answered: false};
 
 test('TestPreferenceGateServerMissing: query error never asks', () => {
   expect(decideShouldAsk({loggedIn: true, status: 'error', data: undefined})).toBe(false);

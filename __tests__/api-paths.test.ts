@@ -1,6 +1,7 @@
-import {API_MEMBER, API_POST, API_SEARCH} from '../src/constants/api';
+import {API_MEMBER, API_POST, API_SEARCH, API_SONG} from '../src/constants/api';
 import {deletePostComment} from '../src/api/post-api';
 import {getMemberPreference, putMemberPreference} from '../src/api/member-api';
+import {getSingNow} from '../src/api/song-api';
 import axiosInstance from '../src/api/axiosIns';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({}));
@@ -38,6 +39,34 @@ test('putMemberPreference uses PUT with the body', async () => {
     vocalRange: 'high',
     preferEasy: true,
   });
+});
+
+test('sing-now path', () => {
+  expect(API_SONG.SING_NOW).toBe('v1/recommend/sing-now');
+});
+
+test('putMemberPreference omits the tags key when tags is not given', async () => {
+  (axiosInstance.put as jest.Mock).mockResolvedValue({data: {}});
+  await putMemberPreference({vocalRange: 'low', preferEasy: null});
+  const body = (axiosInstance.put as jest.Mock).mock.calls.at(-1)[1];
+  expect(Object.keys(body)).not.toContain('tags');
+});
+
+test('putMemberPreference sends tags when given', async () => {
+  (axiosInstance.put as jest.Mock).mockResolvedValue({data: {}});
+  await putMemberPreference({vocalRange: 'low', preferEasy: null, tags: ['ballad']});
+  expect(axiosInstance.put).toHaveBeenLastCalledWith('/v1/member/preference', {
+    vocalRange: 'low',
+    preferEasy: null,
+    tags: ['ballad'],
+  });
+});
+
+test('getSingNow unwraps res.data.data', async () => {
+  const data = {songs: [], needsTaste: true};
+  (axiosInstance.get as jest.Mock).mockResolvedValue({data: {data}});
+  expect(await getSingNow()).toEqual(data);
+  expect(axiosInstance.get).toHaveBeenLastCalledWith('v1/recommend/sing-now');
 });
 
 test('getMemberPreference unwraps res.data.data', async () => {
