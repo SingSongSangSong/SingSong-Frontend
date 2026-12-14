@@ -1,0 +1,137 @@
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
+}));
+jest.mock('react-native-toast-message', () => ({
+  __esModule: true,
+  default: {show: jest.fn()},
+}));
+jest.mock('../src/api/keep-api', () => ({getRecentKeep: jest.fn()}));
+jest.mock('../src/api/song-api', () => ({getSingNow: jest.fn()}));
+jest.mock('../src/hooks/usePreference', () => ({
+  __esModule: true,
+  default: () => ({preference: undefined, save: jest.fn()}),
+}));
+jest.mock('../src/store/useMemberStore', () => ({
+  __esModule: true,
+  default: (sel: (s: {provider: string}) => unknown) =>
+    sel({provider: 'KAKAO_KEY'}),
+}));
+
+import React from 'react';
+import {StyleSheet} from 'react-native';
+import TestRenderer, {act} from 'react-test-renderer';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+import {mergeSingNow} from '../src/utils/singNow';
+import {SingNowModule} from '../src/components/module/SingNowModule';
+import {SingNowCard} from '../src/components/card/SingNowCard';
+import {getRecentKeep} from '../src/api/keep-api';
+import {getSingNow} from '../src/api/song-api';
+import type {Song} from '../src/types';
+
+const song = (id: number, reasons?: string[]): Song => ({
+  songId: id,
+  songNumber: 1000 + id,
+  songName: `노래${id}`,
+  singerName: `가수${id}`,
+  album: '',
+  isMr: false,
+  reasons,
+});
+const keep = (id: number) => song(id);
+const rec = (id: number, reason: string) => song(id, [reason]);
+
+const mounted: TestRenderer.ReactTestRenderer[] = [];
+afterEach(() => {
+  act(() => mounted.splice(0).forEach(r => r.unmount()));
+  jest.clearAllMocks();
+});
+
+// host Text contents in render order
+const texts = (r: TestRenderer.ReactTestRenderer) =>
+  r.root
+    .findAll(n => (n.type as string) === 'Text')
+    .map(n => [].concat(n.props.children).join(''))
+    .join('|');
+
+const mountModule = async () => {
+  const client = new QueryClient({
+    defaultOptions: {queries: {gcTime: Infinity, retry: false}},
+  });
+  let r: TestRenderer.ReactTestRenderer;
+  await act(async () => {
+    r = TestRenderer.create(
+      <QueryClientProvider client={client}>
+        <SingNowModule onPressSongButton={jest.fn()} refreshing={false} />
+      </QueryClientProvider>,
+    );
+  });
+  await act(async () => {
+    await new Promise<void>(res => setTimeout(res, 50)); // let the queries settle
+  });
+  mounted.push(r!);
+  return r!;
+};
+
+test('보관곡이 먼저, 같은 곡은 한 번', () => {
+  const out = mergeSingNow(
+    [keep(1), keep(2)],
+    [rec(2, '발라드라서'), rec(3, '이별 노래')],
+  );
+  expect(out.map(x => x.songId)).toEqual([1, 2, 3]);
+  expect(out[1].kept).toBe(true);
+  expect(out[2].reason).toBe('이별 노래');
+  const many = Array.from({length: 40}, (_, i) => keep(i));
+  expect(mergeSingNow(many, [])).toHaveLength(30);
+});
+
+test('추천이 실패하면 보관곡만, 보관곡도 없으면 모듈을 그리지 않는다', async () => {
+  (getRecentKeep as jest.Mock).mockResolvedValue({data: [keep(1)]});
+  (getSingNow as jest.Mock).mockRejectedValue(new Error('down'));
+  const json = texts(await mountModule());
+  expect(json).toContain('노래1');
+  expect(json).toContain('보관한 곡');
+  expect(json).not.toContain('취향 고르기');
+
+  (getRecentKeep as jest.Mock).mockResolvedValue({data: []});
+  const empty = await mountModule();
+  expect(empty.toJSON()).toBeNull();
+
+  (getSingNow as jest.Mock).mockResolvedValue({songs: [], needsTaste: false});
+  const emptyOk = await mountModule();
+  expect(emptyOk.toJSON()).toBeNull();
+});
+
+test('needsTaste면 취향 고르기 카드가 맨 앞', async () => {
+  (getRecentKeep as jest.Mock).mockResolvedValue({data: [keep(1)]});
+  (getSingNow as jest.Mock).mockResolvedValue({songs: [], needsTaste: true});
+  const json = texts(await mountModule());
+  expect(json).toContain('취향 고르기');
+  expect(json.indexOf('취향 고르기')).toBeLessThan(json.indexOf('노래1'));
+
+  (getSingNow as jest.Mock).mockResolvedValue({
+    songs: [rec(2, '발라드')],
+    needsTaste: false,
+  });
+  const noTaste = texts(await mountModule());
+  expect(noTaste).not.toContain('취향 고르기');
+  expect(noTaste).toContain('발라드');
+});
+
+test('카드에서 번호 글자가 제목보다 크다', () => {
+  let r: TestRenderer.ReactTestRenderer;
+  act(() => {
+    r = TestRenderer.create(
+      <SingNowCard
+        item={{...rec(7, '발라드'), reason: '발라드', kept: false}}
+        onPress={jest.fn()}
+      />,
+    );
+  });
+  const size = (t: string) =>
+    StyleSheet.flatten(
+      r!.root.find(
+        n => typeof n.type === 'string' && String(n.props.children) === t,
+      ).props.style,
+    ).fontSize as number;
+  expect(size('1007')).toBeGreaterThan(size('노래7'));
+});

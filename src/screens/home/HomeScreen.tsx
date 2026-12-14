@@ -21,7 +21,7 @@ import {
   LlmModule,
   NewSongModule,
   RecentCommentSongModule,
-  RecentKeepModule,
+  SingNowModule,
   TaglistModule,
 } from '../../components';
 import {HomeStackParamList} from '../../types';
@@ -254,7 +254,7 @@ const HomeScreen = (props: HomeScreenProps) => {
     });
   };
 
-  const handleOnPressRecentKeepSong = (
+  const handleOnSingNowSongPress = (
     songId: number,
     songNumber: number,
     songName: string,
@@ -265,8 +265,8 @@ const HomeScreen = (props: HomeScreenProps) => {
     isLive: boolean,
     lyricsVideoId: string,
   ) => {
-    amplitude.track('recent_keep_song_button_click');
-    logButtonClick('recent_keep_song_button_click');
+    amplitude.track('sing_now_song_button_click');
+    logButtonClick('sing_now_song_button_click');
     props.navigation.navigate({
       name: homeStackNavigations.SONG_DETAIL,
       params: {
@@ -396,6 +396,14 @@ const HomeScreen = (props: HomeScreenProps) => {
             />
           }>
           <HomeSearchBar onPress={handleOnPressSearch} />
+          <SingNowModule
+            onPressSongButton={handleOnSingNowSongPress}
+            refreshing={refreshing}
+          />
+          <HotTrendingModule
+            onPressSongButton={handleOnHotTrendingSongPress}
+            refreshing={refreshing}
+          />
           <LatestCommentModule
             onPressCommentButton={handleOnCommentPress}
             refreshing={refreshing}
@@ -428,17 +436,9 @@ const HomeScreen = (props: HomeScreenProps) => {
             onPressSongButton={handleOnSongPress}
             refreshing={refreshing}
           /> */}
-          <HotTrendingModule
-            onPressSongButton={handleOnHotTrendingSongPress}
-            refreshing={refreshing}
-          />
           <NewSongModule
             onPressTotalButton={handleOnPressNewSongTotalButton}
             onPressSongButton={handleOnSongPress}
-            refreshing={refreshing}
-          />
-          <RecentKeepModule
-            onPressRecentKeepSong={handleOnPressRecentKeepSong}
             refreshing={refreshing}
           />
           <RecentCommentSongModule
