@@ -151,7 +151,7 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
   return (
     <View
       style={[
-        tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}] items-center`,
+        tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`,
       ]}>
       {/* <View style={tw`justify-center items-center py-12`}>
         <CustomText style={tw`text-lg text-[${designatedColor.TEXT}] font-bold`}>
