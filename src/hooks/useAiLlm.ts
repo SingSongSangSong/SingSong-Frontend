@@ -101,6 +101,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
   const handleSheetSave = (p: {
     vocalRange: VocalRange | null;
     preferEasy: boolean;
+    tags?: string[];
   }) => saveAndSearch(() => save(p));
   const handleSheetSkip = () => saveAndSearch(skip);
 

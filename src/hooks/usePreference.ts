@@ -41,6 +41,9 @@ const usePreference = () => {
         tags: p.tags ?? old?.tags ?? [],
         answered: true,
       }));
+      // home sing-now list depends on the saved taste
+      queryClient.invalidateQueries({queryKey: ['memberPreference']});
+      queryClient.invalidateQueries({queryKey: ['singNow']});
       return true;
     } catch {
       // never block the search on a failed save

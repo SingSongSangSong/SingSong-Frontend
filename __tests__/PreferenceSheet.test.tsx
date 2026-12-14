@@ -117,3 +117,52 @@ it('selected chip label uses ACCENT and bold', () => {
   expect(label.props.style.color).toBe(designatedColor.ACCENT);
   expect(label.props.style.fontWeight).toBe('bold');
 });
+
+describe('taste tags', () => {
+  const setupTags = (props: object = {showTags: true}) => {
+    const onSave = jest.fn();
+    let r: any;
+    act(() => {
+      r = TestRenderer.create(
+        <PreferenceSheet
+          visible
+          onSave={onSave}
+          onSkip={jest.fn()}
+          onClose={jest.fn()}
+          {...props}
+        />,
+      );
+    });
+    const press = (id: string) =>
+      act(() => r.root.findByProps({testID: id}).props.onPress());
+    return {r, onSave, press};
+  };
+
+  it('picks at most 3 tags and passes them to onSave', () => {
+    const {onSave, press} = setupTags();
+    ['ballads', 'breakup', 'carol', 'duet'].forEach(k =>
+      press(`pref-tag-${k}`),
+    );
+    press('pref-save');
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({tags: ['ballads', 'breakup', 'carol']}),
+    );
+  });
+
+  it('pressing a picked tag removes it; initialTags are preselected', () => {
+    const {onSave, press} = setupTags({showTags: true, initialTags: ['pop']});
+    press('pref-tag-pop');
+    press('pref-tag-jpop');
+    press('pref-save');
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({tags: ['jpop']}),
+    );
+  });
+
+  it('hides tags and omits the tags key when showTags is off', () => {
+    const {r, onSave, press} = setupTags({});
+    expect(r.root.findAllByProps({testID: 'pref-tag-pop'})).toHaveLength(0);
+    press('pref-save');
+    expect(onSave.mock.calls[0][0]).not.toHaveProperty('tags');
+  });
+});
