@@ -1,12 +1,17 @@
 import {useQuery, useQueryClient} from '@tanstack/react-query';
 import {getMemberPreference, putMemberPreference} from '../api/member-api';
 import useMemberStore from '../store/useMemberStore';
-import type {MemberPreference, VocalRange} from '../types/userInfo';
+import type {
+  MemberPreference,
+  SingGender,
+  VocalRange,
+} from '../types/userInfo';
 
 type Saved = {
   vocalRange: VocalRange | null;
   preferEasy: boolean | null;
   tags?: string[];
+  singGender?: SingGender;
 };
 
 export const decideShouldAsk = ({
@@ -38,6 +43,7 @@ const usePreference = () => {
         ...old,
         ...p,
         tags: p.tags ?? old?.tags ?? [],
+        singGenderChosen: !!p.singGender || old?.singGenderChosen,
         answered: true,
       }));
       // home sing-now list depends on the saved taste

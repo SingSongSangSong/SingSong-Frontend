@@ -6,6 +6,7 @@ import {StackScreenProps} from '@react-navigation/stack';
 import {PlaygroundStackParamList, PostComments} from '../../types';
 import CustomText from '../../components/text/CustomText';
 import usePostDetail from '../../hooks/usePostDetail';
+import useKeyboardHeight from '../../hooks/useKeyboardHeight';
 import LikeIcon from '../../assets/svg/filledLike.svg';
 import LikeGrayIcon from '../../assets/svg/like.svg';
 import CommentIcon from '../../assets/svg/comment.svg';
@@ -350,11 +351,13 @@ function PostDetailScreen(props: PostDetailScreenProps) {
   };
 
   const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
 
   return (
     <View
       style={[
         tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`,
+        {paddingBottom: keyboardHeight}, // iOS 키보드 위로 댓글 입력창을 올린다
         // {
         //   paddingTop: insets.top,
         //   paddingBottom: insets.bottom,

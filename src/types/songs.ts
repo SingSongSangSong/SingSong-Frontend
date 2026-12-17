@@ -317,11 +317,6 @@ interface KeepSongV2 {
   lyricsVideoId?: string;
 }
 
-interface GetRecentCommentResponse {
-  data: Song[];
-  message: string;
-}
-
 interface GetRecentKeepResponse {
   data: Song[];
   message: string;
@@ -374,7 +369,6 @@ export type {
   RcdRefreshV2Response,
   KeepSongV2,
   GetKeepResponse,
-  GetRecentCommentResponse,
   GetRecentKeepResponse,
   GetRecentSearchResponse,
 };

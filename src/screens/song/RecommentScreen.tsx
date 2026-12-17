@@ -20,6 +20,7 @@ import {
   TextButton,
 } from '../../components';
 import useRecomment from '../../hooks/useRecomment';
+import useKeyboardHeight from '../../hooks/useKeyboardHeight';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
 import {logPageView} from '../../utils';
@@ -74,9 +75,15 @@ function RecommentScreen(props: RecommentScreenProps) {
   };
 
   const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
 
   return (
-    <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
+    <SafeAreaView
+      style={[
+        tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`,
+        // iOS 키보드 위로 답글 입력창을 올린다(SafeAreaView가 아래 여백을 이미 더함)
+        {paddingBottom: keyboardHeight && keyboardHeight - insets.bottom},
+      ]}>
       <View
         style={[
           tw`flex-1`,

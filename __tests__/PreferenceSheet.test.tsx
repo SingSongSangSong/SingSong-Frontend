@@ -166,3 +166,40 @@ describe('taste tags', () => {
     expect(onSave.mock.calls[0][0]).not.toHaveProperty('tags');
   });
 });
+
+describe('sing gender', () => {
+  it('shows the row on top with three choices', () => {
+    const {r} = setup();
+    const json = JSON.stringify(r.toJSON());
+    ['주로 부르는 노래', '남자 노래', '여자 노래', '상관없음'].forEach(s =>
+      expect(json).toContain(s),
+    );
+    expect(json.indexOf('주로 부르는 노래')).toBeLessThan(
+      json.indexOf('고음 자신 있어요'),
+    );
+  });
+
+  it('pre-selects the server value and saves it', () => {
+    const {onSave, press} = setup({
+      vocalRange: null,
+      preferEasy: null,
+      singGender: 'male',
+    });
+    press('pref-save');
+    expect(onSave).toHaveBeenCalledWith({
+      vocalRange: null,
+      preferEasy: false,
+      singGender: 'male',
+    });
+  });
+
+  it('saves the picked choice and never clears it by pressing twice', () => {
+    const {onSave, press} = setup();
+    press('pref-sing-female');
+    press('pref-sing-female');
+    press('pref-save');
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({singGender: 'female'}),
+    );
+  });
+});
