@@ -20,6 +20,7 @@ interface PostListProps {
   onRefresh: () => void;
   isLoading: boolean;
   refreshing: boolean;
+  ListHeaderComponent?: React.ReactElement;
 }
 
 const PostList = ({
@@ -29,6 +30,7 @@ const PostList = ({
   onRefresh,
   isLoading,
   refreshing,
+  ListHeaderComponent,
 }: PostListProps) => {
   const renderItem = ({item}: {item: Post}) => (
     // <View>
@@ -59,6 +61,7 @@ const PostList = ({
     <FlatList
       data={posts} // 객체를 배열로 변환하여 FlatList에 전달
       renderItem={renderItem}
+      ListHeaderComponent={ListHeaderComponent}
       keyExtractor={item => item.postId.toString()}
       onEndReached={handleRefreshPost}
       onEndReachedThreshold={0.1}

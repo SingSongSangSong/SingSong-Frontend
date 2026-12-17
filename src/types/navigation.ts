@@ -10,6 +10,7 @@ import {
 import {NavigatorScreenParams} from '@react-navigation/native';
 import {Comment} from './comment';
 import {Song} from './songs';
+import {WorldcupFinish} from './game';
 
 type AuthStackParamList = {
   [authNavigations.AUTH_HOME]: undefined;
@@ -130,6 +131,17 @@ type SearchStackParamList = {
 
 type PlaygroundStackParamList = {
   [playgroundStackNavigations.PLAYGROUND]: undefined;
+  [playgroundStackNavigations.PLAYGROUND_QUIZ]: undefined;
+  [playgroundStackNavigations.PLAYGROUND_QUIZ_RESULT]:
+    | {marks?: boolean[]}
+    | undefined;
+  [playgroundStackNavigations.PLAYGROUND_WORLDCUP_THEMES]: undefined;
+  [playgroundStackNavigations.PLAYGROUND_WORLDCUP]: {theme: string};
+  [playgroundStackNavigations.PLAYGROUND_WORLDCUP_RESULT]: {
+    result: WorldcupFinish;
+    theme: string;
+    name: string;
+  };
   [playgroundStackNavigations.PLAYGROUND_POST_DETAIL]: {
     postId: number;
     title: string;
