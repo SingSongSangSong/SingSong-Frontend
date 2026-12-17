@@ -55,6 +55,9 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
   }, [refreshing, refetchKeep, refetchSingNow]);
 
   const loading = keepQ.isLoading || singNowQ.isPending;
+  const hasRecs = (singNowQ.data?.songs.length ?? 0) > 0;
+  // not picked yet: the server filled the gender from the account, so offer the choice instead of the basis line
+  const pickGender = preference?.singGenderChosen === false;
   const items = mergeSingNow(keepQ.data ?? [], singNowQ.data?.songs ?? []);
   // wait for the saved preference: saving before it loads would overwrite the stored range
   const showTaste = !!preference && !!singNowQ.data?.needsTaste;
@@ -73,6 +76,37 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
         actionLabel={preference ? '취향 바꾸기' : undefined}
         onPressAction={() => setOpen(true)}
       />
+      {hasRecs && (
+        <View style={tw`flex-row items-center justify-between px-4 mb-2`}>
+          {pickGender ? (
+            <TouchableOpacity
+              testID="singnow-pick-gender"
+              accessibilityRole="button"
+              onPress={() => setOpen(true)}>
+              <CustomText
+                style={tw`text-[${designatedColor.ACCENT}] text-[13px]`}>
+                남자/여자 노래 고르기
+              </CustomText>
+            </TouchableOpacity>
+          ) : (
+            <CustomText
+              numberOfLines={1}
+              style={tw`flex-1 mr-2 text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
+              {singNowQ.data?.basis ?? ''}
+            </CustomText>
+          )}
+          <TouchableOpacity
+            testID="singnow-more"
+            accessibilityRole="button"
+            disabled={singNowQ.isFetching}
+            onPress={() => refetchSingNow()}>
+            <CustomText
+              style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
+              {singNowQ.isFetching ? '고르는 중…' : '다른 곡 보기'}
+            </CustomText>
+          </TouchableOpacity>
+        </View>
+      )}
       {loading ? (
         <View style={tw`flex-row px-4`}>
           {[0, 1, 2].map(i => (

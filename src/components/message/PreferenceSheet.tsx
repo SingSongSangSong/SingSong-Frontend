@@ -4,19 +4,24 @@ import tw from 'twrnc';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {designatedColor, TASTE_TAGS} from '../../constants';
 import CustomText from '../text/CustomText';
-import type {VocalRange} from '../../types/userInfo';
+import type {SingGender, VocalRange} from '../../types/userInfo';
 
 type Picked = {
   vocalRange: VocalRange | null;
   preferEasy: boolean;
   tags?: string[];
+  singGender?: SingGender; // omitted until one is picked: the server keeps the stored value
 };
 
 const MAX_TAGS = 3;
 
 type PreferenceSheetProps = {
   visible: boolean;
-  initial?: {vocalRange: VocalRange | null; preferEasy: boolean | null};
+  initial?: {
+    vocalRange: VocalRange | null;
+    preferEasy: boolean | null;
+    singGender?: SingGender | null;
+  };
   onSave: (p: Picked) => void;
   onSkip: () => void;
   onClose: () => void;
@@ -30,6 +35,40 @@ const RANGES: {value: VocalRange; label: string}[] = [
   {value: 'mid', label: '보통이에요'},
   {value: 'low', label: '저음이 편해요'},
 ];
+
+const SING_GENDERS: {value: SingGender; label: string}[] = [
+  {value: 'male', label: '남자 노래'},
+  {value: 'female', label: '여자 노래'},
+  {value: 'any', label: '상관없음'},
+];
+
+const Chip = ({
+  testID,
+  label,
+  selected,
+  onPress,
+}: {
+  testID: string;
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) => (
+  <TouchableOpacity
+    testID={testID}
+    accessibilityRole="button"
+    accessibilityState={{selected}}
+    style={tw`flex-1 items-center py-3 border border-[${
+      selected ? designatedColor.ACCENT : designatedColor.LINE
+    }] bg-[${selected ? designatedColor.ACCENT_SOFT : designatedColor.SURFACE}]`}
+    onPress={onPress}>
+    <CustomText
+      style={tw`text-[${
+        selected ? designatedColor.ACCENT : designatedColor.TEXT
+      }] text-[13px]${selected ? ' font-bold' : ''}`}>
+      {label}
+    </CustomText>
+  </TouchableOpacity>
+);
 
 const PreferenceSheet = ({
   visible,
@@ -47,6 +86,9 @@ const PreferenceSheet = ({
   );
   const [preferEasy, setPreferEasy] = useState<boolean>(!!initial?.preferEasy);
   const [tags, setTags] = useState<string[]>(initialTags ?? []);
+  const [singGender, setSingGender] = useState<SingGender | null>(
+    initial?.singGender ?? null,
+  );
 
   const toggleTag = (key: string) =>
     setTags(cur =>
@@ -80,30 +122,36 @@ const PreferenceSheet = ({
             style={tw`text-[${designatedColor.TEXT}] text-[18px] mb-4`}>
             노래 취향을 알려주세요
           </CustomText>
+          <CustomText
+            style={tw`text-[${designatedColor.TEXT}] text-[15px] mb-2`}>
+            주로 부르는 노래
+          </CustomText>
+          <View style={tw`flex-row gap-2 mb-5`}>
+            {SING_GENDERS.map(({value, label}) => (
+              <Chip
+                key={value}
+                testID={`pref-sing-${value}`}
+                label={label}
+                selected={singGender === value}
+                onPress={() => setSingGender(value)}
+              />
+            ))}
+          </View>
+          <CustomText
+            style={tw`text-[${designatedColor.TEXT}] text-[15px] mb-2`}>
+            음역
+          </CustomText>
           <View style={tw`flex-row gap-2`}>
             {RANGES.map(({value, label}) => {
               const selected = vocalRange === value;
               return (
-                <TouchableOpacity
+                <Chip
                   key={value}
                   testID={`pref-${value}`}
-                  accessibilityRole="button"
-                  accessibilityState={{selected}}
-                  style={tw`flex-1 items-center py-3 border border-[${
-                    selected ? designatedColor.ACCENT : designatedColor.LINE
-                  }] bg-[${
-                    selected
-                      ? designatedColor.ACCENT_SOFT
-                      : designatedColor.SURFACE
-                  }]`}
-                  onPress={() => setVocalRange(selected ? null : value)}>
-                  <CustomText
-                    style={tw`text-[${
-                      selected ? designatedColor.ACCENT : designatedColor.TEXT
-                    }] text-[13px]${selected ? ' font-bold' : ''}`}>
-                    {label}
-                  </CustomText>
-                </TouchableOpacity>
+                  label={label}
+                  selected={selected}
+                  onPress={() => setVocalRange(selected ? null : value)}
+                />
               );
             })}
           </View>
@@ -164,11 +212,12 @@ const PreferenceSheet = ({
             accessibilityRole="button"
             style={tw`bg-[${designatedColor.ACCENT}] py-3 mt-6`}
             onPress={() =>
-              onSave(
-                showTags
-                  ? {vocalRange, preferEasy, tags}
-                  : {vocalRange, preferEasy},
-              )
+              onSave({
+                vocalRange,
+                preferEasy,
+                ...(showTags ? {tags} : {}),
+                ...(singGender ? {singGender} : {}),
+              })
             }>
             <CustomText
               style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
