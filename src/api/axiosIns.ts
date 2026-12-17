@@ -5,13 +5,7 @@ import {Platform} from 'react-native';
 import {getCurrentVersion, showToast} from '../utils';
 import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  API_COMMENT,
-  API_KEEP,
-  API_MEMBER,
-  API_SEARCH,
-  API_SONG,
-} from '../constants/api';
+import {API_KEEP, API_MEMBER, API_SEARCH, API_SONG} from '../constants/api';
 import {postMemberReissue} from './member-api';
 import {navigateToLogin} from '../navigations/rootNavigation';
 
@@ -36,7 +30,6 @@ const axiosInstance = axios.create({
 const noAuthRequiredEndpoints: string[] = [
   API_MEMBER.LOGIN,
   API_MEMBER.REISSUE,
-  API_COMMENT.COMMENT_RECENT,
   API_KEEP.KEEP_RECENT,
   API_SEARCH.SEARCH_RECENT,
   API_SONG.SONG_RECOMMEND_HOME,

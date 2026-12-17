@@ -17,7 +17,6 @@ export const API_COMMENT = Object.freeze({
   COMMENT_LATEST: '/v1/comment/latest',
   COMMENT_LIKE: (commentId: number) => `/v1/comment/${commentId}/like`,
   COMMENT_REPORT: 'v1/comment/report',
-  COMMENT_RECENT: 'v1/recent/comment',
 });
 
 export const API_KEEP = Object.freeze({
