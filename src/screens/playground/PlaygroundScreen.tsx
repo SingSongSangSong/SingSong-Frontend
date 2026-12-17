@@ -18,6 +18,7 @@ import SangSongIcon from '../../assets/svg/sangsong2.svg';
 import PencilIcon from '../../assets/svg/pencil.svg';
 import RefreshIcon from '../../assets/svg/refresh.svg';
 import {PostList} from '../../components';
+import {PlaygroundGameCards} from '../../components/module/PlaygroundGameCards';
 import {useFocusEffect} from '@react-navigation/native';
 import {logPageView} from '../../utils';
 import MoreVerticalIcon from '../../assets/svg/moreVertical.svg';
@@ -143,6 +144,9 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
               onRefresh={playgroundHandler.onRefresh}
               isLoading={playgroundHandler.isLoading}
               refreshing={playgroundHandler.refreshing}
+              ListHeaderComponent={
+                <PlaygroundGameCards navigation={props.navigation} />
+              }
             />
           </View>
           <TouchableOpacity

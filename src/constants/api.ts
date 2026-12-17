@@ -62,3 +62,14 @@ export const API_SEARCH = Object.freeze({
   SEARCH_SONG_NUMBER: 'v2/search/song-number',
   SEARCH_RECENT: 'v1/recent/search',
 });
+
+export const API_GAME = Object.freeze({
+  QUIZ_TODAY: 'v1/quiz/today',
+  QUIZ_OPEN: (no: number) => `v1/quiz/today/questions/${no}/open`,
+  QUIZ_ANSWER: (no: number) => `v1/quiz/today/questions/${no}/answer`,
+  QUIZ_RANKING: 'v1/quiz/today/ranking',
+  WORLDCUP_THEMES: 'v1/worldcup/themes',
+  WORLDCUP_START: (theme: string) =>
+    `v1/worldcup/${encodeURIComponent(theme)}/start`,
+  WORLDCUP_FINISH: (playId: number) => `v1/worldcup/plays/${playId}/finish`,
+});
