@@ -22,6 +22,9 @@ import CommentReportScreen from '../../screens/playground/CommentReportScreen';
 import PostSongAdditionScreen from '../../screens/playground/PostSongAdditionScreen';
 import QuizScreen from '../../screens/playground/QuizScreen';
 import QuizResultScreen from '../../screens/playground/QuizResultScreen';
+import WorldcupThemeScreen from '../../screens/playground/WorldcupThemeScreen';
+import WorldcupScreen from '../../screens/playground/WorldcupScreen';
+import WorldcupResultScreen from '../../screens/playground/WorldcupResultScreen';
 
 const Stack = createStackNavigator<PlaygroundStackParamList>();
 
@@ -137,6 +140,21 @@ function PlaygroundStackNavigator() {
         name={playgroundStackNavigations.PLAYGROUND_QUIZ_RESULT}
         component={QuizResultScreen}
         options={{headerTitle: '오늘의 퀴즈'}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_WORLDCUP_THEMES}
+        component={WorldcupThemeScreen}
+        options={{headerTitle: '이상형 월드컵'}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_WORLDCUP}
+        component={WorldcupScreen}
+        options={{headerTitle: '이상형 월드컵'}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_WORLDCUP_RESULT}
+        component={WorldcupResultScreen}
+        options={{headerTitle: '이상형 월드컵'}}
       />
     </Stack.Navigator>
   );
