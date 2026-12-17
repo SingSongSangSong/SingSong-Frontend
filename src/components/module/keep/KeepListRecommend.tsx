@@ -26,7 +26,8 @@ const KeepListRecommend = ({keepListId, onPressSong}: Props) => {
       <FlatList
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={tw`px-4`}
+        style={tw`flex-grow-0`}
+        contentContainerStyle={tw`px-4 items-start`}
         data={data}
         keyExtractor={s => String(s.songId)}
         renderItem={({item}) => (

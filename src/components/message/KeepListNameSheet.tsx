@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import {
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   TextInput,
@@ -7,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import tw from 'twrnc';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 
@@ -63,15 +64,13 @@ type Props = FormProps & {
 };
 
 const KeepListNameSheet = ({visible, onClose, ...form}: Props) => {
-  const insets = useSafeAreaInsets();
-
   return (
     <Modal
       transparent
       visible={visible}
       animationType="slide"
       onRequestClose={onClose}>
-      <View style={tw`flex-1 justify-end`}>
+      <KeyboardAvoidingView behavior="padding" style={tw`flex-1 justify-end`}>
         <Pressable
           testID="keep-name-backdrop"
           accessibilityRole="button"
@@ -79,14 +78,13 @@ const KeepListNameSheet = ({visible, onClose, ...form}: Props) => {
           style={tw`absolute inset-0 bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}
           onPress={onClose}
         />
-        <View
-          style={[
-            tw`bg-[${designatedColor.SURFACE}] px-6 pt-6`,
-            {paddingBottom: 32 + insets.bottom},
-          ]}>
+        {/* Modal은 내비게이션 바 밑까지 그려진다 — 훅 값(본 창 기준)이 아니라 이 창의 inset을 쓴다 */}
+        <SafeAreaView
+          edges={['bottom']}
+          style={tw`bg-[${designatedColor.SURFACE}] px-6 pt-6 pb-8`}>
           <KeepListNameForm {...form} />
-        </View>
-      </View>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

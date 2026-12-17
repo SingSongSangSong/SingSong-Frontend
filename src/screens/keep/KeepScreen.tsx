@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   Modal,
   TouchableWithoutFeedback,
+  ScrollView,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {
   AddTextButton,
@@ -241,7 +243,10 @@ function KeepScreen(props: KeepScreenProps) {
           //     </View>
           //   )}
           // </View>
-          <View style={tw`flex-1 h-full w-full items-center justify-center`}>
+          // 추천 줄까지 들어가면 화면보다 길어져 위로 넘친다 — 스크롤로 감싼다
+          <ScrollView
+            style={tw`flex-1 w-full`}
+            contentContainerStyle={tw`flex-grow justify-center py-6`}>
             {/* <AiSongCardModule
               onPressTotalButton={handleOnPressAiTotalButton}
               onPressSongButton={handleOnSongPress}
@@ -269,7 +274,7 @@ function KeepScreen(props: KeepScreenProps) {
               </TouchableOpacity>
               {recommend}
             </View>
-          </View>
+          </ScrollView>
         ) : (
           <View />
         )}
@@ -293,7 +298,9 @@ function KeepScreen(props: KeepScreenProps) {
         visible={menuItem !== null}
         onRequestClose={closeMenu}>
         <TouchableWithoutFeedback onPress={closeMenu}>
-          <View style={tw`flex-1 bg-[rgba(0,0,0,0.5)] justify-end`}>
+          <KeyboardAvoidingView
+            behavior="padding"
+            style={tw`flex-1 bg-[rgba(0,0,0,0.5)] justify-end`}>
             <TouchableWithoutFeedback>
               <SafeAreaView
                 edges={['bottom']}
@@ -365,7 +372,7 @@ function KeepScreen(props: KeepScreenProps) {
                 )}
               </SafeAreaView>
             </TouchableWithoutFeedback>
-          </View>
+          </KeyboardAvoidingView>
         </TouchableWithoutFeedback>
       </Modal>
       <Modal

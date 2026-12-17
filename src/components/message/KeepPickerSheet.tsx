@@ -1,7 +1,13 @@
 import React, {useEffect, useState} from 'react';
-import {Modal, Pressable, TouchableOpacity, View} from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Pressable,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import tw from 'twrnc';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import {KeepListNameForm} from './KeepListNameSheet';
@@ -16,7 +22,6 @@ import {
 import {showToast} from '../../utils/toast';
 
 const KeepPickerSheet = () => {
-  const insets = useSafeAreaInsets();
   const request = useKeepPickerStore(s => s.request);
   const finish = useKeepPickerStore(s => s.finish);
   const {lists, setLists, setLastPicked} = useKeepListsStore();
@@ -138,7 +143,7 @@ const KeepPickerSheet = () => {
       visible={!!request}
       animationType="slide"
       onRequestClose={back}>
-      <View style={tw`flex-1 justify-end`}>
+      <KeyboardAvoidingView behavior="padding" style={tw`flex-1 justify-end`}>
         <Pressable
           testID="keep-backdrop"
           accessibilityRole="button"
@@ -146,11 +151,10 @@ const KeepPickerSheet = () => {
           style={tw`absolute inset-0 bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}
           onPress={back}
         />
-        <View
-          style={[
-            tw`bg-[${designatedColor.SURFACE}] px-6 pt-6`,
-            {paddingBottom: 32 + insets.bottom},
-          ]}>
+        {/* Modal은 내비게이션 바 밑까지 그려진다 — 훅 값(본 창 기준)이 아니라 이 창의 inset을 쓴다 */}
+        <SafeAreaView
+          edges={['bottom']}
+          style={tw`bg-[${designatedColor.SURFACE}] px-6 pt-6 pb-8`}>
           {error && (
             <CustomText
               testID="keep-error"
@@ -212,8 +216,8 @@ const KeepPickerSheet = () => {
               </TouchableOpacity>
             </>
           )}
-        </View>
-      </View>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

@@ -1,5 +1,5 @@
 jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
+  SafeAreaView: require('react-native').View,
 }));
 jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
 jest.mock('../src/api/keepList-api', () => ({
