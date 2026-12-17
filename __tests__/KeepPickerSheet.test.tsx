@@ -27,11 +27,13 @@ const list = (id: number) => ({
   isDefault: id === 1,
 });
 
-const setup = async () => {
+const setup = async (pending?: Promise<number[]>) => {
   act(() => {
     useKeepListsStore.setState({lists: [list(1), list(2)], lastPicked: []});
   });
-  (getSongKeepLists as jest.Mock).mockResolvedValue([1]);
+  (getSongKeepLists as jest.Mock).mockReturnValue(
+    pending ?? Promise.resolve([1]),
+  );
   let r: TestRenderer.ReactTestRenderer;
   await act(async () => {
     r = TestRenderer.create(<KeepPickerSheet />);
@@ -76,4 +78,23 @@ it('finishes null on backdrop', async () => {
   const {press, result} = await setup();
   await press('keep-backdrop');
   expect(result).toHaveBeenCalledWith(null);
+});
+
+it('ignores done until the current lists have loaded', async () => {
+  let resolve!: (ids: number[]) => void;
+  const {press, result} = await setup(
+    new Promise<number[]>(r => {
+      resolve = r;
+    }),
+  );
+  await press('keep-done');
+  expect(result).not.toHaveBeenCalled();
+  expect(removeKeepListSongs).not.toHaveBeenCalled();
+  await act(async () => {
+    resolve([1]);
+  });
+  await press('keep-row-1');
+  await press('keep-done');
+  expect(removeKeepListSongs).toHaveBeenCalledWith(1, [5]);
+  expect(result).toHaveBeenCalledWith(false);
 });

@@ -24,6 +24,7 @@ const KeepPickerSheet = () => {
   const [checked, setChecked] = useState<number[]>([]);
   const [naming, setNaming] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (!request) {
@@ -32,6 +33,7 @@ const KeepPickerSheet = () => {
     let alive = true;
     setNaming(false);
     setBusy(false);
+    setLoaded(false);
     setInitial([]);
     setChecked([]);
     getSongKeepLists(request.songId)
@@ -52,6 +54,7 @@ const KeepPickerSheet = () => {
               : []
             : ids;
         setChecked(pre);
+        setLoaded(true);
       })
       .catch(() => {
         if (alive) {
@@ -66,12 +69,13 @@ const KeepPickerSheet = () => {
   }, [request]);
 
   const toggle = (id: number) =>
+    loaded &&
     setChecked(cur =>
       cur.includes(id) ? cur.filter(i => i !== id) : [...cur, id],
     );
 
   const done = async () => {
-    if (!request || busy) {
+    if (!request || busy || !loaded) {
       return;
     }
     setBusy(true);
@@ -88,7 +92,10 @@ const KeepPickerSheet = () => {
       if (checked.length > 0) {
         setLastPicked(checked);
       }
-      finish(checked.length > 0);
+      // 그 사이 다른 요청이 열렸으면 그 요청을 건드리지 않는다
+      if (useKeepPickerStore.getState().request === request) {
+        finish(checked.length > 0);
+      }
     } catch (e) {
       console.error('Error saving keep lists:', e);
       showToast('저장하지 못했어요. 다시 시도해주세요.');
