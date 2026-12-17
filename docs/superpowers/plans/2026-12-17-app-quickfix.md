@@ -4,7 +4,7 @@
 
 **Goal:** iOS에서 AI 검색 입력창이 키보드에 가리지 않게 하고, 홈 모듈 순서를 바꾸고, "최근 댓글 달린 노래"를 앱에서 뺀다.
 
-**Architecture:** 입력창이 `absolute bottom-0`이고 화면에 `KeyboardAvoidingView`가 없어 iOS 키보드가 덮는다(안드로이드는 `adjustResize`). 입력 영역을 일반 흐름(flex 열 맨 끝)으로 옮기고 화면 뿌리를 iOS 전용 `KeyboardAvoidingView`(`padding`, 헤더 높이만큼 offset)로 감싼다. 같은 아래 고정 입력(댓글 입력 `CommentKeyboard`) 화면은 시뮬레이터에서 같은 증상이면 같은 방식으로 고친다.
+**Architecture:** 입력창이 `absolute bottom-0`이고 화면에 `KeyboardAvoidingView`가 없어 iOS 키보드가 덮는다(안드로이드는 `adjustResize`). 입력 영역을 일반 흐름(flex 열 맨 끝)으로 옮기고 화면 뿌리에 `useKeyboardHeight`(iOS `keyboardWillShow/Hide` 높이, 안드로이드 0)만큼 `paddingBottom`을 준다. 헤더 높이를 몰라도 되고(스택 v7은 `useHeaderHeight`를 직접 내보내지 않음) 안드로이드 `adjustResize`와 겹치지 않는다. 같은 증상인 댓글 입력(`CommentKeyboard`) 화면 3개에도 같은 훅을 쓴다.
 
 **Tech Stack:** React Native(twrnc), @react-navigation/stack, jest(react-test-renderer).
 
@@ -49,7 +49,7 @@
 - (같은 증상 확인 시) `src/screens/song/CommentScreen.tsx`, `RecommentScreen.tsx`, `src/screens/playground/PostDetailScreen.tsx`
 
 - [ ] Step 1: 시뮬레이터에서 재현 스크린샷(키보드가 입력창을 덮음)
-- [ ] Step 2: 뿌리 `View` → `KeyboardAvoidingView`(`behavior={Platform.OS === 'ios' ? 'padding' : undefined}`, `keyboardVerticalOffset`=헤더 높이), 입력 영역 `absolute` 제거(흐름 맨 끝), ScrollView `pb-40` 보정 제거
+- [ ] Step 2: `src/hooks/useKeyboardHeight.ts`(테스트 `__tests__/keyboardHeight.test.tsx`) → 뿌리 `paddingBottom: keyboardHeight || insets.bottom`(iOS), 입력 영역 `absolute` 제거(흐름 맨 끝), ScrollView `pb-40` 보정 제거
 - [ ] Step 3: 시뮬레이터 스크린샷으로 글자가 키보드 위에 보이는지 확인, 키보드 닫힘 상태도 확인
 - [ ] Step 4: jest·tsc 통과, 커밋
 - [ ] Step 5: 안드로이드 에뮬레이터 회귀(가능하면)
