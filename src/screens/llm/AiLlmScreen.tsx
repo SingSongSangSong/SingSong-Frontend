@@ -29,6 +29,7 @@ import {
   SearchKeyboard,
 } from '../../components';
 import useAiLlm from '../../hooks/useAiLlm';
+import useKeyboardHeight from '../../hooks/useKeyboardHeight';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {getRandomKeywords, logPageView} from '../../utils';
 // import {ScrollView} from 'react-native-gesture-handler';
@@ -50,6 +51,7 @@ function AiLlmScreen(props: AiLlmScreenProps) {
     routeName: props.route.name,
   });
   const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
 
   // 처음 한 번만 랜덤 키워드를 생성
   useEffect(() => {
@@ -88,14 +90,17 @@ function AiLlmScreen(props: AiLlmScreenProps) {
     <View
       style={[
         tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}] items-center`,
-        Platform.OS === 'ios' && {paddingBottom: insets.bottom},
+        // iOS 키보드가 아래 입력창을 덮지 않게 그 높이만큼 띄운다.
+        Platform.OS === 'ios' && {
+          paddingBottom: keyboardHeight || insets.bottom,
+        },
       ]}>
       {/* 터치 시 키보드가 닫히는 상단 영역 */}
       <View style={[tw`flex-1 justify-start`]}>
         <TouchableWithoutFeedback onPress={dismissKeyboardHandler}>
           <ScrollView
             contentContainerStyle={[
-              tw`flex-grow justify-start pb-40`,
+              tw`flex-grow justify-start pb-4`,
               {
                 paddingTop: height * 0.1,
                 // paddingBottom: bottomHeight,
@@ -121,7 +126,7 @@ function AiLlmScreen(props: AiLlmScreenProps) {
       {/* 이 아래는 키보드를 dismiss하지 않음 */}
       <View
         key={key}
-        style={tw`w-full absolute bottom-0 bg-[${designatedColor.BACKGROUND_BLACK}]`}
+        style={tw`w-full bg-[${designatedColor.BACKGROUND_BLACK}]`}
         onLayout={handleLayoutBottom}>
         {!aiLlmHandler.isLoading && (
           // <InputAccessoryView
