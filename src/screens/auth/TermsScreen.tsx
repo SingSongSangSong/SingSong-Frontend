@@ -1,30 +1,34 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useRef} from 'react';
 import {
   View,
   TouchableOpacity,
   TextInput,
   Keyboard,
   TouchableWithoutFeedback,
-  useWindowDimensions,
   Linking,
   ActivityIndicator,
   Pressable,
+  Animated,
+  BackHandler,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
 import {StackScreenProps} from '@react-navigation/stack';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AppStackParamList} from '../../types';
 import {appStackNavigations, designatedColor} from '../../constants';
 import tw from 'twrnc';
-import LogoBlackIcon from '../../assets/svg/logoBlack.svg';
-import LogoWhiteIcon from '../../assets/svg/whiteLogo.svg';
-import {useThemeStore} from '../../store/useThemeStore';
+import CharactersIcon from '../../assets/svg/singsongsangsong.svg';
 import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
+import ArrowLeftIcon from '../../assets/svg/arrowLeft.svg';
+import DeleteIcon from '../../assets/svg/delete.svg';
+import CheckIcon from '../../assets/svg/CheckFilled2.svg';
+import {useThemeStore} from '../../store/useThemeStore';
 import useTerms from '../../hooks/useTerms';
 import CustomText from '../../components/text/CustomText';
-import RadioGroup from 'react-native-radio-buttons-group';
 import {logPageView} from '../../utils';
 
-// @react-native-community/checkbox does not build on AGP 9; same look as its Android box.
+// 아이콘 글꼴은 iOS에 등록돼 있지 않아 "?"로 보인다 → 글꼴 없이 그린다.
 const CheckBox = ({
   value,
   onValueChange,
@@ -36,12 +40,15 @@ const CheckBox = ({
     onPress={() => onValueChange(!value)}
     hitSlop={8}
     accessibilityRole="checkbox"
-    accessibilityState={{checked: value}}>
-    <Icon
-      name={value ? 'check-box' : 'check-box-outline-blank'}
-      size={24}
-      color={value ? designatedColor.ACCENT : designatedColor.LINE_STRONG}
-    />
+    accessibilityState={{checked: value}}
+    style={tw`w-[22px] h-[22px] rounded-[6px] items-center justify-center ${
+      value
+        ? `bg-[${designatedColor.ACCENT}]`
+        : `border-[1.5px] border-[${designatedColor.LINE_STRONG}]`
+    }`}>
+    {value && (
+      <CheckIcon width={12} height={10} color={designatedColor.ON_ACCENT} />
+    )}
   </Pressable>
 );
 
@@ -56,203 +63,246 @@ function TermsScreen(props: TermsScreenProps) {
     // idToken: props.route.params.idToken,
     navigation: props.navigation,
   });
+  const insets = useSafeAreaInsets();
+  const mode = useThemeStore(state => state.mode);
+  const {isNextStep, setIsNextStep} = termsHandler;
 
   useEffect(() => {
     logPageView(props.route.name);
   }, []);
 
-  const mode = useThemeStore(state => state.mode);
-  const {width, height} = useWindowDimensions(); // 화면의 너비와 높이를 가져옴
-  const isLandscape = width > height;
+  // 단계가 바뀔 때 내용만 부드럽게 바꾼다(다음 단계는 오른쪽에서 들어온다).
+  const appear = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    appear.setValue(0);
+    Animated.timing(appear, {
+      toValue: 1,
+      duration: 220,
+      useNativeDriver: true,
+    }).start();
+  }, [isNextStep, appear]);
+
+  // 안드로이드 뒤로 가기: 2단계에서는 앱을 끄지 않고 약관 단계로 돌아간다.
+  useEffect(() => {
+    if (!isNextStep) {
+      return;
+    }
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setIsNextStep(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [isNextStep, setIsNextStep]);
+
+  const requiredAgreed =
+    termsHandler.terms.termsOfService && termsHandler.terms.personalInfo;
+  const profileFilled = !!termsHandler.gender && !!termsHandler.birthYear;
+  // 2단계 버튼은 비어 있어도 눌러서 안내 메시지를 볼 수 있게 둔다(기존 동작).
+  const ctaActive = isNextStep ? profileFilled : requiredAgreed;
 
   return (
-    <View style={tw`flex-1 items-center bg-[${designatedColor.BG}] p-6`}>
-      {!termsHandler.isNextStep ? (
-        <View style={[tw`flex-1 pt-20`, isLandscape && tw`pt-2`]}>
-          <View style={tw`flex-row items-center `}>
-            {mode === 'dark' ? (
-              <LogoWhiteIcon width={59.04} height={30.96} />
-            ) : (
-              <LogoBlackIcon width={59.04} height={30.96} />
-            )}
-            <CustomText
-              style={tw`text-[${designatedColor.TEXT}] text-xl font-bold ml-2`}>
-              고객님 환영합니다!
-            </CustomText>
-          </View>
-          <View style={tw`mt-10`}>
-            {/* 조건에 따라 가로 크기를 동적으로 조절 */}
-            <View
-              style={[
-                tw`flex-row items-center justify-between pb-3 mb-3 border-b-[0.5px]`,
-                {borderColor: designatedColor.GRAY3, width: width * 0.9}, // 화면 너비의 90%를 사용
-              ]}>
-              <View style={tw`flex-row items-center`}>
+    <KeyboardAvoidingView
+      // 안드로이드는 App.tsx가 이미 키보드만큼 올려 준다.
+      behavior="padding"
+      enabled={Platform.OS === 'ios'}
+      style={[tw`flex-1 bg-[${designatedColor.BG}]`, {paddingTop: insets.top}]}>
+      {/* 두 단계가 같은 머리줄과 진행 막대를 쓴다. */}
+      <View style={tw`h-[52px] px-3 justify-center`}>
+        <TouchableOpacity
+          style={tw`p-2 self-start`}
+          accessibilityRole="button"
+          accessibilityLabel={isNextStep ? '약관 동의로 돌아가기' : '닫기'}
+          onPress={() =>
+            isNextStep
+              ? setIsNextStep(false)
+              : props.navigation.replace(appStackNavigations.LOGIN)
+          }>
+          {isNextStep ? (
+            <ArrowLeftIcon color={designatedColor.TEXT} />
+          ) : (
+            <DeleteIcon color={designatedColor.TEXT} />
+          )}
+        </TouchableOpacity>
+      </View>
+      <View style={tw`flex-row px-6 gap-1.5`}>
+        <View
+          style={tw`flex-1 h-1 rounded-full bg-[${designatedColor.ACCENT}]`}
+        />
+        <View
+          style={tw`flex-1 h-1 rounded-full bg-[${
+            isNextStep ? designatedColor.ACCENT : designatedColor.LINE
+          }]`}
+        />
+      </View>
+
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <Animated.View
+          style={[
+            tw`flex-1 px-6 pt-8`,
+            {
+              opacity: appear,
+              transform: [
+                {
+                  translateX: appear.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [isNextStep ? 24 : 0, 0],
+                  }),
+                },
+              ],
+            },
+          ]}>
+          {!isNextStep ? (
+            <>
+              <CharactersIcon width={98} height={48} />
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT}] text-[22px] font-bold mt-4`}>
+                싱송생송에 오신 걸 환영해요
+              </CustomText>
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[14px] mt-2`}>
+                시작하기 전에 약관에 동의해 주세요
+              </CustomText>
+
+              <View
+                style={tw`flex-row items-center bg-[${designatedColor.SURFACE}] rounded-[14px] px-4 py-4 mt-8`}>
                 <CheckBox
                   value={termsHandler.isAllChecked}
                   onValueChange={termsHandler.handleAllChecked}
                 />
                 <CustomText
-                  style={tw`text-sm text-[${designatedColor.TEXT}] ml-2`}>
+                  style={tw`text-[15px] font-bold text-[${designatedColor.TEXT}] ml-3`}>
                   약관 전체 동의
                 </CustomText>
               </View>
-            </View>
 
-            {termsHandler.termsList.map((item, index) => (
-              <View
-                key={index}
-                style={[
-                  tw`flex-row justify-between items-center my-3`,
-                  {width: width * 0.9}, // 화면 너비의 90%를 사용
-                ]}>
-                <View style={tw`flex-row items-center`}>
-                  <CheckBox
-                    value={termsHandler.terms[item.value]}
-                    onValueChange={newValue =>
-                      termsHandler.handleCheck(item.value, newValue)
-                    }
-                  />
-                  <CustomText
-                    style={tw`text-sm text-[${designatedColor.TEXT}] ml-2`}>
-                    {item.label}
-                  </CustomText>
-                </View>
-                <TouchableOpacity
-                  style={tw`p-1`}
-                  onPress={() => {
-                    Linking.openURL(item.url);
-                  }}>
-                  <ArrowRightIcon color={designatedColor.TEXT} />
-                </TouchableOpacity>
-              </View>
-            ))}
-          </View>
-
-          <TouchableOpacity
-            style={[
-              tw`mt-6 bg-[${designatedColor.LINE_STRONG}] py-3 rounded-full items-center`,
-              {
-                position: 'absolute',
-                bottom: 40,
-                left: width * 0.05,
-                right: width * 0.05,
-              }, // 좌우 여백을 화면의 5%로 조정
-              termsHandler.terms.termsOfService &&
-                termsHandler.terms.personalInfo &&
-                tw`bg-[${designatedColor.ACCENT}]`,
-            ]}
-            disabled={
-              !(
-                termsHandler.terms.termsOfService &&
-                termsHandler.terms.personalInfo
-              )
-            }
-            onPress={() => {
-              termsHandler.setIsNextStep(true);
-            }}>
-            <CustomText
-              style={tw`text-[${
-                termsHandler.terms.termsOfService &&
-                termsHandler.terms.personalInfo
-                  ? designatedColor.ON_ACCENT
-                  : designatedColor.TEXT
-              }] text-sm`}>
-              다음
-            </CustomText>
-          </TouchableOpacity>
-        </View>
-      ) : (
-        <TouchableWithoutFeedback
-          onPress={() => {
-            Keyboard.dismiss();
-          }}
-          accessible={false}>
-          <View style={[tw`flex-1 w-full pt-20`, isLandscape && tw`pt-2`]}>
-            <View>
-              <CustomText
-                style={tw`text-[${designatedColor.TEXT}] text-lg font-bold my-4 ml-2`}>
-                출생연도와 성별을 입력해주세요
-              </CustomText>
-
-              <View style={tw`mx-3 mt-4`}>
-                {/* 출생연도 입력 */}
-                <View style={tw`flex-row items-center`}>
-                  <View
-                    style={tw`my-4 mr-4 w-[16] justify-center items-center`}>
-                    <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                      출생연도
-                    </CustomText>
-                  </View>
-
-                  <TextInput
-                    style={tw`flex-1 border border-[${designatedColor.LINE_STRONG}] text-[${designatedColor.TEXT}] rounded p-2`}
-                    placeholderTextColor={designatedColor.TEXT_MUTED}
-                    cursorColor={designatedColor.ACCENT}
-                    placeholder="ex) 1990"
-                    keyboardType="numeric"
-                    value={termsHandler.birthYear}
-                    onChangeText={termsHandler.setBirthYear}
-                    maxLength={4}
-                    autoFocus={true}
-                  />
-                </View>
-
-                <View style={tw`flex-row items-center mt-2`}>
-                  <View
-                    style={tw`my-4 mr-4 w-[16] justify-center items-center`}>
-                    <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                      성별
-                    </CustomText>
-                  </View>
-
-                  {/* 성별 선택 Radio 버튼 */}
-                  <View style={tw`flex-row justify-around px-2 w-40`}>
-                    <RadioGroup
-                      radioButtons={termsHandler.radioButtons}
-                      onPress={termsHandler.handleOnPressRadioButton}
-                      selectedId={termsHandler.selectedId}
-                      layout="row"
+              {termsHandler.termsList.map((item, index) => (
+                <View
+                  key={index}
+                  style={tw`flex-row justify-between items-center px-4 mt-4`}>
+                  <View style={tw`flex-row items-center`}>
+                    <CheckBox
+                      value={termsHandler.terms[item.value]}
+                      onValueChange={newValue =>
+                        termsHandler.handleCheck(item.value, newValue)
+                      }
                     />
+                    <CustomText
+                      style={tw`text-[14px] text-[${designatedColor.TEXT}] ml-3`}>
+                      {item.label}
+                    </CustomText>
                   </View>
+                  <TouchableOpacity
+                    style={tw`p-1`}
+                    accessibilityRole="link"
+                    accessibilityLabel={`${item.label} 보기`}
+                    onPress={() => {
+                      Linking.openURL(item.url);
+                    }}>
+                    <ArrowRightIcon color={designatedColor.TEXT_MUTED} />
+                  </TouchableOpacity>
                 </View>
-              </View>
-            </View>
-
-            {/* 완료 버튼 */}
-            <TouchableOpacity
-              style={[
-                tw`mt-6 bg-[${designatedColor.LINE_STRONG}] py-3 rounded-full items-center`,
-                {
-                  position: 'absolute',
-                  bottom: 40,
-                  left: width * 0.05,
-                  right: width * 0.05,
-                }, // 좌우 여백을 화면의 5%로 조정
-                termsHandler.gender &&
-                  termsHandler.birthYear &&
-                  tw`bg-[${designatedColor.ACCENT}]`,
-              ]}
-              onPress={termsHandler.handleOnPressSubmission}>
+              ))}
+            </>
+          ) : (
+            <>
               <CustomText
-                style={tw`text-[${
-                  termsHandler.gender && termsHandler.birthYear
-                    ? designatedColor.ON_ACCENT
-                    : designatedColor.TEXT
-                }] text-sm`}>
-                완료
+                style={tw`text-[${designatedColor.TEXT}] text-[22px] font-bold`}>
+                출생연도와 성별을 알려주세요
               </CustomText>
-            </TouchableOpacity>
-          </View>
-        </TouchableWithoutFeedback>
-      )}
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[14px] mt-2`}>
+                또래가 많이 부르는 노래를 골라 보여 드려요
+              </CustomText>
+
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-8 mb-2`}>
+                출생연도
+              </CustomText>
+              <TextInput
+                style={tw`h-[52px] px-4 rounded-[12px] bg-[${designatedColor.SURFACE}] text-[${designatedColor.TEXT}] text-[17px]`}
+                placeholderTextColor={designatedColor.TEXT_MUTED}
+                cursorColor={designatedColor.ACCENT}
+                selectionColor={designatedColor.ACCENT}
+                placeholder="예) 1998"
+                keyboardType="number-pad"
+                keyboardAppearance={mode}
+                value={termsHandler.birthYear}
+                onChangeText={termsHandler.setBirthYear}
+                maxLength={4}
+                autoFocus={true}
+                accessibilityLabel="출생연도"
+              />
+
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-6 mb-2`}>
+                성별
+              </CustomText>
+              <View style={tw`flex-row gap-2`}>
+                {termsHandler.radioButtons.map(button => {
+                  const selected = termsHandler.selectedId === button.id;
+                  return (
+                    <TouchableOpacity
+                      key={button.id}
+                      accessibilityRole="radio"
+                      accessibilityState={{selected}}
+                      style={tw`flex-1 h-[52px] items-center justify-center rounded-[12px] border bg-[${
+                        selected
+                          ? designatedColor.ACCENT_SOFT
+                          : designatedColor.SURFACE
+                      }] border-[${
+                        selected
+                          ? designatedColor.ACCENT
+                          : designatedColor.SURFACE
+                      }]`}
+                      onPress={() =>
+                        termsHandler.handleOnPressRadioButton(button.id)
+                      }>
+                      <CustomText
+                        style={tw`text-[15px] text-[${
+                          selected
+                            ? designatedColor.ACCENT
+                            : designatedColor.TEXT
+                        }]${selected ? ' font-bold' : ''}`}>
+                        {button.label}
+                      </CustomText>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </>
+          )}
+        </Animated.View>
+      </TouchableWithoutFeedback>
+
+      {/* 두 단계 모두 같은 자리의 같은 버튼 */}
+      <View style={[tw`px-6 pt-3`, {paddingBottom: insets.bottom + 16}]}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          style={tw`h-[52px] rounded-[12px] items-center justify-center bg-[${
+            ctaActive ? designatedColor.ACCENT : designatedColor.SURFACE
+          }]`}
+          disabled={!isNextStep && !requiredAgreed}
+          onPress={() =>
+            isNextStep
+              ? termsHandler.handleOnPressSubmission()
+              : setIsNextStep(true)
+          }>
+          <CustomText
+            style={tw`text-[16px] font-bold text-[${
+              ctaActive ? designatedColor.ON_ACCENT : designatedColor.TEXT_MUTED
+            }]`}>
+            {isNextStep ? '시작하기' : '다음'}
+          </CustomText>
+        </TouchableOpacity>
+      </View>
+
       {termsHandler.isLoggedProcess && (
         <View
           style={tw`absolute top-0 left-0 right-0 bottom-0 justify-center items-center`}>
           <ActivityIndicator size="large" color={designatedColor.ACCENT} />
         </View>
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
