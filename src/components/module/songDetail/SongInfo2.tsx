@@ -19,6 +19,7 @@ import {logButtonClick, logTrack, showToast} from '../../../utils';
 import YoutubePlayer from 'react-native-youtube-iframe';
 import {addKeep, removeKeep} from '../../../utils/keepActions';
 import {getSongs} from '../../../api/song-api';
+import useSing from '../../../hooks/useSing';
 
 type SongInfo2Props = {
   songId: number;
@@ -176,6 +177,7 @@ const SongInfo2 = ({
   //   }
   // };
   const isKept = !!songInfo?.isKeep;
+  const {sung, toggle: toggleSung} = useSing(songId, !!songInfo?.isSungToday);
   const octave = songInfo ? songInfo.octave || '없음' : '없음';
 
   return (
@@ -278,6 +280,19 @@ const SongInfo2 = ({
                 isKept ? designatedColor.TEXT : designatedColor.ON_ACCENT
               }]`}>
               {isKept ? '보관함에서 빼기' : '보관함에 담기'}
+            </CustomText>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={toggleSung}
+            activeOpacity={0.8}
+            style={tw`flex-1 ml-2 py-2.5 rounded-[12px] items-center bg-[${
+              sung ? designatedColor.ACCENT : designatedColor.SURFACE
+            }]`}>
+            <CustomText
+              style={tw`text-[13px] font-bold text-[${
+                sung ? designatedColor.ON_ACCENT : designatedColor.TEXT
+              }]`}>
+              {sung ? '불렀어요 ✓' : '불렀어요'}
             </CustomText>
           </TouchableOpacity>
         </View>

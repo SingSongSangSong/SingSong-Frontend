@@ -8,10 +8,12 @@ import type {SingNowItem} from '../../utils/singNow';
 type SingNowCardProps = {
   item: SingNowItem;
   onPress: () => void;
+  sung?: boolean;
+  onToggleSung?: () => void;
 };
 
 // 노래방에서 바로 찍을 수 있게 TJ 번호가 카드에서 가장 큰 글자다.
-const SingNowCard = ({item, onPress}: SingNowCardProps) => (
+const SingNowCard = ({item, onPress, sung, onToggleSung}: SingNowCardProps) => (
   <TouchableOpacity
     onPress={onPress}
     activeOpacity={0.8}
@@ -35,6 +37,21 @@ const SingNowCard = ({item, onPress}: SingNowCardProps) => (
       style={tw`text-[${designatedColor.SECONDARY}] text-[11px] mt-2`}>
       {item.reason ?? (item.kept ? '보관한 곡' : '')}
     </CustomText>
+    {onToggleSung && (
+      <TouchableOpacity
+        onPress={onToggleSung}
+        activeOpacity={0.8}
+        style={tw`mt-2 py-1 rounded-lg items-center bg-[${
+          sung ? designatedColor.ACCENT : designatedColor.BACKGROUND_BLACK
+        }]`}>
+        <CustomText
+          style={tw`text-[12px] font-bold text-[${
+            sung ? designatedColor.ON_ACCENT : designatedColor.TEXT_MUTED
+          }]`}>
+          ✓ 불렀어요
+        </CustomText>
+      </TouchableOpacity>
+    )}
   </TouchableOpacity>
 );
 

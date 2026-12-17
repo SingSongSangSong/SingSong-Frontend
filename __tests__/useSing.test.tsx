@@ -1,0 +1,42 @@
+jest.mock('react-native-toast-message', () => ({
+  __esModule: true,
+  default: {show: jest.fn()},
+}));
+jest.mock('../src/api/explore-api', () => ({
+  postSing: jest.fn(),
+  deleteSing: jest.fn(),
+}));
+
+import React from 'react';
+import TestRenderer, {act} from 'react-test-renderer';
+import useSing from '../src/hooks/useSing';
+import {deleteSing, postSing} from '../src/api/explore-api';
+
+let hook: ReturnType<typeof useSing>;
+const Probe = ({initial}: {initial: boolean}) => {
+  hook = useSing(3, initial);
+  return null;
+};
+const mount = (initial = false) => {
+  act(() => {
+    TestRenderer.create(<Probe initial={initial} />);
+  });
+};
+afterEach(() => jest.clearAllMocks());
+
+test('toggle은 불렀어요를 켰다 끈다', async () => {
+  mount();
+  await act(() => hook.toggle());
+  expect(postSing).toHaveBeenCalledWith(3);
+  expect(hook.sung).toBe(true);
+  await act(() => hook.toggle());
+  expect(deleteSing).toHaveBeenCalledWith(3);
+  expect(hook.sung).toBe(false);
+});
+
+test('실패하면 되돌린다', async () => {
+  (postSing as jest.Mock).mockRejectedValueOnce(new Error('x'));
+  mount();
+  await act(() => hook.toggle());
+  expect(hook.sung).toBe(false);
+});

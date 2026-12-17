@@ -1,0 +1,112 @@
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
+}));
+jest.mock('react-native-toast-message', () => ({
+  __esModule: true,
+  default: {show: jest.fn()},
+}));
+jest.mock('@react-navigation/native', () => ({useFocusEffect: jest.fn()}));
+// 실제 목록은 barrel(components)을 통해 네이티브 모듈을 잔뜩 끌고 온다.
+jest.mock('../src/components/list/TagExploreList', () => ({
+  ExploreTagList: () => {
+    const {Text} = require('react-native');
+    return <Text>장르 탐색</Text>;
+  },
+}));
+jest.mock('../src/assets/svg/search.svg', () => 'SearchIcon');
+jest.mock('../src/utils', () => ({
+  logPageView: jest.fn(),
+  logButtonClick: jest.fn(),
+  showToast: jest.fn(),
+}));
+jest.mock('../src/api/explore-api', () => ({
+  getExplore: jest.fn(),
+  postSing: jest.fn(),
+  deleteSing: jest.fn(),
+}));
+
+import React from 'react';
+import TestRenderer, {act} from 'react-test-renderer';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+import SearchScreen from '../src/screens/search/SearchScreen';
+import {getExplore} from '../src/api/explore-api';
+import type {ExploreResponse, ExploreSong} from '../src/types';
+
+const song = (id: number): ExploreSong => ({
+  songId: id,
+  songNumber: 1000 + id,
+  songName: `노래${id}`,
+  singerName: `가수${id}`,
+  album: '',
+  isMr: false,
+  isSungToday: false,
+  isKeep: false,
+});
+const base: ExploreResponse = {
+  sungToday: [],
+  seedKind: 'popular',
+  next: [song(1)],
+  keepLists: [],
+};
+
+const texts = (r: TestRenderer.ReactTestRenderer) =>
+  r.root
+    .findAll(n => (n.type as string) === 'Text')
+    .map(n => [].concat(n.props.children).join(''))
+    .join('|');
+
+const render = async (data: Partial<ExploreResponse>) => {
+  (getExplore as jest.Mock).mockResolvedValue({...base, ...data});
+  const client = new QueryClient({
+    defaultOptions: {queries: {gcTime: Infinity, retry: false}},
+  });
+  const nav = {navigate: jest.fn(), push: jest.fn()};
+  let r: TestRenderer.ReactTestRenderer;
+  await act(async () => {
+    r = TestRenderer.create(
+      <QueryClientProvider client={client}>
+        <SearchScreen
+          {...({
+            navigation: nav,
+            route: {name: 'Search'},
+          } as unknown as React.ComponentProps<typeof SearchScreen>)}
+        />
+      </QueryClientProvider>,
+    );
+  });
+  await act(async () => {
+    await new Promise<void>(res => setTimeout(res, 50));
+  });
+  return r!;
+};
+
+test('오늘 부른 곡이 없으면 안내 문구', async () => {
+  expect(texts(await render({sungToday: []}))).toContain(
+    "노래방에서 부른 곡에 '불렀어요'를 누르면 다음 곡을 더 잘 골라 드려요",
+  );
+});
+
+test('seedKind별 머리글', async () => {
+  expect(texts(await render({seedKind: 'sung'}))).toContain(
+    '이어서 부르기 좋은 곡',
+  );
+});
+
+test('보관함 줄과 장르 탐색', async () => {
+  const t = texts(
+    await render({
+      keepLists: [{keepListId: 1, name: '회식', songs: [song(2)]}],
+    }),
+  );
+  expect(t).toContain('회식과 비슷한 곡');
+  expect(t).toContain('장르 탐색');
+});
+
+test('받침 있으면 과', async () => {
+  const t = texts(
+    await render({
+      keepLists: [{keepListId: 1, name: '발라드', songs: [song(2)]}],
+    }),
+  );
+  expect(t).toContain('발라드와 비슷한 곡');
+});
