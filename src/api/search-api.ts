@@ -1,5 +1,4 @@
 import {API_SEARCH} from '../constants/api';
-import {GetRecentSearchResponse} from '../types';
 import axiosInstance from './axiosIns';
 
 export async function getSearch(searchKeyword: string) {
@@ -37,17 +36,5 @@ export async function getSearchSongNumber(
   const res = await axiosInstance.get(API_SEARCH.SEARCH_SONG_NUMBER, {
     params: {keyword: searchKeyword, page: page, size: size},
   });
-  return res.data;
-}
-
-export async function getRecentSearch(size: number) {
-  const res = await axiosInstance.get<GetRecentSearchResponse>(
-    API_SEARCH.SEARCH_RECENT,
-    {
-      params: {
-        size,
-      },
-    },
-  );
   return res.data;
 }
