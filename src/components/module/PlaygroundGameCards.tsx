@@ -59,6 +59,7 @@ const PlaygroundGameCards = ({navigation}: Props) => {
   const themesQ = useQuery({
     queryKey: ['worldcupThemes'],
     queryFn: getWorldcupThemes,
+    staleTime: 3600000, // 1시간 캐시: 목록 한 번에 서버 쿼리 21개
     retry: false,
   });
 

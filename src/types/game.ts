@@ -11,7 +11,7 @@ export interface QuizToday {
 
 export interface QuizQuestion {
   no: number;
-  kind: 'cover' | 'year' | 'description';
+  kind: 'cover' | 'year' | 'desc';
   album: string;
   title: string;
   artist: string;

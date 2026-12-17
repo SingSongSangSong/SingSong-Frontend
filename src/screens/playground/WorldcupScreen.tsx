@@ -60,10 +60,18 @@ function WorldcupScreen({navigation, route}: Props) {
             name: p.name,
           },
         );
-      } catch {
-        if (mounted.current) {
-          setRetry(() => () => finish(p, w));
+      } catch (e) {
+        if (!mounted.current) {
+          return;
         }
+        // 409: the first finish committed but its response was lost; retrying can never succeed
+        if (
+          (e as {response?: {status?: number}} | null)?.response?.status === 409
+        ) {
+          navigation.goBack();
+          return;
+        }
+        setRetry(() => () => finish(p, w));
       }
     },
     [navigation, theme],

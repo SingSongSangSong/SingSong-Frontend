@@ -134,10 +134,29 @@ describe('QuizScreen', () => {
 
   it('starts the timer immediately for non-cover questions', async () => {
     (openQuizQuestion as jest.Mock).mockImplementation(async no =>
-      question(no, 'description'),
+      question(no, 'desc'),
     );
     await mountQuiz();
     await tick(5100);
+    expect(answerQuizQuestion).toHaveBeenCalledWith(1, -1);
+  });
+
+  it('renders the prompt and description for a desc question', async () => {
+    (openQuizQuestion as jest.Mock).mockImplementation(async no =>
+      question(no, 'desc'),
+    );
+    const {r} = await mountQuiz();
+    expect(texts(r.root)).toContain('어떤 노래 설명일까?');
+    expect(texts(r.root)).toContain('설명');
+  });
+
+  it('times out within remainingMs + 1.5s of the open even if the cover loads late', async () => {
+    const {r} = await mountQuiz();
+    await tick(4000);
+    await act(async () => r.root.findByType(Image).props.onLoad());
+    await tick(2400);
+    expect(answerQuizQuestion).not.toHaveBeenCalled();
+    await tick(200); // 6600ms after the open > 5000 + 1500
     expect(answerQuizQuestion).toHaveBeenCalledWith(1, -1);
   });
 
@@ -207,6 +226,17 @@ describe('QuizScreen failures', () => {
     await press(r, '다시 시도');
     expect(openQuizQuestion).toHaveBeenLastCalledWith(2);
     expect(texts(r.root)).toContain('2 / 5');
+  });
+
+  it('re-reads today on a 409 from open instead of showing the retry view', async () => {
+    (openQuizQuestion as jest.Mock).mockRejectedValueOnce({
+      response: {status: 409},
+    });
+    const {r} = await mountQuiz();
+    expect(getQuizToday).toHaveBeenCalledTimes(2);
+    expect(openQuizQuestion).toHaveBeenCalledTimes(2);
+    expect(texts(r.root)).not.toContain('다시 시도');
+    expect(texts(r.root)).toContain('1 / 5');
   });
 
   it('runs the timer for a cover with no album', async () => {

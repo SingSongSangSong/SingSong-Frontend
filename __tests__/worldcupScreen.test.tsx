@@ -62,7 +62,7 @@ const texts = (r: {findAll: TestRenderer.ReactTestInstance['findAll']}) =>
     .findAll(n => (n.type as string) === 'Text')
     .map(n => [].concat(n.props.children).join(''))
     .join('|');
-const navigation = {replace: jest.fn(), navigate: jest.fn()};
+const navigation = {replace: jest.fn(), navigate: jest.fn(), goBack: jest.fn()};
 const mount = async (el: React.ReactElement) => {
   const qc = new QueryClient({defaultOptions: {queries: {retry: false}}});
   let r!: TestRenderer.ReactTestRenderer;
@@ -190,6 +190,21 @@ describe('WorldcupScreen', () => {
       (finishWorldcup as jest.Mock).mock.calls[0],
     );
     expect(navigation.replace).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('WorldcupScreen lost finish response', () => {
+  it('leaves the bracket on a 409 instead of looping the retry view', async () => {
+    (finishWorldcup as jest.Mock).mockRejectedValueOnce({
+      response: {status: 409},
+    });
+    const r = await mountPlay();
+    for (let i = 0; i < 15; i++) {
+      await pressId(r, 'worldcup-left');
+    }
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+    expect(texts(r.root)).not.toContain('다시 시도');
+    expect(navigation.replace).not.toHaveBeenCalled();
   });
 });
 

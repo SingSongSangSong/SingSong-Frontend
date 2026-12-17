@@ -25,8 +25,11 @@ const RESULT_MS = 800;
 const PROMPT = {
   cover: '이 노래는?',
   year: '몇 년에 나왔을까?',
-  description: '어떤 노래 설명일까?',
+  desc: '어떤 노래 설명일까?',
 } as const;
+
+const isConflict = (e: unknown) =>
+  (e as {response?: {status?: number}} | null)?.response?.status === 409;
 
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 
@@ -40,6 +43,9 @@ function QuizScreen({navigation, route}: Props) {
   const locked = useRef(false); // one answer per question, whichever of press/timeout comes first
   const mounted = useRef(true);
   const startNo = useRef(1);
+  const openedAt = useRef(0); // when the open response arrived: the server's clock starts here
+  const restarts = useRef(0);
+  const restart = useRef<() => void>(() => {});
   const marks = useRef<boolean[]>([]);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState<(() => void) | null>(null);
@@ -56,12 +62,24 @@ function QuizScreen({navigation, route}: Props) {
         if (!mounted.current) {
           return;
         }
+        restarts.current = 0;
+        openedAt.current = Date.now();
         setQ(next);
         setLeft(next.remainingMs);
         // a cover waits for Image onLoad/onError; without a cover URL nothing would fire
         setStarted(next.kind !== 'cover' || !next.album);
       },
-      () => mounted.current && setRetry(() => () => begin(no)),
+      e => {
+        if (!mounted.current) {
+          return;
+        }
+        // 409: the day rolled over past KST midnight; re-read today instead of looping on a dead question
+        if (isConflict(e) && restarts.current++ < 2) {
+          restart.current();
+        } else {
+          setRetry(() => () => begin(no));
+        }
+      },
     );
   }, []);
 
@@ -89,8 +107,12 @@ function QuizScreen({navigation, route}: Props) {
       let res: QuizAnswer | null = null;
       try {
         res = await answerQuizQuestion(no, choice);
-      } catch {
+      } catch (e) {
         // network failure: count as wrong so the player is not stuck
+        if (isConflict(e) && mounted.current && restarts.current++ < 2) {
+          restart.current();
+          return;
+        }
       }
       if (!mounted.current) {
         return;
@@ -142,6 +164,7 @@ function QuizScreen({navigation, route}: Props) {
       logButtonClick('quiz_start');
       await begin(startNo.current);
     };
+    restart.current = init;
     init();
     return () => {
       mounted.current = false;
@@ -152,7 +175,11 @@ function QuizScreen({navigation, route}: Props) {
     if (!started || !q) {
       return;
     }
-    const deadline = Date.now() + q.remainingMs;
+    // the server's clock started at the open response; image load time must not stretch ours past it
+    const deadline = Math.min(
+      Date.now() + q.remainingMs,
+      openedAt.current + q.remainingMs + 1500,
+    );
     const id = setInterval(() => {
       const rest = Math.max(0, deadline - Date.now());
       setLeft(rest);
@@ -228,7 +255,7 @@ function QuizScreen({navigation, route}: Props) {
                 {`${q.title} - ${q.artist}`}
               </CustomText>
             ) : null}
-            {q.kind === 'description' ? (
+            {q.kind === 'desc' ? (
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] mt-2 text-center`}>
                 {q.description}
