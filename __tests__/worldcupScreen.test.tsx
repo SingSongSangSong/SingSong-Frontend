@@ -3,7 +3,10 @@ jest.mock('../src/api/game-api', () => ({
   startWorldcup: jest.fn(),
   finishWorldcup: jest.fn(),
 }));
-jest.mock('../src/api/keep-api', () => ({postKeep: jest.fn()}));
+jest.mock('../src/api/keep-api', () => ({
+  postKeep: jest.fn(),
+  getKeepV2: jest.fn(),
+}));
 jest.mock('../src/utils', () => ({
   logButtonClick: jest.fn(),
   logPageView: jest.fn(),
@@ -21,7 +24,8 @@ import {
   getWorldcupThemes,
   startWorldcup,
 } from '../src/api/game-api';
-import {postKeep} from '../src/api/keep-api';
+import {getKeepV2, postKeep} from '../src/api/keep-api';
+import useKeepV2Store from '../src/store/useKeepV2Store';
 import {bracketState, worldcupShareText} from '../src/utils/game';
 import {logButtonClick} from '../src/utils';
 
@@ -99,6 +103,9 @@ beforeEach(() => {
   (startWorldcup as jest.Mock).mockResolvedValue(play());
   (finishWorldcup as jest.Mock).mockResolvedValue(finishRes());
   (postKeep as jest.Mock).mockResolvedValue({});
+  (getKeepV2 as jest.Mock).mockResolvedValue({
+    data: {songs: [{songNumber: 100}], lastCursor: 5},
+  });
   jest.spyOn(Share, 'share').mockResolvedValue({} as any);
 });
 
@@ -215,6 +222,21 @@ describe('WorldcupResultScreen', () => {
     expect(texts(r.root)).toContain('담았어요');
     await pressText(r, '담았어요');
     expect(postKeep).toHaveBeenCalledTimes(1);
+  });
+
+  it('refreshes the keep store after keeping', async () => {
+    const r = await mountResult();
+    await pressText(r, '보관함에 담기');
+    expect(getKeepV2).toHaveBeenCalled();
+    expect(useKeepV2Store.getState().keepList).toEqual([{songNumber: 100}]);
+  });
+
+  it('still shows 담았어요 when the keep-list refresh fails', async () => {
+    (getKeepV2 as jest.Mock).mockRejectedValue(new Error('x'));
+    const r = await mountResult();
+    await pressText(r, '보관함에 담기');
+    expect(texts(r.root)).toContain('담았어요');
+    expect(texts(r.root)).not.toContain('담지 못했어요');
   });
 
   it('shows an error when keeping fails', async () => {
