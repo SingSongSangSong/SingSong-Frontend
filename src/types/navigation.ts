@@ -132,7 +132,9 @@ type SearchStackParamList = {
 type PlaygroundStackParamList = {
   [playgroundStackNavigations.PLAYGROUND]: undefined;
   [playgroundStackNavigations.PLAYGROUND_QUIZ]: undefined;
-  [playgroundStackNavigations.PLAYGROUND_QUIZ_RESULT]: undefined;
+  [playgroundStackNavigations.PLAYGROUND_QUIZ_RESULT]:
+    | {marks?: boolean[]}
+    | undefined;
   [playgroundStackNavigations.PLAYGROUND_WORLDCUP_THEMES]: undefined;
   [playgroundStackNavigations.PLAYGROUND_WORLDCUP]: {theme: string};
   [playgroundStackNavigations.PLAYGROUND_WORLDCUP_RESULT]: {

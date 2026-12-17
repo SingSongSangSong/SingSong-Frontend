@@ -1,0 +1,230 @@
+import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {Image, SafeAreaView, TouchableOpacity, View} from 'react-native';
+import {StackScreenProps} from '@react-navigation/stack';
+import {useQueryClient} from '@tanstack/react-query';
+import tw from 'twrnc';
+import CustomText from '../../components/text/CustomText';
+import {designatedColor, playgroundStackNavigations} from '../../constants';
+import {
+  answerQuizQuestion,
+  getQuizToday,
+  openQuizQuestion,
+} from '../../api/game-api';
+import {PlaygroundStackParamList, QuizAnswer, QuizQuestion} from '../../types';
+import {logButtonClick, logPageView} from '../../utils';
+
+type Props = StackScreenProps<
+  PlaygroundStackParamList,
+  typeof playgroundStackNavigations.PLAYGROUND_QUIZ
+>;
+
+const TOTAL = 5;
+const LIMIT_MS = 5000;
+const RESULT_MS = 800;
+
+const PROMPT = {
+  cover: '이 노래는?',
+  year: '몇 년에 나왔을까?',
+  description: '어떤 노래 설명일까?',
+} as const;
+
+const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+
+function QuizScreen({navigation, route}: Props) {
+  const queryClient = useQueryClient();
+  const [q, setQ] = useState<QuizQuestion | null>(null);
+  const [started, setStarted] = useState(false); // timer runs only after the question is viewable
+  const [left, setLeft] = useState(LIMIT_MS);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [answer, setAnswer] = useState<QuizAnswer | null>(null);
+  const locked = useRef(false); // one answer per question, whichever of press/timeout comes first
+  const mounted = useRef(true);
+  const startNo = useRef(1);
+  const marks = useRef<boolean[]>([]);
+
+  const begin = useCallback((no: number) => {
+    locked.current = false;
+    setPicked(null);
+    setAnswer(null);
+    setStarted(false);
+    return openQuizQuestion(no).then(next => {
+      if (!mounted.current) {
+        return;
+      }
+      setQ(next);
+      setLeft(next.remainingMs);
+      setStarted(next.kind !== 'cover'); // cover waits for Image onLoad
+    });
+  }, []);
+
+  const finish = useCallback(async () => {
+    logButtonClick('quiz_finish');
+    await queryClient.invalidateQueries({queryKey: ['quizToday']});
+    await queryClient.invalidateQueries({queryKey: ['quizRanking']});
+    if (!mounted.current) {
+      return;
+    }
+    navigation.replace(
+      playgroundStackNavigations.PLAYGROUND_QUIZ_RESULT,
+      marks.current.length === TOTAL ? {marks: marks.current} : undefined,
+    );
+  }, [navigation, queryClient]);
+
+  const submit = useCallback(
+    async (no: number, choice: number) => {
+      if (locked.current) {
+        return;
+      }
+      locked.current = true;
+      setStarted(false);
+      setPicked(choice);
+      let res: QuizAnswer | null = null;
+      try {
+        res = await answerQuizQuestion(no, choice);
+      } catch {
+        // network failure: count as wrong so the player is not stuck
+      }
+      if (!mounted.current) {
+        return;
+      }
+      setAnswer(
+        res ?? {correct: false, answer: -1, elapsedMs: 0, remainingMs: 0},
+      );
+      marks.current.push(!!res?.correct);
+      await sleep(RESULT_MS);
+      if (!mounted.current) {
+        return;
+      }
+      if (no >= TOTAL) {
+        await finish();
+      } else {
+        await begin(no + 1);
+      }
+    },
+    [begin, finish],
+  );
+
+  useEffect(() => {
+    logPageView(route.name);
+    mounted.current = true;
+    (async () => {
+      const today = await getQuizToday();
+      if (!mounted.current) {
+        return;
+      }
+      if (today.finished || today.opened >= TOTAL) {
+        navigation.replace(playgroundStackNavigations.PLAYGROUND_QUIZ_RESULT);
+        return;
+      }
+      // an opened-but-unanswered question has likely timed out; the server counts it
+      startNo.current = today.opened + 1;
+      logButtonClick('quiz_start');
+      await begin(startNo.current);
+    })();
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!started || !q) {
+      return;
+    }
+    const deadline = Date.now() + q.remainingMs;
+    const id = setInterval(() => {
+      const rest = Math.max(0, deadline - Date.now());
+      setLeft(rest);
+      if (rest === 0) {
+        clearInterval(id);
+        submit(q.no, -1);
+      }
+    }, 100);
+    return () => clearInterval(id);
+  }, [started, q, submit]);
+
+  const optionColor = (i: number) => {
+    if (!answer) {
+      return designatedColor.SURFACE;
+    }
+    if (i === answer.answer) {
+      return designatedColor.GREEN;
+    }
+    return i === picked ? designatedColor.RED : designatedColor.SURFACE;
+  };
+
+  return (
+    <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND}] px-4`}>
+      {q ? (
+        <View style={tw`flex-1`}>
+          <View style={tw`flex-row justify-between items-center mt-2`}>
+            <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
+              {`${q.no} / ${TOTAL}`}
+            </CustomText>
+            <CustomText style={tw`text-[${designatedColor.TEXT}] font-bold`}>
+              {`⏱ ${Math.ceil(left / 1000)}`}
+            </CustomText>
+          </View>
+          <View
+            style={tw`h-[6px] bg-[${designatedColor.LINE}] rounded-full mt-2 overflow-hidden`}>
+            <View
+              testID="quiz-timer-bar"
+              style={[
+                tw`h-full bg-[${designatedColor.ACCENT}]`,
+                {width: `${Math.min(100, (left / LIMIT_MS) * 100)}%`},
+              ]}
+            />
+          </View>
+          <View style={tw`items-center mt-5`}>
+            {q.album ? (
+              <Image
+                source={{uri: q.album}}
+                style={tw`w-[200px] h-[200px] rounded-[12px]`}
+                onLoad={() => setStarted(true)}
+                onError={() => setStarted(true)}
+              />
+            ) : null}
+            <CustomText
+              style={tw`text-[${designatedColor.TEXT}] font-bold text-[18px] mt-4`}>
+              {PROMPT[q.kind]}
+            </CustomText>
+            {q.kind === 'year' ? (
+              <CustomText style={tw`text-[${designatedColor.TEXT}] mt-1`}>
+                {`${q.title} - ${q.artist}`}
+              </CustomText>
+            ) : null}
+            {q.kind === 'description' ? (
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT_MUTED}] mt-2 text-center`}>
+                {q.description}
+              </CustomText>
+            ) : null}
+          </View>
+          <View style={tw`mt-5`}>
+            {q.options.map((opt, i) => (
+              <TouchableOpacity
+                key={i}
+                disabled={!started || picked !== null}
+                onPress={() => submit(q.no, i)}
+                activeOpacity={0.8}
+                style={tw`bg-[${optionColor(
+                  i,
+                )}] rounded-[12px] px-4 py-3 mb-2`}>
+                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                  {opt}
+                </CustomText>
+              </TouchableOpacity>
+            ))}
+          </View>
+          {answer ? (
+            <CustomText
+              style={tw`text-center text-[${designatedColor.TEXT}] font-bold mt-2`}>
+              {picked === -1 ? '시간 초과' : answer.correct ? '정답!' : '오답'}
+            </CustomText>
+          ) : null}
+        </View>
+      ) : null}
+    </SafeAreaView>
+  );
+}
+
+export default QuizScreen;
