@@ -7,8 +7,7 @@ import {logButtonClick, logRefresh} from '../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 // import useKeepListStore from '../store/useKeepStore';
 import {getRcdRecommendation} from '../api/song-api';
-import useKeepV2Store from '../store/useKeepV2Store';
-import {deleteKeep, getKeepV2, postKeep} from '../api/keep-api';
+import {addKeep, removeKeep} from '../utils/keepActions';
 
 // type UseAiSongProps = {
 //   navigation: StackNavigationProp<
@@ -23,11 +22,6 @@ const useAiSong = () => {
   const [isLoading, setIsLoading] = useState(false);
   // const setKeepList = useKeepListStore(state => state.setKeepList);
   const [pageId, setPageId] = useState<number>(1);
-
-  const setKeepList = useKeepV2Store(state => state.setKeepList);
-  const setLastCursor = useKeepV2Store(state => state.setLastCursor);
-  const setIsEnded = useKeepV2Store(state => state.setIsEnded);
-  const selectedFilter = useKeepV2Store(state => state.selectedFilter);
 
   //위로 당겨서 새로고침시 실행되는 함수
   const onRefresh = async () => {
@@ -102,23 +96,20 @@ const useAiSong = () => {
     // const tempKeepList = await postKeep([songId]);
     // setKeepList(tempKeepList.data);
 
-    postKeep([songId])
-      .then(() => getKeepV2(selectedFilter, -1, 20)) // postKeep 후 getKeep 호출
-      .then(tempData => {
-        setKeepList(tempData.data.songs); // getKeep 결과로 상태 업데이트
-        setLastCursor(tempData.data.lastCursor);
-        setIsEnded(false);
+    addKeep(songId)
+      .then(result => {
+        if (result !== null) {
+          Toast.show({
+            type: 'selectedToast',
+            text1: '보관함에 추가되었습니다.',
+            position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
+            visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
+          });
+        }
       })
       .catch(error => {
         console.error('Error updating keep list:', error);
       });
-
-    Toast.show({
-      type: 'selectedToast',
-      text1: '보관함에 추가되었습니다.',
-      position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
-      visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
-    });
   };
 
   const _onKeepRemovePress = async (songId: number) => {
@@ -126,23 +117,20 @@ const useAiSong = () => {
     // const tempKeepList = await deleteKeep([songId]);
     // setKeepList(tempKeepList.data);
 
-    deleteKeep([songId])
-      .then(() => getKeepV2(selectedFilter, -1, 20)) // deleteKeep 후 getKeep 호출
-      .then(tempData => {
-        setKeepList(tempData.data.songs); // getKeep 결과로 상태 업데이트
-        setLastCursor(tempData.data.lastCursor);
-        setIsEnded(false);
+    removeKeep(songId)
+      .then(result => {
+        if (result !== null) {
+          Toast.show({
+            type: 'selectedToast',
+            text1: '보관함에서 삭제되었습니다.',
+            position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
+            visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
+          });
+        }
       })
       .catch(error => {
         console.error('Error updating keep list:', error);
       });
-
-    Toast.show({
-      type: 'selectedToast',
-      text1: '보관함에서 삭제되었습니다.',
-      position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
-      visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
-    });
   };
 
   return {

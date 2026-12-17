@@ -7,6 +7,7 @@ import React, {useEffect, useRef} from 'react';
 import {QueryClientProvider} from '@tanstack/react-query';
 import AppStackNavigator from './src/navigations/stack/AppStackNavigator';
 import {CustomToast} from './src/components';
+import KeepPickerSheet from './src/components/message/KeepPickerSheet';
 import queryClient from './src/api/queryClient';
 import {getCrashlytics, log} from '@react-native-firebase/crashlytics';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
@@ -395,6 +396,7 @@ function App(): React.JSX.Element {
                   fallback={<FallBackComponent />}>
                   <AppStackNavigator />
                   <CustomToast />
+                  <KeepPickerSheet />
                 </NavigationContainer>
               </QueryClientProvider>
             </SafeAreaProvider>

@@ -15,10 +15,9 @@ import {CustomModal} from '../..';
 import WhiteLogoIcon from '../../../assets/svg/whiteLogo.svg';
 import {SongInfo} from '../../../types';
 import useCommentStore from '../../../store/useCommentStore';
-import useKeepV2Store from '../../../store/useKeepV2Store';
 import {logButtonClick, logTrack, showToast} from '../../../utils';
 import YoutubePlayer from 'react-native-youtube-iframe';
-import {deleteKeep, getKeepV2, postKeep} from '../../../api/keep-api';
+import {addKeep, removeKeep} from '../../../utils/keepActions';
 import {getSongs} from '../../../api/song-api';
 
 type SongInfo2Props = {
@@ -52,10 +51,6 @@ const SongInfo2 = ({
   const [loading, setLoading] = useState<boolean>(true); // 로딩 상태 추가
   const commentCount = useCommentStore(state => state.commentCount);
   const setCommentCount = useCommentStore(state => state.setCommentCount);
-  const setKeepList = useKeepV2Store(state => state.setKeepList);
-  const setLastCursor = useKeepV2Store(state => state.setLastCursor);
-  const setIsEnded = useKeepV2Store(state => state.setIsEnded);
-  const selectedFilter = useKeepV2Store(state => state.selectedFilter);
   const deviceWidth = Dimensions.get('window').width;
   const youtubeAspectRatio = 9 / 16; // 16:9 aspect ratio
   const videoHeight = deviceWidth * youtubeAspectRatio; // height based on aspect ratio
@@ -123,45 +118,37 @@ const SongInfo2 = ({
     logTrack('song_keep_button_click');
     logButtonClick('song_keep_button_click');
 
-    if (songInfo && songInfo.isKeep) {
-      setSongInfo({
-        ...songInfo!,
-        isKeep: false,
-        keepCount: songInfo!.keepCount - 1,
-      });
-      // deleteKeep([songId]).then(tempData => {
-      //   setKeepList(tempData.data);
-      // });
-      deleteKeep([songId])
-        .then(() => getKeepV2(selectedFilter, -1, 20)) // deleteKeep 후 getKeep 호출
-        .then(tempData => {
-          setKeepList(tempData.data.songs); // getKeep 결과로 상태 업데이트
-          setLastCursor(tempData.data.lastCursor);
-          setIsEnded(false);
-        })
-        .catch(error => {
-          console.error('Error updating keep list:', error);
-        });
-      showToast('보관함에서 삭제되었습니다.');
-    } else if (songInfo && !songInfo.isKeep) {
-      setSongInfo({
-        ...songInfo!,
-        isKeep: true,
-        keepCount: songInfo!.keepCount + 1,
-      });
-
-      postKeep([songId])
-        .then(() => getKeepV2(selectedFilter, -1, 20)) // postKeep 후 getKeep 호출
-        .then(tempData => {
-          setKeepList(tempData.data.songs); // getKeep 결과로 상태 업데이트
-          setLastCursor(tempData.data.lastCursor);
-          setIsEnded(false);
-        })
-        .catch(error => {
-          console.error('Error updating keep list:', error);
-        });
-      showToast('보관함에 추가되었습니다.');
+    if (!songInfo) {
+      return;
     }
+    const prev = songInfo;
+    const delta = prev.isKeep ? -1 : 1;
+    setSongInfo({
+      ...prev,
+      isKeep: !prev.isKeep,
+      keepCount: prev.keepCount + delta,
+    });
+    (prev.isKeep ? removeKeep(songId) : addKeep(songId))
+      .then(kept => {
+        if (kept === null) {
+          setSongInfo(prev); // 시트 취소: 낙관적 변경을 되돌림
+          return;
+        }
+        // 보관함이 여럿이면 결과(어디든 남았는지)로 맞춘다
+        setSongInfo({
+          ...prev,
+          isKeep: kept,
+          keepCount: prev.keepCount + (kept === prev.isKeep ? 0 : delta),
+        });
+        showToast(
+          prev.isKeep
+            ? '보관함에서 삭제되었습니다.'
+            : '보관함에 추가되었습니다.',
+        );
+      })
+      .catch(error => {
+        console.error('Error updating keep list:', error);
+      });
   };
 
   useEffect(() => {
