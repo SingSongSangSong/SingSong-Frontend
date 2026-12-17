@@ -26,6 +26,19 @@ export const API_KEEP = Object.freeze({
   KEEP_RECENT: 'v1/recent/keep',
 });
 
+export const API_KEEP_LIST = Object.freeze({
+  LISTS: 'v1/keep-lists',
+  LIST: (id: number) => `v1/keep-lists/${id}`,
+  SONGS: (id: number) => `v1/keep-lists/${id}/songs`,
+  RECOMMEND: (id: number) => `v1/keep-lists/${id}/recommend`,
+  SONG_KEEP_LISTS: (songId: number) => `v1/songs/${songId}/keep-lists`,
+});
+
+export const API_EXPLORE = Object.freeze({
+  EXPLORE: 'v1/explore',
+  SING: (songId: number) => `v1/songs/${songId}/sing`,
+});
+
 export const API_SONG = Object.freeze({
   SONG_NEW: 'v1/songs/new',
   SONG_REVIEW: (songNumber: string) => `v1/songs/${songNumber}/reviews`,

@@ -4,6 +4,7 @@ import {navigateToLogin} from '../navigations/rootNavigation';
 import GuestStore from '../store/GuestStore';
 import TokenStore from '../store/TokenStore';
 import useKeepV2Store from '../store/useKeepV2Store';
+import useKeepListsStore from '../store/useKeepListsStore';
 import useMemberStore from '../store/useMemberStore';
 
 // 게스트 여부(읽기 전 null)와, 게스트를 로그인 화면으로 보내는 동작.
@@ -25,6 +26,7 @@ const useGuestLogin = () => {
     clearMemberInfo();
     clearProvider();
     resetKeepList();
+    useKeepListsStore.getState().reset();
     await setGuestState(false);
     navigateToLogin();
   };
