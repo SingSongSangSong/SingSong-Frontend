@@ -44,7 +44,7 @@ function WorldcupResultScreen({navigation, route}: Props) {
     busy.current = true;
     logButtonClick('worldcup_keep');
     try {
-      await postKeep([winner.songNumber]);
+      await postKeep([winner.songId]);
       setKeep('done');
       // a failed refresh must not turn a successful keep into an error
       getKeepV2(selectedFilter, -1, 20)

@@ -232,7 +232,7 @@ describe('WorldcupResultScreen', () => {
   it('keeps the winner once and shows confirmation', async () => {
     const r = await mountResult();
     await pressText(r, '보관함에 담기');
-    expect(postKeep).toHaveBeenCalledWith([100]);
+    expect(postKeep).toHaveBeenCalledWith([entries[0].songId]);
     expect(logButtonClick).toHaveBeenCalledWith('worldcup_keep');
     expect(texts(r.root)).toContain('담았어요');
     await pressText(r, '담았어요');
