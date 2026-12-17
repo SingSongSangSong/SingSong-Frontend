@@ -81,16 +81,21 @@ type Tokens = {
 };
 
 type VocalRange = 'high' | 'mid' | 'low';
+type SingGender = 'male' | 'female' | 'any';
 
 interface MemberPreference {
   vocalRange: VocalRange | null;
   preferEasy: boolean | null;
   tags: string[];
   answered: boolean;
+  // saved choice, else the account gender as a default; absent on an old server
+  singGender?: SingGender | null;
+  singGenderChosen?: boolean;
 }
 
 export type {
   VocalRange,
+  SingGender,
   MemberPreference,
   LoginResult,
   ProfileResult,

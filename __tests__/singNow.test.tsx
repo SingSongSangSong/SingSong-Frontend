@@ -174,3 +174,39 @@ test('취향이 아직 안 불러와졌으면 취향 고르기 카드를 숨긴�
   expect(json).toContain('노래1');
   expect(json).not.toContain('취향 고르기');
 });
+
+test('기준 줄과 다른 곡 보기', async () => {
+  mockPref.current = {vocalRange: null, preferEasy: false, tags: ['ballads'], singGender: 'male', singGenderChosen: true};
+  (getKeepV2 as jest.Mock).mockResolvedValue(keeps([]));
+  (getSingNow as jest.Mock).mockResolvedValue({
+    songs: [rec(2, '발라드')],
+    needsTaste: false,
+    basis: '발라드 · 남자 노래',
+  });
+  const r = await mountModule();
+  expect(texts(r)).toContain('발라드 · 남자 노래');
+  expect(texts(r)).not.toContain('남자/여자 노래 고르기');
+  expect(getSingNow).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    r.root.findByProps({testID: 'singnow-more'}).props.onPress();
+    await new Promise<void>(res => setTimeout(res, 50));
+  });
+  expect(getSingNow).toHaveBeenCalledTimes(2);
+});
+
+test('성별을 안 골랐으면 기준 줄 대신 고르기 링크가 시트를 연다', async () => {
+  mockPref.current = {vocalRange: null, preferEasy: false, tags: ['ballads'], singGender: 'male', singGenderChosen: false};
+  (getKeepV2 as jest.Mock).mockResolvedValue(keeps([]));
+  (getSingNow as jest.Mock).mockResolvedValue({
+    songs: [rec(2, '발라드')],
+    needsTaste: false,
+    basis: '발라드 · 남자 노래',
+  });
+  const r = await mountModule();
+  expect(texts(r)).toContain('남자/여자 노래 고르기');
+  expect(texts(r)).not.toContain('발라드 · 남자 노래');
+  await act(async () => {
+    r.root.findByProps({testID: 'singnow-pick-gender'}).props.onPress();
+  });
+  expect(texts(r)).toContain('주로 부르는 노래');
+});

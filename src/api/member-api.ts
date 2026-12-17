@@ -3,7 +3,11 @@ import {API_MEMBER} from '../constants/api';
 import axiosInstance from './axiosIns';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
-import type {MemberPreference, VocalRange} from '../types/userInfo';
+import type {
+  MemberPreference,
+  SingGender,
+  VocalRange,
+} from '../types/userInfo';
 
 // : Promise<Tarot>
 
@@ -95,19 +99,24 @@ export async function getMemberPreference(): Promise<MemberPreference> {
   return res.data.data;
 }
 
-// tags omitted (key absent) = server keeps the stored tags.
+// tags or singGender omitted (key absent) = server keeps the stored value.
 export async function putMemberPreference(p: {
   vocalRange: VocalRange | null;
   preferEasy: boolean | null;
   tags?: string[];
+  singGender?: SingGender;
 }): Promise<void> {
   const body: {
     vocalRange: VocalRange | null;
     preferEasy: boolean | null;
     tags?: string[];
+    singGender?: SingGender;
   } = {vocalRange: p.vocalRange, preferEasy: p.preferEasy};
   if (p.tags !== undefined) {
     body.tags = p.tags;
+  }
+  if (p.singGender !== undefined) {
+    body.singGender = p.singGender;
   }
   await axiosInstance.put(API_MEMBER.PREFERENCE, body);
 }
