@@ -56,10 +56,3 @@ export async function postCommentReport(
   });
   return res.data;
 }
-
-export async function getRecentComment(size: number) {
-  const res = await axiosInstance.get(API_COMMENT.COMMENT_RECENT, {
-    params: {size},
-  });
-  return res.data;
-}

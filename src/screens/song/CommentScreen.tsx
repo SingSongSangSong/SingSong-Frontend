@@ -22,6 +22,7 @@ import {
   searchStackNavigations,
 } from '../../constants';
 import useComment from '../../hooks/useComment';
+import useKeyboardHeight from '../../hooks/useKeyboardHeight';
 import {
   CommentKeyboard,
   CommentItem,
@@ -137,10 +138,15 @@ function CommentScreen(props: CommentScreenProps) {
   );
 
   const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
   // const {width} = useWindowDimensions();
 
   return (
-    <View style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
+    <View
+      style={[
+        tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`,
+        {paddingBottom: keyboardHeight}, // iOS 키보드 위로 댓글 입력창을 올린다
+      ]}>
       <View style={[tw`flex-1`, {paddingBottom: insets.bottom + 70}]}>
         {!commentHandler.isLoading ? (
           <FlatList

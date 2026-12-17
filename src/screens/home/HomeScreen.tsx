@@ -20,7 +20,6 @@ import {
   HomeSearchBar,
   LlmModule,
   NewSongModule,
-  RecentCommentSongModule,
   SingNowModule,
   TaglistModule,
 } from '../../components';
@@ -283,35 +282,6 @@ const HomeScreen = (props: HomeScreenProps) => {
     });
   };
 
-  const handleOnPressRecentCommentSong = (
-    songId: number,
-    songNumber: number,
-    songName: string,
-    singerName: string,
-    album: string,
-    melonLink: string,
-    isMr: boolean,
-    isLive: boolean,
-    lyricsVideoId: string,
-  ) => {
-    amplitude.track('recent_comment_song_button_click');
-    logButtonClick('recent_comment_song_button_click');
-    props.navigation.navigate({
-      name: homeStackNavigations.SONG_DETAIL,
-      params: {
-        songId: songId,
-        songNumber: songNumber,
-        songName: songName,
-        singerName: singerName,
-        album: album || '',
-        melonLink: melonLink,
-        isMr: isMr,
-        isLive: isLive,
-        lyricsVideoId: lyricsVideoId,
-      },
-    });
-  };
-
   const handleOnPressSearch = () => {
     props.navigation.getParent()?.navigate(mainTabNavigations.SEARCH, {
       screen: searchStackNavigations.SEARCH_FOCUSED,
@@ -400,18 +370,13 @@ const HomeScreen = (props: HomeScreenProps) => {
             onPressSongButton={handleOnSingNowSongPress}
             refreshing={refreshing}
           />
-          <HotTrendingModule
-            onPressSongButton={handleOnHotTrendingSongPress}
-            refreshing={refreshing}
-          />
-          <LatestCommentModule
-            onPressCommentButton={handleOnCommentPress}
-            refreshing={refreshing}
-          />
-
           <TaglistModule
             onPressTagButton={handleOnTagPress}
             // onPressTotalButton={handleOnPressTotalButton}
+          />
+          <HotTrendingModule
+            onPressSongButton={handleOnHotTrendingSongPress}
+            refreshing={refreshing}
           />
           {AI_ENABLED && (
             <LlmModule
@@ -419,6 +384,10 @@ const HomeScreen = (props: HomeScreenProps) => {
               refreshing={refreshing}
             />
           )}
+          <LatestCommentModule
+            onPressCommentButton={handleOnCommentPress}
+            refreshing={refreshing}
+          />
           {/* <TouchableOpacity
             style={tw`flex-row items-center justify-between bg-[${designatedColor.YELLOW}] mt-6`}
             onPress={() => {
@@ -439,10 +408,6 @@ const HomeScreen = (props: HomeScreenProps) => {
           <NewSongModule
             onPressTotalButton={handleOnPressNewSongTotalButton}
             onPressSongButton={handleOnSongPress}
-            refreshing={refreshing}
-          />
-          <RecentCommentSongModule
-            onPressRecentCommentSong={handleOnPressRecentCommentSong}
             refreshing={refreshing}
           />
 

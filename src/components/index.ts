@@ -76,7 +76,6 @@ export * from './module/llm/RecentKeywordModule';
 export * from './list/RecentKeepSongCardList';
 export * from './module/SingNowModule';
 export * from './card/SingNowCard';
-export * from './module/RecentCommentSongModule';
 export * from './module/search/SearchRecentKeyword';
 export * from './module/keep/SearchInputForKeepSong';
 export * from './module/keep/SearchResultForKeepSong';
