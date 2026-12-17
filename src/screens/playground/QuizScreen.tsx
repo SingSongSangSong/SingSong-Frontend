@@ -41,20 +41,28 @@ function QuizScreen({navigation, route}: Props) {
   const mounted = useRef(true);
   const startNo = useRef(1);
   const marks = useRef<boolean[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState<(() => void) | null>(null);
 
   const begin = useCallback((no: number) => {
     locked.current = false;
     setPicked(null);
     setAnswer(null);
+    setFailed(false);
     setStarted(false);
-    return openQuizQuestion(no).then(next => {
-      if (!mounted.current) {
-        return;
-      }
-      setQ(next);
-      setLeft(next.remainingMs);
-      setStarted(next.kind !== 'cover'); // cover waits for Image onLoad
-    });
+    setRetry(null);
+    return openQuizQuestion(no).then(
+      next => {
+        if (!mounted.current) {
+          return;
+        }
+        setQ(next);
+        setLeft(next.remainingMs);
+        // a cover waits for Image onLoad/onError; without a cover URL nothing would fire
+        setStarted(next.kind !== 'cover' || !next.album);
+      },
+      () => mounted.current && setRetry(() => () => begin(no)),
+    );
   }, []);
 
   const finish = useCallback(async () => {
@@ -90,7 +98,11 @@ function QuizScreen({navigation, route}: Props) {
       setAnswer(
         res ?? {correct: false, answer: -1, elapsedMs: 0, remainingMs: 0},
       );
-      marks.current.push(!!res?.correct);
+      setFailed(!res);
+      // no mark on a failed answer: the server's tally is unknown, so no share text
+      if (res) {
+        marks.current.push(res.correct);
+      }
       await sleep(RESULT_MS);
       if (!mounted.current) {
         return;
@@ -107,8 +119,17 @@ function QuizScreen({navigation, route}: Props) {
   useEffect(() => {
     logPageView(route.name);
     mounted.current = true;
-    (async () => {
-      const today = await getQuizToday();
+    const init = async () => {
+      setRetry(null);
+      let today;
+      try {
+        today = await getQuizToday();
+      } catch {
+        if (mounted.current) {
+          setRetry(() => init);
+        }
+        return;
+      }
       if (!mounted.current) {
         return;
       }
@@ -120,7 +141,8 @@ function QuizScreen({navigation, route}: Props) {
       startNo.current = today.opened + 1;
       logButtonClick('quiz_start');
       await begin(startNo.current);
-    })();
+    };
+    init();
     return () => {
       mounted.current = false;
     };
@@ -154,7 +176,21 @@ function QuizScreen({navigation, route}: Props) {
 
   return (
     <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND}] px-4`}>
-      {q ? (
+      {retry ? (
+        <View style={tw`flex-1 items-center justify-center`}>
+          <CustomText style={tw`text-[${designatedColor.TEXT}] mb-3`}>
+            연결에 문제가 있어요
+          </CustomText>
+          <TouchableOpacity
+            onPress={retry}
+            activeOpacity={0.9}
+            style={tw`bg-[${designatedColor.VIOLET}] px-6 py-2 rounded-[10px]`}>
+            <CustomText style={tw`text-[${designatedColor.ON_ACCENT}]`}>
+              다시 시도
+            </CustomText>
+          </TouchableOpacity>
+        </View>
+      ) : q ? (
         <View style={tw`flex-1`}>
           <View style={tw`flex-row justify-between items-center mt-2`}>
             <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
@@ -218,7 +254,13 @@ function QuizScreen({navigation, route}: Props) {
           {answer ? (
             <CustomText
               style={tw`text-center text-[${designatedColor.TEXT}] font-bold mt-2`}>
-              {picked === -1 ? '시간 초과' : answer.correct ? '정답!' : '오답'}
+              {failed
+                ? '연결 오류'
+                : picked === -1
+                ? '시간 초과'
+                : answer.correct
+                ? '정답!'
+                : '오답'}
             </CustomText>
           ) : null}
         </View>

@@ -186,6 +186,66 @@ describe('QuizScreen', () => {
   });
 });
 
+describe('QuizScreen failures', () => {
+  it('shows an error and retries when today fails', async () => {
+    (getQuizToday as jest.Mock).mockRejectedValueOnce(new Error('x'));
+    const {r} = await mountQuiz();
+    expect(texts(r.root)).toContain('다시 시도');
+    expect(openQuizQuestion).not.toHaveBeenCalled();
+    await press(r, '다시 시도');
+    expect(openQuizQuestion).toHaveBeenCalledWith(1);
+    expect(texts(r.root)).not.toContain('다시 시도');
+  });
+
+  it('retries opening question 2 after it fails', async () => {
+    const {r} = await mountQuiz();
+    await act(async () => r.root.findByType(Image).props.onLoad());
+    (openQuizQuestion as jest.Mock).mockRejectedValueOnce(new Error('x'));
+    await press(r, '보기1');
+    await tick(800);
+    expect(texts(r.root)).toContain('다시 시도');
+    await press(r, '다시 시도');
+    expect(openQuizQuestion).toHaveBeenLastCalledWith(2);
+    expect(texts(r.root)).toContain('2 / 5');
+  });
+
+  it('runs the timer for a cover with no album', async () => {
+    (openQuizQuestion as jest.Mock).mockResolvedValue({
+      ...question(1),
+      album: '',
+    });
+    await mountQuiz();
+    await tick(5100);
+    expect(answerQuizQuestion).toHaveBeenCalledWith(1, -1);
+  });
+
+  it('runs the timer when the cover image fails to load', async () => {
+    const {r} = await mountQuiz();
+    await act(async () => r.root.findByType(Image).props.onError());
+    await tick(5100);
+    expect(answerQuizQuestion).toHaveBeenCalledWith(1, -1);
+  });
+
+  it('shows 연결 오류, counts no mark and drops marks on a failed answer', async () => {
+    (answerQuizQuestion as jest.Mock).mockRejectedValueOnce(new Error('x'));
+    const {r} = await mountQuiz();
+    await act(async () => r.root.findByType(Image).props.onLoad());
+    await press(r, '보기1');
+    expect(texts(r.root)).toContain('연결 오류');
+    await tick(800);
+    expect(openQuizQuestion).toHaveBeenLastCalledWith(2);
+    for (let n = 2; n <= 5; n++) {
+      await act(async () => r.root.findByType(Image).props.onLoad());
+      await press(r, '보기2');
+      await tick(800);
+    }
+    expect(navigation.replace).toHaveBeenCalledWith(
+      '_PlaygroundQuizResult',
+      undefined,
+    );
+  });
+});
+
 describe('QuizResultScreen', () => {
   beforeEach(() => {
     (getQuizToday as jest.Mock).mockResolvedValue(
