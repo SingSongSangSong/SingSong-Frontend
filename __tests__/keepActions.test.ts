@@ -1,0 +1,66 @@
+jest.mock('../src/api/keep-api', () => ({
+  postKeep: jest.fn(() => Promise.resolve({})),
+  deleteKeep: jest.fn(() => Promise.resolve({})),
+  getKeepV2: jest.fn(() =>
+    Promise.resolve({data: {songs: [], lastCursor: -1}}),
+  ),
+}));
+jest.mock('../src/api/keepList-api', () => ({
+  getKeepLists: jest.fn(),
+  getKeepListSongs: jest.fn(() =>
+    Promise.resolve({data: {songs: [], lastCursor: -1}}),
+  ),
+}));
+jest.mock('../src/api/queryClient', () => ({
+  __esModule: true,
+  default: {invalidateQueries: jest.fn()},
+}));
+import {addKeep, removeKeep} from '../src/utils/keepActions';
+import {deleteKeep, postKeep} from '../src/api/keep-api';
+import {getKeepLists} from '../src/api/keepList-api';
+import useKeepPickerStore from '../src/store/useKeepPickerStore';
+
+const list = (id: number) => ({
+  keepListId: id,
+  name: `l${id}`,
+  songCount: 0,
+  covers: [],
+  isDefault: id === 1,
+});
+
+beforeEach(() => jest.clearAllMocks());
+
+it('keeps straight into the default list when there is one list', async () => {
+  (getKeepLists as jest.Mock).mockResolvedValue([list(1)]);
+  await expect(addKeep(5)).resolves.toBe(true);
+  expect(postKeep).toHaveBeenCalledWith([5]);
+  expect(useKeepPickerStore.getState().request).toBeNull();
+});
+
+it('removes straight when there is one list', async () => {
+  (getKeepLists as jest.Mock).mockResolvedValue([list(1)]);
+  await expect(removeKeep(5)).resolves.toBe(false);
+  expect(deleteKeep).toHaveBeenCalledWith([5]);
+});
+
+it('opens the picker with two lists and returns its result', async () => {
+  (getKeepLists as jest.Mock).mockResolvedValue([list(1), list(2)]);
+  const p = addKeep(5);
+  await new Promise<void>(r => setImmediate(() => r()));
+  expect(useKeepPickerStore.getState().request).toEqual({
+    songId: 5,
+    mode: 'add',
+  });
+  useKeepPickerStore.getState().finish(true);
+  await expect(p).resolves.toBe(true);
+  expect(postKeep).not.toHaveBeenCalled();
+});
+
+it('returns null when the picker is cancelled', async () => {
+  (getKeepLists as jest.Mock).mockResolvedValue([list(1), list(2)]);
+  const p = addKeep(5);
+  await new Promise<void>(r => setImmediate(() => r()));
+  useKeepPickerStore.getState().finish(null);
+  await expect(p).resolves.toBeNull();
+  expect(postKeep).not.toHaveBeenCalled();
+});

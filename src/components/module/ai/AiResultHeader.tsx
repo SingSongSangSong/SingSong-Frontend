@@ -17,8 +17,8 @@ type AiResultHeaderProps = {
   message?: string;
   character: string;
   onPressSong: (song: Song) => void;
-  onKeepAddPress: (songId: number) => void;
-  onKeepRemovePress: (songId: number) => void;
+  onKeepAddPress: (songId: number) => void | Promise<boolean | null | void>;
+  onKeepRemovePress: (songId: number) => void | Promise<boolean | null | void>;
 };
 
 // 대화형 AI 결과 머리말: 내 말풍선 → 캐릭터 답장 → 1순위 카드 → 목록 제목
@@ -40,12 +40,18 @@ export const AiResultHeader = ({
     if (!top) {
       return;
     }
-    if (isKeep) {
-      onKeepRemovePress(top.songId);
-    } else {
-      onKeepAddPress(top.songId);
-    }
-    setIsKeep(!isKeep);
+    const prev = isKeep;
+    setIsKeep(!prev);
+    // 보관함 고르기 시트 결과로 맞춘다(취소면 되돌림)
+    Promise.resolve(
+      prev ? onKeepRemovePress(top.songId) : onKeepAddPress(top.songId),
+    ).then(r => {
+      if (typeof r === 'boolean') {
+        setIsKeep(r);
+      } else if (r === null) {
+        setIsKeep(prev);
+      }
+    });
   };
 
   return (

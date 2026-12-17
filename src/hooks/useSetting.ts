@@ -7,6 +7,7 @@ import TokenStore from '../store/TokenStore';
 // import {useQuery} from '@tanstack/react-query';
 import {isEmptyObject, showToast} from '../utils';
 import useKeepV2Store from '../store/useKeepV2Store';
+import useKeepListsStore from '../store/useKeepListsStore';
 import {
   getMember,
   postMemberLogout,
@@ -57,6 +58,7 @@ const useSetting = () => {
     clearMemberInfo();
     clearProvider();
     resetKeepList();
+    useKeepListsStore.getState().reset();
     queryClient.clear();
   };
 

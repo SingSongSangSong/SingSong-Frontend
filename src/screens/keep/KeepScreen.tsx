@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import {
   View,
@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   Modal,
   TouchableWithoutFeedback,
+  ScrollView,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {
   AddTextButton,
@@ -13,16 +15,21 @@ import {
   KeepSongsV2List,
 } from '../../components';
 import tw from 'twrnc';
-import {KeepStackParamList} from '../../types';
+import {ExploreSong, KeepListItem, KeepStackParamList} from '../../types';
 import {designatedColor, keepStackNavigations} from '../../constants';
 import useKeep from '../../hooks/useKeep';
-import {logButtonClick, logPageView} from '../../utils';
+import {logButtonClick, logPageView, showToast} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
 import ArrowBottomIcon from '../../assets/svg/arrowBottom.svg';
 import CheckFilled2Icon from '../../assets/svg/CheckFilled2.svg';
 import {EmptyState} from '../../components/message/EmptyState';
+import KeepListNameSheet, {
+  KeepListNameForm,
+} from '../../components/message/KeepListNameSheet';
+import {KeepListChips} from '../../components/module/keep/KeepListChips';
+import {KeepListRecommend} from '../../components/module/keep/KeepListRecommend';
 
 type KeepScreenProps = StackScreenProps<
   KeepStackParamList,
@@ -31,10 +38,42 @@ type KeepScreenProps = StackScreenProps<
 
 function KeepScreen(props: KeepScreenProps) {
   const keepHandler = useKeep();
+  const [creating, setCreating] = useState(false);
+  const [menuItem, setMenuItem] = useState<KeepListItem | null>(null);
+  // iOS는 닫히는 Modal과 같은 때 새 Modal을 띄우지 못해서, 메뉴 Modal 안의 내용만 바꾼다
+  const [menuStep, setMenuStep] = useState<'menu' | 'rename' | 'delete'>(
+    'menu',
+  );
+  const openMenu = (l: KeepListItem) => {
+    setMenuStep('menu');
+    setMenuItem(l);
+  };
+  const closeMenu = () => setMenuItem(null);
 
   useEffect(() => {
     logPageView(props.route.name);
   }, []);
+
+  const onRecommendPress = (s: ExploreSong) =>
+    _onSongPress(
+      s.songId,
+      s.songNumber,
+      s.songName,
+      s.singerName,
+      s.album,
+      s.melonLink || '',
+      s.isMr,
+      s.isLive || false,
+      s.lyricsVideoId || '',
+    );
+
+  const recommend =
+    keepHandler.selectedId !== null ? (
+      <KeepListRecommend
+        keepListId={keepHandler.selectedId}
+        onPressSong={onRecommendPress}
+      />
+    ) : null;
 
   const _onSongPress = (
     songId: number,
@@ -135,7 +174,14 @@ function KeepScreen(props: KeepScreenProps) {
           paddingRight: insets.right,
         },
       ]}>
-      <View style={tw`w-full h-full`}>
+      <KeepListChips
+        lists={keepHandler.lists}
+        selectedId={keepHandler.selectedId}
+        onSelect={keepHandler.selectList}
+        onCreate={() => setCreating(true)}
+        onLongPress={openMenu}
+      />
+      <View style={tw`flex-1 w-full`}>
         {keepHandler.isFetchingKeep ? (
           <View style={tw`flex-1 justify-center items-center`}>
             {/* <ActivityIndicator size="small" color={designatedColor.VIOLET} /> */}
@@ -182,6 +228,7 @@ function KeepScreen(props: KeepScreenProps) {
               refreshing={keepHandler.refreshing}
               onSongPress={_onSongPress}
               renderHeader={renderHeader}
+              footer={recommend}
             />
           </>
         ) : keepHandler.keepList &&
@@ -196,7 +243,10 @@ function KeepScreen(props: KeepScreenProps) {
           //     </View>
           //   )}
           // </View>
-          <View style={tw`flex-1 h-full w-full items-center justify-center`}>
+          // 추천 줄까지 들어가면 화면보다 길어져 위로 넘친다 — 스크롤로 감싼다
+          <ScrollView
+            style={tw`flex-1 w-full`}
+            contentContainerStyle={tw`flex-grow justify-center py-6`}>
             {/* <AiSongCardModule
               onPressTotalButton={handleOnPressAiTotalButton}
               onPressSongButton={handleOnSongPress}
@@ -222,12 +272,109 @@ function KeepScreen(props: KeepScreenProps) {
                   곡 추가하기
                 </CustomText>
               </TouchableOpacity>
+              {recommend}
             </View>
-          </View>
+          </ScrollView>
         ) : (
           <View />
         )}
       </View>
+      {creating && (
+        <KeepListNameSheet
+          visible
+          title="새 보관함"
+          onSubmit={name => {
+            setCreating(false);
+            keepHandler
+              .createList(name)
+              .catch(() => showToast('보관함을 만들 수 없어요'));
+          }}
+          onClose={() => setCreating(false)}
+        />
+      )}
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={menuItem !== null}
+        onRequestClose={closeMenu}>
+        <TouchableWithoutFeedback onPress={closeMenu}>
+          <KeyboardAvoidingView
+            behavior="padding"
+            style={tw`flex-1 bg-[rgba(0,0,0,0.5)] justify-end`}>
+            <TouchableWithoutFeedback>
+              <SafeAreaView
+                edges={['bottom']}
+                style={tw`bg-[${designatedColor.BG}] p-6 rounded-t-xl`}>
+                {menuItem === null ? null : menuStep === 'rename' ? (
+                  <KeepListNameForm
+                    title="이름 바꾸기"
+                    initialName={menuItem.name}
+                    onSubmit={name => {
+                      keepHandler
+                        .renameList(menuItem.keepListId, name)
+                        .catch(() => showToast('이름을 바꿀 수 없어요'));
+                      closeMenu();
+                    }}
+                  />
+                ) : menuStep === 'delete' ? (
+                  <>
+                    <CustomText
+                      style={tw`text-[${designatedColor.TEXT}] text-[16px] mb-4`}>
+                      {`'${menuItem.name}' 보관함을 지울까요? 안의 곡은 다른 보관함에 없으면 보관 해제돼요.`}
+                    </CustomText>
+                    <View style={tw`flex-row`}>
+                      <TouchableOpacity
+                        style={tw`flex-1 bg-[${designatedColor.LINE_STRONG}] py-3`}
+                        onPress={closeMenu}>
+                        <CustomText
+                          style={tw`text-[${designatedColor.TEXT}] text-center`}>
+                          취소
+                        </CustomText>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={tw`flex-1 bg-[${designatedColor.ACCENT}] py-3`}
+                        onPress={() => {
+                          keepHandler
+                            .deleteList(menuItem.keepListId)
+                            .catch(() => showToast('보관함을 지울 수 없어요'));
+                          closeMenu();
+                        }}>
+                        <CustomText
+                          style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
+                          확인
+                        </CustomText>
+                      </TouchableOpacity>
+                    </View>
+                  </>
+                ) : (
+                  <>
+                    <CustomText
+                      style={tw`text-[${designatedColor.TEXT}] text-lg font-bold mb-2`}>
+                      {menuItem.name}
+                    </CustomText>
+                    <TouchableOpacity
+                      style={tw`p-3`}
+                      onPress={() => setMenuStep('rename')}>
+                      <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                        이름 바꾸기
+                      </CustomText>
+                    </TouchableOpacity>
+                    {menuItem.isDefault ? null : (
+                      <TouchableOpacity
+                        style={tw`p-3`}
+                        onPress={() => setMenuStep('delete')}>
+                        <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                          삭제
+                        </CustomText>
+                      </TouchableOpacity>
+                    )}
+                  </>
+                )}
+              </SafeAreaView>
+            </TouchableWithoutFeedback>
+          </KeyboardAvoidingView>
+        </TouchableWithoutFeedback>
+      </Modal>
       <Modal
         animationType="fade" // 애니메이션 없이 즉시 사라지도록 설정
         transparent={true}

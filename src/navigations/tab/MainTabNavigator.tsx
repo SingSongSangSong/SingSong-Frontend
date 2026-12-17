@@ -124,6 +124,7 @@ const MainTabNavigator = () => {
 
       <Tab.Screen
         name={mainTabNavigations.SEARCH}
+        options={{title: '탐색'}}
         // component={HomeStackNavigator}
         component={SearchStackNavigator}
       />

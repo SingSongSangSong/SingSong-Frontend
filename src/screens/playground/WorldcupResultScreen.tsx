@@ -11,8 +11,7 @@ import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
 import CustomText from '../../components/text/CustomText';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
-import {getKeepV2, postKeep} from '../../api/keep-api';
-import useKeepV2Store from '../../store/useKeepV2Store';
+import {addKeep} from '../../utils/keepActions';
 import {PlaygroundStackParamList} from '../../types';
 import {logButtonClick, logPageView} from '../../utils';
 import {worldcupShareText} from '../../utils/game';
@@ -26,10 +25,6 @@ function WorldcupResultScreen({navigation, route}: Props) {
   const {result, theme, name} = route.params;
   const {winner} = result;
   const isArtist = theme === 'artist';
-  const setKeepList = useKeepV2Store(state => state.setKeepList);
-  const setLastCursor = useKeepV2Store(state => state.setLastCursor);
-  const setIsEnded = useKeepV2Store(state => state.setIsEnded);
-  const selectedFilter = useKeepV2Store(state => state.selectedFilter);
   const [keep, setKeep] = useState<'idle' | 'done' | 'error'>('idle');
   const busy = useRef(false);
 
@@ -44,16 +39,10 @@ function WorldcupResultScreen({navigation, route}: Props) {
     busy.current = true;
     logButtonClick('worldcup_keep');
     try {
-      await postKeep([winner.songId]);
-      setKeep('done');
-      // a failed refresh must not turn a successful keep into an error
-      getKeepV2(selectedFilter, -1, 20)
-        .then(d => {
-          setKeepList(d.data.songs);
-          setLastCursor(d.data.lastCursor);
-          setIsEnded(false);
-        })
-        .catch(() => {});
+      const kept = await addKeep(winner.songId);
+      if (kept) {
+        setKeep('done'); // 시트 취소(null)면 그대로 둔다
+      }
     } catch {
       setKeep('error');
     } finally {

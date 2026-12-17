@@ -149,6 +149,7 @@ interface SongInfo {
   album: string;
   description: string;
   isKeep: boolean;
+  isSungToday?: boolean;
   octave: string;
   singerName: string;
   songId: number;

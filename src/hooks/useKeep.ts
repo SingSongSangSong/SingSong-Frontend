@@ -3,7 +3,14 @@ import {useEffect, useState} from 'react';
 import {logRefresh} from '../utils';
 import {useQuery} from '@tanstack/react-query';
 import useKeepV2Store from '../store/useKeepV2Store';
-import {getKeepV2} from '../api/keep-api';
+import useKeepListsStore from '../store/useKeepListsStore';
+import {
+  createKeepList,
+  deleteKeepList,
+  getKeepLists,
+  getKeepListSongs,
+  renameKeepList,
+} from '../api/keepList-api';
 
 const useKeep = () => {
   // const [isKeepLoading, setIsKeepLoading] = useState(false);
@@ -28,8 +35,23 @@ const useKeep = () => {
   const isEnded = useKeepV2Store(state => state.isEnded);
   const setIsEnded = useKeepV2Store(state => state.setIsEnded);
 
+  const lists = useKeepListsStore(state => state.lists);
+  const selectedId = useKeepListsStore(state => state.selectedId);
+  const setLists = useKeepListsStore(state => state.setLists);
+  const select = useKeepListsStore(state => state.select);
+
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   const filters = ['recent', 'old'];
+
+  useQuery({
+    queryKey: ['keepLists'],
+    queryFn: async () => {
+      const l = await getKeepLists();
+      setLists(l);
+      return l;
+    },
+    staleTime: 0,
+  });
 
   const {
     data: tempKeep,
@@ -37,12 +59,12 @@ const useKeep = () => {
     isFetching: isFetchingKeep,
     isFetchedAfterMount,
   } = useQuery({
-    queryKey: ['keeps'],
-    queryFn: () => getKeepV2(selectedFilter, -1, size),
+    queryKey: ['keeps', selectedId],
+    queryFn: () => getKeepListSongs(selectedId!, selectedFilter, -1, size),
 
     staleTime: 0, // 1시간 동안 캐시 유지
     select: data => data.data,
-    enabled: !isInitialized,
+    enabled: !isInitialized && selectedId !== null,
   });
 
   useEffect(() => {
@@ -85,8 +107,16 @@ const useKeep = () => {
 
   const handleOnRefreshKeep = async () => {
     try {
-      if (keepList) {
-        const keepData = await getKeepV2(selectedFilter, -1, size);
+      if (keepList && selectedId !== null) {
+        const keepData = await getKeepListSongs(
+          selectedId,
+          selectedFilter,
+          -1,
+          size,
+        );
+        if (useKeepListsStore.getState().selectedId !== selectedId) {
+          return; // 그 사이 다른 보관함을 골랐다
+        }
         setKeepList(keepData.data.songs);
         setLastCursor(keepData.data.lastCursor);
         setIsEnded(false);
@@ -98,8 +128,11 @@ const useKeep = () => {
 
   const handleOnChangeKeep = async (filter: string) => {
     try {
-      if (keepList) {
-        const keepData = await getKeepV2(filter, -1, size);
+      if (keepList && selectedId !== null) {
+        const keepData = await getKeepListSongs(selectedId, filter, -1, size);
+        if (useKeepListsStore.getState().selectedId !== selectedId) {
+          return;
+        }
         setKeepList(keepData.data.songs);
         setLastCursor(keepData.data.lastCursor);
         setIsEnded(false);
@@ -116,11 +149,15 @@ const useKeep = () => {
     try {
       setIsLoading(true);
       //20개 이상일 경우에만 api 호출
-      if (keepList && keepList.length >= size) {
+      if (keepList && selectedId !== null && keepList.length >= size) {
         // 새로운 API 호출을 비동기로 실행 (await 하지 않음)
         logRefresh('down_keep');
-        getKeepV2(selectedFilter, lastCursor, size)
+        getKeepListSongs(selectedId, selectedFilter, lastCursor, size)
           .then(response => {
+            if (useKeepListsStore.getState().selectedId !== selectedId) {
+              setIsLoading(false);
+              return;
+            }
             const keepData = response.data.songs;
             if (keepData.length === 0) {
               setIsEnded(true);
@@ -168,7 +205,43 @@ const useKeep = () => {
     await handleOnChangeKeep(filter);
   };
 
+  // 고른 보관함이 바뀌면 1쪽부터 다시 불러온다.
+  const selectList = (id: number) => {
+    if (id === selectedId) {
+      return;
+    }
+    select(id);
+    setIsEnded(false);
+    setIsInitialized(false);
+  };
+
+  const createList = async (name: string) => {
+    const created = await createKeepList(name);
+    setLists(await getKeepLists());
+    selectList(created.keepListId);
+  };
+
+  const renameList = async (id: number, name: string) => {
+    await renameKeepList(id, name);
+    setLists(await getKeepLists());
+  };
+
+  const deleteList = async (id: number) => {
+    await deleteKeepList(id);
+    setLists(await getKeepLists()); // 고른 보관함을 지웠으면 기본 보관함으로 돌아간다
+    if (id === selectedId) {
+      setIsEnded(false);
+      setIsInitialized(false);
+    }
+  };
+
   return {
+    lists,
+    selectedId,
+    selectList,
+    createList,
+    renameList,
+    deleteList,
     keepList,
     handleDownRefreshKeep,
     onRefresh,

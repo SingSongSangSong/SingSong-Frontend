@@ -12,6 +12,7 @@ import {AppStackParamList} from '../types';
 import GuestStore from '../store/GuestStore';
 import {logTrack} from '../utils';
 import useKeepV2Store from '../store/useKeepV2Store';
+import useKeepListsStore from '../store/useKeepListsStore';
 import {
   getMessaging,
   getToken as getFcmToken,
@@ -57,6 +58,7 @@ const useLogin = ({navigation}: UseLoginProps) => {
   //회원가입인 경우
   const handleKakaoLogin = async () => {
     setIsInitialized(false);
+    useKeepListsStore.getState().reset();
     setProvider('KAKAO_KEY');
     try {
       setIsLoggedProcess(true); //true
@@ -134,6 +136,7 @@ const useLogin = ({navigation}: UseLoginProps) => {
   //회원가입인 경우
   const handleAppleLogin = async () => {
     setIsInitialized(false);
+    useKeepListsStore.getState().reset();
     setProvider('APPLE_KEY');
     try {
       setIsLoggedProcess(true); //true
@@ -214,6 +217,7 @@ const useLogin = ({navigation}: UseLoginProps) => {
 
   const handleGuestLogin = async () => {
     setIsInitialized(false);
+    useKeepListsStore.getState().reset();
     setGuestState(true);
     setIsLoggedProcess(true);
     try {
