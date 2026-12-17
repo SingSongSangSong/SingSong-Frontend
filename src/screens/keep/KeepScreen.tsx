@@ -16,7 +16,7 @@ import tw from 'twrnc';
 import {ExploreSong, KeepListItem, KeepStackParamList} from '../../types';
 import {designatedColor, keepStackNavigations} from '../../constants';
 import useKeep from '../../hooks/useKeep';
-import {logButtonClick, logPageView} from '../../utils';
+import {logButtonClick, logPageView, showToast} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
@@ -272,7 +272,9 @@ function KeepScreen(props: KeepScreenProps) {
           title="새 보관함"
           onSubmit={name => {
             setCreating(false);
-            keepHandler.createList(name);
+            keepHandler
+              .createList(name)
+              .catch(() => showToast('보관함을 만들 수 없어요'));
           }}
           onClose={() => setCreating(false)}
         />
@@ -283,7 +285,9 @@ function KeepScreen(props: KeepScreenProps) {
         title="이름 바꾸기"
         initialName={renaming?.name}
         onSubmit={name => {
-          keepHandler.renameList(renaming!.keepListId, name);
+          keepHandler
+              .renameList(renaming!.keepListId, name)
+              .catch(() => showToast('이름을 바꿀 수 없어요'));
           setRenaming(null);
         }}
         onClose={() => setRenaming(null)}
@@ -294,7 +298,9 @@ function KeepScreen(props: KeepScreenProps) {
         onClose={() => setDeleting(null)}
         onCancel={() => setDeleting(null)}
         onConfirm={() => {
-          keepHandler.deleteList(deleting!.keepListId);
+          keepHandler
+              .deleteList(deleting!.keepListId)
+              .catch(() => showToast('보관함을 지울 수 없어요'));
           setDeleting(null);
         }}
       />

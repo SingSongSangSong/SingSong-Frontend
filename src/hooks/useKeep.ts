@@ -114,6 +114,9 @@ const useKeep = () => {
           -1,
           size,
         );
+        if (useKeepListsStore.getState().selectedId !== selectedId) {
+          return; // 그 사이 다른 보관함을 골랐다
+        }
         setKeepList(keepData.data.songs);
         setLastCursor(keepData.data.lastCursor);
         setIsEnded(false);
@@ -127,6 +130,9 @@ const useKeep = () => {
     try {
       if (keepList && selectedId !== null) {
         const keepData = await getKeepListSongs(selectedId, filter, -1, size);
+        if (useKeepListsStore.getState().selectedId !== selectedId) {
+          return;
+        }
         setKeepList(keepData.data.songs);
         setLastCursor(keepData.data.lastCursor);
         setIsEnded(false);
@@ -148,6 +154,10 @@ const useKeep = () => {
         logRefresh('down_keep');
         getKeepListSongs(selectedId, selectedFilter, lastCursor, size)
           .then(response => {
+            if (useKeepListsStore.getState().selectedId !== selectedId) {
+              setIsLoading(false);
+              return;
+            }
             const keepData = response.data.songs;
             if (keepData.length === 0) {
               setIsEnded(true);
