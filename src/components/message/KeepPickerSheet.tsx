@@ -4,7 +4,7 @@ import tw from 'twrnc';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
-import KeepListNameSheet from './KeepListNameSheet';
+import {KeepListNameForm} from './KeepListNameSheet';
 import useKeepPickerStore from '../../store/useKeepPickerStore';
 import useKeepListsStore from '../../store/useKeepListsStore';
 import {
@@ -19,12 +19,14 @@ const KeepPickerSheet = () => {
   const insets = useSafeAreaInsets();
   const request = useKeepPickerStore(s => s.request);
   const finish = useKeepPickerStore(s => s.finish);
-  const {lists, lastPicked, setLists, setLastPicked} = useKeepListsStore();
+  const {lists, setLists, setLastPicked} = useKeepListsStore();
   const [initial, setInitial] = useState<number[]>([]);
   const [checked, setChecked] = useState<number[]>([]);
   const [naming, setNaming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  // 토스트는 Modal 아래에 깔려 안 보여서 시트 안에 적는다
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!request) {
@@ -34,6 +36,7 @@ const KeepPickerSheet = () => {
     setNaming(false);
     setBusy(false);
     setLoaded(false);
+    setError(null);
     setInitial([]);
     setChecked([]);
     getSongKeepLists(request.songId)
@@ -42,13 +45,16 @@ const KeepPickerSheet = () => {
           return;
         }
         setInitial(ids);
-        const defaultId = useKeepListsStore
-          .getState()
-          .lists.find(l => l.isDefault)?.keepListId;
+        const {lists: known, lastPicked} = useKeepListsStore.getState();
+        // 지운 보관함은 고르지 않는다 (저장이 404로 실패한다)
+        const picked = lastPicked.filter(id =>
+          known.some(l => l.keepListId === id),
+        );
+        const defaultId = known.find(l => l.isDefault)?.keepListId;
         const pre =
           request.mode === 'add' && ids.length === 0
-            ? lastPicked.length > 0
-              ? lastPicked
+            ? picked.length > 0
+              ? picked
               : defaultId !== undefined
               ? [defaultId]
               : []
@@ -79,6 +85,7 @@ const KeepPickerSheet = () => {
       return;
     }
     setBusy(true);
+    setError(null);
     const {songId} = request;
     try {
       await Promise.all([
@@ -98,7 +105,7 @@ const KeepPickerSheet = () => {
       }
     } catch (e) {
       console.error('Error saving keep lists:', e);
-      showToast('저장하지 못했어요. 다시 시도해주세요.');
+      setError('저장하지 못했어요. 다시 시도해주세요.');
       setBusy(false);
     }
   };
@@ -109,91 +116,105 @@ const KeepPickerSheet = () => {
       setLists([...lists, created]);
       setChecked(cur => [...cur, created.keepListId]);
       setNaming(false);
+      setError(null);
     } catch (e) {
       console.error('Error creating keep list:', e);
-      showToast('보관함을 만들지 못했어요.');
+      setError('보관함을 만들지 못했어요.');
     }
   };
 
-  const close = () => finish(null);
+  // 저장 중엔 닫지 않는다: 닫으면 부른 쪽은 취소(null)로 알지만 저장은 끝난다
+  const close = () => {
+    if (!busy) {
+      finish(null);
+    }
+  };
+  // 이름 입력 중 바깥을 누르면 목록으로 돌아간다
+  const back = () => (naming ? setNaming(false) : close());
 
   return (
-    <>
-      <Modal
-        transparent
-        visible={!!request}
-        animationType="slide"
-        onRequestClose={close}>
-        <View style={tw`flex-1 justify-end`}>
-          <Pressable
-            testID="keep-backdrop"
-            accessibilityRole="button"
-            accessibilityLabel="닫기"
-            style={tw`absolute inset-0 bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}
-            onPress={close}
-          />
-          <View
-            style={[
-              tw`bg-[${designatedColor.SURFACE}] px-6 pt-6`,
-              {paddingBottom: 32 + insets.bottom},
-            ]}>
+    <Modal
+      transparent
+      visible={!!request}
+      animationType="slide"
+      onRequestClose={back}>
+      <View style={tw`flex-1 justify-end`}>
+        <Pressable
+          testID="keep-backdrop"
+          accessibilityRole="button"
+          accessibilityLabel="닫기"
+          style={tw`absolute inset-0 bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}
+          onPress={back}
+        />
+        <View
+          style={[
+            tw`bg-[${designatedColor.SURFACE}] px-6 pt-6`,
+            {paddingBottom: 32 + insets.bottom},
+          ]}>
+          {error && (
             <CustomText
-              style={tw`text-[${designatedColor.TEXT}] text-[18px] mb-2`}>
-              보관함 고르기
+              testID="keep-error"
+              style={tw`text-[${designatedColor.RED}] text-[13px] mb-2`}>
+              {error}
             </CustomText>
-            {lists.map(l => {
-              const on = checked.includes(l.keepListId);
-              return (
-                <TouchableOpacity
-                  key={l.keepListId}
-                  testID={`keep-row-${l.keepListId}`}
-                  accessibilityRole="button"
-                  accessibilityState={{checked: on}}
-                  style={tw`flex-row justify-between items-center py-3`}
-                  onPress={() => toggle(l.keepListId)}>
-                  <CustomText
-                    style={tw`text-[${
-                      on ? designatedColor.ACCENT : designatedColor.TEXT
-                    }] text-[15px]`}>
-                    {l.name} · {l.songCount}곡
-                  </CustomText>
-                  {on && (
-                    <CustomText style={tw`text-[${designatedColor.ACCENT}]`}>
-                      ✓
-                    </CustomText>
-                  )}
-                </TouchableOpacity>
-              );
-            })}
-            <TouchableOpacity
-              testID="keep-new"
-              accessibilityRole="button"
-              style={tw`py-3`}
-              onPress={() => setNaming(true)}>
-              <CustomText style={tw`text-[${designatedColor.ACCENT}]`}>
-                + 새 보관함
-              </CustomText>
-            </TouchableOpacity>
-            <TouchableOpacity
-              testID="keep-done"
-              accessibilityRole="button"
-              style={tw`bg-[${designatedColor.ACCENT}] py-3 mt-3`}
-              onPress={done}>
+          )}
+          {naming ? (
+            // 두 번째 Modal 대신 이 시트 안에서 이름을 받는다 (열 때마다 새로 마운트 = 빈 칸)
+            <KeepListNameForm title="새 보관함" onSubmit={create} />
+          ) : (
+            <>
               <CustomText
-                style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
-                완료
+                style={tw`text-[${designatedColor.TEXT}] text-[18px] mb-2`}>
+                보관함 고르기
               </CustomText>
-            </TouchableOpacity>
-          </View>
+              {lists.map(l => {
+                const on = checked.includes(l.keepListId);
+                return (
+                  <TouchableOpacity
+                    key={l.keepListId}
+                    testID={`keep-row-${l.keepListId}`}
+                    accessibilityRole="button"
+                    accessibilityState={{checked: on}}
+                    style={tw`flex-row justify-between items-center py-3`}
+                    onPress={() => toggle(l.keepListId)}>
+                    <CustomText
+                      style={tw`text-[${
+                        on ? designatedColor.ACCENT : designatedColor.TEXT
+                      }] text-[15px]`}>
+                      {l.name} · {l.songCount}곡
+                    </CustomText>
+                    {on && (
+                      <CustomText style={tw`text-[${designatedColor.ACCENT}]`}>
+                        ✓
+                      </CustomText>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+              <TouchableOpacity
+                testID="keep-new"
+                accessibilityRole="button"
+                style={tw`py-3`}
+                onPress={() => setNaming(true)}>
+                <CustomText style={tw`text-[${designatedColor.ACCENT}]`}>
+                  + 새 보관함
+                </CustomText>
+              </TouchableOpacity>
+              <TouchableOpacity
+                testID="keep-done"
+                accessibilityRole="button"
+                style={tw`bg-[${designatedColor.ACCENT}] py-3 mt-3`}
+                onPress={done}>
+                <CustomText
+                  style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
+                  완료
+                </CustomText>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
-      </Modal>
-      <KeepListNameSheet
-        visible={naming}
-        title="새 보관함"
-        onSubmit={create}
-        onClose={() => setNaming(false)}
-      />
-    </>
+      </View>
+    </Modal>
   );
 };
 

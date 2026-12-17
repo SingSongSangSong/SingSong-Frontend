@@ -23,8 +23,9 @@ import CustomText from '../../components/text/CustomText';
 import ArrowBottomIcon from '../../assets/svg/arrowBottom.svg';
 import CheckFilled2Icon from '../../assets/svg/CheckFilled2.svg';
 import {EmptyState} from '../../components/message/EmptyState';
-import {CustomModal} from '../../components/message/CustomModal';
-import KeepListNameSheet from '../../components/message/KeepListNameSheet';
+import KeepListNameSheet, {
+  KeepListNameForm,
+} from '../../components/message/KeepListNameSheet';
 import {KeepListChips} from '../../components/module/keep/KeepListChips';
 import {KeepListRecommend} from '../../components/module/keep/KeepListRecommend';
 
@@ -37,8 +38,15 @@ function KeepScreen(props: KeepScreenProps) {
   const keepHandler = useKeep();
   const [creating, setCreating] = useState(false);
   const [menuItem, setMenuItem] = useState<KeepListItem | null>(null);
-  const [renaming, setRenaming] = useState<KeepListItem | null>(null);
-  const [deleting, setDeleting] = useState<KeepListItem | null>(null);
+  // iOS는 닫히는 Modal과 같은 때 새 Modal을 띄우지 못해서, 메뉴 Modal 안의 내용만 바꾼다
+  const [menuStep, setMenuStep] = useState<'menu' | 'rename' | 'delete'>(
+    'menu',
+  );
+  const openMenu = (l: KeepListItem) => {
+    setMenuStep('menu');
+    setMenuItem(l);
+  };
+  const closeMenu = () => setMenuItem(null);
 
   useEffect(() => {
     logPageView(props.route.name);
@@ -169,7 +177,7 @@ function KeepScreen(props: KeepScreenProps) {
         selectedId={keepHandler.selectedId}
         onSelect={keepHandler.selectList}
         onCreate={() => setCreating(true)}
-        onLongPress={setMenuItem}
+        onLongPress={openMenu}
       />
       <View style={tw`flex-1 w-full`}>
         {keepHandler.isFetchingKeep ? (
@@ -279,68 +287,84 @@ function KeepScreen(props: KeepScreenProps) {
           onClose={() => setCreating(false)}
         />
       )}
-      <KeepListNameSheet
-        key={renaming?.keepListId}
-        visible={renaming !== null}
-        title="이름 바꾸기"
-        initialName={renaming?.name}
-        onSubmit={name => {
-          keepHandler
-              .renameList(renaming!.keepListId, name)
-              .catch(() => showToast('이름을 바꿀 수 없어요'));
-          setRenaming(null);
-        }}
-        onClose={() => setRenaming(null)}
-      />
-      <CustomModal
-        visible={deleting !== null}
-        message={`'${deleting?.name}' 보관함을 지울까요? 안의 곡은 다른 보관함에 없으면 보관 해제돼요.`}
-        onClose={() => setDeleting(null)}
-        onCancel={() => setDeleting(null)}
-        onConfirm={() => {
-          keepHandler
-              .deleteList(deleting!.keepListId)
-              .catch(() => showToast('보관함을 지울 수 없어요'));
-          setDeleting(null);
-        }}
-      />
       <Modal
         animationType="fade"
         transparent={true}
         visible={menuItem !== null}
-        onRequestClose={() => setMenuItem(null)}>
-        <TouchableWithoutFeedback onPress={() => setMenuItem(null)}>
+        onRequestClose={closeMenu}>
+        <TouchableWithoutFeedback onPress={closeMenu}>
           <View style={tw`flex-1 bg-[rgba(0,0,0,0.5)] justify-end`}>
-            <SafeAreaView
-              edges={['bottom']}
-              style={tw`bg-[${designatedColor.BG}] p-6 rounded-t-xl`}>
-              <CustomText
-                style={tw`text-[${designatedColor.TEXT}] text-lg font-bold mb-2`}>
-                {menuItem?.name}
-              </CustomText>
-              <TouchableOpacity
-                style={tw`p-3`}
-                onPress={() => {
-                  setRenaming(menuItem);
-                  setMenuItem(null);
-                }}>
-                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                  이름 바꾸기
-                </CustomText>
-              </TouchableOpacity>
-              {menuItem?.isDefault ? null : (
-                <TouchableOpacity
-                  style={tw`p-3`}
-                  onPress={() => {
-                    setDeleting(menuItem);
-                    setMenuItem(null);
-                  }}>
-                  <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                    삭제
-                  </CustomText>
-                </TouchableOpacity>
-              )}
-            </SafeAreaView>
+            <TouchableWithoutFeedback>
+              <SafeAreaView
+                edges={['bottom']}
+                style={tw`bg-[${designatedColor.BG}] p-6 rounded-t-xl`}>
+                {menuItem === null ? null : menuStep === 'rename' ? (
+                  <KeepListNameForm
+                    title="이름 바꾸기"
+                    initialName={menuItem.name}
+                    onSubmit={name => {
+                      keepHandler
+                        .renameList(menuItem.keepListId, name)
+                        .catch(() => showToast('이름을 바꿀 수 없어요'));
+                      closeMenu();
+                    }}
+                  />
+                ) : menuStep === 'delete' ? (
+                  <>
+                    <CustomText
+                      style={tw`text-[${designatedColor.TEXT}] text-[16px] mb-4`}>
+                      {`'${menuItem.name}' 보관함을 지울까요? 안의 곡은 다른 보관함에 없으면 보관 해제돼요.`}
+                    </CustomText>
+                    <View style={tw`flex-row`}>
+                      <TouchableOpacity
+                        style={tw`flex-1 bg-[${designatedColor.LINE_STRONG}] py-3`}
+                        onPress={closeMenu}>
+                        <CustomText
+                          style={tw`text-[${designatedColor.TEXT}] text-center`}>
+                          취소
+                        </CustomText>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={tw`flex-1 bg-[${designatedColor.ACCENT}] py-3`}
+                        onPress={() => {
+                          keepHandler
+                            .deleteList(menuItem.keepListId)
+                            .catch(() => showToast('보관함을 지울 수 없어요'));
+                          closeMenu();
+                        }}>
+                        <CustomText
+                          style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
+                          확인
+                        </CustomText>
+                      </TouchableOpacity>
+                    </View>
+                  </>
+                ) : (
+                  <>
+                    <CustomText
+                      style={tw`text-[${designatedColor.TEXT}] text-lg font-bold mb-2`}>
+                      {menuItem.name}
+                    </CustomText>
+                    <TouchableOpacity
+                      style={tw`p-3`}
+                      onPress={() => setMenuStep('rename')}>
+                      <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                        이름 바꾸기
+                      </CustomText>
+                    </TouchableOpacity>
+                    {menuItem.isDefault ? null : (
+                      <TouchableOpacity
+                        style={tw`p-3`}
+                        onPress={() => setMenuStep('delete')}>
+                        <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                          삭제
+                        </CustomText>
+                      </TouchableOpacity>
+                    )}
+                  </>
+                )}
+              </SafeAreaView>
+            </TouchableWithoutFeedback>
           </View>
         </TouchableWithoutFeedback>
       </Modal>

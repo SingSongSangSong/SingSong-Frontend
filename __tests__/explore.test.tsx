@@ -55,11 +55,14 @@ const texts = (r: TestRenderer.ReactTestRenderer) =>
     .map(n => [].concat(n.props.children).join(''))
     .join('|');
 
-const render = async (data: Partial<ExploreResponse>) => {
+const render = async (data: Partial<ExploreResponse>, cached = false) => {
   (getExplore as jest.Mock).mockResolvedValue({...base, ...data});
   const client = new QueryClient({
     defaultOptions: {queries: {gcTime: Infinity, retry: false}},
   });
+  if (cached) {
+    client.setQueryData(['explore'], base); // 예전에 연 적이 있다(오래된 캐시)
+  }
   const nav = {navigate: jest.fn(), push: jest.fn()};
   let r: TestRenderer.ReactTestRenderer;
   await act(async () => {
@@ -109,4 +112,19 @@ test('받침 있으면 과', async () => {
     }),
   );
   expect(t).toContain('발라드와 비슷한 곡');
+});
+
+test('화면을 열 때 한 번만 불러온다', async () => {
+  const {useFocusEffect} = require('@react-navigation/native');
+  // 실제처럼 마운트 직후 한 번 포커스된다
+  (useFocusEffect as jest.Mock).mockImplementation(cb =>
+    React.useEffect(cb, [cb]),
+  );
+  (getExplore as jest.Mock).mockClear();
+  try {
+    await render({}, true);
+    expect(getExplore).toHaveBeenCalledTimes(1);
+  } finally {
+    (useFocusEffect as jest.Mock).mockImplementation(() => {});
+  }
 });

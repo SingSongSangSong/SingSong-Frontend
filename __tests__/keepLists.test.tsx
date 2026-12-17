@@ -117,3 +117,22 @@ it('adding songs adds them to the selected list', async () => {
   });
   expect(addKeepListSongs).toHaveBeenCalledWith(2, [5]);
 });
+
+it('setLists drops deleted lists from lastPicked', () => {
+  useKeepListsStore.setState({lastPicked: [1, 2, 9]});
+  useKeepListsStore.getState().setLists(lists);
+  expect(useKeepListsStore.getState().lastPicked).toEqual([1, 2]);
+});
+
+it('a failed song delete shows an error toast, not the success one', async () => {
+  const Toast = require('react-native-toast-message');
+  (removeKeepListSongs as jest.Mock).mockRejectedValueOnce(new Error('x'));
+  await mount(useKeepEdit);
+  act(() => hook.handleInCircleButton(10));
+  await act(async () => {
+    await hook.handleConfirmRemove();
+  });
+  expect(Toast.show).toHaveBeenCalledWith(
+    expect.objectContaining({text1: '삭제하지 못했어요. 다시 시도해주세요.'}),
+  );
+});

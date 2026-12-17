@@ -13,8 +13,10 @@ import TestRenderer, {act} from 'react-test-renderer';
 import KeepPickerSheet from '../src/components/message/KeepPickerSheet';
 import useKeepPickerStore from '../src/store/useKeepPickerStore';
 import useKeepListsStore from '../src/store/useKeepListsStore';
+import {Modal} from 'react-native';
 import {
   addKeepListSongs,
+  createKeepList,
   getSongKeepLists,
   removeKeepListSongs,
 } from '../src/api/keepList-api';
@@ -49,7 +51,7 @@ const setup = async (pending?: Promise<number[]>) => {
     act(async () => {
       r.root.findByProps({testID: id}).props.onPress();
     });
-  return {press, result};
+  return {press, result, r: r!};
 };
 
 jest.setTimeout(30000); // first render cold-starts the transformer
@@ -97,4 +99,38 @@ it('ignores done until the current lists have loaded', async () => {
   await press('keep-done');
   expect(removeKeepListSongs).toHaveBeenCalledWith(1, [5]);
   expect(result).toHaveBeenCalledWith(false);
+});
+
+it('names a new list inside the same Modal, empty each time', async () => {
+  (createKeepList as jest.Mock).mockResolvedValue(list(3));
+  const {press, r} = await setup();
+  await press('keep-new');
+  expect(r.root.findAllByType(Modal)).toHaveLength(1); // iOS: no stacked Modal
+  const input = () => r.root.findByProps({testID: 'keep-name-input'});
+  await act(async () => input().props.onChangeText('회식'));
+  await press('keep-name-submit');
+  expect(createKeepList).toHaveBeenCalledWith('회식');
+  expect(
+    r.root.findByProps({testID: 'keep-row-3'}).props.accessibilityState,
+  ).toEqual({checked: true});
+  await press('keep-new');
+  expect(input().props.value).toBe('');
+});
+
+it('ignores close while saving and shows save errors inside the sheet', async () => {
+  let reject!: (e: Error) => void;
+  (removeKeepListSongs as jest.Mock).mockReturnValueOnce(
+    new Promise((_, rj) => {
+      reject = rj;
+    }),
+  );
+  const {press, result, r} = await setup();
+  await press('keep-row-1');
+  await press('keep-done');
+  await press('keep-backdrop');
+  expect(result).not.toHaveBeenCalled();
+  await act(async () => reject(new Error('x')));
+  expect(r.root.findByProps({testID: 'keep-error'}).props.children).toBe(
+    '저장하지 못했어요. 다시 시도해주세요.',
+  );
 });

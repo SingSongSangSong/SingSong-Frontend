@@ -21,6 +21,10 @@ const useKeepListsStore = create<KeepListsState>(set => ({
       selectedId: lists.some(l => l.keepListId === s.selectedId)
         ? s.selectedId
         : lists.find(l => l.isDefault)?.keepListId ?? null,
+      // 지운 보관함이 남아 있으면 시트 저장이 404로 계속 실패한다
+      lastPicked: s.lastPicked.filter(id =>
+        lists.some(l => l.keepListId === id),
+      ),
     })),
   select: id => set({selectedId: id}),
   setLastPicked: ids => set({lastPicked: ids}),

@@ -34,7 +34,8 @@ const useKeepSongAddition = ({navigation}: UseKeepSongAdditionProps) => {
       if (selectedId === null) {
         throw new Error('no keep list selected');
       }
-      return addKeepListSongs(selectedId, songIds);
+      await addKeepListSongs(selectedId, songIds);
+      return selectedId;
     },
 
     onError: () => {
@@ -45,11 +46,14 @@ const useKeepSongAddition = ({navigation}: UseKeepSongAdditionProps) => {
         visibilityTime: 2000,
       });
     },
-    onSuccess: () => {
+    onSuccess: keepListId => {
       refreshKeepStore().catch(error => {
         console.error('Error updating keep list:', error);
       });
       queryClient.invalidateQueries({queryKey: ['keepLists']}); // 곡 수
+      queryClient.invalidateQueries({
+        queryKey: ['keepListRecommend', keepListId],
+      });
       Toast.show({
         type: 'selectedToast',
         text1: '보관함에 추가되었습니다.',

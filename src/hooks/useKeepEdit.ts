@@ -61,6 +61,9 @@ const useKeepEdit = () => {
     await removeKeepListSongs(selectedId, songIds);
     await refreshKeepStore();
     queryClient.invalidateQueries({queryKey: ['keepLists']}); // 곡 수
+    queryClient.invalidateQueries({
+      queryKey: ['keepListRecommend', selectedId],
+    });
   };
 
   // const playlists = usePlaylistStore(state => state.playlists);
@@ -122,13 +125,19 @@ const useKeepEdit = () => {
     setRemovedSong(prevState => prevState.filter(num => num !== songNumber));
   };
 
-  const handleConfirmRemove = () => {
-    handleDeleteKeep(removedSong);
-    setRemovedSong([]);
+  const handleConfirmRemove = async () => {
     setIsRemoved(false);
+    let text1 = '보관함에서 삭제되었습니다.';
+    try {
+      await handleDeleteKeep(removedSong);
+      setRemovedSong([]);
+    } catch (e) {
+      console.error('Error removing keep songs:', e);
+      text1 = '삭제하지 못했어요. 다시 시도해주세요.';
+    }
     Toast.show({
       type: 'selectedToast',
-      text1: '보관함에서 삭제되었습니다.',
+      text1,
       position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
       visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
     });

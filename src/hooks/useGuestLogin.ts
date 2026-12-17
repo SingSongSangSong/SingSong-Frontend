@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
+import queryClient from '../api/queryClient';
 import {navigateToLogin} from '../navigations/rootNavigation';
 import GuestStore from '../store/GuestStore';
 import TokenStore from '../store/TokenStore';
@@ -27,6 +28,7 @@ const useGuestLogin = () => {
     clearProvider();
     resetKeepList();
     useKeepListsStore.getState().reset();
+    queryClient.clear(); // 로그아웃처럼: 게스트 때 받은 탐색·보관함 캐시를 남기지 않는다
     await setGuestState(false);
     navigateToLogin();
   };

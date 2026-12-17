@@ -14,6 +14,9 @@ export async function refreshKeepStore() {
     selectedId === null
       ? await getKeepV2(selectedFilter, -1, 20)
       : await getKeepListSongs(selectedId, selectedFilter, -1, 20);
+  if (useKeepListsStore.getState().selectedId !== selectedId) {
+    return; // 그 사이 다른 보관함을 골랐다
+  }
   setKeepList(res.data.songs);
   setLastCursor(res.data.lastCursor);
   setIsEnded(false);
@@ -39,6 +42,7 @@ async function change(songId: number, mode: 'add' | 'remove') {
       console.error('Error updating keep list:', e),
     );
     queryClient.invalidateQueries({queryKey: ['explore']});
+    queryClient.invalidateQueries({queryKey: ['keepLists']}); // 곡 수
   }
   return result;
 }

@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect} from 'react';
+import React, {useCallback, useEffect, useRef} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import {useFocusEffect} from '@react-navigation/native';
 import {useQuery} from '@tanstack/react-query';
@@ -28,10 +28,15 @@ function SearchScreen({navigation, route}: SearchScreenProps) {
     logPageView(route.name);
   }, [route.name]);
 
-  // 탭에 들어올 때마다 다시 불러온다 (첫 진입은 useQuery가 이미 불러옴).
+  // 탭에 다시 들어올 때마다 다시 불러온다. 첫 포커스는 건너뛴다: useQuery가
+  // 마운트에서 이미 불러오고 있고, 여기서 refetch하면 그 요청을 취소하고 한 번 더 보낸다.
+  const focusedOnce = useRef(false);
   useFocusEffect(
     useCallback(() => {
-      refetch();
+      if (focusedOnce.current) {
+        refetch();
+      }
+      focusedOnce.current = true;
     }, [refetch]),
   );
 

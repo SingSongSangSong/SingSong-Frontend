@@ -40,3 +40,23 @@ test('실패하면 되돌린다', async () => {
   await act(() => hook.toggle());
   expect(hook.sung).toBe(false);
 });
+
+test('보내는 중 다시 누르면 무시한다', async () => {
+  let resolve!: () => void;
+  (postSing as jest.Mock).mockReturnValueOnce(
+    new Promise<void>(r => {
+      resolve = r;
+    }),
+  );
+  mount();
+  let first!: Promise<void>;
+  act(() => {
+    first = hook.toggle();
+  });
+  await act(() => hook.toggle());
+  expect(deleteSing).not.toHaveBeenCalled();
+  resolve();
+  await act(() => first);
+  expect(postSing).toHaveBeenCalledTimes(1);
+  expect(hook.sung).toBe(true);
+});
