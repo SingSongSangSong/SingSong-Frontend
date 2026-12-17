@@ -2,7 +2,10 @@ import {useState} from 'react';
 import {Alert} from 'react-native';
 import Toast from 'react-native-toast-message';
 import useKeepV2Store from '../store/useKeepV2Store';
-import {deleteKeep, getKeepV2} from '../api/keep-api';
+import useKeepListsStore from '../store/useKeepListsStore';
+import {removeKeepListSongs} from '../api/keepList-api';
+import queryClient from '../api/queryClient';
+import {refreshKeepStore} from '../utils/keepActions';
 
 const useKeepEdit = () => {
   const [isAllSelected, setIsAllSelected] = useState(false);
@@ -12,11 +15,6 @@ const useKeepEdit = () => {
   const [isRemoved, setIsRemoved] = useState(false);
 
   const keepList = useKeepV2Store(state => state.keepList);
-  const setKeepList = useKeepV2Store(state => state.setKeepList);
-  const selectedFilter = useKeepV2Store(state => state.selectedFilter);
-  const setLastCursor = useKeepV2Store(state => state.setLastCursor);
-  const setIsEnded = useKeepV2Store(state => state.setIsEnded);
-  const size = 20;
 
   // const {
   //   data: tempKeepList,
@@ -55,14 +53,14 @@ const useKeepEdit = () => {
   //     setIsKeepLoading(false);
   //   };
 
-  const handleDeleteKeep = async (songNumbers: number[]) => {
-    // console.log(songNumbers);
-    await deleteKeep(songNumbers); //플리 삭제
-    const updatedSongs = await getKeepV2(selectedFilter, -1, size); //업데이트된 플리 가져오기
-    setKeepList(updatedSongs.data.songs); //keepList 업데이트
-    setLastCursor(updatedSongs.data.lastCursor); //lastCursor 업데이트
-    setIsEnded(false);
-    // console.log(updatedSongs);
+  const handleDeleteKeep = async (songIds: number[]) => {
+    const selectedId = useKeepListsStore.getState().selectedId;
+    if (selectedId === null) {
+      return;
+    }
+    await removeKeepListSongs(selectedId, songIds);
+    await refreshKeepStore();
+    queryClient.invalidateQueries({queryKey: ['keepLists']}); // 곡 수
   };
 
   // const playlists = usePlaylistStore(state => state.playlists);

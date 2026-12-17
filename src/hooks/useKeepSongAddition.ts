@@ -6,8 +6,10 @@ import {Keyboard} from 'react-native';
 import useKeepAdditionSongStore from '../store/useKeepAdditionSongStore';
 import {useMutation} from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
-import useKeepV2Store from '../store/useKeepV2Store';
-import {getKeepV2, postKeep} from '../api/keep-api';
+import useKeepListsStore from '../store/useKeepListsStore';
+import {addKeepListSongs} from '../api/keepList-api';
+import queryClient from '../api/queryClient';
+import {refreshKeepStore} from '../utils/keepActions';
 import {useShallow} from 'zustand/react/shallow';
 
 type UseKeepSongAdditionProps = {
@@ -25,14 +27,14 @@ const useKeepSongAddition = ({navigation}: UseKeepSongAdditionProps) => {
     // zustand 5: 매번 새 배열을 돌려주는 selector는 무한 렌더가 된다.
     useShallow(state => state.keepAdditionSong.map(song => song.songId)),
   );
-  const setKeepList = useKeepV2Store(state => state.setKeepList);
-  const setGlobalLastCursor = useKeepV2Store(state => state.setLastCursor);
-  const setIsEnded = useKeepV2Store(state => state.setIsEnded);
-  const selectedFilter = useKeepV2Store(state => state.selectedFilter);
 
   const {mutateAsync: mutatePostKeep} = useMutation({
     mutationFn: async (songIds: number[]) => {
-      return postKeep(songIds);
+      const selectedId = useKeepListsStore.getState().selectedId;
+      if (selectedId === null) {
+        throw new Error('no keep list selected');
+      }
+      return addKeepListSongs(selectedId, songIds);
     },
 
     onError: () => {
@@ -44,15 +46,10 @@ const useKeepSongAddition = ({navigation}: UseKeepSongAdditionProps) => {
       });
     },
     onSuccess: () => {
-      getKeepV2(selectedFilter, -1, 20)
-        .then(tempData => {
-          setKeepList(tempData.data.songs); // getKeep 결과로 상태 업데이트
-          setGlobalLastCursor(tempData.data.lastCursor);
-          setIsEnded(false);
-        })
-        .catch(error => {
-          console.error('Error updating keep list:', error);
-        });
+      refreshKeepStore().catch(error => {
+        console.error('Error updating keep list:', error);
+      });
+      queryClient.invalidateQueries({queryKey: ['keepLists']}); // 곡 수
       Toast.show({
         type: 'selectedToast',
         text1: '보관함에 추가되었습니다.',

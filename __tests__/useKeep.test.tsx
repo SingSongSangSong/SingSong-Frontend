@@ -3,9 +3,13 @@ import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import useKeep from '../src/hooks/useKeep';
 import useKeepV2Store from '../src/store/useKeepV2Store';
-import {getKeepV2} from '../src/api/keep-api';
+import useKeepListsStore from '../src/store/useKeepListsStore';
+import {getKeepLists, getKeepListSongs} from '../src/api/keepList-api';
 
-jest.mock('../src/api/keep-api', () => ({getKeepV2: jest.fn()}));
+jest.mock('../src/api/keepList-api', () => ({
+  getKeepLists: jest.fn(),
+  getKeepListSongs: jest.fn(),
+}));
 jest.mock('../src/utils', () => ({logRefresh: jest.fn()}));
 
 const Probe = () => {
@@ -43,6 +47,10 @@ afterEach(() => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  (getKeepLists as jest.Mock).mockResolvedValue([
+    {keepListId: 1, name: '기본', songCount: 0, covers: [], isDefault: true},
+  ]);
+  useKeepListsStore.setState({lists: [], selectedId: null});
   useKeepV2Store.setState({
     keepList: [],
     isInitialized: false,
@@ -51,7 +59,7 @@ beforeEach(() => {
 });
 
 it('the first load writes the list and the cursor to the store', async () => {
-  (getKeepV2 as jest.Mock).mockResolvedValue({
+  (getKeepListSongs as jest.Mock).mockResolvedValue({
     data: {songs: [{songId: 1}, {songId: 2}], lastCursor: 7},
   });
   await mount(newClient());
@@ -65,25 +73,25 @@ it('the first load writes the list and the cursor to the store', async () => {
 
 it('with the store not initialized, a remount applies the fresh response over the cached one', async () => {
   const client = newClient();
-  (getKeepV2 as jest.Mock).mockResolvedValue({
+  (getKeepListSongs as jest.Mock).mockResolvedValue({
     data: {songs: [{songId: 1}], lastCursor: 1},
   });
   const first = await mount(client);
   await act(async () => first.unmount());
 
   useKeepV2Store.setState({keepList: [], isInitialized: false, lastCursor: -1});
-  (getKeepV2 as jest.Mock).mockResolvedValue({
+  (getKeepListSongs as jest.Mock).mockResolvedValue({
     data: {songs: [{songId: 9}], lastCursor: 9},
   });
   await mount(client);
 
-  expect(getKeepV2).toHaveBeenCalledTimes(2);
+  expect(getKeepListSongs).toHaveBeenCalledTimes(2);
   expect(useKeepV2Store.getState().keepList).toEqual([{songId: 9}]);
   expect(useKeepV2Store.getState().lastCursor).toBe(9);
 });
 
 it('a remount (mode switch) does not replay the cached first keep list over the store', async () => {
-  (getKeepV2 as jest.Mock).mockResolvedValue({
+  (getKeepListSongs as jest.Mock).mockResolvedValue({
     data: {songs: [], lastCursor: -1},
   });
   const client = newClient(); // survives the remount like the app's module-level client

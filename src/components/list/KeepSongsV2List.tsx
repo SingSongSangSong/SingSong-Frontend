@@ -23,6 +23,7 @@ interface KeepSongsV2ListProps {
   isLoading: boolean;
   refreshing: boolean;
   renderHeader: () => React.JSX.Element;
+  footer?: React.ReactNode;
 }
 
 const KeepSongsV2List = ({
@@ -33,6 +34,7 @@ const KeepSongsV2List = ({
   isLoading,
   refreshing,
   renderHeader,
+  footer,
 }: KeepSongsV2ListProps) => {
   const renderItem = ({item, index}: {item: KeepSongV2; index: number}) => (
     <>
@@ -78,12 +80,15 @@ const KeepSongsV2List = ({
       contentContainerStyle={tw`py-2`}
       // ListHeaderComponent={renderHeader}
       // ListFooterComponentStyle={tw`py-10`}
-      ListFooterComponent={() =>
-        isLoading ? (
-          <View style={tw`py-10`}>
-            <ActivityIndicator size="large" color={designatedColor.VIOLET} />
-          </View>
-        ) : null
+      ListFooterComponent={
+        <>
+          {isLoading ? (
+            <View style={tw`py-10`}>
+              <ActivityIndicator size="large" color={designatedColor.VIOLET} />
+            </View>
+          ) : null}
+          {footer}
+        </>
       }
       refreshControl={
         <RefreshControl

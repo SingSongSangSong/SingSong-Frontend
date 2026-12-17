@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import {
   View,
@@ -13,7 +13,7 @@ import {
   KeepSongsV2List,
 } from '../../components';
 import tw from 'twrnc';
-import {KeepStackParamList} from '../../types';
+import {ExploreSong, KeepListItem, KeepStackParamList} from '../../types';
 import {designatedColor, keepStackNavigations} from '../../constants';
 import useKeep from '../../hooks/useKeep';
 import {logButtonClick, logPageView} from '../../utils';
@@ -23,6 +23,10 @@ import CustomText from '../../components/text/CustomText';
 import ArrowBottomIcon from '../../assets/svg/arrowBottom.svg';
 import CheckFilled2Icon from '../../assets/svg/CheckFilled2.svg';
 import {EmptyState} from '../../components/message/EmptyState';
+import {CustomModal} from '../../components/message/CustomModal';
+import KeepListNameSheet from '../../components/message/KeepListNameSheet';
+import {KeepListChips} from '../../components/module/keep/KeepListChips';
+import {KeepListRecommend} from '../../components/module/keep/KeepListRecommend';
 
 type KeepScreenProps = StackScreenProps<
   KeepStackParamList,
@@ -31,10 +35,35 @@ type KeepScreenProps = StackScreenProps<
 
 function KeepScreen(props: KeepScreenProps) {
   const keepHandler = useKeep();
+  const [creating, setCreating] = useState(false);
+  const [menuItem, setMenuItem] = useState<KeepListItem | null>(null);
+  const [renaming, setRenaming] = useState<KeepListItem | null>(null);
+  const [deleting, setDeleting] = useState<KeepListItem | null>(null);
 
   useEffect(() => {
     logPageView(props.route.name);
   }, []);
+
+  const onRecommendPress = (s: ExploreSong) =>
+    _onSongPress(
+      s.songId,
+      s.songNumber,
+      s.songName,
+      s.singerName,
+      s.album,
+      s.melonLink || '',
+      s.isMr,
+      s.isLive || false,
+      s.lyricsVideoId || '',
+    );
+
+  const recommend =
+    keepHandler.selectedId !== null ? (
+      <KeepListRecommend
+        keepListId={keepHandler.selectedId}
+        onPressSong={onRecommendPress}
+      />
+    ) : null;
 
   const _onSongPress = (
     songId: number,
@@ -135,7 +164,14 @@ function KeepScreen(props: KeepScreenProps) {
           paddingRight: insets.right,
         },
       ]}>
-      <View style={tw`w-full h-full`}>
+      <KeepListChips
+        lists={keepHandler.lists}
+        selectedId={keepHandler.selectedId}
+        onSelect={keepHandler.selectList}
+        onCreate={() => setCreating(true)}
+        onLongPress={setMenuItem}
+      />
+      <View style={tw`flex-1 w-full`}>
         {keepHandler.isFetchingKeep ? (
           <View style={tw`flex-1 justify-center items-center`}>
             {/* <ActivityIndicator size="small" color={designatedColor.VIOLET} /> */}
@@ -182,6 +218,7 @@ function KeepScreen(props: KeepScreenProps) {
               refreshing={keepHandler.refreshing}
               onSongPress={_onSongPress}
               renderHeader={renderHeader}
+              footer={recommend}
             />
           </>
         ) : keepHandler.keepList &&
@@ -222,12 +259,85 @@ function KeepScreen(props: KeepScreenProps) {
                   곡 추가하기
                 </CustomText>
               </TouchableOpacity>
+              {recommend}
             </View>
           </View>
         ) : (
           <View />
         )}
       </View>
+      {creating && (
+        <KeepListNameSheet
+          visible
+          title="새 보관함"
+          onSubmit={name => {
+            setCreating(false);
+            keepHandler.createList(name);
+          }}
+          onClose={() => setCreating(false)}
+        />
+      )}
+      <KeepListNameSheet
+        key={renaming?.keepListId}
+        visible={renaming !== null}
+        title="이름 바꾸기"
+        initialName={renaming?.name}
+        onSubmit={name => {
+          keepHandler.renameList(renaming!.keepListId, name);
+          setRenaming(null);
+        }}
+        onClose={() => setRenaming(null)}
+      />
+      <CustomModal
+        visible={deleting !== null}
+        message={`'${deleting?.name}' 보관함을 지울까요? 안의 곡은 다른 보관함에 없으면 보관 해제돼요.`}
+        onClose={() => setDeleting(null)}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => {
+          keepHandler.deleteList(deleting!.keepListId);
+          setDeleting(null);
+        }}
+      />
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={menuItem !== null}
+        onRequestClose={() => setMenuItem(null)}>
+        <TouchableWithoutFeedback onPress={() => setMenuItem(null)}>
+          <View style={tw`flex-1 bg-[rgba(0,0,0,0.5)] justify-end`}>
+            <SafeAreaView
+              edges={['bottom']}
+              style={tw`bg-[${designatedColor.BG}] p-6 rounded-t-xl`}>
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT}] text-lg font-bold mb-2`}>
+                {menuItem?.name}
+              </CustomText>
+              <TouchableOpacity
+                style={tw`p-3`}
+                onPress={() => {
+                  setRenaming(menuItem);
+                  setMenuItem(null);
+                }}>
+                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                  이름 바꾸기
+                </CustomText>
+              </TouchableOpacity>
+              {menuItem?.isDefault ? null : (
+                <TouchableOpacity
+                  style={tw`p-3`}
+                  onPress={() => {
+                    setDeleting(menuItem);
+                    setMenuItem(null);
+                  }}>
+                  <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                    삭제
+                  </CustomText>
+                </TouchableOpacity>
+              )}
+            </SafeAreaView>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
       <Modal
         animationType="fade" // 애니메이션 없이 즉시 사라지도록 설정
         transparent={true}
