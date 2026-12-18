@@ -53,3 +53,65 @@ it('song detail puts 불렀어요 left of 몰라요 in one row', async () => {
     .map(n => n.props.accessibilityLabel);
   expect(labels).toEqual(['불렀어요', '몰라요로 표시']);
 });
+
+const {getSongs} = require('../src/api/song-api');
+const {Alert, Linking} = require('react-native');
+
+const mount = async (data: object, lyricsVideoId = '') => {
+  getSongs.mockResolvedValueOnce({data: {commentCount: 0, ...data}});
+  let r!: TestRenderer.ReactTestRenderer;
+  await act(async () => {
+    r = TestRenderer.create(
+      <SongInfo2
+        songId={1}
+        songNumber={1}
+        songName="제목"
+        singerName="가수"
+        album=""
+        melonLink=""
+        isMr={false}
+        lyricsVideoId={lyricsVideoId}
+        handleOnPressComment={jest.fn()}
+      />,
+    );
+  });
+  return r;
+};
+const player = (r: TestRenderer.ReactTestRenderer) =>
+  r.root.findAll(n => n.type === ('YoutubePlayer' as any));
+const byLabel = (r: TestRenderer.ReactTestRenderer, label: string) =>
+  r.root.findAll(
+    n =>
+      n.props.accessibilityLabel === label &&
+      !!n.props.onPress,
+  );
+
+it('switches between lyrics and karaoke video when both exist', async () => {
+  const r = await mount({lyricsVideoId: 'L', tjVideoId: 'T'}, 'L');
+  expect(player(r)[0].props.videoId).toBe('L');
+  await act(async () => byLabel(r, '노래방 영상')[0].props.onPress());
+  expect(player(r)[0].props.videoId).toBe('T');
+  expect(byLabel(r, '가사 영상').length).toBeGreaterThan(0);
+  expect(byLabel(r, '노래방 영상').length).toBe(0);
+});
+
+it('plays tj directly without a switch when only tj exists', async () => {
+  const r = await mount({lyricsVideoId: '', tjVideoId: 'T'});
+  expect(player(r)[0].props.videoId).toBe('T');
+  expect(byLabel(r, '노래방 영상').length).toBe(0);
+});
+
+it('offers YouTube search when no video, alerts when it cannot open', async () => {
+  const open = jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('x'));
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  const r = await mount({lyricsVideoId: '', tjVideoId: ''});
+  expect(player(r).length).toBe(0);
+  await act(async () => {
+    await byLabel(r, '유튜브에서 찾기')[0].props.onPress();
+  });
+  expect(open).toHaveBeenCalledWith(
+    'https://www.youtube.com/results?search_query=' +
+      encodeURIComponent('제목 가수'),
+  );
+  expect(alert).toHaveBeenCalledWith('유튜브를 열 수 없어요');
+});

@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {
+  Alert,
   AppState,
   Dimensions,
   Image,
@@ -21,6 +22,7 @@ import {addKeep, removeKeep} from '../../../utils/keepActions';
 import {getSongs} from '../../../api/song-api';
 import useSing from '../../../hooks/useSing';
 import useUnknown from '../../../hooks/useUnknown';
+import {videoPlan, youtubeSearchUrl, VideoKind} from '../../../utils/video';
 
 type SongInfo2Props = {
   songId: number;
@@ -58,8 +60,7 @@ const SongInfo2 = ({
   const videoHeight = deviceWidth * youtubeAspectRatio; // height based on aspect ratio
   const [playing, setPlaying] = useState<boolean>(false);
   const [appState, setAppState] = useState(AppState.currentState);
-  const [currentYoutubeVideoId, setCurrentYoutubeVideoId] =
-    useState<string>(lyricsVideoId);
+  const [picked, setPicked] = useState<VideoKind>();
 
   useEffect(() => {
     const handleAppStateChange = (nextAppState: string) => {
@@ -86,27 +87,6 @@ const SongInfo2 = ({
     try {
       const tempSongInfo = await getSongs(String(songId));
       setSongInfo(tempSongInfo.data);
-      if (tempSongInfo.data.lyricsVideoId !== '' && lyricsVideoId == '') {
-        setCurrentYoutubeVideoId(tempSongInfo.data.lyricsVideoId!);
-      }
-
-      // const hasLyricsLink = tempSongInfo.data.lyricsVideoId !== '';
-      // const hasTJLink = tempSongInfo.data.tjVideoId !== '';
-
-      // if (hasLyricsLink && hasTJLink) {
-      //   setCurrentYoutubeVideoName('가사'); // 기본적으로 가사로 설정
-      //   setCurrentYoutubeVideoId(tempSongInfo.data.lyricsVideoId);
-      //   setIsToggleEnabled(true); // 둘 다 있을 경우 토글 활성화
-      // } else if (hasLyricsLink) {
-      //   setCurrentYoutubeVideoName('가사');
-      //   setIsToggleEnabled(false); // 하나만 있을 경우 토글 비활성화
-      // } else if (hasTJLink) {
-      //   setCurrentYoutubeVideoName('TJ');
-      //   setIsToggleEnabled(false); // 하나만 있을 경우 토글 비활성화
-      // } else {
-      //   setCurrentYoutubeVideoName('album');
-      //   setIsToggleEnabled(false); // 둘 다 없을 경우 토글 비활성화
-      // }
 
       setCommentCount(tempSongInfo.data.commentCount);
     } catch (error) {
@@ -169,14 +149,14 @@ const SongInfo2 = ({
     }
   };
 
-  // const handleOnToggleSwitch = () => {
-  //   if (isToggleEnabled) {
-  //     // 토글이 활성화된 경우에만 작동
-  //     setCurrentYoutubeVideoId(prev => (prev === '가사' ? 'TJ' : '가사'));
-  //   } else {
-  //     showToast(`현재 곡은 ${currentYoutubeVideoId} 유튜브만 제공합니다.`);
-  //   }
-  // };
+  const lyricsId = songInfo?.lyricsVideoId || lyricsVideoId;
+  const plan = videoPlan(lyricsId, songInfo?.tjVideoId);
+  const kind = picked ?? plan.initial;
+  const videoId = kind === 'tj' ? songInfo?.tjVideoId : lyricsId;
+  const openYoutubeSearch = () =>
+    Linking.openURL(youtubeSearchUrl(songName, singerName)).catch(() =>
+      Alert.alert('유튜브를 열 수 없어요'),
+    );
   const isKept = !!songInfo?.isKeep;
   const {sung, toggle: toggleSung} = useSing(songId, !!songInfo?.isSungToday);
   const {unknown, toggle: toggleUnknown} = useUnknown(
@@ -189,15 +169,15 @@ const SongInfo2 = ({
     <View>
       <View style={tw`justify-center items-center overflow-hidden`}>
         <View
-          style={{height: songInfo?.lyricsVideoId?.length ? videoHeight : 170}}>
+          style={{height: plan.initial ? videoHeight : 170}}>
           {songInfo && (
             <>
-              {songInfo.lyricsVideoId!.length > 0 ? (
+              {plan.initial ? (
                 <YoutubePlayer
                   width={deviceWidth}
                   height={videoHeight}
                   play={playing}
-                  videoId={currentYoutubeVideoId}
+                  videoId={videoId}
                   onChangeState={() => {}}
                 />
               ) : album != '' ? (
@@ -273,6 +253,33 @@ const SongInfo2 = ({
           </CustomText>
         </View>
 
+        {songInfo && (plan.canSwitch || !plan.initial) && (
+          <TouchableOpacity
+            onPress={() =>
+              plan.canSwitch
+                ? setPicked(kind === 'tj' ? 'lyrics' : 'tj')
+                : openYoutubeSearch()
+            }
+            accessibilityRole="button"
+            accessibilityLabel={
+              plan.canSwitch
+                ? kind === 'tj'
+                  ? '가사 영상'
+                  : '노래방 영상'
+                : '유튜브에서 찾기'
+            }
+            activeOpacity={0.8}
+            style={tw`mt-3 py-2.5 rounded-[12px] items-center bg-[${designatedColor.SURFACE}]`}>
+            <CustomText
+              style={tw`text-[13px] font-bold text-[${designatedColor.TEXT}]`}>
+              {plan.canSwitch
+                ? kind === 'tj'
+                  ? '[가사 영상]'
+                  : '[노래방 영상]'
+                : '[유튜브에서 찾기]'}
+            </CustomText>
+          </TouchableOpacity>
+        )}
         <View style={tw`flex-row mt-4`}>
           <TouchableOpacity
             onPress={handleOnPressKeep}
