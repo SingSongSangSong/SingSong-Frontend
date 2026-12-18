@@ -79,16 +79,26 @@ const KeepListRows = ({
   onPressSong: (song: ExploreSong) => void;
 }) => {
   const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState<number[]>([]);
+  const shown = songs.filter(s => !hidden.includes(s.songId));
   return (
     <View
       style={tw`mx-4 mb-4 rounded-[20px] pb-2 bg-[${designatedColor.SURFACE}]`}>
-      {(open ? songs : songs.slice(0, PREVIEW)).map(s => (
-        <ExploreSongRow key={s.songId} song={s} onPressSong={onPressSong} />
+      {(open ? shown : shown.slice(0, PREVIEW)).map(s => (
+        <ExploreSongRow
+          key={s.songId}
+          song={s}
+          onPressSong={onPressSong}
+          onHide={id => setHidden(h => [...h, id])}
+        />
       ))}
-      {songs.length > PREVIEW && (
+      {shown.length > PREVIEW && (
         <TouchableOpacity
           testID={`more-${id}`}
           onPress={() => setOpen(!open)}
+          accessibilityRole="button"
+          accessibilityLabel={open ? '접기' : '더 보기'}
+          hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
           style={tw`px-4 py-2 items-end`}>
           <CustomText style={tw`text-[13px] text-[${designatedColor.ACCENT}]`}>
             {open ? '접기' : '더 보기 ›'}

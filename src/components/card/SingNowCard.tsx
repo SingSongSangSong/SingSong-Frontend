@@ -63,6 +63,9 @@ const SingNowCard = ({
       <TouchableOpacity
         testID={`unknown-${item.songId}`}
         onPress={onUnknown}
+        accessibilityRole="button"
+        accessibilityLabel="몰라요"
+        hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
         activeOpacity={0.8}
         style={tw`mt-1 py-1 items-center`}>
         <CustomText

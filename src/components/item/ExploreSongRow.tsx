@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {Image, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import {designatedColor} from '../../constants';
@@ -10,11 +10,13 @@ import type {ExploreSong} from '../../types';
 
 const Chip = ({
   label,
+  a11y,
   on,
   onPress,
   testID,
 }: {
   label: string;
+  a11y: string;
   on?: boolean;
   onPress: () => void;
   testID?: string;
@@ -22,6 +24,10 @@ const Chip = ({
   <TouchableOpacity
     testID={testID}
     onPress={onPress}
+    accessibilityRole="button"
+    accessibilityLabel={a11y}
+    accessibilityState={{selected: !!on}}
+    hitSlop={{top: 5, bottom: 5, left: 5, right: 5}}
     activeOpacity={0.8}
     style={tw`ml-2 w-[34px] h-[34px] rounded-full border items-center justify-center ${
       on
@@ -41,12 +47,19 @@ const Chip = ({
 const ExploreSongRow = ({
   song,
   onPressSong,
+  onHide,
 }: {
   song: ExploreSong;
   onPressSong: (song: ExploreSong) => void;
+  onHide?: (songId: number) => void; // 부모가 숨긴 곡을 빼고 3줄을 채우게
 }) => {
   const {sung, toggle} = useSing(song.songId, song.isSungToday);
   const {unknown, toggle: toggleUnknown} = useUnknown(song.songId, false);
+  useEffect(() => {
+    if (unknown) {
+      onHide?.(song.songId);
+    }
+  }, [unknown]); // eslint-disable-line react-hooks/exhaustive-deps
   if (unknown) {
     return null;
   }
@@ -92,9 +105,10 @@ const ExploreSongRow = ({
           {song.songNumber}
         </CustomText>
       </View>
-      <Chip label="✓" on={sung} onPress={toggle} />
+      <Chip label="✓" a11y="불렀어요" on={sung} onPress={toggle} />
       <Chip
         label="?"
+        a11y="몰라요"
         onPress={toggleUnknown}
         testID={`unknown-${song.songId}`}
       />

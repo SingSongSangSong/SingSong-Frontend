@@ -84,3 +84,14 @@ test('몰라요를 누르면 행과 카드가 사라진다', async () => {
   );
   expect(texts(r)).not.toContain('|노래1|');
 });
+
+test('몰라요로 숨겨도 접힌 줄은 3곡을 유지한다', async () => {
+  const r = mount();
+  await act(async () =>
+    r.root.findByProps({testID: 'unknown-4'}).props.onPress(),
+  );
+  const t = texts(r);
+  expect(t).not.toContain('노래4');
+  ['노래5', '노래6', '노래7'].forEach(n => expect(t).toContain(n));
+  expect(t).not.toContain('노래8');
+});
