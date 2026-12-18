@@ -119,9 +119,40 @@ describe('PlaygroundGameCards', () => {
         />,
       ),
     );
-    expect(t).toContain('이번 주 월드컵 · 가수|');
+    expect(t).toContain('이번 주 최애 가수 월드컵|');
     expect(t).toContain('퀴즈 연속 2일째');
-    expect(t).toContain('5문제 · 문제당 5초');
+    expect(t).toContain('앨범 표지·발매연도 보고 맞히기');
+    expect(t).toContain('노래 맞히기 퀴즈');
+    expect(t).toContain('둘 중 더 좋은 쪽을 골라 1등 찾기');
+    expect(t).toContain('최애 가수 월드컵');
+    expect(t).toContain('나온 곡은 무조건 부르기');
+    expect(t).toContain('뭐 부를지 모를 때');
+    expect(t).toContain('내 노래방 카드 만들고 자랑하기');
+    for (const l of [
+      '노래 퀴즈',
+      '최애 월드컵',
+      '랜덤 노래',
+      '코노 지도',
+      '근처 코인노래방',
+    ])
+      expect(t).toContain(l);
+  });
+  it('opens my karaoke card from its row', async () => {
+    (getQuizToday as jest.Mock).mockResolvedValue(today);
+    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
+    const r = await mount(
+      <PlaygroundGameCards
+        navigation={nav}
+        isGuest={false}
+        goLogin={jest.fn()}
+      />,
+    );
+    act(() =>
+      r.root
+        .findByProps({accessibilityLabel: '내 노래방 카드 보기'})
+        .props.onPress(),
+    );
+    expect(nav.push).toHaveBeenCalledWith('_PlaygroundMyCard', undefined);
   });
   it('strips the trailing 월드컵 from the banner theme name', async () => {
     (getQuizToday as jest.Mock).mockResolvedValue(today);
@@ -135,7 +166,7 @@ describe('PlaygroundGameCards', () => {
         />,
       ),
     );
-    expect(t).toContain('이번 주 월드컵 · 가수|');
+    expect(t).toContain('이번 주 최애 가수 월드컵|');
   });
   it('shows no streak while loading', async () => {
     (getQuizToday as jest.Mock).mockReturnValue(new Promise(() => {}));

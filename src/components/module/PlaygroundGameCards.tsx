@@ -122,7 +122,9 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
         style={tw`mx-4 mt-1 bg-[${designatedColor.SURFACE}] rounded-[22px] px-5 py-6 items-center`}>
         <CustomText
           style={tw`text-[${designatedColor.TEXT}] text-[20px] font-bold text-center`}>
-          {theme ? `이번 주 월드컵 · ${theme.name.replace(/ 월드컵$/, '')}` : '오늘의 퀴즈'}
+          {theme
+            ? `이번 주 최애 ${theme.name.replace(/ 월드컵$/, '')} 월드컵`
+            : '오늘의 퀴즈'}
         </CustomText>
         {theme || !unavailable ? (
           <TouchableOpacity
@@ -181,17 +183,22 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
       </View>
 
       <View style={tw`flex-row justify-around px-4 pt-6 pb-2`}>
-        <IconTile icon="❓" label="퀴즈" a11y="오늘의 퀴즈" onPress={goQuiz} />
+        <IconTile
+          icon="❓"
+          label="노래 퀴즈"
+          a11y="노래 퀴즈"
+          onPress={goQuiz}
+        />
         <IconTile
           icon="🏆"
-          label="월드컵"
-          a11y="이상형 월드컵"
+          label="최애 월드컵"
+          a11y="최애 월드컵"
           onPress={goWorldcup}
         />
         <IconTile
           icon="🎲"
-          label="노래 뽑기"
-          a11y="노래 뽑기"
+          label="랜덤 노래"
+          a11y="랜덤 노래"
           onPress={goPick}
         />
         <IconTile
@@ -208,8 +215,10 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
           오늘 해볼 것
         </CustomText>
         <TodoRow
-          title={quiz?.finished ? `오늘 완료 ${quiz.correct}/5` : '오늘의 퀴즈'}
-          sub={unavailable ? '잠시 후 다시' : '5문제 · 문제당 5초'}
+          title={
+            quiz?.finished ? `오늘 완료 ${quiz.correct}/5` : '노래 맞히기 퀴즈'
+          }
+          sub={unavailable ? '잠시 후 다시' : '앨범 표지·발매연도 보고 맞히기'}
           action={
             unavailable ? undefined : quiz?.finished ? '순위 보기' : '시작'
           }
@@ -217,15 +226,17 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
           onPress={goQuiz}
         />
         <TodoRow
-          title="월드컵"
-          sub="노래·가수 월드컵"
+          title={`최애 ${
+            theme ? theme.name.replace(/ 월드컵$/, '') : '노래'
+          } 월드컵`}
+          sub="둘 중 더 좋은 쪽을 골라 1등 찾기"
           action="하기"
           a11y="월드컵 하기"
           onPress={goWorldcup}
         />
         <TodoRow
-          title="오늘 부를 노래 뽑기"
-          sub="고민될 땐 맡겨요"
+          title="나온 곡은 무조건 부르기"
+          sub="뭐 부를지 모를 때"
           action="뽑기"
           a11y="노래 뽑기 하기"
           onPress={goPick}
@@ -236,6 +247,13 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
           action="지도"
           a11y="근처 코인노래방 지도 열기"
           onPress={openMapChooser}
+        />
+        <TodoRow
+          title="내 노래방 카드"
+          sub="내 노래방 카드 만들고 자랑하기"
+          action="보기"
+          a11y="내 노래방 카드 보기"
+          onPress={() => go(playgroundStackNavigations.PLAYGROUND_MY_CARD)}
         />
       </View>
     </View>

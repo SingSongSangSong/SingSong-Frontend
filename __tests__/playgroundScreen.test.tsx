@@ -109,10 +109,10 @@ it('orders the hub sections and shows 3 posts with 전체 보기', async () => {
   const r = await render();
   const t = texts(r);
   const at = (s: string) => t.indexOf(s);
-  expect(at('이번 주 월드컵 · 발라드')).toBeGreaterThan(-1);
-  expect(at('내 기록')).toBeGreaterThan(at('이번 주 월드컵'));
-  expect(at('노래 뽑기')).toBeGreaterThan(at('내 기록'));
-  expect(at('오늘 해볼 것')).toBeGreaterThan(at('노래 뽑기'));
+  expect(at('이번 주 최애 발라드 월드컵')).toBeGreaterThan(-1);
+  expect(at('내 기록')).toBeGreaterThan(at('이번 주 최애 발라드 월드컵'));
+  expect(at('랜덤 노래')).toBeGreaterThan(at('내 기록'));
+  expect(at('오늘 해볼 것')).toBeGreaterThan(at('랜덤 노래'));
   expect(at('커뮤니티')).toBeGreaterThan(at('오늘 해볼 것'));
   expect(at('전체 보기')).toBeGreaterThan(at('커뮤니티'));
   expect(t).toContain('글3');
@@ -124,7 +124,7 @@ it('falls back to the quiz banner when there is no worldcup theme', async () => 
   mockBoard.current = board({posts: []});
   const r = await render();
   expect(texts(r)).toContain('오늘의 퀴즈');
-  expect(texts(r)).not.toContain('이번 주 월드컵');
+  expect(texts(r)).not.toContain('이번 주 최애');
   act(() => r.unmount());
 });
 
@@ -183,4 +183,10 @@ it('pull to refresh refetches posts', async () => {
   });
   expect(refetchPosts).toHaveBeenCalledTimes(1);
   act(() => r.unmount());
+});
+
+it('names the tab 놀이터', () => {
+  expect(
+    require('../src/constants/navigations').mainTabNavigations.PLAYGROUND,
+  ).toBe('놀이터');
 });

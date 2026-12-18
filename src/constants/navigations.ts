@@ -10,7 +10,7 @@ const authNavigations = {
 
 const mainTabNavigations = {
   HOME: '홈',
-  PLAYGROUND: '게시판',
+  PLAYGROUND: '놀이터',
   KEEP: '보관함',
   SEARCH: '검색',
 } as const;
@@ -66,6 +66,7 @@ const playgroundStackNavigations = {
   PLAYGROUND_WORLDCUP: '_PlaygroundWorldcup',
   PLAYGROUND_WORLDCUP_RESULT: '_PlaygroundWorldcupResult',
   PLAYGROUND_SONG_PICK: '_PlaygroundSongPick',
+  PLAYGROUND_MY_CARD: '_PlaygroundMyCard',
   PLAYGROUND_COMMUNITY: '_PlaygroundCommunity',
 } as const;
 

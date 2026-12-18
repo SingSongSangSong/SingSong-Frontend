@@ -161,7 +161,7 @@ function PlaygroundStackNavigator() {
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_SONG_PICK}
         component={SongPickScreen}
-        options={{headerTitle: '노래 뽑기'}}
+        options={{headerTitle: '뭐 부를지 모를 때'}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_COMMUNITY}
