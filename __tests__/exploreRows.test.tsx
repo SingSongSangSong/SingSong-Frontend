@@ -3,11 +3,13 @@ jest.mock('../src/hooks/useSing', () => ({
   default: () => ({sung: false, toggle: jest.fn()}),
 }));
 const mockToggle = jest.fn();
+const mockSetters: Record<number, (v: boolean) => void> = {};
 jest.mock('../src/hooks/useUnknown', () => ({
   __esModule: true,
-  default: () => {
+  default: (id: number) => {
     const React = require('react');
     const [unknown, set] = React.useState(false);
+    mockSetters[id] = set;
     return {
       unknown,
       toggle: async () => {
@@ -94,4 +96,17 @@ test('몰라요로 숨겨도 접힌 줄은 3곡을 유지한다', async () => {
   expect(t).not.toContain('노래4');
   ['노래5', '노래6', '노래7'].forEach(n => expect(t).toContain(n));
   expect(t).not.toContain('노래8');
+});
+
+test('몰라요가 실패해 되돌아오면 행이 다시 보이고 3줄을 채운다', async () => {
+  const r = mount();
+  await act(async () =>
+    r.root.findByProps({testID: 'unknown-4'}).props.onPress(),
+  );
+  expect(texts(r)).toContain('노래7');
+  await act(async () => mockSetters[4](false)); // useUnknown의 실패 되돌림
+  const t = texts(r);
+  ['노래4', '노래5', '노래6'].forEach(n => expect(t).toContain(n));
+  expect(t).not.toContain('노래7');
+  expect(t).toContain('더 보기 ›');
 });

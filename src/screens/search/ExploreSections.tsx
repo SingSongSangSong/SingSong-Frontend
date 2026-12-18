@@ -81,15 +81,28 @@ const KeepListRows = ({
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState<number[]>([]);
   const shown = songs.filter(s => !hidden.includes(s.songId));
+  const visible = open ? shown : shown.slice(0, PREVIEW);
+  // 숨긴 행도 마운트해 둬야 몰라요가 실패해 되돌아올 때 알 수 있다(null을 그린다).
+  const rendered = songs.filter(
+    s => hidden.includes(s.songId) || visible.includes(s),
+  );
   return (
     <View
       style={tw`mx-4 mb-4 rounded-[20px] pb-2 bg-[${designatedColor.SURFACE}]`}>
-      {(open ? shown : shown.slice(0, PREVIEW)).map(s => (
+      {rendered.map(s => (
         <ExploreSongRow
           key={s.songId}
           song={s}
           onPressSong={onPressSong}
-          onHide={id => setHidden(h => [...h, id])}
+          onHiddenChange={(id, isHidden) =>
+            setHidden(h =>
+              isHidden
+                ? h.includes(id)
+                  ? h
+                  : [...h, id]
+                : h.filter(x => x !== id),
+            )
+          }
         />
       ))}
       {shown.length > PREVIEW && (

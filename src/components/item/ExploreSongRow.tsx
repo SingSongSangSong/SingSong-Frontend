@@ -47,19 +47,17 @@ const Chip = ({
 const ExploreSongRow = ({
   song,
   onPressSong,
-  onHide,
+  onHiddenChange,
 }: {
   song: ExploreSong;
   onPressSong: (song: ExploreSong) => void;
-  onHide?: (songId: number) => void; // 부모가 숨긴 곡을 빼고 3줄을 채우게
+  onHiddenChange?: (songId: number, hidden: boolean) => void; // 부모가 숨긴 곡을 빼고 3줄을 채우게
 }) => {
   const {sung, toggle} = useSing(song.songId, song.isSungToday);
   const {unknown, toggle: toggleUnknown} = useUnknown(song.songId, false);
   useEffect(() => {
-    if (unknown) {
-      onHide?.(song.songId);
-    }
-  }, [unknown]); // eslint-disable-line react-hooks/exhaustive-deps
+    onHiddenChange?.(song.songId, unknown);
+  }, [unknown]); // eslint-disable-line react-hooks/exhaustive-deps -- 콜백/곡은 unknown이 바뀔 때만 필요
   if (unknown) {
     return null;
   }
