@@ -1,9 +1,9 @@
 jest.mock('../src/utils/keepActions', () => ({addKeep: jest.fn()}));
 jest.mock('../src/api/queryClient', () => ({invalidateQueries: jest.fn()}));
 jest.mock('../src/api/pick-api', () => ({getPick: jest.fn()}));
-jest.mock('../src/hooks/useSing', () => ({
-  __esModule: true,
-  default: () => ({sung: false, toggle: jest.fn()}),
+jest.mock('../src/api/explore-api', () => ({
+  postSing: jest.fn(),
+  deleteSing: jest.fn(),
 }));
 jest.mock('../src/api/unknown-api', () => ({postUnknown: jest.fn()}));
 const mockGoLogin = jest.fn();
@@ -25,6 +25,7 @@ import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import SongPickScreen from '../src/screens/playground/SongPickScreen';
 import {getPick} from '../src/api/pick-api';
 import {postUnknown} from '../src/api/unknown-api';
+import {postSing, deleteSing} from '../src/api/explore-api';
 
 const texts = (r: TestRenderer.ReactTestRenderer) =>
   r.root
@@ -140,6 +141,46 @@ describe('SongPickScreen', () => {
       await press(r, '몰라요');
       expect(mockGoLogin).toHaveBeenCalledTimes(1);
       expect(postUnknown).not.toHaveBeenCalled();
+    });
+
+    describe('불렀어요 (one-way)', () => {
+      it('guest: goes to login without posting', async () => {
+        mockGuest = true;
+        const r = await mount();
+        await spinToResult(r);
+        await press(r, '불렀어요');
+        expect(mockGoLogin).toHaveBeenCalledTimes(1);
+        expect(postSing).not.toHaveBeenCalled();
+      });
+
+      it('member: posts once, shows done, and later taps do nothing', async () => {
+        let done!: () => void;
+        (postSing as jest.Mock).mockReturnValue(
+          new Promise<void>(res => (done = res)),
+        );
+        const r = await mount();
+        await spinToResult(r);
+        await press(r, '불렀어요');
+        await press(r, '불렀어요'); // in flight
+        expect(postSing).toHaveBeenCalledTimes(1);
+        await act(async () => {
+          done();
+        });
+        expect(texts(r)).toContain('불렀어요 ✓');
+        await press(r, '불렀어요 ✓'); // after success
+        expect(postSing).toHaveBeenCalledTimes(1);
+        expect(deleteSing).not.toHaveBeenCalled();
+      });
+
+      it('member: failure goes back to tappable', async () => {
+        (postSing as jest.Mock).mockRejectedValueOnce(new Error('x'));
+        const r = await mount();
+        await spinToResult(r);
+        await press(r, '불렀어요');
+        expect(texts(r)).not.toContain('불렀어요 ✓');
+        await press(r, '불렀어요');
+        expect(postSing).toHaveBeenCalledTimes(2);
+      });
     });
   });
 

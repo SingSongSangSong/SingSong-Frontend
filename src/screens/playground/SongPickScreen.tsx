@@ -15,7 +15,7 @@ import {getPick} from '../../api/pick-api';
 import {postUnknown} from '../../api/unknown-api';
 import queryClient from '../../api/queryClient';
 import useGuestLogin from '../../hooks/useGuestLogin';
-import useSing from '../../hooks/useSing';
+import {postSing} from '../../api/explore-api';
 import {addKeep} from '../../utils/keepActions';
 import {nextPick} from '../../utils/pick';
 import {
@@ -50,22 +50,6 @@ const GENDERS: [string, PickGender][] = [
 const SPIN_MS = 1200;
 const TICK_MS = 100;
 
-// 곡마다 새 상태가 필요해 key로 분리한다. 불렀어요 상태는 useSing이 들고 있다.
-const SungButton = ({
-  songId,
-  isGuest,
-  goLogin,
-  render,
-}: {
-  songId: number;
-  isGuest: boolean;
-  goLogin: () => void;
-  render: (label: string, onPress: () => void) => React.ReactElement;
-}) => {
-  const {sung, toggle} = useSing(songId, false);
-  return render(sung ? '불렀어요 ✓' : '불렀어요', isGuest ? goLogin : toggle);
-};
-
 function SongPickScreen({route}: Props) {
   const [genre, setGenre] = useState<PickGenre>('all');
   const [gender, setGender] = useState<PickGender>('any');
@@ -78,6 +62,8 @@ function SongPickScreen({route}: Props) {
   const condKey = useRef(0); // 조건이 바뀌면 +1, 언마운트면 -1로 진행 중 요청의 자동 뽑기를 막는다
   const timers = useRef<ReturnType<typeof setInterval>[]>([]);
   const {isGuest, goLogin} = useGuestLogin();
+  const [sungIds, setSungIds] = useState<Set<number>>(new Set());
+  const singing = useRef(false);
 
   const {data, isLoading, isError, refetch} = useQuery({
     queryKey: ['pick', genre, gender],
@@ -172,6 +158,29 @@ function SongPickScreen({route}: Props) {
     }
   };
 
+  // 한 방향: 불렀다고 보내기만 한다(취소 없음). 실패하면 다시 누를 수 있다.
+  const sing = async () => {
+    if (!current || singing.current || sungIds.has(current.songId)) {
+      return;
+    }
+    if (isGuest) {
+      goLogin();
+      return;
+    }
+    logButtonClick('song_pick_sing');
+    const id = current.songId;
+    singing.current = true;
+    try {
+      await postSing(id);
+      setSungIds(prev => new Set(prev).add(id));
+      queryClient.invalidateQueries({queryKey: ['explore']});
+    } catch {
+      showToast('잠시 후 다시 시도해 주세요');
+    } finally {
+      singing.current = false;
+    }
+  };
+
   const keep = async () => {
     if (!current) {
       return;
@@ -220,12 +229,17 @@ function SongPickScreen({route}: Props) {
     );
   };
 
-  const button = (label: string, onPress: () => void, primary?: boolean) => (
+  const button = (
+    label: string,
+    onPress: () => void,
+    primary?: boolean,
+    off?: boolean,
+  ) => (
     <TouchableOpacity
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      disabled={spinning || busy}
+      disabled={spinning || busy || off}
       activeOpacity={0.8}
       style={tw`min-h-[48px] items-center justify-center rounded-[14px] px-4 mt-2 ${
         primary
@@ -320,13 +334,12 @@ function SongPickScreen({route}: Props) {
                 {button('다시 뽑기', () => spin(), true)}
                 <View testID="sing-unknown-row" style={tw`flex-row`}>
                   <View style={tw`flex-1`}>
-                    <SungButton
-                      key={current.songId}
-                      songId={current.songId}
-                      isGuest={!!isGuest}
-                      goLogin={goLogin}
-                      render={button}
-                    />
+                    {button(
+                      sungIds.has(current.songId) ? '불렀어요 ✓' : '불렀어요',
+                      sing,
+                      false,
+                      sungIds.has(current.songId),
+                    )}
                   </View>
                   <View style={tw`flex-1 ml-2`}>
                     {button('몰라요', unknown)}
