@@ -26,6 +26,7 @@ import WorldcupThemeScreen from '../../screens/playground/WorldcupThemeScreen';
 import SongPickScreen from '../../screens/playground/SongPickScreen';
 import CommunityScreen from '../../screens/playground/CommunityScreen';
 import WorldcupScreen from '../../screens/playground/WorldcupScreen';
+import MyCardScreen from '../../screens/playground/MyCardScreen';
 import WorldcupResultScreen from '../../screens/playground/WorldcupResultScreen';
 
 const Stack = createStackNavigator<PlaygroundStackParamList>();
@@ -162,6 +163,11 @@ function PlaygroundStackNavigator() {
         name={playgroundStackNavigations.PLAYGROUND_SONG_PICK}
         component={SongPickScreen}
         options={{headerTitle: '뭐 부를지 모를 때'}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_MY_CARD}
+        component={MyCardScreen}
+        options={{headerTitle: '내 노래방 카드'}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_COMMUNITY}

@@ -39,6 +39,7 @@ export const API_EXPLORE = Object.freeze({
   UNKNOWN: (songId: number) => `v1/songs/${songId}/unknown`,
   UNKNOWN_LIST: 'v1/songs/unknown',
   PICK: 'v1/pick',
+  ME_CARD: 'v1/me/card',
 });
 
 export const API_SONG = Object.freeze({
