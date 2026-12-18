@@ -24,8 +24,8 @@ const useUnknown = (songId: number, initial: boolean) => {
     setUnknown(next);
     try {
       await (next ? postUnknown(songId) : deleteUnknown(songId));
-      ['explore', 'keepListRecommend', 'unknownSongs'].forEach(k =>
-        queryClient.invalidateQueries({queryKey: [k]}),
+      ['explore', 'keepListRecommend', 'unknownSongs', 'pick', 'singNow'].forEach(
+        k => queryClient.invalidateQueries({queryKey: [k]}),
       );
     } catch {
       setUnknown(!next);

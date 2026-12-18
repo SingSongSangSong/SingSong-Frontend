@@ -119,9 +119,67 @@ describe('PlaygroundGameCards', () => {
         />,
       ),
     );
-    expect(t).toContain('이번 주 월드컵 · 가수 월드컵');
+    expect(t).toContain('이번 주 월드컵 · 가수|');
     expect(t).toContain('퀴즈 연속 2일째');
     expect(t).toContain('5문제 · 문제당 5초');
+  });
+  it('strips the trailing 월드컵 from the banner theme name', async () => {
+    (getQuizToday as jest.Mock).mockResolvedValue(today);
+    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
+    const t = texts(
+      await mount(
+        <PlaygroundGameCards
+          navigation={nav}
+          isGuest={false}
+          goLogin={jest.fn()}
+        />,
+      ),
+    );
+    expect(t).toContain('이번 주 월드컵 · 가수|');
+  });
+  it('shows no streak while loading', async () => {
+    (getQuizToday as jest.Mock).mockReturnValue(new Promise(() => {}));
+    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
+    const t = texts(
+      await mount(
+        <PlaygroundGameCards
+          navigation={nav}
+          isGuest={false}
+          goLogin={jest.fn()}
+        />,
+      ),
+    );
+    expect(t).not.toContain('연속');
+  });
+  it('says retry later on a network error, not streak 0', async () => {
+    (getQuizToday as jest.Mock).mockRejectedValue(new Error('network'));
+    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
+    const t = texts(
+      await mount(
+        <PlaygroundGameCards
+          navigation={nav}
+          isGuest={false}
+          goLogin={jest.fn()}
+        />,
+      ),
+    );
+    expect(t).toContain('잠시 후 다시');
+    expect(t).not.toContain('연속 0일째');
+  });
+  it('does not render the member record while guest state is unknown', async () => {
+    (getQuizToday as jest.Mock).mockResolvedValue(today);
+    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
+    const t = texts(
+      await mount(
+        <PlaygroundGameCards
+          navigation={nav}
+          isGuest={null}
+          goLogin={jest.fn()}
+        />,
+      ),
+    );
+    expect(t).not.toContain('연속');
+    expect(t).not.toContain('로그인하면');
   });
   it('shows the finished summary', async () => {
     (getQuizToday as jest.Mock).mockResolvedValue({

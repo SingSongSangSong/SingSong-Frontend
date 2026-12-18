@@ -32,7 +32,7 @@ const UnknownSongsScreen = ({navigation}: Props) => {
     qc.setQueryData<ExploreSong[]>(['unknownSongs'], old =>
       old?.filter(s => s.songId !== songId),
     );
-    ['explore', 'keepListRecommend'].forEach(k =>
+    ['explore', 'keepListRecommend', 'pick', 'singNow'].forEach(k =>
       queryClient.invalidateQueries({queryKey: [k]}),
     );
   };

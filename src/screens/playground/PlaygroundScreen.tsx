@@ -1,6 +1,8 @@
-import React, {useEffect} from 'react';
-import {ScrollView, TouchableOpacity, View} from 'react-native';
+import React, {useCallback, useEffect, useState} from 'react';
+import {RefreshControl, ScrollView, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
+import {useFocusEffect} from '@react-navigation/native';
+import {useQueryClient} from '@tanstack/react-query';
 import {StackScreenProps} from '@react-navigation/stack';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import usePlayground from '../../hooks/usePlayground';
@@ -18,10 +20,31 @@ type PlaygroundScreenProps = StackScreenProps<
 
 // 놀이터 허브: 배너 · 내 기록 · 아이콘 줄 · 오늘 해볼 것 · 커뮤니티 최근 글 3개
 function PlaygroundScreen(props: PlaygroundScreenProps) {
-  const {posts, handleOnPressPost, isLengthZero, postsError} = usePlayground({
-    navigation: props.navigation,
-  });
+  const {posts, handleOnPressPost, isLengthZero, postsError, refetchPosts} =
+    usePlayground({navigation: props.navigation});
   const {isGuest, goLogin} = useGuestLogin();
+  const qc = useQueryClient();
+  const [refreshing, setRefreshing] = useState(false);
+
+  // 글 쓰고 돌아오면 미리보기를 새로 읽는다
+  useFocusEffect(
+    useCallback(() => {
+      refetchPosts();
+    }, [refetchPosts]),
+  );
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await Promise.all([
+        refetchPosts(),
+        qc.invalidateQueries({queryKey: ['quizToday']}),
+        qc.invalidateQueries({queryKey: ['worldcupThemes']}),
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   useEffect(() => {
     logPageView(props.route.name);
@@ -30,7 +53,15 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
   return (
     <ScrollView
       style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}
-      contentContainerStyle={tw`pb-32`}>
+      contentContainerStyle={tw`pb-32`}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          tintColor={designatedColor.VIOLET}
+          accessibilityLabel="새로고침"
+        />
+      }>
       <PlaygroundGameCards
         navigation={props.navigation}
         isGuest={isGuest}

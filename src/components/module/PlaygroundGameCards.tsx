@@ -122,7 +122,7 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
         style={tw`mx-4 mt-1 bg-[${designatedColor.SURFACE}] rounded-[22px] px-5 py-6 items-center`}>
         <CustomText
           style={tw`text-[${designatedColor.TEXT}] text-[20px] font-bold text-center`}>
-          {theme ? `이번 주 월드컵 · ${theme.name}` : '오늘의 퀴즈'}
+          {theme ? `이번 주 월드컵 · ${theme.name.replace(/ 월드컵$/, '')}` : '오늘의 퀴즈'}
         </CustomText>
         {theme || !unavailable ? (
           <TouchableOpacity
@@ -152,7 +152,7 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
           style={tw`text-[${designatedColor.TEXT}] font-bold text-[16px]`}>
           내 기록
         </CustomText>
-        {isGuest ? (
+        {isGuest === null ? null : isGuest ? (
           <TouchableOpacity
             onPress={goLogin}
             accessibilityRole="button"
@@ -165,9 +165,11 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
         ) : (
           <View style={tw`pt-2`}>
             <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-              {unavailable
+              {quizQ.isError
                 ? '잠시 후 다시'
-                : `퀴즈 연속 ${quiz?.streak ?? 0}일째`}
+                : quiz
+                ? `퀴즈 연속 ${quiz.streak}일째`
+                : ' '}
             </CustomText>
             {quiz?.finished && quiz.rank > 0 ? (
               <CustomText style={tw`text-[${designatedColor.TEXT}] mt-1`}>

@@ -190,6 +190,7 @@ const usePlayground = ({navigation}: UsePlaygroundProps) => {
     handleOnPressPost,
     focusOnRefresh,
     isLengthZero,
+    refetchPosts,
   };
 };
 

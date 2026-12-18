@@ -47,7 +47,7 @@ test('toggle은 몰라요를 켰다 끄고 목록을 무효화한다', async () 
   await act(() => hook.toggle());
   expect(deleteUnknown).toHaveBeenCalledWith(3);
   expect(hook.unknown).toBe(false);
-  for (const k of ['explore', 'keepListRecommend', 'unknownSongs']) {
+  for (const k of ['explore', 'keepListRecommend', 'unknownSongs', 'pick', 'singNow']) {
     expect(queryClient.invalidateQueries).toHaveBeenCalledWith({queryKey: [k]});
   }
 });

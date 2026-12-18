@@ -34,7 +34,7 @@ jest.mock('../src/assets/svg/moreVertical.svg', () => 'Svg');
 
 const mockBoard: {current: object} = {current: {}};
 
-import {Alert} from 'react-native';
+import {Alert, RefreshControl} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import PlaygroundScreen from '../src/screens/playground/PlaygroundScreen';
@@ -48,6 +48,7 @@ const board = (over: object) => ({
   isLengthZero: false,
   focusOnRefresh: jest.fn(),
   onRefresh: jest.fn(),
+  refetchPosts: jest.fn().mockResolvedValue(undefined),
   handleOnPressWritePost: jest.fn(),
   ...over,
 });
@@ -108,7 +109,7 @@ it('orders the hub sections and shows 3 posts with 전체 보기', async () => {
   const r = await render();
   const t = texts(r);
   const at = (s: string) => t.indexOf(s);
-  expect(at('이번 주 월드컵 · 발라드 월드컵')).toBeGreaterThan(-1);
+  expect(at('이번 주 월드컵 · 발라드')).toBeGreaterThan(-1);
   expect(at('내 기록')).toBeGreaterThan(at('이번 주 월드컵'));
   expect(at('노래 뽑기')).toBeGreaterThan(at('내 기록'));
   expect(at('오늘 해볼 것')).toBeGreaterThan(at('노래 뽑기'));
@@ -169,5 +170,17 @@ it('shows an error line under 커뮤니티 on postsError', async () => {
   const r = await render();
   expect(texts(r)).toContain('불러오지 못했어요');
   expect(texts(r)).toContain('전체 보기');
+  act(() => r.unmount());
+});
+
+it('pull to refresh refetches posts', async () => {
+  const refetchPosts = jest.fn().mockResolvedValue(undefined);
+  mockBoard.current = board({posts: [], refetchPosts});
+  const r = await render();
+  refetchPosts.mockClear();
+  await act(async () => {
+    await r.root.findByType(RefreshControl).props.onRefresh();
+  });
+  expect(refetchPosts).toHaveBeenCalledTimes(1);
   act(() => r.unmount());
 });

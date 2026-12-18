@@ -54,7 +54,7 @@ const KeepListRecommend = ({keepListId, onPressSong}: Props) => {
             item={{...item, reason: item.reasons?.[0], kept: item.isKeep}}
             onPress={() => onPressSong(item)}
             onAdd={() => add(item.songId)}
-            added={added.includes(item.songId) || item.isKeep}
+            added={added.includes(item.songId)}
           />
         )}
       />

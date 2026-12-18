@@ -130,8 +130,8 @@ function SongPickScreen({route}: Props) {
     setBusy(true);
     try {
       await postUnknown(id);
-      ['explore', 'keepListRecommend', 'unknownSongs'].forEach(k =>
-        queryClient.invalidateQueries({queryKey: [k]}),
+      ['explore', 'keepListRecommend', 'unknownSongs', 'pick', 'singNow'].forEach(
+        k => queryClient.invalidateQueries({queryKey: [k]}),
       );
     } catch {
       showToast('잠시 후 다시 시도해 주세요');
