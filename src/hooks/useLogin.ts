@@ -129,9 +129,14 @@ const useLogin = ({navigation}: UseLoginProps) => {
   //   }
   // };
 
+  // 푸시 토큰은 없어도 로그인은 돼야 한다(시뮬레이터·APNs 미등록). 서버는 빈 토큰을 무시한다.
   const getToken = async () => {
-    const token = await getFcmToken(getMessaging());
-    return token;
+    try {
+      return await getFcmToken(getMessaging());
+    } catch (err) {
+      console.warn('FCM token unavailable, logging in without push', err);
+      return '';
+    }
   };
   //회원가입인 경우
   const handleAppleLogin = async () => {
