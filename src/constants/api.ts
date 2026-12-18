@@ -14,7 +14,6 @@ export const API_COMMENT = Object.freeze({
   COMMENT: '/v1/comment',
   COMMENT_COMMENT: (commentId: number) => `/v1/comment/${commentId}`,
   SONG_COMMENT: (songId: number) => `/v1/comment/${songId}`,
-  COMMENT_LATEST: '/v1/comment/latest',
   COMMENT_LIKE: (commentId: number) => `/v1/comment/${commentId}/like`,
   COMMENT_REPORT: 'v1/comment/report',
 });
@@ -49,6 +48,7 @@ export const API_SONG = Object.freeze({
   SONG_RECOMMEND_REFRESH: 'v2/recommend/refresh',
   SONG_TAG: 'v4/tags',
   SING_NOW: 'v1/recommend/sing-now',
+  POPULAR_SUNG: 'v1/recommend/popular-sung',
 });
 
 export const API_POST = Object.freeze({

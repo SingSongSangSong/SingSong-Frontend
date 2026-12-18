@@ -7,7 +7,7 @@ const ORDER = [
   'TaglistModule',
   'HotTrendingModule',
   'LlmModule',
-  'LatestCommentModule',
+  'PopularSungModule',
   'NewSongModule',
 ];
 
@@ -21,7 +21,7 @@ jest.mock('../src/components', () => {
     TaglistModule: stub('TaglistModule'),
     HotTrendingModule: stub('HotTrendingModule'),
     LlmModule: stub('LlmModule'),
-    LatestCommentModule: stub('LatestCommentModule'),
+    PopularSungModule: stub('PopularSungModule'),
     NewSongModule: stub('NewSongModule'),
     RecentCommentSongModule: stub('RecentCommentSongModule'),
   };
@@ -52,7 +52,7 @@ jest.mock('react-native-safe-area-context', () => ({
 
 import HomeScreen from '../src/screens/home/HomeScreen';
 
-it('renders home modules in the agreed order, without recent-comment songs', async () => {
+it('renders home modules in the agreed order, without the comment strip', async () => {
   let r: TestRenderer.ReactTestRenderer;
   await act(async () => {
     r = TestRenderer.create(

@@ -28,15 +28,6 @@ export async function deleteComment(commentId: number) {
   return res.data;
 }
 
-export async function getCommentLatest(size: number) {
-  const res = await axiosInstance.get(API_COMMENT.COMMENT_LATEST, {
-    params: {
-      size,
-    },
-  });
-  return res.data;
-}
-
 export async function postCommentLike(commentId: string) {
   const res = await axiosInstance.post(
     API_COMMENT.COMMENT_LIKE(Number(commentId)),

@@ -125,6 +125,14 @@ export async function getSingNow(): Promise<{
   return res.data.data;
 }
 
+// 요즘 많이 부르고 담은 노래: the server sends [] until enough members sang or kept songs.
+export async function getPopularSung(): Promise<Song[]> {
+  const res = await axiosInstance.get<{data: {songs: Song[]}; message: string}>(
+    API_SONG.POPULAR_SUNG,
+  );
+  return res.data.data.songs;
+}
+
 export async function postRcdRecommendationLlm(userInput: string) {
   const res = await axiosInstance.post<LlmSongResponse>(
     'v2/recommend/recommendation/functionCallingWithTypes',

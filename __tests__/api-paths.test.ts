@@ -1,7 +1,7 @@
 import {API_MEMBER, API_POST, API_SEARCH, API_SONG} from '../src/constants/api';
 import {deletePostComment} from '../src/api/post-api';
 import {getMemberPreference, putMemberPreference} from '../src/api/member-api';
-import {getSingNow} from '../src/api/song-api';
+import {getPopularSung, getSingNow} from '../src/api/song-api';
 import axiosInstance from '../src/api/axiosIns';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({}));
@@ -73,4 +73,11 @@ test('getMemberPreference unwraps res.data.data', async () => {
   const pref = {vocalRange: 'mid', preferEasy: false, answered: true};
   (axiosInstance.get as jest.Mock).mockResolvedValue({data: {data: pref}});
   expect(await getMemberPreference()).toEqual(pref);
+});
+
+test('getPopularSung reads data.songs from the popular-sung route', async () => {
+  (axiosInstance.get as jest.Mock).mockResolvedValue({data: {data: {songs: [{songId: 1}]}}});
+  await expect(getPopularSung()).resolves.toEqual([{songId: 1}]);
+  expect(axiosInstance.get).toHaveBeenCalledWith('v1/recommend/popular-sung');
+  expect(API_SONG.POPULAR_SUNG).toBe('v1/recommend/popular-sung');
 });
