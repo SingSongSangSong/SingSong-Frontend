@@ -128,6 +128,38 @@ describe('PlaygroundGameCards', () => {
     expect(t).toContain('나온 곡은 무조건 부르기');
     expect(t).toContain('뭐 부를지 모를 때');
     expect(t).toContain('내 노래방 카드 만들고 자랑하기');
+  });
+  it('row a11y labels match the visible titles', async () => {
+    (getQuizToday as jest.Mock).mockResolvedValue(today);
+    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
+    const r = await mount(
+      <PlaygroundGameCards
+        navigation={nav}
+        isGuest={false}
+        goLogin={jest.fn()}
+      />,
+    );
+    for (const l of [
+      '노래 맞히기 퀴즈',
+      '최애 가수 월드컵',
+      '나온 곡은 무조건 부르기',
+    ])
+      expect(
+        r.root.findAllByProps({accessibilityLabel: l}).length,
+      ).toBeGreaterThan(0);
+  });
+  it('shows more rows', async () => {
+    (getQuizToday as jest.Mock).mockResolvedValue(today);
+    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
+    const t = texts(
+      await mount(
+        <PlaygroundGameCards
+          navigation={nav}
+          isGuest={false}
+          goLogin={jest.fn()}
+        />,
+      ),
+    );
     for (const l of [
       '노래 퀴즈',
       '최애 월드컵',

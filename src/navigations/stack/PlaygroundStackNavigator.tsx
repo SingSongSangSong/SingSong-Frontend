@@ -147,17 +147,17 @@ function PlaygroundStackNavigator() {
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_WORLDCUP_THEMES}
         component={WorldcupThemeScreen}
-        options={{headerTitle: '이상형 월드컵'}}
+        options={{headerTitle: '최애 월드컵'}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_WORLDCUP}
         component={WorldcupScreen}
-        options={{headerTitle: '이상형 월드컵'}}
+        options={{headerTitle: '최애 월드컵'}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_WORLDCUP_RESULT}
         component={WorldcupResultScreen}
-        options={{headerTitle: '이상형 월드컵'}}
+        options={{headerTitle: '최애 월드컵'}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_SONG_PICK}

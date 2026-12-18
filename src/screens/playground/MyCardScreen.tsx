@@ -18,6 +18,7 @@ import {
   mainTabNavigations,
   playgroundStackNavigations,
 } from '../../constants';
+import WhiteLogoIcon from '../../assets/svg/whiteLogo.svg';
 import {getMyCard} from '../../api/card-api';
 import useGuestLogin from '../../hooks/useGuestLogin';
 import {PlaygroundStackParamList} from '../../types';
@@ -115,6 +116,13 @@ function MyCardScreen({navigation}: Props) {
           ref={cardRef}
           collapsable={false}
           style={tw`bg-[${designatedColor.SURFACE}] rounded-[24px] p-6 border-2 border-[${designatedColor.SECONDARY}]`}>
+          <View style={tw`flex-row items-center mb-4`}>
+            <WhiteLogoIcon width={54} height={38} />
+            <CustomText
+              style={tw`text-[${designatedColor.TEXT_MUTED}] font-bold ml-2`}>
+              싱송생송 · 내 노래방 카드
+            </CustomText>
+          </View>
           <CustomText
             style={tw`text-[${designatedColor.ACCENT}] text-[26px] font-bold`}>
             {data.nickname}

@@ -274,9 +274,9 @@ const SongInfo2 = ({
               style={tw`text-[13px] font-bold text-[${designatedColor.TEXT}]`}>
               {plan.canSwitch
                 ? kind === 'tj'
-                  ? '[가사 영상]'
-                  : '[노래방 영상]'
-                : '[유튜브에서 찾기]'}
+                  ? '가사 영상'
+                  : '노래방 영상'
+                : '유튜브에서 찾기'}
             </CustomText>
           </TouchableOpacity>
         )}

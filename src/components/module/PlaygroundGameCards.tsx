@@ -104,6 +104,9 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
   const quiz = quizQ.data;
   const unavailable = statusOf(quizQ.error) === 503;
   const theme = themesQ.data?.[0];
+  const worldcupTitle = `최애 ${
+    theme ? theme.name.replace(/ 월드컵$/, '') : '노래'
+  } 월드컵`;
   const go = (name: keyof PlaygroundStackParamList, params?: object) =>
     (navigation.push as (n: string, p?: object) => void)(name, params);
   const goQuiz = () =>
@@ -222,23 +225,21 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
           action={
             unavailable ? undefined : quiz?.finished ? '순위 보기' : '시작'
           }
-          a11y={quiz?.finished ? '퀴즈 순위 보기' : '오늘의 퀴즈 시작'}
+          a11y={quiz?.finished ? '퀴즈 순위 보기' : '노래 맞히기 퀴즈'}
           onPress={goQuiz}
         />
         <TodoRow
-          title={`최애 ${
-            theme ? theme.name.replace(/ 월드컵$/, '') : '노래'
-          } 월드컵`}
+          title={worldcupTitle}
           sub="둘 중 더 좋은 쪽을 골라 1등 찾기"
           action="하기"
-          a11y="월드컵 하기"
+          a11y={worldcupTitle}
           onPress={goWorldcup}
         />
         <TodoRow
           title="나온 곡은 무조건 부르기"
           sub="뭐 부를지 모를 때"
           action="뽑기"
-          a11y="노래 뽑기 하기"
+          a11y="나온 곡은 무조건 부르기"
           onPress={goPick}
         />
         <TodoRow

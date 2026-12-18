@@ -74,6 +74,7 @@ const SingNowCard = ({
             onPress={onToggleSung}
             accessibilityRole="button"
             accessibilityLabel="불렀어요"
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
             activeOpacity={0.8}
             style={tw`flex-1 py-1 rounded-lg items-center bg-[${
               sung ? designatedColor.ACCENT : designatedColor.BACKGROUND_BLACK

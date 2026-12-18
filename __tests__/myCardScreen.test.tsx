@@ -1,3 +1,4 @@
+jest.mock('../src/assets/svg/whiteLogo.svg', () => () => null);
 jest.mock('react-native-view-shot', () => ({captureRef: jest.fn()}));
 jest.mock('react-native-share', () => ({
   __esModule: true,
@@ -131,6 +132,7 @@ describe('MyCardScreen', () => {
       '곡3',
       '불렀어요 12곡 · 보관함 48곡',
       '싱송생송',
+      '싱송생송 · 내 노래방 카드',
       '많이 고른 장르',
       '자주 고른 가수',
     ]) {
