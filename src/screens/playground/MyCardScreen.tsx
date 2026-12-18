@@ -1,5 +1,6 @@
 import React, {useRef} from 'react';
 import {
+  ActivityIndicator,
   Alert,
   SafeAreaView,
   ScrollView,
@@ -75,7 +76,13 @@ function MyCardScreen({navigation}: Props) {
     </CustomText>
   );
 
-  let body: React.ReactNode = null;
+  let body: React.ReactNode = (
+    <ActivityIndicator
+      style={tw`mt-10`}
+      size="large"
+      color={designatedColor.VIOLET}
+    />
+  );
   if (isGuest) {
     body = (
       <>
@@ -127,7 +134,7 @@ function MyCardScreen({navigation}: Props) {
               ))}
             </>
           )}
-          {label('자주 담은 가수')}
+          {label('자주 고른 가수')}
           {data.artists.map(a => (
             <CustomText key={a} style={tw`text-[${designatedColor.TEXT}]`}>
               {a}

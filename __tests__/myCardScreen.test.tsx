@@ -17,7 +17,7 @@ jest.mock('../src/utils', () => ({
 }));
 
 import React from 'react';
-import {Alert} from 'react-native';
+import {ActivityIndicator, Alert} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {captureRef} from 'react-native-view-shot';
@@ -132,10 +132,17 @@ describe('MyCardScreen', () => {
       '불렀어요 12곡 · 보관함 48곡',
       '싱송생송',
       '많이 고른 장르',
+      '자주 고른 가수',
     ]) {
       expect(t).toContain(s);
     }
     expect(t).not.toContain('@');
+  });
+
+  it('shows a spinner while loading', async () => {
+    (getMyCard as jest.Mock).mockReturnValue(new Promise(() => {}));
+    const r = await mount();
+    expect(r.root.findAllByType(ActivityIndicator).length).toBe(1);
   });
 
   it('hides genre section when genres are empty', async () => {
