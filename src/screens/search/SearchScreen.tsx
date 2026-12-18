@@ -5,7 +5,13 @@ import {useQuery} from '@tanstack/react-query';
 import tw from 'twrnc';
 import {ExploreSong, SearchStackParamList} from '../../types';
 import {designatedColor, searchStackNavigations} from '../../constants';
-import {SafeAreaView, ScrollView, TouchableOpacity, View} from 'react-native';
+import {
+  ActivityIndicator,
+  SafeAreaView,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {logPageView} from '../../utils';
 import CustomText from '../../components/text/CustomText';
 import SearchIcon from '../../assets/svg/search.svg';
@@ -19,7 +25,7 @@ type SearchScreenProps = StackScreenProps<
 >;
 
 function SearchScreen({navigation, route}: SearchScreenProps) {
-  const {data, refetch} = useQuery({
+  const {data, isPending, refetch} = useQuery({
     queryKey: ['explore'],
     queryFn: getExplore,
   });
@@ -71,7 +77,14 @@ function SearchScreen({navigation, route}: SearchScreenProps) {
             <SearchIcon color={designatedColor.TEXT} width={24} height={24} />
           </TouchableOpacity>
         </View>
-        {data && <ExploreSections data={data} onPressSong={openSong} />}
+        {data ? (
+          <ExploreSections data={data} onPressSong={openSong} />
+        ) : isPending ? (
+          // 첫 응답 전에는 추천 줄 자리를 비워 두지 않는다
+          <View style={tw`h-48 justify-center items-center`}>
+            <ActivityIndicator size="small" color={designatedColor.VIOLET} />
+          </View>
+        ) : null}
         <ExploreTagList
           handleOnTagButton={tag =>
             navigation.navigate(searchStackNavigations.SEARCH_RCD_DETAIL, {
