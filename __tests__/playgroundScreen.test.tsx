@@ -103,9 +103,7 @@ const post = (n: number) => ({
 });
 
 it('orders the hub sections and shows 3 posts with 전체 보기', async () => {
-  (getWorldcupThemes as jest.Mock).mockResolvedValue([
-    {name: '발라드 월드컵'},
-  ]);
+  (getWorldcupThemes as jest.Mock).mockResolvedValue([{name: '발라드 월드컵'}]);
   mockBoard.current = board({posts: [1, 2, 3, 4].map(post)});
   const r = await render();
   const t = texts(r);
@@ -155,5 +153,21 @@ it('opens the map chooser from 코노 지도', async () => {
   )[0];
   act(() => btn.props.onPress());
   expect(alert).toHaveBeenCalled();
+  act(() => r.unmount());
+});
+
+it('shows an empty line under 커뮤니티 with zero posts', async () => {
+  mockBoard.current = board({posts: [], isLengthZero: true});
+  const r = await render();
+  expect(texts(r)).toContain('아직 글이 없어요');
+  expect(texts(r)).toContain('전체 보기');
+  act(() => r.unmount());
+});
+
+it('shows an error line under 커뮤니티 on postsError', async () => {
+  mockBoard.current = board({postsError: new Error('x')});
+  const r = await render();
+  expect(texts(r)).toContain('불러오지 못했어요');
+  expect(texts(r)).toContain('전체 보기');
   act(() => r.unmount());
 });

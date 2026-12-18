@@ -18,7 +18,7 @@ type PlaygroundScreenProps = StackScreenProps<
 
 // 놀이터 허브: 배너 · 내 기록 · 아이콘 줄 · 오늘 해볼 것 · 커뮤니티 최근 글 3개
 function PlaygroundScreen(props: PlaygroundScreenProps) {
-  const {posts, handleOnPressPost} = usePlayground({
+  const {posts, handleOnPressPost, isLengthZero, postsError} = usePlayground({
     navigation: props.navigation,
   });
   const {isGuest, goLogin} = useGuestLogin();
@@ -56,6 +56,12 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
             </CustomText>
           </TouchableOpacity>
         </View>
+        {postsError || isLengthZero || (posts && posts.length === 0) ? (
+          <CustomText
+            style={tw`text-[${designatedColor.TEXT_MUTED}] px-4 py-4`}>
+            {postsError ? '불러오지 못했어요' : '아직 글이 없어요'}
+          </CustomText>
+        ) : null}
         {(posts ?? []).slice(0, 3).map(p => (
           <PostItem
             key={p.postId}
