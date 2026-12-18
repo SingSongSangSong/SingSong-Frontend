@@ -84,6 +84,12 @@
 	<array>
 		<string>arm64</string>
 	</array>
+	<!-- use_frameworks! :dynamic puts react-native-vector-icons fonts inside its framework, so register them by that path. -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>Frameworks/RNVectorIcons.framework/MaterialIcons.ttf</string>
+		<string>Frameworks/RNVectorIcons.framework/Ionicons.ttf</string>
+	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
