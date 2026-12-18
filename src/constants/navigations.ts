@@ -10,7 +10,7 @@ const authNavigations = {
 
 const mainTabNavigations = {
   HOME: '홈',
-  PLAYGROUND: '게시판',
+  PLAYGROUND: '놀이터',
   KEEP: '보관함',
   SEARCH: '검색',
 } as const;
@@ -50,6 +50,7 @@ const keepStackNavigations = {
   KEEP_REPORT: '_KeepReport',
   KEEP_AI_RECOMMENDATION: '_KeepAiRecommendation',
   KEEP_SONG_ADDITION: '_KeepSongAddition',
+  KEEP_UNKNOWN: '_KeepUnknown',
 } as const;
 
 const playgroundStackNavigations = {
@@ -64,6 +65,9 @@ const playgroundStackNavigations = {
   PLAYGROUND_WORLDCUP_THEMES: '_PlaygroundWorldcupThemes',
   PLAYGROUND_WORLDCUP: '_PlaygroundWorldcup',
   PLAYGROUND_WORLDCUP_RESULT: '_PlaygroundWorldcupResult',
+  PLAYGROUND_SONG_PICK: '_PlaygroundSongPick',
+  PLAYGROUND_MY_CARD: '_PlaygroundMyCard',
+  PLAYGROUND_COMMUNITY: '_PlaygroundCommunity',
 } as const;
 
 const searchStackNavigations = {

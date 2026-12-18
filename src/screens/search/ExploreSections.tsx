@@ -1,11 +1,13 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {ScrollView, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import {designatedColor} from '../../constants';
 import CustomText from '../../components/text/CustomText';
 import {SectionHeader} from '../../components/module/SectionHeader';
 import {SingNowCard} from '../../components/card/SingNowCard';
+import {ExploreSongRow} from '../../components/item/ExploreSongRow';
 import useSing from '../../hooks/useSing';
+import useUnknown from '../../hooks/useUnknown';
 import type {ExploreResponse, ExploreSong, SeedKind} from '../../types';
 
 const SEED_TITLE: Record<SeedKind, string> = {
@@ -31,12 +33,17 @@ const ExploreCard = ({
   onPressSong: (song: ExploreSong) => void;
 }) => {
   const {sung, toggle} = useSing(song.songId, song.isSungToday);
+  const {unknown, toggle: toggleUnknown} = useUnknown(song.songId, false);
+  if (unknown) {
+    return null;
+  }
   return (
     <SingNowCard
       item={{...song, reason: song.reasons?.[0], kept: song.isKeep}}
       onPress={() => onPressSong(song)}
       sung={sung}
       onToggleSung={toggle}
+      onUnknown={toggleUnknown}
     />
   );
 };
@@ -58,6 +65,62 @@ const CardRow = ({
     ))}
   </ScrollView>
 );
+
+const PREVIEW = 3;
+
+// 보관함 줄: 3곡만 보이고, 더 보기로 그 섹션만 펼치거나 접는다.
+const KeepListRows = ({
+  id,
+  songs,
+  onPressSong,
+}: {
+  id: number;
+  songs: ExploreSong[];
+  onPressSong: (song: ExploreSong) => void;
+}) => {
+  const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState<number[]>([]);
+  const shown = songs.filter(s => !hidden.includes(s.songId));
+  const visible = open ? shown : shown.slice(0, PREVIEW);
+  // 숨긴 행도 마운트해 둬야 몰라요가 실패해 되돌아올 때 알 수 있다(null을 그린다).
+  const rendered = songs.filter(
+    s => hidden.includes(s.songId) || visible.includes(s),
+  );
+  return (
+    <View
+      style={tw`mx-4 mb-4 rounded-[20px] pb-2 bg-[${designatedColor.SURFACE}]`}>
+      {rendered.map(s => (
+        <ExploreSongRow
+          key={s.songId}
+          song={s}
+          onPressSong={onPressSong}
+          onHiddenChange={(id, isHidden) =>
+            setHidden(h =>
+              isHidden
+                ? h.includes(id)
+                  ? h
+                  : [...h, id]
+                : h.filter(x => x !== id),
+            )
+          }
+        />
+      ))}
+      {shown.length > PREVIEW && (
+        <TouchableOpacity
+          testID={`more-${id}`}
+          onPress={() => setOpen(!open)}
+          accessibilityRole="button"
+          accessibilityLabel={open ? '접기' : '더 보기'}
+          hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
+          style={tw`px-4 py-2 items-end`}>
+          <CustomText style={tw`text-[13px] text-[${designatedColor.ACCENT}]`}>
+            {open ? '접기' : '더 보기 ›'}
+          </CustomText>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+};
 
 const ExploreSections = ({
   data,
@@ -99,7 +162,11 @@ const ExploreSections = ({
     {data.keepLists.map(l => (
       <View key={l.keepListId}>
         <SectionHeader title={`${withParticle(l.name)} 비슷한 곡`} />
-        <CardRow songs={l.songs} onPressSong={onPressSong} />
+        <KeepListRows
+          id={l.keepListId}
+          songs={l.songs}
+          onPressSong={onPressSong}
+        />
       </View>
     ))}
   </View>

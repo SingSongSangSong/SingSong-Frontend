@@ -9,10 +9,7 @@ import usePostStore from '../store/usePostStore';
 import {getPosts} from '../api/post-api';
 
 type UsePlaygroundProps = {
-  navigation: StackNavigationProp<
-    PlaygroundStackParamList,
-    typeof playgroundStackNavigations.PLAYGROUND
-  >;
+  navigation: StackNavigationProp<PlaygroundStackParamList>;
 };
 
 const usePlayground = ({navigation}: UsePlaygroundProps) => {
@@ -193,6 +190,7 @@ const usePlayground = ({navigation}: UsePlaygroundProps) => {
     handleOnPressPost,
     focusOnRefresh,
     isLengthZero,
+    refetchPosts,
   };
 };
 

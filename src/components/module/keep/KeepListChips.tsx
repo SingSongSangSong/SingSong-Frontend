@@ -4,6 +4,7 @@ import tw from 'twrnc';
 import {designatedColor} from '../../../constants';
 import {KeepListItem} from '../../../types';
 import CustomText from '../../text/CustomText';
+import {UnknownChip} from './UnknownChip';
 
 type Props = {
   lists: KeepListItem[];
@@ -11,6 +12,7 @@ type Props = {
   onSelect: (id: number) => void;
   onCreate: () => void;
   onLongPress: (item: KeepListItem) => void;
+  onUnknown: () => void;
 };
 
 const KeepListChips = ({
@@ -19,6 +21,7 @@ const KeepListChips = ({
   onSelect,
   onCreate,
   onLongPress,
+  onUnknown,
 }: Props) => (
   <ScrollView
     horizontal
@@ -53,6 +56,7 @@ const KeepListChips = ({
         + 새 보관함
       </CustomText>
     </TouchableOpacity>
+    <UnknownChip onPress={onUnknown} />
   </ScrollView>
 );
 

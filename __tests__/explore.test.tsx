@@ -14,10 +14,15 @@ jest.mock('../src/components/list/TagExploreList', () => ({
   },
 }));
 jest.mock('../src/assets/svg/search.svg', () => 'SearchIcon');
+jest.mock('../src/assets/svg/whiteLogo.svg', () => 'Logo');
 jest.mock('../src/utils', () => ({
   logPageView: jest.fn(),
   logButtonClick: jest.fn(),
   showToast: jest.fn(),
+}));
+jest.mock('../src/hooks/useUnknown', () => ({
+  __esModule: true,
+  default: () => ({unknown: false, toggle: jest.fn()}),
 }));
 jest.mock('../src/api/explore-api', () => ({
   getExplore: jest.fn(),

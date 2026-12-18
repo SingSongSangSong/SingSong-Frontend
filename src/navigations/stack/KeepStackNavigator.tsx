@@ -18,6 +18,7 @@ import DeleteIcon from '../../assets/svg/delete.svg';
 import ReportScreen from '../../screens/song/ReportScreen';
 import {Platform} from 'react-native';
 import RcdRecommendationScreen from '../../screens/recommendation/RcdRecommendationScreen';
+import UnknownSongsScreen from '../../screens/keep/UnknownSongsScreen';
 import KeepSongAdditionScreen from '../../screens/keep/KeepAdditionScreen';
 
 const Stack = createStackNavigator<KeepStackParamList>();
@@ -117,6 +118,11 @@ function KeepStackNavigator() {
           headerTitle: '곡 추가', // 헤더 제목을 비움
           // headerLeft: ()null,
         })}
+      />
+      <Stack.Screen
+        name={keepStackNavigations.KEEP_UNKNOWN}
+        component={UnknownSongsScreen}
+        options={{headerTitle: '몰라요'}}
       />
       <Stack.Screen
         name={keepStackNavigations.KEEP_RECOMMENT}

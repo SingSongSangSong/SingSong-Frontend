@@ -210,3 +210,25 @@ test('성별을 안 골랐으면 기준 줄 대신 고르기 링크가 시트를
   });
   expect(texts(r)).toContain('주로 부르는 노래');
 });
+
+it('SingNowCard puts 불렀어요 left of 몰라요 in one row', () => {
+  let r!: TestRenderer.ReactTestRenderer;
+  act(() => {
+    r = TestRenderer.create(
+      <SingNowCard
+        item={{...rec(7, '발라드'), reason: '발라드', kept: false}}
+        onPress={jest.fn()}
+        onToggleSung={jest.fn()}
+        onUnknown={jest.fn()}
+      />,
+    );
+  });
+  const row = r.root.find(
+    n => typeof n.type === 'string' && n.props.testID === 'sing-unknown-row',
+  );
+  expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row');
+  const labels = row
+    .findAll(n => typeof n.type === 'string' && n.props.accessibilityLabel)
+    .map(n => n.props.accessibilityLabel);
+  expect(labels).toEqual(['불렀어요', '몰라요']);
+});
