@@ -66,6 +66,7 @@ const playgroundStackNavigations = {
   PLAYGROUND_WORLDCUP: '_PlaygroundWorldcup',
   PLAYGROUND_WORLDCUP_RESULT: '_PlaygroundWorldcupResult',
   PLAYGROUND_SONG_PICK: '_PlaygroundSongPick',
+  PLAYGROUND_COMMUNITY: '_PlaygroundCommunity',
 } as const;
 
 const searchStackNavigations = {

@@ -107,14 +107,21 @@ const today = {
 };
 
 describe('PlaygroundGameCards', () => {
-  it('shows both cards before playing', async () => {
+  it('shows banner, record and today list before playing', async () => {
     (getQuizToday as jest.Mock).mockResolvedValue(today);
     (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const t = texts(await mount(<PlaygroundGameCards navigation={nav} />));
-    expect(t).toContain('🔥2');
+    const t = texts(
+      await mount(
+        <PlaygroundGameCards
+          navigation={nav}
+          isGuest={false}
+          goLogin={jest.fn()}
+        />,
+      ),
+    );
+    expect(t).toContain('이번 주 월드컵 · 가수 월드컵');
+    expect(t).toContain('퀴즈 연속 2일째');
     expect(t).toContain('5문제 · 문제당 5초');
-    expect(t).toContain('가수 · 발라드 · 캐롤 …');
-    expect(t).not.toContain('넷째');
   });
   it('shows the finished summary', async () => {
     (getQuizToday as jest.Mock).mockResolvedValue({
@@ -124,14 +131,29 @@ describe('PlaygroundGameCards', () => {
       rank: 3,
     });
     (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const t = texts(await mount(<PlaygroundGameCards navigation={nav} />));
-    expect(t).toContain('오늘 완료 4/5 · 3위');
+    const t = texts(
+      await mount(
+        <PlaygroundGameCards
+          navigation={nav}
+          isGuest={false}
+          goLogin={jest.fn()}
+        />,
+      ),
+    );
+    expect(t).toContain('오늘 완료 4/5');
+    expect(t).toContain('오늘 순위 3위');
     expect(t).toContain('순위 보기');
   });
   it('renders nothing on 404', async () => {
     (getQuizToday as jest.Mock).mockRejectedValue({response: {status: 404}});
     (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const r = await mount(<PlaygroundGameCards navigation={nav} />);
+    const r = await mount(
+      <PlaygroundGameCards
+        navigation={nav}
+        isGuest={false}
+        goLogin={jest.fn()}
+      />,
+    );
     expect(r.toJSON()).toBeNull();
   });
   it('renders nothing when themes 404', async () => {
@@ -140,13 +162,29 @@ describe('PlaygroundGameCards', () => {
       response: {status: 404},
     });
     expect(
-      (await mount(<PlaygroundGameCards navigation={nav} />)).toJSON(),
+      (
+        await mount(
+          <PlaygroundGameCards
+            navigation={nav}
+            isGuest={false}
+            goLogin={jest.fn()}
+          />,
+        )
+      ).toJSON(),
     ).toBeNull();
   });
-  it('says retry later on 503 and keeps the world cup card', async () => {
+  it('says retry later on 503 and keeps the world cup row', async () => {
     (getQuizToday as jest.Mock).mockRejectedValue({response: {status: 503}});
     (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const t = texts(await mount(<PlaygroundGameCards navigation={nav} />));
+    const t = texts(
+      await mount(
+        <PlaygroundGameCards
+          navigation={nav}
+          isGuest={false}
+          goLogin={jest.fn()}
+        />,
+      ),
+    );
     expect(t).toContain('잠시 후 다시');
     expect(t).toContain('하기');
   });

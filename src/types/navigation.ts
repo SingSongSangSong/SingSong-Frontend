@@ -138,6 +138,7 @@ type PlaygroundStackParamList = {
     | undefined;
   [playgroundStackNavigations.PLAYGROUND_WORLDCUP_THEMES]: undefined;
   [playgroundStackNavigations.PLAYGROUND_SONG_PICK]: undefined;
+  [playgroundStackNavigations.PLAYGROUND_COMMUNITY]: undefined;
   [playgroundStackNavigations.PLAYGROUND_WORLDCUP]: {theme: string};
   [playgroundStackNavigations.PLAYGROUND_WORLDCUP_RESULT]: {
     result: WorldcupFinish;

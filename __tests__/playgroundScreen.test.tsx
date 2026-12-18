@@ -1,3 +1,4 @@
+import React from 'react';
 jest.mock('../src/hooks/usePlayground', () => ({
   __esModule: true,
   default: () => mockBoard.current,
@@ -16,7 +17,13 @@ jest.mock('react-native-popover-view', () => ({
   default: () => null,
 }));
 jest.mock('../src/utils', () => ({logPageView: jest.fn()}));
-jest.mock('../src/components', () => ({PostList: () => null}));
+jest.mock('../src/components', () => {
+  const {Text} = require('react-native');
+  return {
+    PostList: () => null,
+    PostItem: ({title}: {title: string}) => <Text>{title}</Text>,
+  };
+});
 jest.mock('../src/components/message/EmptyState', () => ({
   EmptyState: () => null,
 }));
@@ -27,7 +34,7 @@ jest.mock('../src/assets/svg/moreVertical.svg', () => 'Svg');
 
 const mockBoard: {current: object} = {current: {}};
 
-import React from 'react';
+import {Alert} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import PlaygroundScreen from '../src/screens/playground/PlaygroundScreen';
@@ -84,23 +91,69 @@ beforeEach(() => {
   (getWorldcupThemes as jest.Mock).mockResolvedValue([]);
 });
 
-it('shows the game cards when the board is empty', async () => {
-  mockBoard.current = board({isLengthZero: true, posts: []});
+const post = (n: number) => ({
+  postId: n,
+  title: `글${n}`,
+  content: '',
+  createdAt: '2026-12-18T00:00:00',
+  nickname: 'n',
+  likes: 0,
+  commentCount: 0,
+  memberId: 1,
+});
+
+it('orders the hub sections and shows 3 posts with 전체 보기', async () => {
+  (getWorldcupThemes as jest.Mock).mockResolvedValue([
+    {name: '발라드 월드컵'},
+  ]);
+  mockBoard.current = board({posts: [1, 2, 3, 4].map(post)});
   const r = await render();
-  expect(texts(r)).toContain('오늘의 퀴즈');
+  const t = texts(r);
+  const at = (s: string) => t.indexOf(s);
+  expect(at('이번 주 월드컵 · 발라드 월드컵')).toBeGreaterThan(-1);
+  expect(at('내 기록')).toBeGreaterThan(at('이번 주 월드컵'));
+  expect(at('노래 뽑기')).toBeGreaterThan(at('내 기록'));
+  expect(at('오늘 해볼 것')).toBeGreaterThan(at('노래 뽑기'));
+  expect(at('커뮤니티')).toBeGreaterThan(at('오늘 해볼 것'));
+  expect(at('전체 보기')).toBeGreaterThan(at('커뮤니티'));
+  expect(t).toContain('글3');
+  expect(t).not.toContain('글4');
   act(() => r.unmount());
 });
 
-it('shows the game cards when the board fails to load', async () => {
-  mockBoard.current = board({postsError: new Error('x')});
+it('falls back to the quiz banner when there is no worldcup theme', async () => {
+  mockBoard.current = board({posts: []});
   const r = await render();
   expect(texts(r)).toContain('오늘의 퀴즈');
+  expect(texts(r)).not.toContain('이번 주 월드컵');
   act(() => r.unmount());
 });
 
-it('shows no cards during the initial loading spinner', async () => {
-  mockBoard.current = board({isFetchingPosts: true});
+it('hides the game sections on 404', async () => {
+  (getQuizToday as jest.Mock).mockRejectedValue({response: {status: 404}});
+  mockBoard.current = board({posts: []});
   const r = await render();
-  expect(texts(r)).not.toContain('오늘의 퀴즈');
+  expect(texts(r)).not.toContain('오늘 해볼 것');
+  expect(texts(r)).toContain('커뮤니티');
+  act(() => r.unmount());
+});
+
+it('shows 잠시 후 다시 on 503', async () => {
+  (getQuizToday as jest.Mock).mockRejectedValue({response: {status: 503}});
+  mockBoard.current = board({posts: []});
+  const r = await render();
+  expect(texts(r)).toContain('잠시 후 다시');
+  act(() => r.unmount());
+});
+
+it('opens the map chooser from 코노 지도', async () => {
+  mockBoard.current = board({posts: []});
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  const r = await render();
+  const btn = r.root.findAll(
+    n => n.props.accessibilityLabel === '근처 코인노래방 지도 열기',
+  )[0];
+  act(() => btn.props.onPress());
+  expect(alert).toHaveBeenCalled();
   act(() => r.unmount());
 });
