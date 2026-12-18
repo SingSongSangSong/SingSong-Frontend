@@ -46,6 +46,7 @@ const LOCATION =
     ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
     : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
 const ASKED = 'konoLocationAsked';
+const PIN_IMAGE = {symbol: 'black'} as const; // 핀 500개에 매 렌더 새 객체를 넘기지 않게
 const CHIPS: [string, boolean][] = [
   ['전체', false],
   ['코인만', true],
@@ -152,7 +153,7 @@ function KonoMapScreen({route}: Props) {
               key={k.konoId}
               latitude={k.lat}
               longitude={k.lng}
-              image={{symbol: 'black'}}
+              image={PIN_IMAGE}
               tintColor={pinColor(k)}
               width={on ? 30 : 22}
               height={on ? 40 : 30}

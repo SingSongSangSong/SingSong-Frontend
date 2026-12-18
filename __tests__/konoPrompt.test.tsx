@@ -241,13 +241,45 @@ test('the second foreground of the same day shows no card', async () => {
 });
 
 test('the first tap saves mic and moves on to echo', async () => {
-  const {qc, texts, tap} = await mount();
+  const {texts, tap} = await mount();
   await tap('좋아요');
   expect(rateKono).toHaveBeenCalledWith(7, {mic: 3});
   expect(texts()).toContain('에코 어때요?');
-  // the map card and pins refetch with the new answer
+});
+
+test('answers refresh the map once, when the card closes', async () => {
+  const {qc, tap} = await mount();
+  await tap('좋아요');
+  await tap('보통');
+  // each refetch of the detail calls Kakao live, so not after every answer
+  expect(qc.invalidateQueries).not.toHaveBeenCalled();
+  await tap('닫기');
+  await flush();
+  expect(qc.invalidateQueries).toHaveBeenCalledTimes(2);
   expect(qc.invalidateQueries).toHaveBeenCalledWith({queryKey: ['kono', 7]});
   expect(qc.invalidateQueries).toHaveBeenCalledWith({queryKey: ['konos']});
+});
+
+test('closing without a saved answer refreshes nothing', async () => {
+  const {qc, tap} = await mount();
+  await tap('닫기');
+  await flush();
+  expect(qc.invalidateQueries).not.toHaveBeenCalled();
+});
+
+test('opening the card (e.g. 평가하기 on the map) marks the kono as asked today', async () => {
+  const r = TestRenderer.create(
+    <QueryClientProvider client={new QueryClient()}>
+      <KonoPromptCard
+        kono={{konoId: 9, name: '맵 코노'}}
+        coinKnown
+        onClose={() => {}}
+      />
+    </QueryClientProvider>,
+  );
+  mounted.push(r);
+  await flush();
+  expect(mockStore.get(promptKey(9, new Date()))).toBe('1');
 });
 
 test('a failed save toasts once and still moves on', async () => {

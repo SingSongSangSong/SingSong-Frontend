@@ -4,9 +4,22 @@ require Pod::Executable.execute_command('node', ['-p',
     "react-native/scripts/react_native_pods.rb",
     {paths: [process.argv[1]]},
   )', __dir__]).strip
+require Pod::Executable.execute_command('node', ['-p',
+  'require.resolve(
+    "react-native-permissions/scripts/setup.rb",
+    {paths: [process.argv[1]]},
+  )', __dir__]).strip
 
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
+
+# react-native-permissions는 여기 적은 권한만 iOS에 컴파일한다(없으면 unavailable)
+setup_permissions([
+  'AppTrackingTransparency', # App.tsx
+  'LocationWhenInUse', # 코노지도·코노 평가 묻기
+  # Notifications는 넣지 않는다: iOS 알림 권한은 Firebase requestPermission이 묻고,
+  # 넣으면 App.tsx의 비활성 분기가 위치 창 위에 알림 창을 하나 더 띄운다
+])
 
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil

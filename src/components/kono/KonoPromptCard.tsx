@@ -1,10 +1,11 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {StyleSheet, TouchableOpacity, View} from 'react-native';
 import {useQueryClient} from '@tanstack/react-query';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {designatedColor} from '../../constants';
 import {KonoRatingBody} from '../../types';
 import {rateKono} from '../../api/kono-api';
-import {nextQuestion} from '../../utils/konoPrompt';
+import {nextQuestion, promptKey} from '../../utils/konoPrompt';
 import {showToast} from '../../utils/toast';
 import CustomText from '../text/CustomText';
 
@@ -26,8 +27,24 @@ const KonoPromptCard = ({kono, coinKnown, onClose}: KonoPromptCardProps) => {
   const qc = useQueryClient();
   const [answered, setAnswered] = useState<Set<string>>(new Set());
   const toasted = useRef(false);
+  const saves = useRef<Promise<boolean>[]>([]);
   const q = nextQuestion(answered, coinKnown);
   const done = q === null;
+
+  useEffect(() => {
+    // 지도 평가하기로 열어도 그날 홈에서 다시 묻지 않게
+    AsyncStorage.setItem(promptKey(kono.konoId, new Date()), '1');
+    const pending = saves.current;
+    // 상세 재조회는 카카오를 실시간으로 부르니, 답마다가 아니라 카드가 닫힐 때 한 번만
+    return () => {
+      Promise.all(pending).then(ok => {
+        if (ok.includes(true)) {
+          qc.invalidateQueries({queryKey: ['kono', kono.konoId]});
+          qc.invalidateQueries({queryKey: ['konos']}); // 보라 핀
+        }
+      });
+    };
+  }, []);
 
   useEffect(() => {
     if (done) {
@@ -38,17 +55,18 @@ const KonoPromptCard = ({kono, coinKnown, onClose}: KonoPromptCardProps) => {
 
   const answer = (body: KonoRatingBody, key: string) => {
     setAnswered(prev => new Set(prev).add(key));
-    rateKono(kono.konoId, body)
-      .then(() => {
-        qc.invalidateQueries({queryKey: ['kono', kono.konoId]});
-        qc.invalidateQueries({queryKey: ['konos']}); // 보라 핀
-      })
-      .catch(() => {
-        if (!toasted.current) {
-          toasted.current = true;
-          showToast('평가를 저장하지 못했어요');
-        }
-      });
+    saves.current.push(
+      rateKono(kono.konoId, body).then(
+        () => true,
+        () => {
+          if (!toasted.current) {
+            toasted.current = true;
+            showToast('평가를 저장하지 못했어요');
+          }
+          return false;
+        },
+      ),
+    );
   };
 
   return (

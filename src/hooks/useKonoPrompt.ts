@@ -42,6 +42,7 @@ const useKonoPrompt = () => {
           }),
         );
         // 서버엔 격자 칸만 보내고, 가장 가까운 코노는 여기서 고른다.
+        // shortcut: truncated ignored — a box with >500 konos can drop the nearest one and skip the prompt; check if dense cells near 500
         const {konos} = await getKonos(
           gridBox(coords.latitude, coords.longitude),
           false,
