@@ -128,3 +128,34 @@ test('화면을 열 때 한 번만 불러온다', async () => {
     (useFocusEffect as jest.Mock).mockImplementation(() => {});
   }
 });
+
+test('불러오는 동안 추천 자리에 로딩 표시, 다 불러오면 사라진다', async () => {
+  const {ActivityIndicator} = require('react-native');
+  let resolve!: (v: ExploreResponse) => void;
+  (getExplore as jest.Mock).mockReturnValueOnce(
+    new Promise<ExploreResponse>(res => (resolve = res)),
+  );
+  const client = new QueryClient({defaultOptions: {queries: {retry: false}}});
+  let r!: TestRenderer.ReactTestRenderer;
+  await act(async () => {
+    r = TestRenderer.create(
+      <QueryClientProvider client={client}>
+        <SearchScreen
+          {...({
+            navigation: {navigate: jest.fn(), push: jest.fn()},
+            route: {name: 'Search'},
+          } as unknown as React.ComponentProps<typeof SearchScreen>)}
+        />
+      </QueryClientProvider>,
+    );
+  });
+  expect(r.root.findAllByType(ActivityIndicator)).toHaveLength(1);
+  expect(texts(r)).toContain('장르 탐색');
+  await act(async () => {
+    resolve(base);
+    await new Promise<void>(res => setTimeout(res, 50));
+  });
+  expect(r.root.findAllByType(ActivityIndicator)).toHaveLength(0);
+  expect(texts(r)).toContain('요즘 많이 부르는 곡');
+  act(() => r.unmount());
+});
