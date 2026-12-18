@@ -20,6 +20,7 @@ import YoutubePlayer from 'react-native-youtube-iframe';
 import {addKeep, removeKeep} from '../../../utils/keepActions';
 import {getSongs} from '../../../api/song-api';
 import useSing from '../../../hooks/useSing';
+import useUnknown from '../../../hooks/useUnknown';
 
 type SongInfo2Props = {
   songId: number;
@@ -178,6 +179,10 @@ const SongInfo2 = ({
   // };
   const isKept = !!songInfo?.isKeep;
   const {sung, toggle: toggleSung} = useSing(songId, !!songInfo?.isSungToday);
+  const {unknown, toggle: toggleUnknown} = useUnknown(
+    songId,
+    !!songInfo?.isUnknown,
+  );
   const octave = songInfo ? songInfo.octave || '없음' : '없음';
 
   return (
@@ -296,6 +301,18 @@ const SongInfo2 = ({
             </CustomText>
           </TouchableOpacity>
         </View>
+        <TouchableOpacity
+          onPress={toggleUnknown}
+          accessibilityRole="button"
+          accessibilityLabel={unknown ? '알아요로 바꾸기' : '몰라요로 표시'}
+          hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
+          activeOpacity={0.8}
+          style={tw`mt-2 py-2.5 rounded-[12px] items-center bg-[${designatedColor.SURFACE}]`}>
+          <CustomText
+            style={tw`text-[13px] font-bold text-[${designatedColor.TEXT_MUTED}]`}>
+            {unknown ? '알아요' : '몰라요'}
+          </CustomText>
+        </TouchableOpacity>
         <TouchableOpacity
           activeOpacity={0.8}
           style={tw`items-center py-3`}

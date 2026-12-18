@@ -1,0 +1,151 @@
+jest.mock('react-native-toast-message', () => ({
+  __esModule: true,
+  default: {show: jest.fn()},
+}));
+jest.mock('../src/api/keepList-api', () => ({
+  getKeepListRecommend: jest.fn(),
+  addKeepListSongs: jest.fn(),
+}));
+jest.mock('../src/api/unknown-api', () => ({
+  getUnknownSongs: jest.fn(),
+  deleteUnknown: jest.fn(),
+}));
+jest.mock('../src/utils/keepActions', () => ({
+  refreshKeepStore: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../src/api/queryClient', () => ({
+  __esModule: true,
+  default: {invalidateQueries: jest.fn()},
+}));
+let mockGuest: boolean | null = false;
+jest.mock('../src/hooks/useGuestLogin', () => ({
+  __esModule: true,
+  default: () => ({isGuest: mockGuest, goLogin: jest.fn()}),
+}));
+
+import React from 'react';
+import TestRenderer, {act} from 'react-test-renderer';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+import Toast from 'react-native-toast-message';
+import {KeepListRecommend} from '../src/components/module/keep/KeepListRecommend';
+import {UnknownChip} from '../src/components/module/keep/UnknownChip';
+import UnknownSongsScreen from '../src/screens/keep/UnknownSongsScreen';
+import {addKeepListSongs, getKeepListRecommend} from '../src/api/keepList-api';
+import {deleteUnknown, getUnknownSongs} from '../src/api/unknown-api';
+import queryClient from '../src/api/queryClient';
+import {refreshKeepStore} from '../src/utils/keepActions';
+
+const song = (id: number) => ({
+  songId: id,
+  songNumber: 1000 + id,
+  songName: `노래${id}`,
+  singerName: `가수${id}`,
+  album: '',
+  isMr: false,
+  isSungToday: false,
+  isKeep: false,
+});
+
+const mount = async (el: React.ReactElement) => {
+  const client = new QueryClient({
+    defaultOptions: {queries: {retry: false, gcTime: Infinity}},
+  });
+  let r: TestRenderer.ReactTestRenderer;
+  await act(async () => {
+    r = TestRenderer.create(
+      <QueryClientProvider client={client}>{el}</QueryClientProvider>,
+    );
+  });
+  await act(async () => {
+    await new Promise<void>(res => setTimeout(res, 20));
+  }); // 쿼리가 끝나고 다시 그려질 때까지
+  return r!;
+};
+const texts = (r: TestRenderer.ReactTestRenderer) =>
+  r.root
+    .findAll(n => (n.type as string) === 'Text')
+    .map(n => [].concat(n.props.children).join(''))
+    .join('|');
+const byLabel = (r: TestRenderer.ReactTestRenderer, label: string) =>
+  r.root.findAll(
+    n => n.props.accessibilityLabel === label && typeof n.type !== 'string',
+  );
+
+beforeEach(() => {
+  mockGuest = false;
+  (getKeepListRecommend as jest.Mock).mockResolvedValue([song(1)]);
+});
+afterEach(() => jest.clearAllMocks());
+
+describe('+ 담기', () => {
+  test('성공하면 ✓ 담았어요로 바뀌고 보관함을 새로 읽는다', async () => {
+    (addKeepListSongs as jest.Mock).mockResolvedValue(undefined);
+    const r = await mount(
+      <KeepListRecommend keepListId={7} onPressSong={jest.fn()} />,
+    );
+    expect(texts(r)).toContain('+ 담기');
+    await act(async () => {
+      byLabel(r, '노래1 보관함에 담기')[0].props.onPress();
+    });
+    expect(addKeepListSongs).toHaveBeenCalledWith(7, [1]);
+    expect(texts(r)).toContain('✓ 담았어요');
+    expect(refreshKeepStore).toHaveBeenCalled();
+    expect(queryClient.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['keepLists'],
+    });
+  });
+
+  test('실패하면 토스트를 띄우고 그대로 둔다', async () => {
+    (addKeepListSongs as jest.Mock).mockRejectedValue(new Error('x'));
+    const r = await mount(
+      <KeepListRecommend keepListId={7} onPressSong={jest.fn()} />,
+    );
+    await act(async () => {
+      byLabel(r, '노래1 보관함에 담기')[0].props.onPress();
+    });
+    expect(Toast.show).toHaveBeenCalled();
+    expect(texts(r)).toContain('+ 담기');
+    expect(texts(r)).not.toContain('✓ 담았어요');
+  });
+});
+
+describe('몰라요 N 칩', () => {
+  test('개수가 있으면 보인다', async () => {
+    (getUnknownSongs as jest.Mock).mockResolvedValue([song(1), song(2)]);
+    const r = await mount(<UnknownChip onPress={jest.fn()} />);
+    expect(texts(r)).toBe('몰라요 2');
+  });
+  test('0이면 숨긴다', async () => {
+    (getUnknownSongs as jest.Mock).mockResolvedValue([]);
+    const r = await mount(<UnknownChip onPress={jest.fn()} />);
+    expect(texts(r)).toBe('');
+  });
+  test('게스트면 숨기고 부르지도 않는다', async () => {
+    mockGuest = true;
+    (getUnknownSongs as jest.Mock).mockResolvedValue([song(1)]);
+    const r = await mount(<UnknownChip onPress={jest.fn()} />);
+    expect(texts(r)).toBe('');
+    expect(getUnknownSongs).not.toHaveBeenCalled();
+  });
+});
+
+describe('UnknownSongsScreen', () => {
+  test('알아요를 누르면 지우고 목록에서 빠진다', async () => {
+    (getUnknownSongs as jest.Mock)
+      .mockResolvedValueOnce([song(1), song(2)])
+      .mockResolvedValue([song(2)]);
+    (deleteUnknown as jest.Mock).mockResolvedValue(undefined);
+    const nav = {push: jest.fn()};
+    const r = await mount(
+      <UnknownSongsScreen {...({navigation: nav} as any)} />,
+    );
+    expect(texts(r)).toContain('노래1');
+    await act(async () => {
+      byLabel(r, '노래1 알아요')[0].props.onPress();
+      await new Promise<void>(res => setTimeout(res, 20));
+    });
+    expect(deleteUnknown).toHaveBeenCalledWith(1);
+    expect(texts(r)).not.toContain('노래1');
+    expect(texts(r)).toContain('노래2');
+  });
+});

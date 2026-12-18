@@ -96,6 +96,7 @@ type KeepStackParamList = {
   };
   [keepStackNavigations.KEEP_AI_RECOMMENDATION]: undefined;
   [keepStackNavigations.KEEP_SONG_ADDITION]: undefined;
+  [keepStackNavigations.KEEP_UNKNOWN]: undefined;
 };
 
 type SearchStackParamList = {

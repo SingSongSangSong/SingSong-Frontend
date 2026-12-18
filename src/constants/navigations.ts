@@ -50,6 +50,7 @@ const keepStackNavigations = {
   KEEP_REPORT: '_KeepReport',
   KEEP_AI_RECOMMENDATION: '_KeepAiRecommendation',
   KEEP_SONG_ADDITION: '_KeepSongAddition',
+  KEEP_UNKNOWN: '_KeepUnknown',
 } as const;
 
 const playgroundStackNavigations = {

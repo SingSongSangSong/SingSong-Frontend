@@ -1,8 +1,14 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {FlatList, View} from 'react-native';
 import tw from 'twrnc';
 import {useQuery} from '@tanstack/react-query';
-import {getKeepListRecommend} from '../../../api/keepList-api';
+import {
+  addKeepListSongs,
+  getKeepListRecommend,
+} from '../../../api/keepList-api';
+import queryClient from '../../../api/queryClient';
+import {refreshKeepStore} from '../../../utils/keepActions';
+import {showToast} from '../../../utils/toast';
 import {ExploreSong} from '../../../types';
 import {SectionHeader} from '../SectionHeader';
 import {SingNowCard} from '../../card/SingNowCard';
@@ -17,6 +23,19 @@ const KeepListRecommend = ({keepListId, onPressSong}: Props) => {
     queryKey: ['keepListRecommend', keepListId],
     queryFn: () => getKeepListRecommend(keepListId),
   });
+  const [added, setAdded] = useState<number[]>([]);
+  const add = async (songId: number) => {
+    try {
+      await addKeepListSongs(keepListId, [songId]);
+    } catch {
+      showToast('잠시 후 다시 시도해 주세요');
+      return;
+    }
+    setAdded(a => [...a, songId]);
+    // 담은 곡이 위쪽 보관함 목록에 바로 보이게 한다 (추천은 그대로 둬 카드가 사라지지 않는다)
+    refreshKeepStore().catch(() => {});
+    queryClient.invalidateQueries({queryKey: ['keepLists']});
+  };
   if (!data?.length) {
     return null;
   }
@@ -34,6 +53,8 @@ const KeepListRecommend = ({keepListId, onPressSong}: Props) => {
           <SingNowCard
             item={{...item, reason: item.reasons?.[0], kept: item.isKeep}}
             onPress={() => onPressSong(item)}
+            onAdd={() => add(item.songId)}
+            added={added.includes(item.songId) || item.isKeep}
           />
         )}
       />
