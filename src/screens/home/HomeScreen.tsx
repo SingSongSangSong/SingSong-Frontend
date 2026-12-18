@@ -16,7 +16,7 @@ import tw from 'twrnc';
 import {
   HotTrendingModule,
   IconButton,
-  LatestCommentModule,
+  PopularSungModule,
   HomeSearchBar,
   LlmModule,
   NewSongModule,
@@ -190,7 +190,7 @@ const HomeScreen = (props: HomeScreenProps) => {
     });
   };
 
-  const handleOnCommentPress = (
+  const handleOnPopularSungSongPress = (
     songId: number,
     songNumber: number,
     songName: string,
@@ -201,8 +201,8 @@ const HomeScreen = (props: HomeScreenProps) => {
     isLive: boolean,
     lyricsVideoId: string,
   ) => {
-    amplitude.track('comment_song_button_click');
-    logButtonClick('comment_song_button_click');
+    amplitude.track('popular_sung_song_button_click');
+    logButtonClick('popular_sung_song_button_click');
     props.navigation.navigate({
       name: homeStackNavigations.SONG_DETAIL,
       params: {
@@ -384,8 +384,8 @@ const HomeScreen = (props: HomeScreenProps) => {
               refreshing={refreshing}
             />
           )}
-          <LatestCommentModule
-            onPressCommentButton={handleOnCommentPress}
+          <PopularSungModule
+            onPressSongButton={handleOnPopularSungSongPress}
             refreshing={refreshing}
           />
           {/* <TouchableOpacity
