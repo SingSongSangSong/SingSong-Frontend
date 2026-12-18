@@ -33,6 +33,7 @@ import {showToast} from '../../utils/toast';
 import useGuestLogin from '../../hooks/useGuestLogin';
 import CustomText from '../../components/text/CustomText';
 import KonoSheet from '../../components/kono/KonoSheet';
+import KonoPromptCard from '../../components/kono/KonoPromptCard';
 
 type Props = StackScreenProps<
   KonoStackParamList,
@@ -65,6 +66,7 @@ function KonoMapScreen({route}: Props) {
   const [box, setBox] = useState<Box | null>(null);
   const [coinOnly, setCoinOnly] = useState(false);
   const [pin, setPin] = useState<KonoPin | null>(null);
+  const [ratingId, setRatingId] = useState<number | null>(null); // 평가 카드를 연 코노
 
   const list = useQuery({
     queryKey: ['konos', box, coinOnly],
@@ -227,13 +229,21 @@ function KonoMapScreen({route}: Props) {
             <Circle cx={12} cy={12} r={3} />
           </Svg>
         </TouchableOpacity>
-        <KonoSheet
-          kono={pin ? detail.data ?? null : null}
-          isGuest={isGuest === true}
-          canRate={canRate}
-          onRate={() => {}} // D4가 여기서 질문 카드를 띄운다
-          onLogin={goLogin}
-        />
+        {pin && ratingId === pin.konoId ? (
+          <KonoPromptCard
+            kono={pin}
+            coinKnown={pin.coin !== null}
+            onClose={() => setRatingId(null)}
+          />
+        ) : (
+          <KonoSheet
+            kono={pin ? detail.data ?? null : null}
+            isGuest={isGuest === true}
+            canRate={canRate}
+            onRate={() => setRatingId(pin!.konoId)}
+            onLogin={goLogin}
+          />
+        )}
       </View>
     </View>
   );
