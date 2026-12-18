@@ -10,10 +10,17 @@ type SingNowCardProps = {
   onPress: () => void;
   sung?: boolean;
   onToggleSung?: () => void;
+  onUnknown?: () => void;
 };
 
 // 노래방에서 바로 찍을 수 있게 TJ 번호가 카드에서 가장 큰 글자다.
-const SingNowCard = ({item, onPress, sung, onToggleSung}: SingNowCardProps) => (
+const SingNowCard = ({
+  item,
+  onPress,
+  sung,
+  onToggleSung,
+  onUnknown,
+}: SingNowCardProps) => (
   <TouchableOpacity
     onPress={onPress}
     activeOpacity={0.8}
@@ -49,6 +56,18 @@ const SingNowCard = ({item, onPress, sung, onToggleSung}: SingNowCardProps) => (
             sung ? designatedColor.ON_ACCENT : designatedColor.TEXT_MUTED
           }]`}>
           ✓ 불렀어요
+        </CustomText>
+      </TouchableOpacity>
+    )}
+    {onUnknown && (
+      <TouchableOpacity
+        testID={`unknown-${item.songId}`}
+        onPress={onUnknown}
+        activeOpacity={0.8}
+        style={tw`mt-1 py-1 items-center`}>
+        <CustomText
+          style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
+          몰라요
         </CustomText>
       </TouchableOpacity>
     )}
