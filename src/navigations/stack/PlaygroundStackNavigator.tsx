@@ -23,6 +23,7 @@ import PostSongAdditionScreen from '../../screens/playground/PostSongAdditionScr
 import QuizScreen from '../../screens/playground/QuizScreen';
 import QuizResultScreen from '../../screens/playground/QuizResultScreen';
 import WorldcupThemeScreen from '../../screens/playground/WorldcupThemeScreen';
+import SongPickScreen from '../../screens/playground/SongPickScreen';
 import WorldcupScreen from '../../screens/playground/WorldcupScreen';
 import WorldcupResultScreen from '../../screens/playground/WorldcupResultScreen';
 
@@ -155,6 +156,11 @@ function PlaygroundStackNavigator() {
         name={playgroundStackNavigations.PLAYGROUND_WORLDCUP_RESULT}
         component={WorldcupResultScreen}
         options={{headerTitle: '이상형 월드컵'}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_SONG_PICK}
+        component={SongPickScreen}
+        options={{headerTitle: '노래 뽑기'}}
       />
     </Stack.Navigator>
   );
