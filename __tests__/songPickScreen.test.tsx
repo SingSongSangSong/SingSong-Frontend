@@ -1,6 +1,10 @@
 jest.mock('../src/utils/keepActions', () => ({addKeep: jest.fn()}));
 jest.mock('../src/api/queryClient', () => ({invalidateQueries: jest.fn()}));
 jest.mock('../src/api/pick-api', () => ({getPick: jest.fn()}));
+jest.mock('../src/hooks/useSing', () => ({
+  __esModule: true,
+  default: () => ({sung: false, toggle: jest.fn()}),
+}));
 jest.mock('../src/api/unknown-api', () => ({postUnknown: jest.fn()}));
 const mockGoLogin = jest.fn();
 let mockGuest = false;
@@ -15,6 +19,7 @@ jest.mock('../src/utils', () => ({
 }));
 
 import React from 'react';
+import {StyleSheet} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import SongPickScreen from '../src/screens/playground/SongPickScreen';
@@ -136,5 +141,45 @@ describe('SongPickScreen', () => {
       expect(mockGoLogin).toHaveBeenCalledTimes(1);
       expect(postUnknown).not.toHaveBeenCalled();
     });
+  });
+
+  it('puts 불렀어요 | 몰라요 in a row below 다시 뽑기', async () => {
+    (getPick as jest.Mock).mockResolvedValue([
+      {
+        rank: 1,
+        songId: 1,
+        songName: 'S1',
+        singerName: 'A',
+        songNumber: 1,
+        album: '',
+      },
+    ]);
+    const r = await mount();
+    jest.useFakeTimers();
+    await act(async () => {
+      jest.advanceTimersByTime(50);
+    });
+    await act(async () => {
+      r.root
+        .find(
+          x => x.props.accessibilityLabel === '뽑기 돌리기' && x.props.onPress,
+        )
+        .props.onPress();
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(1300);
+    });
+    jest.useRealTimers();
+    const row = r.root.find(
+      n => typeof n.type === 'string' && n.props.testID === 'sing-unknown-row',
+    );
+    expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row');
+    const labels = (root: TestRenderer.ReactTestInstance) =>
+      root
+        .findAll(n => typeof n.type === 'string' && n.props.accessibilityLabel)
+        .map(n => n.props.accessibilityLabel);
+    expect(labels(row)).toEqual(['불렀어요', '몰라요']);
+    expect(labels(r.root)).toContain('다시 뽑기');
+    expect(labels(row)).not.toContain('다시 뽑기');
   });
 });

@@ -287,10 +287,14 @@ const SongInfo2 = ({
               {isKept ? '보관함에서 빼기' : '보관함에 담기'}
             </CustomText>
           </TouchableOpacity>
+        </View>
+        <View testID="sing-unknown-row" style={tw`flex-row mt-2`}>
           <TouchableOpacity
             onPress={toggleSung}
+            accessibilityRole="button"
+            accessibilityLabel="불렀어요"
             activeOpacity={0.8}
-            style={tw`flex-1 ml-2 py-2.5 rounded-[12px] items-center bg-[${
+            style={tw`flex-1 py-2.5 rounded-[12px] items-center bg-[${
               sung ? designatedColor.ACCENT : designatedColor.SURFACE
             }]`}>
             <CustomText
@@ -300,19 +304,19 @@ const SongInfo2 = ({
               {sung ? '불렀어요 ✓' : '불렀어요'}
             </CustomText>
           </TouchableOpacity>
+          <TouchableOpacity
+            onPress={toggleUnknown}
+            accessibilityRole="button"
+            accessibilityLabel={unknown ? '알아요로 바꾸기' : '몰라요로 표시'}
+            hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
+            activeOpacity={0.8}
+            style={tw`flex-1 ml-2 py-2.5 rounded-[12px] items-center bg-[${designatedColor.SURFACE}]`}>
+            <CustomText
+              style={tw`text-[13px] font-bold text-[${designatedColor.TEXT_MUTED}]`}>
+              {unknown ? '알아요' : '몰라요'}
+            </CustomText>
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity
-          onPress={toggleUnknown}
-          accessibilityRole="button"
-          accessibilityLabel={unknown ? '알아요로 바꾸기' : '몰라요로 표시'}
-          hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
-          activeOpacity={0.8}
-          style={tw`mt-2 py-2.5 rounded-[12px] items-center bg-[${designatedColor.SURFACE}]`}>
-          <CustomText
-            style={tw`text-[13px] font-bold text-[${designatedColor.TEXT_MUTED}]`}>
-            {unknown ? '알아요' : '몰라요'}
-          </CustomText>
-        </TouchableOpacity>
         <TouchableOpacity
           activeOpacity={0.8}
           style={tw`items-center py-3`}

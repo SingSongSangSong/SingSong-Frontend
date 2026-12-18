@@ -15,6 +15,7 @@ import {getPick} from '../../api/pick-api';
 import {postUnknown} from '../../api/unknown-api';
 import queryClient from '../../api/queryClient';
 import useGuestLogin from '../../hooks/useGuestLogin';
+import useSing from '../../hooks/useSing';
 import {addKeep} from '../../utils/keepActions';
 import {nextPick} from '../../utils/pick';
 import {
@@ -48,6 +49,22 @@ const GENDERS: [string, PickGender][] = [
 ];
 const SPIN_MS = 1200;
 const TICK_MS = 100;
+
+// 곡마다 새 상태가 필요해 key로 분리한다. 불렀어요 상태는 useSing이 들고 있다.
+const SungButton = ({
+  songId,
+  isGuest,
+  goLogin,
+  render,
+}: {
+  songId: number;
+  isGuest: boolean;
+  goLogin: () => void;
+  render: (label: string, onPress: () => void) => React.ReactElement;
+}) => {
+  const {sung, toggle} = useSing(songId, false);
+  return render(sung ? '불렀어요 ✓' : '불렀어요', isGuest ? goLogin : toggle);
+};
 
 function SongPickScreen({route}: Props) {
   const [genre, setGenre] = useState<PickGenre>('all');
@@ -130,9 +147,13 @@ function SongPickScreen({route}: Props) {
     setBusy(true);
     try {
       await postUnknown(id);
-      ['explore', 'keepListRecommend', 'unknownSongs', 'pick', 'singNow'].forEach(
-        k => queryClient.invalidateQueries({queryKey: [k]}),
-      );
+      [
+        'explore',
+        'keepListRecommend',
+        'unknownSongs',
+        'pick',
+        'singNow',
+      ].forEach(k => queryClient.invalidateQueries({queryKey: [k]}));
     } catch {
       showToast('잠시 후 다시 시도해 주세요');
       return;
@@ -297,7 +318,20 @@ function SongPickScreen({route}: Props) {
             {current && !spinning ? (
               <>
                 {button('다시 뽑기', () => spin(), true)}
-                {button('몰라요', unknown)}
+                <View testID="sing-unknown-row" style={tw`flex-row`}>
+                  <View style={tw`flex-1`}>
+                    <SungButton
+                      key={current.songId}
+                      songId={current.songId}
+                      isGuest={!!isGuest}
+                      goLogin={goLogin}
+                      render={button}
+                    />
+                  </View>
+                  <View style={tw`flex-1 ml-2`}>
+                    {button('몰라요', unknown)}
+                  </View>
+                </View>
                 {button('보관함에 담기', keep)}
               </>
             ) : (

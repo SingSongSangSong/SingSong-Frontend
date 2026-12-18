@@ -1,5 +1,5 @@
 import React from 'react';
-import {TouchableOpacity} from 'react-native';
+import {TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
@@ -48,21 +48,6 @@ const SingNowCard = ({
       style={tw`text-[${designatedColor.SECONDARY}] text-[11px] mt-2`}>
       {item.reason ?? (item.kept ? '보관한 곡' : '')}
     </CustomText>
-    {onToggleSung && (
-      <TouchableOpacity
-        onPress={onToggleSung}
-        activeOpacity={0.8}
-        style={tw`mt-2 py-1 rounded-lg items-center bg-[${
-          sung ? designatedColor.ACCENT : designatedColor.BACKGROUND_BLACK
-        }]`}>
-        <CustomText
-          style={tw`text-[12px] font-bold text-[${
-            sung ? designatedColor.ON_ACCENT : designatedColor.TEXT_MUTED
-          }]`}>
-          ✓ 불렀어요
-        </CustomText>
-      </TouchableOpacity>
-    )}
     {onAdd && (
       <TouchableOpacity
         onPress={added ? undefined : onAdd}
@@ -82,20 +67,41 @@ const SingNowCard = ({
         </CustomText>
       </TouchableOpacity>
     )}
-    {onUnknown && (
-      <TouchableOpacity
-        testID={`unknown-${item.songId}`}
-        onPress={onUnknown}
-        accessibilityRole="button"
-        accessibilityLabel="몰라요"
-        hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-        activeOpacity={0.8}
-        style={tw`mt-1 py-1 items-center`}>
-        <CustomText
-          style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
-          몰라요
-        </CustomText>
-      </TouchableOpacity>
+    {(onToggleSung || onUnknown) && (
+      <View testID="sing-unknown-row" style={tw`flex-row mt-2`}>
+        {onToggleSung && (
+          <TouchableOpacity
+            onPress={onToggleSung}
+            accessibilityRole="button"
+            accessibilityLabel="불렀어요"
+            activeOpacity={0.8}
+            style={tw`flex-1 py-1 rounded-lg items-center bg-[${
+              sung ? designatedColor.ACCENT : designatedColor.BACKGROUND_BLACK
+            }]`}>
+            <CustomText
+              style={tw`text-[12px] font-bold text-[${
+                sung ? designatedColor.ON_ACCENT : designatedColor.TEXT_MUTED
+              }]`}>
+              ✓ 불렀어요
+            </CustomText>
+          </TouchableOpacity>
+        )}
+        {onUnknown && (
+          <TouchableOpacity
+            testID={`unknown-${item.songId}`}
+            onPress={onUnknown}
+            accessibilityRole="button"
+            accessibilityLabel="몰라요"
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
+            activeOpacity={0.8}
+            style={tw`flex-1 ml-2 py-1 items-center justify-center`}>
+            <CustomText
+              style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
+              몰라요
+            </CustomText>
+          </TouchableOpacity>
+        )}
+      </View>
     )}
   </TouchableOpacity>
 );
