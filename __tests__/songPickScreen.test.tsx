@@ -2,9 +2,11 @@ jest.mock('../src/utils/keepActions', () => ({addKeep: jest.fn()}));
 jest.mock('../src/api/queryClient', () => ({invalidateQueries: jest.fn()}));
 jest.mock('../src/api/pick-api', () => ({getPick: jest.fn()}));
 jest.mock('../src/api/unknown-api', () => ({postUnknown: jest.fn()}));
+const mockGoLogin = jest.fn();
+let mockGuest = false;
 jest.mock('../src/hooks/useGuestLogin', () => () => ({
-  isGuest: false,
-  goLogin: jest.fn(),
+  isGuest: mockGuest,
+  goLogin: mockGoLogin,
 }));
 jest.mock('../src/utils', () => ({
   logButtonClick: jest.fn(),
@@ -17,6 +19,7 @@ import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import SongPickScreen from '../src/screens/playground/SongPickScreen';
 import {getPick} from '../src/api/pick-api';
+import {postUnknown} from '../src/api/unknown-api';
 
 const texts = (r: TestRenderer.ReactTestRenderer) =>
   r.root
@@ -64,5 +67,74 @@ describe('SongPickScreen', () => {
     const r = await mount();
     expect(texts(r)).toContain('뽑기 돌리기');
     expect(texts(r)).toContain('나온 곡은 무조건 부르기!');
+  });
+
+  describe('몰라요', () => {
+    const songs = [1, 2].map(i => ({
+      rank: i,
+      songId: i,
+      songName: `S${i}`,
+      singerName: 'A',
+      songNumber: i,
+      album: '',
+    }));
+    const press = async (r: TestRenderer.ReactTestRenderer, label: string) => {
+      const n = r.root.find(
+        x => x.props.accessibilityLabel === label && x.props.onPress,
+      );
+      await act(async () => {
+        n.props.onPress();
+      });
+    };
+    const spinToResult = async (r: TestRenderer.ReactTestRenderer) => {
+      jest.useFakeTimers(); // mount()가 실제 타이머를 쓰므로 그 뒤에 켠다
+      await act(async () => {
+        jest.advanceTimersByTime(50); // 칩 변경 뒤 쿼리 반영
+      });
+      await press(
+        r,
+        texts(r).includes('다시 뽑기') ? '다시 뽑기' : '뽑기 돌리기',
+      );
+      await act(async () => {
+        jest.advanceTimersByTime(1300);
+      });
+    };
+    beforeEach(() => {
+      jest.clearAllMocks();
+      mockGuest = false;
+      (getPick as jest.Mock).mockResolvedValue(songs);
+    });
+    afterEach(() => jest.useRealTimers());
+
+    it('member: double tap posts once and the song stays out after a chip round-trip', async () => {
+      let done!: () => void;
+      (postUnknown as jest.Mock).mockReturnValue(
+        new Promise<void>(res => (done = res)),
+      );
+      const r = await mount();
+      await spinToResult(r);
+      const shown = texts(r).includes('S1') ? 1 : 2;
+      await press(r, '몰라요');
+      await press(r, '몰라요');
+      expect(postUnknown).toHaveBeenCalledTimes(1);
+      await act(async () => {
+        done();
+      });
+      await press(r, '발라드');
+      await press(r, '전체');
+      for (let i = 0; i < 10; i++) {
+        await spinToResult(r);
+        expect(texts(r)).not.toContain(`S${shown}`);
+      }
+    });
+
+    it('guest: goes to login without posting', async () => {
+      mockGuest = true;
+      const r = await mount();
+      await spinToResult(r);
+      await press(r, '몰라요');
+      expect(mockGoLogin).toHaveBeenCalledTimes(1);
+      expect(postUnknown).not.toHaveBeenCalled();
+    });
   });
 });

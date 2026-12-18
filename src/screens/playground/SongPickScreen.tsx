@@ -55,7 +55,10 @@ function SongPickScreen({route}: Props) {
   const [removed, setRemoved] = useState<Set<number>>(new Set());
   const [current, setCurrent] = useState<PickSong | null>(null);
   const [shuffleTitle, setShuffleTitle] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const seen = useRef(new Set<number>());
+  const busyRef = useRef(false);
+  const condKey = useRef(0); // 조건이 바뀌면 +1, 언마운트면 -1로 진행 중 요청의 자동 뽑기를 막는다
   const timers = useRef<ReturnType<typeof setInterval>[]>([]);
   const {isGuest, goLogin} = useGuestLogin();
 
@@ -74,7 +77,10 @@ function SongPickScreen({route}: Props) {
 
   useEffect(() => {
     logPageView(route.name);
-    return stopTimers;
+    return () => {
+      condKey.current = -1;
+      stopTimers();
+    };
   }, []);
 
   // 조건이 바뀌면 새 풀로 처음부터
@@ -82,12 +88,12 @@ function SongPickScreen({route}: Props) {
     stopTimers();
     setShuffleTitle(null);
     setCurrent(null);
-    setRemoved(new Set());
+    condKey.current += 1; // removed는 비우지 않는다: 몰라요한 곡은 칩을 오가도 다시 안 나온다
     seen.current = new Set();
   }, [genre, gender]);
 
   const spin = (list: PickSong[] = pool) => {
-    if (spinning || list.length === 0) {
+    if (spinning || busyRef.current || list.length === 0) {
       return;
     }
     logButtonClick('song_pick_spin');
@@ -110,7 +116,7 @@ function SongPickScreen({route}: Props) {
   };
 
   const unknown = async () => {
-    if (!current) {
+    if (!current || busyRef.current) {
       return;
     }
     if (isGuest) {
@@ -119,6 +125,9 @@ function SongPickScreen({route}: Props) {
     }
     logButtonClick('song_pick_unknown');
     const id = current.songId;
+    const key = condKey.current;
+    busyRef.current = true;
+    setBusy(true);
     try {
       await postUnknown(id);
       ['explore', 'keepListRecommend', 'unknownSongs'].forEach(k =>
@@ -127,9 +136,19 @@ function SongPickScreen({route}: Props) {
     } catch {
       showToast('잠시 후 다시 시도해 주세요');
       return;
+    } finally {
+      busyRef.current = false;
+      if (condKey.current !== -1) {
+        setBusy(false);
+      }
+    }
+    if (condKey.current === -1) {
+      return;
     }
     setRemoved(prev => new Set(prev).add(id));
-    spin(pool.filter(p => p.songId !== id));
+    if (condKey.current === key) {
+      spin(pool.filter(p => p.songId !== id));
+    }
   };
 
   const keep = async () => {
@@ -185,7 +204,7 @@ function SongPickScreen({route}: Props) {
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      disabled={spinning}
+      disabled={spinning || busy}
       activeOpacity={0.8}
       style={tw`min-h-[48px] items-center justify-center rounded-[14px] px-4 mt-2 ${
         primary
