@@ -1,4 +1,4 @@
-import {distanceM, gridBox, nearestKono} from '../src/utils/konoGeo';
+import {distanceM, gridBox, nearestKono, viewBox} from '../src/utils/konoGeo';
 import {KonoPin} from '../src/types';
 
 const pin = (konoId: number, lat: number, lng: number): KonoPin => ({
@@ -48,5 +48,37 @@ describe('nearestKono', () => {
     expect(nearestKono([pin(1, lat + dLat(40), lng), near], lat, lng, 50)).toBe(
       near,
     );
+  });
+});
+
+describe('viewBox', () => {
+  it('rounds the map view out to the 0.01 grid', () => {
+    const b = viewBox({
+      latitude: 37.49312,
+      longitude: 127.02118,
+      latitudeDelta: 0.00957,
+      longitudeDelta: 0.01283,
+    });
+    expect(b).toEqual({
+      minLat: 37.49,
+      maxLat: 37.51,
+      minLng: 127.02,
+      maxLng: 127.04,
+    });
+  });
+
+  it('keeps edges already on the grid', () => {
+    const b = viewBox({
+      latitude: 37.49,
+      longitude: 127.02,
+      latitudeDelta: 0.01,
+      longitudeDelta: 0.02,
+    });
+    expect(b).toEqual({
+      minLat: 37.49,
+      maxLat: 37.5,
+      minLng: 127.02,
+      maxLng: 127.04,
+    });
   });
 });

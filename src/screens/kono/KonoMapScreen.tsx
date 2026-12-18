@@ -1,0 +1,274 @@
+import React, {useEffect, useRef, useState} from 'react';
+import {Platform, StyleSheet, TouchableOpacity, View} from 'react-native';
+import {
+  NaverMapMarkerOverlay,
+  NaverMapView,
+  NaverMapViewRef,
+} from '@mj-studio/react-native-naver-map';
+import Geolocation from '@react-native-community/geolocation';
+import {
+  check,
+  openSettings,
+  PERMISSIONS,
+  request,
+  RESULTS,
+} from 'react-native-permissions';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {keepPreviousData, useQuery} from '@tanstack/react-query';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import Svg, {Circle, Path} from 'react-native-svg';
+import {StackScreenProps} from '@react-navigation/stack';
+import {designatedColor, konoStackNavigations} from '../../constants';
+import {KonoPin, KonoStackParamList} from '../../types';
+import {getKono, getKonos} from '../../api/kono-api';
+import {
+  Box,
+  distanceM,
+  GANGNAM,
+  KONO_RATE_M,
+  viewBox,
+} from '../../utils/konoGeo';
+import {logPageView} from '../../utils';
+import {showToast} from '../../utils/toast';
+import useGuestLogin from '../../hooks/useGuestLogin';
+import CustomText from '../../components/text/CustomText';
+import KonoSheet from '../../components/kono/KonoSheet';
+
+type Props = StackScreenProps<
+  KonoStackParamList,
+  typeof konoStackNavigations.KONO_MAP
+>;
+type Coord = {latitude: number; longitude: number};
+
+const LOCATION =
+  Platform.OS === 'ios'
+    ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
+    : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+const ASKED = 'konoLocationAsked';
+const CHIPS: [string, boolean][] = [
+  ['전체', false],
+  ['코인만', true],
+];
+
+const pinColor = (k: KonoPin) =>
+  k.rated
+    ? designatedColor.VIOLET
+    : k.coin
+    ? designatedColor.SECONDARY
+    : designatedColor.TEXT_MUTED;
+
+function KonoMapScreen({route}: Props) {
+  const mapRef = useRef<NaverMapViewRef>(null);
+  const insets = useSafeAreaInsets();
+  const {isGuest, goLogin} = useGuestLogin();
+  const [me, setMe] = useState<Coord | null>(null);
+  const [box, setBox] = useState<Box | null>(null);
+  const [coinOnly, setCoinOnly] = useState(false);
+  const [pin, setPin] = useState<KonoPin | null>(null);
+
+  const list = useQuery({
+    queryKey: ['konos', box, coinOnly],
+    queryFn: () => getKonos(box!, coinOnly),
+    enabled: box !== null,
+    placeholderData: keepPreviousData,
+  });
+  // 카카오 전화·링크가 들어 있어 react-query 메모리 캐시에만 둔다.
+  const detail = useQuery({
+    queryKey: ['kono', pin?.konoId],
+    queryFn: () => getKono(pin!.konoId),
+    enabled: pin !== null,
+  });
+
+  // 권한 창은 이 탭을 처음 열 때 한 번만. 그 뒤엔 내 위치 버튼이 다시 묻는다.
+  const locate = async (fromButton: boolean) => {
+    let status = await check(LOCATION);
+    if (status === RESULTS.DENIED) {
+      if (fromButton || !(await AsyncStorage.getItem(ASKED))) {
+        await AsyncStorage.setItem(ASKED, '1');
+        status = await request(LOCATION);
+      }
+    } else if (status === RESULTS.BLOCKED && fromButton) {
+      openSettings();
+      return;
+    }
+    if (status !== RESULTS.GRANTED && status !== RESULTS.LIMITED) {
+      return; // 거절이면 강남역 그대로
+    }
+    Geolocation.getCurrentPosition(
+      ({coords}) => {
+        const c = {latitude: coords.latitude, longitude: coords.longitude};
+        setMe(c);
+        mapRef.current?.animateCameraTo({...c, zoom: 15});
+      },
+      () => fromButton && showToast('내 위치를 찾지 못했어요'),
+      {timeout: 10000, maximumAge: 60000},
+    );
+  };
+
+  useEffect(() => {
+    logPageView(route.name);
+    locate(false);
+  }, []);
+
+  useEffect(() => {
+    if (detail.isError) {
+      showToast('코노 정보를 불러오지 못했어요');
+      setPin(null);
+    }
+  }, [detail.isError]);
+
+  const canRate =
+    me !== null &&
+    pin !== null &&
+    distanceM(me.latitude, me.longitude, pin.lat, pin.lng) <= KONO_RATE_M;
+  const banner = list.isError
+    ? '코노를 불러오지 못했어요'
+    : list.data?.truncated
+    ? '지도를 더 확대해 주세요'
+    : null;
+
+  return (
+    <View style={[styles.flex, {backgroundColor: designatedColor.BG}]}>
+      <NaverMapView
+        ref={mapRef}
+        style={styles.flex}
+        initialCamera={{
+          latitude: GANGNAM.lat,
+          longitude: GANGNAM.lng,
+          zoom: 15,
+        }}
+        isShowZoomControls={false}
+        isShowScaleBar={false}
+        logoAlign="TopRight" // 아래 카드가 네이버 로고를 가리지 않게
+        locationOverlay={me ? {isVisible: true, position: me} : undefined}
+        onCameraIdle={({region}) => setBox(viewBox(region))}
+        onTapMap={() => setPin(null)}>
+        {list.data?.konos.map(k => {
+          const on = k.konoId === pin?.konoId;
+          return (
+            <NaverMapMarkerOverlay
+              key={k.konoId}
+              latitude={k.lat}
+              longitude={k.lng}
+              image={{symbol: 'black'}}
+              tintColor={pinColor(k)}
+              width={on ? 30 : 22}
+              height={on ? 40 : 30}
+              onTap={() => setPin(k)}
+            />
+          );
+        })}
+      </NaverMapView>
+
+      <View
+        pointerEvents="box-none"
+        style={[styles.top, {top: insets.top + 8}]}>
+        <View style={styles.row}>
+          {CHIPS.map(([label, coin]) => {
+            const on = coinOnly === coin;
+            return (
+              <TouchableOpacity
+                key={label}
+                accessibilityRole="button"
+                accessibilityState={{selected: on}}
+                onPress={() => setCoinOnly(coin)}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: on
+                      ? designatedColor.ACCENT
+                      : designatedColor.SURFACE,
+                    borderColor: on
+                      ? designatedColor.ACCENT
+                      : designatedColor.LINE_STRONG,
+                  },
+                ]}>
+                <CustomText
+                  style={[
+                    styles.chipText,
+                    on && {color: designatedColor.ON_ACCENT},
+                  ]}>
+                  {label}
+                </CustomText>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+        {banner && (
+          <View
+            style={[styles.banner, {backgroundColor: designatedColor.SURFACE}]}>
+            <CustomText style={styles.chipText}>{banner}</CustomText>
+          </View>
+        )}
+      </View>
+
+      <View pointerEvents="box-none" style={styles.bottom}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="내 위치"
+          onPress={() => locate(true)}
+          style={[
+            styles.locate,
+            {
+              backgroundColor: designatedColor.SURFACE,
+              borderColor: designatedColor.LINE_STRONG,
+            },
+          ]}>
+          <Svg
+            width={22}
+            height={22}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke={designatedColor.TEXT}
+            strokeWidth={2}
+            strokeLinecap="round">
+            <Path d="M2 12h3M19 12h3M12 2v3M12 19v3" />
+            <Circle cx={12} cy={12} r={7} />
+            <Circle cx={12} cy={12} r={3} />
+          </Svg>
+        </TouchableOpacity>
+        <KonoSheet
+          kono={pin ? detail.data ?? null : null}
+          isGuest={isGuest === true}
+          canRate={canRate}
+          onRate={() => {}} // D4가 여기서 질문 카드를 띄운다
+          onLogin={goLogin}
+        />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: {flex: 1},
+  top: {position: 'absolute', left: 12, right: 12, gap: 8},
+  row: {flexDirection: 'row', gap: 8},
+  chip: {
+    paddingHorizontal: 14,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1,
+    justifyContent: 'center',
+  },
+  chipText: {fontSize: 13, fontWeight: '600'},
+  banner: {
+    alignSelf: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 17,
+  },
+  bottom: {position: 'absolute', left: 0, right: 0, bottom: 0},
+  locate: {
+    alignSelf: 'flex-end',
+    marginRight: 12,
+    marginBottom: 12,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
+
+export default KonoMapScreen;

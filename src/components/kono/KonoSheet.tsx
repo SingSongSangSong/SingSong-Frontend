@@ -1,0 +1,191 @@
+import React from 'react';
+import {Linking, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {designatedColor} from '../../constants';
+import {KonoDetail, KonoItem, KonoMachine} from '../../types';
+import CustomText from '../text/CustomText';
+
+type KonoSheetProps = {
+  kono: KonoDetail | null;
+  isGuest: boolean;
+  canRate: boolean;
+  onRate: () => void;
+  onLogin: () => void;
+};
+
+const ITEMS: [Exclude<KonoItem, 'wait'>, string][] = [
+  ['mic', '마이크'],
+  ['echo', '에코'],
+  ['clean', '청결'],
+  ['sound', '음향'],
+  ['newSongs', '최신곡'],
+];
+const WAIT = ['없음', '조금', '많음']; // wait 1·2·3
+const MACHINE: Record<KonoMachine, string> = {
+  TJ: 'TJ',
+  KY: '금영',
+  BOTH: 'TJ·금영',
+};
+
+const Button = ({
+  label,
+  onPress,
+  primary,
+}: {
+  label: string;
+  onPress: () => void;
+  primary?: boolean;
+}) => (
+  <TouchableOpacity
+    accessibilityRole="button"
+    onPress={onPress}
+    style={[
+      styles.button,
+      primary
+        ? {backgroundColor: designatedColor.ACCENT}
+        : [styles.outline, {borderColor: designatedColor.LINE_STRONG}],
+    ]}>
+    <CustomText
+      style={[
+        styles.buttonText,
+        primary && {color: designatedColor.ON_ACCENT},
+      ]}>
+      {label}
+    </CustomText>
+  </TouchableOpacity>
+);
+
+// 지도에서 핀을 누르면 아래에 뜨는 코노 카드. 항목은 응답 수(count)로 비었는지 본다 —
+// raters는 기계·코인 표만 낸 사람도 세므로 기준이 될 수 없다.
+const KonoSheet = ({
+  kono,
+  isGuest,
+  canRate,
+  onRate,
+  onLogin,
+}: KonoSheetProps) => {
+  if (!kono) {
+    return null;
+  }
+  const {ratings} = kono;
+  const empty = Object.values(ratings).every(r => r.count === 0);
+  const meta = [
+    kono.coin === null ? null : kono.coin ? '코인' : '일반',
+    kono.machine && MACHINE[kono.machine],
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const muted = {color: designatedColor.TEXT_MUTED};
+  const score = (avg: number | null, count: number) =>
+    count > 0 && avg !== null ? Math.round(avg) : 0;
+  const wait = score(ratings.wait.avg, ratings.wait.count);
+
+  return (
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: designatedColor.SURFACE,
+          borderColor: designatedColor.LINE_STRONG,
+        },
+      ]}>
+      <View style={styles.header}>
+        <CustomText style={styles.name} numberOfLines={1}>
+          {kono.name}
+        </CustomText>
+        {meta !== '' && (
+          <CustomText style={[styles.small, muted]}>{meta}</CustomText>
+        )}
+      </View>
+      <CustomText style={[styles.small, muted]} numberOfLines={1}>
+        {kono.address}
+      </CustomText>
+
+      {empty ? (
+        <CustomText style={[styles.body, styles.gap, muted]}>
+          아직 평가가 없어요. 여기 가면 싱송을 켜 주세요
+        </CustomText>
+      ) : (
+        <View style={styles.gap}>
+          <View style={styles.grid}>
+            {ITEMS.map(([key, label]) => {
+              const n = score(ratings[key].avg, ratings[key].count);
+              return (
+                <View
+                  key={key}
+                  accessible
+                  accessibilityLabel={
+                    n ? `${label} 3점 중 ${n}점` : `${label} 평가 없음`
+                  }
+                  style={styles.item}>
+                  <CustomText style={[styles.body, muted]}>{label} </CustomText>
+                  <Text style={[styles.body, {color: designatedColor.ACCENT}]}>
+                    {'●'.repeat(n)}
+                  </Text>
+                  <Text
+                    style={[styles.body, {color: designatedColor.LINE_STRONG}]}>
+                    {'○'.repeat(3 - n)}
+                  </Text>
+                </View>
+              );
+            })}
+            <CustomText style={[styles.body, styles.item, muted]}>
+              ({kono.raters}명)
+            </CustomText>
+          </View>
+          <CustomText style={styles.body}>
+            {`대기 ${wait ? WAIT[wait - 1] : '-'}`}
+          </CustomText>
+        </View>
+      )}
+
+      <View style={[styles.row, styles.gap]}>
+        {!!kono.phone && (
+          <Button
+            label="전화"
+            onPress={() => Linking.openURL(`tel:${kono.phone}`)}
+          />
+        )}
+        {!!kono.placeUrl && (
+          <Button
+            label="카카오맵"
+            onPress={() => Linking.openURL(kono.placeUrl!)}
+          />
+        )}
+        {isGuest ? (
+          <Button label="로그인하고 평가하기" onPress={onLogin} primary />
+        ) : (
+          canRate && <Button label="평가하기" onPress={onRate} primary />
+        )}
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: {
+    marginHorizontal: 12,
+    marginBottom: 12,
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  header: {flexDirection: 'row', alignItems: 'center', gap: 8},
+  name: {flex: 1, fontSize: 17, fontWeight: '700'},
+  small: {fontSize: 12, marginTop: 2},
+  body: {fontSize: 14},
+  gap: {marginTop: 12},
+  grid: {flexDirection: 'row', flexWrap: 'wrap', rowGap: 6},
+  item: {width: '33%', flexDirection: 'row'},
+  row: {flexDirection: 'row', gap: 8},
+  button: {
+    flex: 1,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  outline: {borderWidth: 1},
+  buttonText: {fontSize: 14, fontWeight: '600'},
+});
+
+export default KonoSheet;

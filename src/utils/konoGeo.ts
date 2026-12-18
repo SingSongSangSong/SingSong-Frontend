@@ -26,6 +26,23 @@ export function gridBox(lat: number, lng: number): Box {
   };
 }
 
+// The map view rounded out to the 0.01 grid: a view centred on the user must not give away where they are.
+export function viewBox(r: {
+  latitude: number;
+  longitude: number;
+  latitudeDelta: number;
+  longitudeDelta: number;
+}): Box {
+  const down = (v: number) => R2(Math.floor(v / CELL + 1e-9) * CELL);
+  const up = (v: number) => R2(Math.ceil(v / CELL - 1e-9) * CELL);
+  return {
+    minLat: down(r.latitude),
+    maxLat: up(r.latitude + r.latitudeDelta),
+    minLng: down(r.longitude),
+    maxLng: up(r.longitude + r.longitudeDelta),
+  };
+}
+
 export function distanceM(
   aLat: number,
   aLng: number,

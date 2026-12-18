@@ -13,6 +13,11 @@ const mainTabNavigations = {
   PLAYGROUND: '게시판',
   KEEP: '보관함',
   SEARCH: '검색',
+  KONO: '코노지도',
+} as const;
+
+const konoStackNavigations = {
+  KONO_MAP: '_KonoMap',
 } as const;
 
 const appStackNavigations = {
@@ -95,5 +100,6 @@ export {
   keepStackNavigations,
   playgroundStackNavigations,
   searchStackNavigations,
+  konoStackNavigations,
   deepLinkNavigations,
 };

@@ -3,6 +3,7 @@ import {
   authNavigations,
   homeStackNavigations,
   keepStackNavigations,
+  konoStackNavigations,
   mainTabNavigations,
   playgroundStackNavigations,
   searchStackNavigations,
@@ -26,6 +27,11 @@ type MainTabParamList = {
     | undefined;
   [mainTabNavigations.KEEP]: undefined;
   [mainTabNavigations.SEARCH]: undefined;
+  [mainTabNavigations.KONO]: undefined;
+};
+
+type KonoStackParamList = {
+  [konoStackNavigations.KONO_MAP]: undefined;
 };
 
 type AppStackParamList = {
@@ -171,4 +177,5 @@ export type {
   KeepStackParamList,
   PlaygroundStackParamList,
   SearchStackParamList,
+  KonoStackParamList,
 };
