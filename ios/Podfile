@@ -32,5 +32,13 @@ target 'singsongsangsong_frontend' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # 동적 프레임워크라 naver-map 파드가 NMapsGeometry(NMGLatLng 등)를 직접 링크해야 한다
+    installer.pods_project.targets.each do |t|
+      next unless t.name == 'mj-studio-react-native-naver-map'
+      t.build_configurations.each do |c|
+        c.build_settings['OTHER_LDFLAGS'] = ['$(inherited)', '-framework NMapsGeometry']
+      end
+    end
   end
 end

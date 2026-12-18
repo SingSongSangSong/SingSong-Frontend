@@ -57,8 +57,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NMFNcpKeyId</key>
+	<string>oiqisx0ksw</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>가까운 코노를 찾고 코노 평가를 묻는 데 써요</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

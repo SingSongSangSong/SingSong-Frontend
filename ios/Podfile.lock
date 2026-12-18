@@ -41,6 +41,33 @@ PODS:
   - hermes-engine (260318099.0.5):
     - hermes-engine/Pre-built (= 260318099.0.5)
   - hermes-engine/Pre-built (260318099.0.5)
+  - mj-studio-react-native-naver-map (2.11.1):
+    - hermes-engine
+    - NMapsMap (= 3.23.2)
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-Core-prebuilt
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
+  - NMapsGeometry (1.0.8)
+  - NMapsMap (3.23.2):
+    - NMapsGeometry
   - RCT-Folly (2024.11.18.00):
     - RCT-Folly/Default (= 2024.11.18.00)
     - ReactNativeDependencies
@@ -1401,6 +1428,29 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
+  - react-native-geolocation (3.4.0):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-Core-prebuilt
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - react-native-safe-area-context (5.11.1):
     - hermes-engine
     - RCTRequired
@@ -2559,6 +2609,7 @@ DEPENDENCIES:
   - fmt (from `build/rndeps-facades/fmt`)
   - glog (from `build/rndeps-facades/glog`)
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
+  - "mj-studio-react-native-naver-map (from `../node_modules/@mj-studio/react-native-naver-map`)"
   - RCT-Folly (from `build/rndeps-facades/RCT-Folly`)
   - RCTDeprecation (from `build/rncore-facades/RCTDeprecation`)
   - RCTRequired (from `build/rncore-facades/RCTRequired`)
@@ -2601,6 +2652,7 @@ DEPENDENCIES:
   - React-microtasksnativemodule (from `../node_modules/react-native/ReactCommon/react/nativemodule/microtasks`)
   - React-mutationobservernativemodule (from `../node_modules/react-native/ReactCommon/react/nativemodule/mutationobserver`)
   - react-native-config (from `../node_modules/react-native-config`)
+  - "react-native-geolocation (from `../node_modules/@react-native-community/geolocation`)"
   - react-native-safe-area-context (from `../node_modules/react-native-safe-area-context`)
   - "react-native-slider (from `../node_modules/@react-native-community/slider`)"
   - react-native-webview (from `../node_modules/react-native-webview`)
@@ -2663,6 +2715,11 @@ DEPENDENCIES:
   - SocketRocket (from `build/rndeps-facades/SocketRocket`)
   - Yoga (from `build/rncore-facades/Yoga`)
 
+SPEC REPOS:
+  trunk:
+    - NMapsGeometry
+    - NMapsMap
+
 EXTERNAL SOURCES:
   amplitude-react-native:
     :path: "../node_modules/@amplitude/analytics-react-native"
@@ -2685,6 +2742,8 @@ EXTERNAL SOURCES:
   hermes-engine:
     :podspec: "../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec"
     :tag: hermes-v260318099.0.5
+  mj-studio-react-native-naver-map:
+    :path: "../node_modules/@mj-studio/react-native-naver-map"
   RCT-Folly:
     :path: build/rndeps-facades/RCT-Folly
   RCTDeprecation:
@@ -2767,6 +2826,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/react/nativemodule/mutationobserver"
   react-native-config:
     :path: "../node_modules/react-native-config"
+  react-native-geolocation:
+    :path: "../node_modules/@react-native-community/geolocation"
   react-native-safe-area-context:
     :path: "../node_modules/react-native-safe-area-context"
   react-native-slider:
@@ -2900,7 +2961,10 @@ SPEC CHECKSUMS:
   FBLazyVector: 07cb4c5b92110c132f2bb73b908e87f35cbe0a19
   fmt: ba0886e864ebb21d14c98b2e12e164b8002f5b93
   glog: 3cf7cb46f743c4bc758ae3e6d9c15bd1b4cfd6d4
-  hermes-engine: 79484fc4e58f328d01b9339ef899ca633d3702ee
+  hermes-engine: 7048f8c6550b5f9e0d8232362ab585f5600b1ca2
+  mj-studio-react-native-naver-map: f69bdb5442b94b1d60c440dee646c72d31dfd7ec
+  NMapsGeometry: 314c179fc1190f04dbc1ab4ce99cd5b7a48bba4a
+  NMapsMap: 617b1cec04331deb72fb7553f791bfe7d6b27bb2
   RCT-Folly: 82921e585c0400eda46fac1068297aa9dfb035e4
   RCTDeprecation: c62b9b3fbf0d26b76755f3ebd1c913a4fb469dde
   RCTRequired: d0563e2484633b657976195f0543e180133afd3a
@@ -2942,6 +3006,7 @@ SPEC CHECKSUMS:
   React-microtasksnativemodule: c5df4b7fe2553c25d419b99c586179ab77594b5b
   React-mutationobservernativemodule: b85faf3c54644c0ef2c758cd8c4e6ce16fb1f8ae
   react-native-config: b579534a137bbbc148d97c6e2dadc704238f053f
+  react-native-geolocation: 2c5f29e0098223d8fa2c18813f6acbf882563424
   react-native-safe-area-context: f54c903d3a8c8ddd602e85d4e5bcfe9944de85bc
   react-native-slider: 51120d67580f0b9cd6a409e34f32ee9eb3dbef36
   react-native-webview: 0350e63d9eff606d9923619409987b6cd1ac58f5
@@ -2979,7 +3044,7 @@ SPEC CHECKSUMS:
   React-viewtransitionnativemodule: 7657af846e7fa5950b33e0c1b2ac22bcee3285e8
   React-webperformancenativemodule: 7beb95d6d2cf007dbf08e7a3fb2a052b2a4fe2c2
   ReactAppDependencyProvider: 2dbb2d65f3a487b8a69449f5b1b12b44656d2204
-  ReactCodegen: f86c7174727b80d18803561bbdfff9f91c098607
+  ReactCodegen: 314ad331e8c3beb4c9db7774551d70ccd0c0d1f0
   ReactCommon: b63ce798b898ed77c6cfdeb80b18080161f52ed5
   ReactNativeDependencies: a5164c3ebbe90d992022b5d9cbabbf770a6d7d05
   RNAppleAuthentication: a89c9804592b38ed4ab11f0aee68d05ba12ad432
@@ -2996,14 +3061,14 @@ SPEC CHECKSUMS:
   RNGestureHandler: 46eae322c68a556212ec61146f2e041e3c735d83
   RNNotifee: 79d119065ae3565210f5ec4adb4645e4ad31bdc7
   RNPermissions: 7a50f584f46af712ad6c24ba1cb0c37bde5258ff
-  RNReanimated: 64471e205ecc0f9d37a3666367b41dd49dccb196
+  RNReanimated: 56a0492883e8dc4ebf7122acda1feec7a34acf32
   RNScreens: fdca179295dcb421672af2a9e2979a9cebeda720
   RNSVG: 1120cfc2a27e5561fed703e5daaec7484d6021e5
   RNVectorIcons: d42eb9762518db642728999cd5a93a1c224034cc
-  RNWorklets: 663695ae0dae2677f11c213a80dc75c6e47d2f74
+  RNWorklets: da32c897be7a80034857805b5e1b32aa49d181be
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 
-PODFILE CHECKSUM: ff7f60523d0ff567bbe4bfeec4cbd4d77103fb77
+PODFILE CHECKSUM: 489bc9f05582c18338c64caa3053f60b099b2cf8
 
 COCOAPODS: 1.17.0
