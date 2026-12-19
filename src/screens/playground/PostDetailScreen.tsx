@@ -1,5 +1,11 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
-import {FlatList, RefreshControl, TouchableOpacity, View} from 'react-native';
+import {
+  FlatList,
+  Platform,
+  RefreshControl,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import tw from 'twrnc';
 import {StackScreenProps} from '@react-navigation/stack';
@@ -357,7 +363,11 @@ function PostDetailScreen(props: PostDetailScreenProps) {
     <View
       style={[
         tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`,
-        {paddingBottom: keyboardHeight}, // iOS 키보드 위로 댓글 입력창을 올린다
+        // iOS: 키보드가 뜨면 그 위로, 아니면 홈 표시줄 위로 입력창을 올린다. 안드는 화면이 이미 키보드·내비 바 위에서 끝나 0.
+        {
+          paddingBottom:
+            keyboardHeight || (Platform.OS === 'ios' ? insets.bottom : 0),
+        },
         // {
         //   paddingTop: insets.top,
         //   paddingBottom: insets.bottom,
@@ -370,7 +380,6 @@ function PostDetailScreen(props: PostDetailScreenProps) {
         <View
           style={[
             tw`flex-1 w-full`,
-            {paddingBottom: insets.bottom + 80},
             // {paddingBottom: 120},
             // postDetailHandler.isRecomment
             //   ? {marginBottom: keyboardHeight}
@@ -423,7 +432,7 @@ function PostDetailScreen(props: PostDetailScreenProps) {
 
       {/* <CommentV2List postComment={postDetailHandler.postComment}  /> */}
 
-      <View style={[tw`justify-end m-0 h-1 w-full`]}>
+      <View style={tw`w-full`}>
         {inputVisible && (
           <CommentKeyboard
             onSendPress={postDetailHandler.handleOnPressSendButton}

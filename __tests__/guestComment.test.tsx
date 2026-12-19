@@ -27,12 +27,12 @@ jest.mock('../src/assets/svg/send.svg', () => () => null);
 
 const text = (r: TestRenderer.ReactTestRenderer) => JSON.stringify(r.toJSON());
 
-const render = async (isGuest: string) => {
+const render = async (isGuest: string, label = '댓글') => {
   mockStorage.isGuest = isGuest;
   let r: TestRenderer.ReactTestRenderer;
   await act(async () => {
     r = TestRenderer.create(
-      <CommentKeyboard onSendPress={jest.fn()} text="댓글" />,
+      <CommentKeyboard onSendPress={jest.fn()} text={label} />,
     );
   });
   return r!;
@@ -42,6 +42,11 @@ it('guest sees a login prompt instead of the input', async () => {
   const r = await render('true');
   expect(text(r)).toContain('로그인하고 댓글 남기기');
   expect(r.root.findAllByType(TextInput)).toHaveLength(0);
+});
+
+it('guest prompt names a reply as 답글', async () => {
+  const r = await render('true', '답글');
+  expect(text(r)).toContain('로그인하고 답글 남기기');
 });
 
 it('member sees the input', async () => {

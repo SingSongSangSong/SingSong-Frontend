@@ -54,7 +54,7 @@ export const CommentKeyboard: React.FC<CommentKeyboardProps> = ({
           onPress={goLogin}
           style={tw`mx-2 p-3 rounded-xl items-center bg-[${designatedColor.SURFACE}]`}>
           <CustomText style={tw`text-[${designatedColor.ACCENT}] font-bold`}>
-            로그인하고 댓글 남기기
+            {`로그인하고 ${text} 남기기`}
           </CustomText>
         </TouchableOpacity>
       </View>

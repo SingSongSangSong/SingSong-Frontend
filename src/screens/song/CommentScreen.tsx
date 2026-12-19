@@ -145,9 +145,13 @@ function CommentScreen(props: CommentScreenProps) {
     <View
       style={[
         tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`,
-        {paddingBottom: keyboardHeight}, // iOS 키보드 위로 댓글 입력창을 올린다
+        // iOS: 키보드가 뜨면 그 위로, 아니면 홈 표시줄 위로 입력창을 올린다. 안드는 화면이 이미 키보드·내비 바 위에서 끝나 0.
+        {
+          paddingBottom:
+            keyboardHeight || (Platform.OS === 'ios' ? insets.bottom : 0),
+        },
       ]}>
-      <View style={[tw`flex-1`, {paddingBottom: insets.bottom + 70}]}>
+      <View style={tw`flex-1`}>
         {!commentHandler.isLoading ? (
           <FlatList
             data={commentHandler.orderedComments}
@@ -168,7 +172,7 @@ function CommentScreen(props: CommentScreenProps) {
           </View>
         )}
       </View>
-      <View style={[tw`justify-end m-0 h-1 w-full`]}>
+      <View style={tw`w-full`}>
         {commentHandler.isKeyboardVisible && (
           <CommentKeyboard
             onSendPress={commentHandler.handleOnPressSendButton}
@@ -266,7 +270,7 @@ function CommentScreen(props: CommentScreenProps) {
               {/* View로 감싸서 여러 자식을 포함 */}
               <SafeAreaView
                 edges={['bottom']}
-                style={tw`bg-[${designatedColor.BG}]`}>
+                style={tw`bg-[${designatedColor.BG}] rounded-t-xl overflow-hidden`}>
                 <CustomText
                   style={tw`text-[${designatedColor.TEXT}] font-bold text-xl my-4 px-4`}>
                   댓글

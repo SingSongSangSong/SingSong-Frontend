@@ -143,7 +143,7 @@ function RecommentScreen(props: RecommentScreenProps) {
             <TouchableWithoutFeedback>
               <SafeAreaView
                 edges={['bottom']}
-                style={tw`bg-[${designatedColor.BG}]`}>
+                style={tw`bg-[${designatedColor.BG}] rounded-t-xl overflow-hidden`}>
                 <CustomText
                   style={tw`text-[${designatedColor.TEXT}] font-bold text-xl my-4 px-4`}>
                   답글

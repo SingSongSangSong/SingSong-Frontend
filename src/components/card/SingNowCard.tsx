@@ -80,6 +80,7 @@ const SingNowCard = ({
               sung ? designatedColor.ACCENT : designatedColor.BACKGROUND_BLACK
             }]`}>
             <CustomText
+              numberOfLines={1}
               style={tw`text-[12px] font-bold text-[${
                 sung ? designatedColor.ON_ACCENT : designatedColor.TEXT_MUTED
               }]`}>
@@ -95,7 +96,7 @@ const SingNowCard = ({
             accessibilityLabel="몰라요"
             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
             activeOpacity={0.8}
-            style={tw`flex-1 ml-2 py-1 items-center justify-center`}>
+            style={tw`ml-2 px-1 py-1 items-center justify-center`}>
             <CustomText
               style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
               몰라요
