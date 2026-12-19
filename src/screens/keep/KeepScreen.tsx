@@ -180,6 +180,9 @@ function KeepScreen(props: KeepScreenProps) {
         onSelect={keepHandler.selectList}
         onCreate={() => setCreating(true)}
         onLongPress={openMenu}
+        onUnknown={() =>
+          props.navigation.push(keepStackNavigations.KEEP_UNKNOWN)
+        }
       />
       <View style={tw`flex-1 w-full`}>
         {keepHandler.isFetchingKeep ? (

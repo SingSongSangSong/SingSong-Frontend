@@ -79,3 +79,30 @@ it('kakao login clears a stale guest flag', async () => {
   expect(navigation.replace).toHaveBeenCalled();
   expect(mockSetGuestState).toHaveBeenCalledWith(false);
 });
+
+it('kakao login still goes through when the push token cannot be fetched', async () => {
+  const {getToken} = require('@react-native-firebase/messaging');
+  (getToken as jest.Mock).mockRejectedValueOnce(
+    new Error('[messaging/unregistered]'),
+  );
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  (postMemberLoginV2 as jest.Mock).mockClear();
+  (postMemberLoginV2 as jest.Mock).mockResolvedValue({
+    data: {accessToken: 'a', refreshToken: 'r', isInfoRequired: false},
+  });
+  const navigation = {replace: jest.fn()} as any;
+  let hook: ReturnType<typeof useLogin>;
+  const C = () => {
+    hook = useLogin({navigation});
+    return null;
+  };
+  await act(async () => {
+    TestRenderer.create(<C />);
+  });
+  await act(async () => {
+    await hook!.handleKakaoLogin();
+  });
+  expect(postMemberLoginV2).toHaveBeenCalledWith('', 'id', 'KAKAO_KEY');
+  expect(navigation.replace).toHaveBeenCalled();
+  expect(warn).toHaveBeenCalled();
+});

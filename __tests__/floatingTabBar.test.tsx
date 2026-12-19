@@ -136,5 +136,5 @@ test('the main tabs are 홈 · 탐색 · 코노지도 · 보관함 · 놀이터'
   const labels = mockScreens.map(
     (e: any) => e.props.options?.title ?? e.props.name,
   );
-  expect(labels).toEqual(['홈', '탐색', '코노지도', '보관함', '게시판']);
+  expect(labels).toEqual(['홈', '탐색', '코노지도', '보관함', '놀이터']);
 });

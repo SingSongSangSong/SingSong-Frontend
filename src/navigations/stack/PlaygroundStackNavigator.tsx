@@ -23,7 +23,10 @@ import PostSongAdditionScreen from '../../screens/playground/PostSongAdditionScr
 import QuizScreen from '../../screens/playground/QuizScreen';
 import QuizResultScreen from '../../screens/playground/QuizResultScreen';
 import WorldcupThemeScreen from '../../screens/playground/WorldcupThemeScreen';
+import SongPickScreen from '../../screens/playground/SongPickScreen';
+import CommunityScreen from '../../screens/playground/CommunityScreen';
 import WorldcupScreen from '../../screens/playground/WorldcupScreen';
+import MyCardScreen from '../../screens/playground/MyCardScreen';
 import WorldcupResultScreen from '../../screens/playground/WorldcupResultScreen';
 
 const Stack = createStackNavigator<PlaygroundStackParamList>();
@@ -144,17 +147,32 @@ function PlaygroundStackNavigator() {
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_WORLDCUP_THEMES}
         component={WorldcupThemeScreen}
-        options={{headerTitle: '이상형 월드컵'}}
+        options={{headerTitle: '최애 월드컵'}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_WORLDCUP}
         component={WorldcupScreen}
-        options={{headerTitle: '이상형 월드컵'}}
+        options={{headerTitle: '최애 월드컵'}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_WORLDCUP_RESULT}
         component={WorldcupResultScreen}
-        options={{headerTitle: '이상형 월드컵'}}
+        options={{headerTitle: '최애 월드컵'}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_SONG_PICK}
+        component={SongPickScreen}
+        options={{headerTitle: '뭐 부를지 모를 때'}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_MY_CARD}
+        component={MyCardScreen}
+        options={{headerTitle: '내 노래방 카드'}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_COMMUNITY}
+        component={CommunityScreen}
+        options={{headerTitle: '커뮤니티'}}
       />
     </Stack.Navigator>
   );

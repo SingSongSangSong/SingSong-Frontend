@@ -150,6 +150,7 @@ interface SongInfo {
   description: string;
   isKeep: boolean;
   isSungToday?: boolean;
+  isUnknown?: boolean;
   octave: string;
   singerName: string;
   songId: number;
