@@ -3,10 +3,9 @@ import {View} from 'react-native';
 import tw from 'twrnc';
 import {TagIconButton} from '../button/TagIconButton';
 import * as Icons from '../../assets/svg/tags';
-import CustomText from '../text/CustomText';
-import {designatedColor} from '../../constants';
 import useSongStore from '../../store/useSongStore';
 import {TagExploreItem} from '..';
+import {SectionHeader} from '../module/SectionHeader';
 
 type ExploreTagListProps = {
   handleOnTagButton: (tag: string) => void;
@@ -29,13 +28,8 @@ const ExploreTagList = ({handleOnTagButton}: ExploreTagListProps) => {
 
   return (
     <View style={tw`w-full`}>
-      <View style={tw`flex-row justify-between px-4 items-center mb-2`}>
-        <View style={tw`flex-row items-center p-2 mt-4`}>
-          <CustomText
-            style={tw`text-[${designatedColor.TEXT}] font-bold text-lg mr-2 items-center`}>
-            장르 탐색
-          </CustomText>
-        </View>
+      <View style={tw`mt-4`}>
+        <SectionHeader title="장르 탐색" />
       </View>
 
       <View style={tw`flex-wrap flex-row justify-center`}>

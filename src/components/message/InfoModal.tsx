@@ -22,60 +22,33 @@ const InfoModal = ({visible, onClose, message, isIos}: InfoModalProps) => {
       <View
         style={tw`flex-1 justify-center items-center bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}>
         <View
-          style={tw`bg-[${designatedColor.SURFACE}] w-4/5 justify-between pt-10 justify-center items-center`}>
-          <View />
-          <WarningIcon width={56} height={56} />
+          style={tw`bg-[${designatedColor.SURFACE}] w-4/5 rounded-[22px] px-5 pt-7 pb-5 items-center`}>
+          <WarningIcon width={48} height={48} />
           <CustomText
-            style={[
-              tw`text-[${designatedColor.TEXT}] text-[17px] mb-4 mx-6 text-center text-center mt-4`,
-              {lineHeight: 24},
-            ]}>
-            안녕하세요, 고객님
-          </CustomText>
-          {/* message={`안녕하세요, 고객님.\n
-            현재 더 나은 서비스를 제공하기 위해 서버 점검을 진행 중입니다.\n
-            이용에 불편을 드려 진심으로 죄송합니다. 점검이 완료되는 대로 신속히 복구하겠습니다. \n
-            잠시만 기다려 주시면 감사하겠습니다.\n
-            점검 기간: ${initHandler.stopDuration}`} */}
-          <CustomText
-            style={[
-              tw`text-[${designatedColor.TEXT}] text-[17px] mb-4 mx-6 text-center text-center`,
-              {lineHeight: 24},
-            ]}>
-            현재 더 나은 서비스를 제공하기 위해 서버 점검을 진행 중입니다.
+            style={tw`text-[${designatedColor.TEXT}] text-[17px] font-bold mt-4 mb-2 text-center`}>
+            서버 점검 중이에요
           </CustomText>
           <CustomText
             style={[
-              tw`text-[${designatedColor.TEXT}] text-[17px] mb-4 mx-6 text-center text-center`,
-              {lineHeight: 24},
+              tw`text-[${designatedColor.TEXT_MUTED}] text-[15px] text-center`,
+              {lineHeight: 22},
             ]}>
-            이용에 불편을 드려 진심으로 죄송합니다.
+            더 나은 서비스를 위해 점검하고 있어요.{'\n'}끝나는 대로 바로 열게요.
           </CustomText>
           <CustomText
-            style={[
-              tw`text-[${designatedColor.TEXT}] text-[17px] mb-4 mx-6 text-center text-center`,
-              {lineHeight: 24},
-            ]}>
-            점검이 완료되는 대로 신속히 복구하겠습니다.
-          </CustomText>
-          <CustomText
-            style={[
-              tw`text-[${designatedColor.TEXT}] text-[17px] mb-4 mx-6 text-center text-center pb-5`,
-              {lineHeight: 24},
-            ]}>
+            style={tw`text-[${designatedColor.TEXT}] text-[14px] mt-4 text-center`}>
             점검 기간: {message}
           </CustomText>
           {!isIos && (
-            <View style={tw`flex-row`}>
-              <TouchableOpacity
-                style={tw`flex-1 bg-[${designatedColor.ACCENT}] py-3`}
-                onPress={onClose}>
-                <CustomText
-                  style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
-                  확인
-                </CustomText>
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={tw`w-full mt-6 min-h-[44px] justify-center rounded-[12px] bg-[${designatedColor.ACCENT}]`}
+              onPress={onClose}>
+              <CustomText
+                style={tw`text-[${designatedColor.ON_ACCENT}] text-center font-bold`}>
+                확인
+              </CustomText>
+            </TouchableOpacity>
           )}
         </View>
       </View>

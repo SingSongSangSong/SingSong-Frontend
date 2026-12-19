@@ -295,7 +295,7 @@ const SongInfo2 = ({
             </CustomText>
           </TouchableOpacity>
         </View>
-        <View testID="sing-unknown-row" style={tw`flex-row mt-2`}>
+        <View testID="sing-unknown-row" style={tw`flex-row mt-2 mb-3`}>
           <TouchableOpacity
             onPress={toggleSung}
             accessibilityRole="button"
@@ -324,22 +324,6 @@ const SongInfo2 = ({
             </CustomText>
           </TouchableOpacity>
         </View>
-        <TouchableOpacity
-          activeOpacity={0.8}
-          style={tw`items-center py-3`}
-          onPress={() => {
-            logTrack('song_tj_button_click');
-            if (songInfo && songInfo.tjYoutubeLink) {
-              Linking.openURL(songInfo.tjYoutubeLink);
-            } else {
-              showToast('곧 업데이트 될 예정입니다.');
-            }
-          }}>
-          <CustomText
-            style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
-            TJ 노래방 영상
-          </CustomText>
-        </TouchableOpacity>
         {!!songInfo?.description && (
           <TouchableOpacity
             activeOpacity={0.8}

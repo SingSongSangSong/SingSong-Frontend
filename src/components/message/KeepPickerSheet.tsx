@@ -177,7 +177,7 @@ const KeepPickerSheet = () => {
         {/* Modal은 내비게이션 바 밑까지 그려진다 — 훅 값(본 창 기준)이 아니라 이 창의 inset을 쓴다 */}
         <SafeAreaView
           edges={['bottom']}
-          style={tw`bg-[${designatedColor.SURFACE}] px-6 pt-6 pb-8`}>
+          style={tw`bg-[${designatedColor.SURFACE}] px-6 pt-6 pb-8 rounded-t-xl`}>
           {error && (
             <CustomText
               testID="keep-error"
