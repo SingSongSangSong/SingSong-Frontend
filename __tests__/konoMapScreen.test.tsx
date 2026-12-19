@@ -31,7 +31,10 @@ jest.mock('../src/hooks/useGuestLogin', () => ({
 }));
 jest.mock('../src/utils', () => ({logPageView: jest.fn()}));
 jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
-jest.mock('../src/components/kono/KonoSheet', () => () => null);
+jest.mock('../src/components/kono/KonoSheet', () => ({
+  __esModule: true,
+  default: jest.fn(() => null),
+}));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
 }));
@@ -53,7 +56,8 @@ import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import Geolocation from '@react-native-community/geolocation';
 import {check} from 'react-native-permissions';
-import {getKonos} from '../src/api/kono-api';
+import {getKono, getKonos} from '../src/api/kono-api';
+import KonoSheet from '../src/components/kono/KonoSheet';
 import KonoMapScreen from '../src/screens/kono/KonoMapScreen';
 
 const region = (latitude: number, longitude: number) => ({
@@ -119,5 +123,41 @@ it('falls back to 강남역 when my location cannot be found', async () => {
   await act(async () => failed({code: 3}));
   await idle(GANGNAM_REGION);
   expect(getKonos).toHaveBeenCalledTimes(1);
+  act(() => r.unmount());
+});
+
+it('lets me rate only within 50m of the kono', async () => {
+  (check as jest.Mock).mockResolvedValue('granted');
+  const at = (m: number) => ({
+    konoId: m,
+    name: `${m}m`,
+    lat: 35.155 + m / 111195, // 위도 1도 ≈ 111,195m
+    lng: 129.055,
+    coin: true,
+    rated: false,
+  });
+  (getKonos as jest.Mock).mockResolvedValue({
+    konos: [at(40), at(70)],
+    truncated: false,
+  });
+  (getKono as jest.Mock).mockResolvedValue({});
+  const {r, idle} = await render();
+  const found = (Geolocation.getCurrentPosition as jest.Mock).mock.calls[0][0];
+  await act(async () =>
+    found({coords: {latitude: 35.155, longitude: 129.055}}),
+  );
+  await idle(BUSAN_REGION);
+  // react-query는 결과를 setTimeout으로 알린다 — 코노 목록이 그려질 때까지 기다린다
+  await act(() => new Promise(res => setTimeout(res, 0)));
+  const canRateAt = async (m: number) => {
+    const marker = r.root.findAll(
+      n => typeof n.props.onTap === 'function' && n.props.latitude === at(m).lat,
+    )[0];
+    await act(async () => marker.props.onTap());
+    const calls = (KonoSheet as unknown as jest.Mock).mock.calls;
+    return calls[calls.length - 1][0].canRate;
+  };
+  expect(await canRateAt(40)).toBe(true);
+  expect(await canRateAt(70)).toBe(false);
   act(() => r.unmount());
 });

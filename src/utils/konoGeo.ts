@@ -8,7 +8,7 @@ export type Box = {
 };
 
 export const KONO_PROMPT_M = 50;
-export const KONO_RATE_M = 100;
+export const KONO_RATE_M = 50;
 export const GANGNAM = {lat: 37.4979, lng: 127.0276};
 
 const CELL = 0.01;
