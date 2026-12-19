@@ -45,6 +45,9 @@ const Button = ({
         : [styles.outline, {borderColor: designatedColor.LINE_STRONG}],
     ]}>
     <CustomText
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.7}
       style={[
         styles.buttonText,
         primary && {color: designatedColor.ON_ACCENT},
@@ -181,6 +184,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 40,
     borderRadius: 20,
+    paddingHorizontal: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
