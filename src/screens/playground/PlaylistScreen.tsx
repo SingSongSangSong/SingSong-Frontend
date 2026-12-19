@@ -24,6 +24,7 @@ function PlaylistScreen({route}: Props) {
   const {data, isError} = useQuery({
     queryKey: ['weeklyPlaylist', playlistId],
     queryFn: () => getWeeklyPlaylist(playlistId),
+    retry: false, // 404·offline should show the message now, not after ~7s of retries
   });
   const [saved, setSaved] = useState(false);
   const busy = useRef(false); // state updates too late to stop a double tap
@@ -33,7 +34,7 @@ function PlaylistScreen({route}: Props) {
       goLogin();
       return;
     }
-    if (!data || busy.current || saved) {
+    if (isGuest === null || !data || busy.current || saved) {
       return;
     }
     busy.current = true;

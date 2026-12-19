@@ -150,6 +150,14 @@ it('sends a guest to login instead of saving', async () => {
   expect(createKeepList).not.toHaveBeenCalled();
 });
 
+it('does nothing while guest state is unknown', async () => {
+  mockGuest.current = {isGuest: null, goLogin: jest.fn()};
+  const r = await render();
+  await tap(r, '내 보관함에 담기');
+  expect(createKeepList).not.toHaveBeenCalled();
+  expect(mockGuest.current.goLogin).not.toHaveBeenCalled();
+});
+
 it('shares the playlist as text', async () => {
   const share = jest
     .spyOn(Share, 'share')

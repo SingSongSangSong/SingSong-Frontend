@@ -29,5 +29,6 @@ export async function importPlaylist(
     throw e;
   }
   queryClient.invalidateQueries({queryKey: ['keepLists']});
+  queryClient.invalidateQueries({queryKey: ['explore']}); // keep hearts
   return 'ok';
 }
