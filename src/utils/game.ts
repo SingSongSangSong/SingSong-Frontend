@@ -37,3 +37,13 @@ export function bracketState(count: number, winners: number[]) {
   }
   return {round: '결승', match: 1, matches: 1, pair: null};
 }
+
+export function playlistShareText(
+  title: string,
+  songs: {title: string; artist: string; songNumber: number}[],
+): string {
+  const lines = songs
+    .slice(0, 5)
+    .map(s => `${s.title} – ${s.artist} (TJ ${s.songNumber})`);
+  return [`🎤 ${title}`, ...lines, STORE_LINK].join('\n');
+}

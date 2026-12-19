@@ -18,7 +18,7 @@ type PlaygroundScreenProps = StackScreenProps<
   typeof playgroundStackNavigations.PLAYGROUND
 >;
 
-// 놀이터 허브: 배너 · 내 기록 · 아이콘 줄 · 오늘 해볼 것 · 커뮤니티 최근 글 3개
+// 놀이터 허브: 출석 칩 · 월드컵 사진 캐러셀 · 뽑기 머신 · 퀴즈/카드 칸 · 커뮤니티 최근 글 3개
 function PlaygroundScreen(props: PlaygroundScreenProps) {
   const {posts, handleOnPressPost, isLengthZero, postsError, refetchPosts} =
     usePlayground({navigation: props.navigation});
@@ -39,7 +39,7 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
       await Promise.all([
         refetchPosts(),
         qc.invalidateQueries({queryKey: ['quizToday']}),
-        qc.invalidateQueries({queryKey: ['worldcupThemes']}),
+        qc.invalidateQueries({queryKey: ['weeklyPlaylists']}),
       ]);
     } finally {
       setRefreshing(false);

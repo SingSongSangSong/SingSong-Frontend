@@ -72,6 +72,7 @@ const playgroundStackNavigations = {
   PLAYGROUND_WORLDCUP_RESULT: '_PlaygroundWorldcupResult',
   PLAYGROUND_SONG_PICK: '_PlaygroundSongPick',
   PLAYGROUND_MY_CARD: '_PlaygroundMyCard',
+  PLAYGROUND_PLAYLIST: '_PlaygroundPlaylist',
   PLAYGROUND_COMMUNITY: '_PlaygroundCommunity',
 } as const;
 

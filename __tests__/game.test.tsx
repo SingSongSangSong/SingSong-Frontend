@@ -1,6 +1,6 @@
 jest.mock('../src/api/game-api', () => ({
   getQuizToday: jest.fn(),
-  getWorldcupThemes: jest.fn(),
+  getWeeklyPlaylists: jest.fn(),
 }));
 
 // the components barrel drags in native-only modules; PostList only needs PostItem
@@ -9,7 +9,12 @@ jest.mock('../src/components', () => ({PostItem: () => null}));
 import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
-import {Text} from 'react-native';
+import {StyleSheet, Text} from 'react-native';
+import {
+  applyThemeMode,
+  contrast,
+  designatedColor,
+} from '../src/constants/colors';
 import {
   bracketState,
   quizShareText,
@@ -17,7 +22,7 @@ import {
 } from '../src/utils/game';
 import {PlaygroundGameCards} from '../src/components/module/PlaygroundGameCards';
 import {PostList} from '../src/components/list/PostList';
-import {getQuizToday, getWorldcupThemes} from '../src/api/game-api';
+import {getQuizToday, getWeeklyPlaylists} from '../src/api/game-api';
 
 const STORE =
   'https://play.google.com/store/apps/details?id=com.singsongsangsong_frontend';
@@ -90,12 +95,6 @@ const mount = async (el: React.ReactElement) => {
   return r;
 };
 const nav = {push: jest.fn()} as any;
-const themes = [
-  {key: 'artist', name: '가수 월드컵', cover: ''},
-  {key: 'ballad', name: '발라드 월드컵', cover: ''},
-  {key: 'carol', name: '캐롤 월드컵', cover: ''},
-  {key: 'x', name: '넷째 월드컵', cover: ''},
-];
 const today = {
   date: '2026-12-15',
   opened: 0,
@@ -106,207 +105,76 @@ const today = {
   rank: 0,
 };
 
+const playlists = [
+  {
+    playlistId: 7,
+    title: '비 오는 날',
+    description: '',
+    publishOn: '2026-12-21',
+    songCount: 12,
+    covers: [],
+  },
+];
+
 describe('PlaygroundGameCards', () => {
-  it('shows banner, record and today list before playing', async () => {
-    (getQuizToday as jest.Mock).mockResolvedValue(today);
-    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const t = texts(
-      await mount(
-        <PlaygroundGameCards
-          navigation={nav}
-          isGuest={false}
-          goLogin={jest.fn()}
-        />,
-      ),
-    );
-    expect(t).toContain('이번 주 최애 가수 월드컵|');
-    expect(t).toContain('퀴즈 연속 2일째');
-    expect(t).toContain('앨범 표지·발매연도 보고 맞히기');
-    expect(t).toContain('노래 맞히기 퀴즈');
-    expect(t).toContain('둘 중 더 좋은 쪽을 골라 1등 찾기');
-    expect(t).toContain('최애 가수 월드컵');
-    expect(t).toContain('나온 곡은 무조건 부르기');
-    expect(t).toContain('뭐 부를지 모를 때');
-    expect(t).toContain('내 노래방 카드 만들고 자랑하기');
-  });
-  it('row a11y labels match the visible titles', async () => {
-    (getQuizToday as jest.Mock).mockResolvedValue(today);
-    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const r = await mount(
-      <PlaygroundGameCards
-        navigation={nav}
-        isGuest={false}
-        goLogin={jest.fn()}
-      />,
-    );
-    for (const l of [
-      '노래 맞히기 퀴즈',
-      '최애 가수 월드컵',
-      '나온 곡은 무조건 부르기',
-    ])
-      expect(
-        r.root.findAllByProps({accessibilityLabel: l}).length,
-      ).toBeGreaterThan(0);
-  });
-  it('shows more rows', async () => {
-    (getQuizToday as jest.Mock).mockResolvedValue(today);
-    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const t = texts(
-      await mount(
-        <PlaygroundGameCards
-          navigation={nav}
-          isGuest={false}
-          goLogin={jest.fn()}
-        />,
-      ),
-    );
-    for (const l of [
-      '노래 퀴즈',
-      '최애 월드컵',
-      '랜덤 노래',
-      '코노 지도',
-    ])
-      expect(t).toContain(l);
-  });
-  it('opens my karaoke card from its row', async () => {
-    (getQuizToday as jest.Mock).mockResolvedValue(today);
-    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const r = await mount(
-      <PlaygroundGameCards
-        navigation={nav}
-        isGuest={false}
-        goLogin={jest.fn()}
-      />,
-    );
-    act(() =>
-      r.root
-        .findByProps({accessibilityLabel: '내 노래방 카드 보기'})
-        .props.onPress(),
-    );
-    expect(nav.push).toHaveBeenCalledWith('_PlaygroundMyCard', undefined);
-  });
-  it('strips the trailing 월드컵 from the banner theme name', async () => {
-    (getQuizToday as jest.Mock).mockResolvedValue(today);
-    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const t = texts(
-      await mount(
-        <PlaygroundGameCards
-          navigation={nav}
-          isGuest={false}
-          goLogin={jest.fn()}
-        />,
-      ),
-    );
-    expect(t).toContain('이번 주 최애 가수 월드컵|');
-  });
-  it('shows no streak while loading', async () => {
-    (getQuizToday as jest.Mock).mockReturnValue(new Promise(() => {}));
-    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const t = texts(
-      await mount(
-        <PlaygroundGameCards
-          navigation={nav}
-          isGuest={false}
-          goLogin={jest.fn()}
-        />,
-      ),
-    );
-    expect(t).not.toContain('연속');
-  });
-  it('says retry later on a network error, not streak 0', async () => {
+  afterAll(() => applyThemeMode('dark'));
+  const colorOf = (r: TestRenderer.ReactTestRenderer, label: string) => {
+    const n = r.root.findAll(
+      x =>
+        (x.type as string) === 'Text' &&
+        [].concat(x.props.children).join('') === label,
+    )[0];
+    return StyleSheet.flatten(n.props.style).color as string;
+  };
+  const cards = () => (
+    <PlaygroundGameCards navigation={nav} isGuest={false} goLogin={jest.fn()} />
+  );
+  it.each(['light', 'dark'] as const)(
+    'keeps text readable in %s mode',
+    async mode => {
+      applyThemeMode(mode);
+      (getQuizToday as jest.Mock).mockResolvedValue(today);
+      (getWeeklyPlaylists as jest.Mock).mockResolvedValue(playlists);
+      const r = await mount(cards());
+      const c = designatedColor;
+      const pairs: [string, string][] = [
+        ['이번 주 플리', c.BG],
+        ['비 오는 날', c.BG],
+        ['12곡', c.BG],
+        ['노래방에서 놀기', c.BG],
+        ['노래 뽑기', c.SURFACE],
+        ['나오면 무조건', c.SURFACE],
+        ['노래 퀴즈', c.SURFACE],
+        ['오늘 0/5', c.SURFACE],
+        ['내 노래방 카드', c.SURFACE],
+        ['출석 2일째', c.SURFACE],
+        ['공유하기', c.ACCENT],
+      ];
+      for (const [label, bg] of pairs)
+        expect([label, contrast(colorOf(r, label), bg) >= 4.5]).toEqual([
+          label,
+          true,
+        ]);
+    },
+  );
+  it('retries the quiz from its tile after a network error', async () => {
+    applyThemeMode('dark');
     (getQuizToday as jest.Mock).mockRejectedValue(new Error('network'));
-    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const t = texts(
-      await mount(
-        <PlaygroundGameCards
-          navigation={nav}
-          isGuest={false}
-          goLogin={jest.fn()}
-        />,
-      ),
-    );
-    expect(t).toContain('잠시 후 다시');
-    expect(t).not.toContain('연속 0일째');
-  });
-  it('does not render the member record while guest state is unknown', async () => {
-    (getQuizToday as jest.Mock).mockResolvedValue(today);
-    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const t = texts(
-      await mount(
-        <PlaygroundGameCards
-          navigation={nav}
-          isGuest={null}
-          goLogin={jest.fn()}
-        />,
-      ),
-    );
-    expect(t).not.toContain('연속');
-    expect(t).not.toContain('로그인하면');
-  });
-  it('shows the finished summary', async () => {
-    (getQuizToday as jest.Mock).mockResolvedValue({
-      ...today,
-      finished: true,
-      correct: 4,
-      rank: 3,
+    (getWeeklyPlaylists as jest.Mock).mockResolvedValue([]);
+    const r = await mount(cards());
+    expect(texts(r)).toContain('잠시 후 다시');
+    (getQuizToday as jest.Mock).mockClear();
+    await act(async () => {
+      r.root.findByProps({accessibilityLabel: '노래 퀴즈'}).props.onPress();
     });
-    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const t = texts(
-      await mount(
-        <PlaygroundGameCards
-          navigation={nav}
-          isGuest={false}
-          goLogin={jest.fn()}
-        />,
-      ),
-    );
-    expect(t).toContain('오늘 완료 4/5');
-    expect(t).toContain('오늘 순위 3위');
-    expect(t).toContain('순위 보기');
+    expect(getQuizToday).toHaveBeenCalledTimes(1);
   });
-  it('renders nothing on 404', async () => {
-    (getQuizToday as jest.Mock).mockRejectedValue({response: {status: 404}});
-    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const r = await mount(
-      <PlaygroundGameCards
-        navigation={nav}
-        isGuest={false}
-        goLogin={jest.fn()}
-      />,
-    );
-    expect(r.toJSON()).toBeNull();
-  });
-  it('renders nothing when themes 404', async () => {
-    (getQuizToday as jest.Mock).mockResolvedValue(today);
-    (getWorldcupThemes as jest.Mock).mockRejectedValue({
-      response: {status: 404},
-    });
-    expect(
-      (
-        await mount(
-          <PlaygroundGameCards
-            navigation={nav}
-            isGuest={false}
-            goLogin={jest.fn()}
-          />,
-        )
-      ).toJSON(),
-    ).toBeNull();
-  });
-  it('says retry later on 503 and keeps the world cup row', async () => {
+  it('marks the quiz tile disabled on 503', async () => {
     (getQuizToday as jest.Mock).mockRejectedValue({response: {status: 503}});
-    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
-    const t = texts(
-      await mount(
-        <PlaygroundGameCards
-          navigation={nav}
-          isGuest={false}
-          goLogin={jest.fn()}
-        />,
-      ),
-    );
-    expect(t).toContain('잠시 후 다시');
-    expect(t).toContain('하기');
+    (getWeeklyPlaylists as jest.Mock).mockResolvedValue([]);
+    const r = await mount(cards());
+    const tile = r.root.findByProps({accessibilityLabel: '노래 퀴즈'});
+    expect(tile.props.accessibilityState).toEqual({disabled: true});
   });
 });
 
