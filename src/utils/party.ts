@@ -81,12 +81,40 @@ export function wheelTurn(n: number, winner: number, from: number, turns = 5) {
 
 export const PENALTIES = [
   '음료수 쏘기',
+  '옆 사람 선곡 부르기',
   '다음 곡 바로 부르기',
+  '고음 곡 도전',
+  '춤추며 1절 부르기',
   '애교 한 번',
-  '고음 곡 부르기',
-  '박수 10번 받기',
+  '트로트 한 곡',
   '면제!',
 ];
+
+// 원판 칸에 말줄임 없이 다 보이도록 입력 길이를 막는다
+export const MAX_ITEM_LEN = 12;
+
+// 7자 넘으면 두 줄로: 띄어쓰기 중 두 줄 길이가 가장 비슷한 곳, 없으면 가운데
+export function wheelLabel(text: string): string[] {
+  if (text.length <= 7) {
+    return [text];
+  }
+  let best: string[] | null = null;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] !== ' ') {
+      continue;
+    }
+    const pair = [text.slice(0, i), text.slice(i + 1)];
+    if (
+      !best ||
+      Math.max(...pair.map(l => l.length)) <
+        Math.max(...best.map(l => l.length))
+    ) {
+      best = pair;
+    }
+  }
+  const mid = Math.ceil(text.length / 2);
+  return best ?? [text.slice(0, mid), text.slice(mid)];
+}
 
 export const TOPICS = [
   '90년대 노래',

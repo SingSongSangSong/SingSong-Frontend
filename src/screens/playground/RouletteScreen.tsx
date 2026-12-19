@@ -15,7 +15,7 @@ import {Wheel} from '../../components/module/Wheel';
 import {NeedMembers, PartyButton} from '../../components/module/PartyButton';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import usePartyStore from '../../store/usePartyStore';
-import {PENALTIES, TOPICS, wheelTurn} from '../../utils/party';
+import {MAX_ITEM_LEN, PENALTIES, TOPICS, wheelTurn} from '../../utils/party';
 import {logButtonClick, logPageView} from '../../utils';
 import {PickGenre, PlaygroundStackParamList} from '../../types';
 
@@ -221,7 +221,7 @@ function RouletteScreen({navigation, route}: Props) {
                     mode === 'penalty' ? '우리만의 벌칙' : '우리만의 주제'
                   }
                   placeholderTextColor={designatedColor.TEXT_MUTED}
-                  maxLength={12}
+                  maxLength={MAX_ITEM_LEN}
                   accessibilityLabel="항목"
                   style={tw`flex-1 min-h-[44px] rounded-[12px] px-4 text-[${designatedColor.TEXT}] bg-[${designatedColor.SURFACE}]`}
                 />

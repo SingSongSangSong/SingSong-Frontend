@@ -1,6 +1,10 @@
 import {
   ladderPath,
   ladderRungs,
+  MAX_ITEM_LEN,
+  PENALTIES,
+  TOPICS,
+  wheelLabel,
   pairUp,
   shuffle,
   wheelTurn,
@@ -86,5 +90,27 @@ describe('wheelTurn', () => {
   });
   it('keeps turning forward from the previous angle', () => {
     expect(wheelTurn(4, 0, 2000)).toBeGreaterThan(2000 + 360 * 4);
+  });
+});
+
+describe('wheelLabel', () => {
+  it('keeps short labels on one line', () => {
+    expect(wheelLabel('면제!')).toEqual(['면제!']);
+    expect(wheelLabel('음료수 쏘기')).toEqual(['음료수 쏘기']);
+  });
+  it('wraps long labels into two lines at a space, never cutting text', () => {
+    const lines = wheelLabel('옆 사람 선곡 부르기');
+    expect(lines).toHaveLength(2);
+    expect(lines.join(' ')).toBe('옆 사람 선곡 부르기');
+    const solid = wheelLabel('가나다라마바사아자차카타');
+    expect(solid.join('')).toBe('가나다라마바사아자차카타');
+    expect(Math.max(...solid.map(l => l.length))).toBeLessThanOrEqual(6);
+  });
+  it('fits every built-in item in the length limit, no ellipsis', () => {
+    for (const t of [...PENALTIES, ...TOPICS]) {
+      expect(t.length).toBeLessThanOrEqual(MAX_ITEM_LEN);
+      expect(wheelLabel(t).join('')).not.toContain('…');
+    }
+    expect(PENALTIES).not.toContain('박수 10번 받기');
   });
 });
