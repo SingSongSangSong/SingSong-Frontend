@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
 import {HomeStackParamList} from '../../types';
@@ -6,7 +6,7 @@ import {designatedColor, homeStackNavigations} from '../../constants';
 import {SafeAreaView} from 'react-native';
 import useSongStore from '../../store/useSongStore';
 import {TagDetailList} from '../../components';
-import {logButtonClick, logPageView} from '../../utils';
+import {logButtonClick} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 
 type TagDetailScreenProps = StackScreenProps<
@@ -17,9 +17,6 @@ type TagDetailScreenProps = StackScreenProps<
 function TagDetailScreen(props: TagDetailScreenProps) {
   const tags = useSongStore(state => state.tags);
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   const handleOnArrowPress = (tag: string) => {
     logButtonClick('tagList_tag_button_click');

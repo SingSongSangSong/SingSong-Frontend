@@ -32,7 +32,7 @@ import {
   homeStackNavigations,
 } from '../../constants';
 import SettingsIcon from '../../assets/svg/settings.svg';
-import {logButtonClick, logPageView, logTrack} from '../../utils';
+import {logButtonClick, logTrack} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import useSongStore from '../../store/useSongStore';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -106,7 +106,6 @@ const HomeScreen = (props: HomeScreenProps) => {
   }, []);
 
   useEffect(() => {
-    logPageView(props.route.name);
     setFbLogEvent();
   }, []);
 

@@ -1,4 +1,4 @@
-import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import React, {useLayoutEffect, useRef, useState} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -16,7 +16,7 @@ import tw from 'twrnc';
 import {StackScreenProps} from '@react-navigation/stack';
 import {GetSearchSong, KeepStackParamList} from '../../types';
 import CustomText from '../../components/text/CustomText';
-import {logPageView, logTrack} from '../../utils';
+import {logTrack} from '../../utils';
 
 import Toast from 'react-native-toast-message';
 import useKeepSongAddition from '../../hooks/useKeepSongAddition';
@@ -41,9 +41,6 @@ function KeepSongAdditionScreen(props: KeepSongAdditionScreenProps) {
   });
   // 네비게이션 옵션 설정
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   useLayoutEffect(() => {
     props.navigation.setOptions({
@@ -101,9 +98,6 @@ function KeepSongAdditionScreen(props: KeepSongAdditionScreenProps) {
   const [showSearchResult, setShowSearchResult] = useState<boolean>(true); // 상태 추가
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   const inputRef = useRef<TextInputInstance>(null);
 

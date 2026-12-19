@@ -12,7 +12,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {logPageView} from '../../utils';
 import CustomText from '../../components/text/CustomText';
 import SearchIcon from '../../assets/svg/search.svg';
 import {ExploreTagList} from '../../components/list/TagExploreList';
@@ -31,7 +30,6 @@ function SearchScreen({navigation, route}: SearchScreenProps) {
   });
 
   useEffect(() => {
-    logPageView(route.name);
   }, [route.name]);
 
   // 탭에 다시 들어올 때마다 다시 불러온다. 첫 포커스는 건너뛴다: useQuery가

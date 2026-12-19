@@ -8,7 +8,7 @@ import type {TextInputInstance} from 'react-native';
 import {SearchInput, SearchRecent, SearchResult} from '../../components';
 
 import useSearchRecentStore from '../../store/useSearchRecentStore';
-import {logButtonClick, logPageView, logTrack} from '../../utils';
+import {logButtonClick, logTrack} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import Toast from 'react-native-toast-message';
 import {getSearch} from '../../api/search-api';
@@ -29,7 +29,6 @@ function SearchFocusScreen(props: SearchFocusScreenProps) {
   const addSearchRecent = useSearchRecentStore(state => state.addSearchRecent);
 
   useEffect(() => {
-    logPageView(props.route.name);
 
     if (props.route.params.keyword != '') {
       setInputText(props.route.params.keyword);

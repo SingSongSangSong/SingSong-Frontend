@@ -4,7 +4,7 @@ import tw from 'twrnc';
 import {KeepStackParamList} from '../../types';
 import {designatedColor, keepStackNavigations} from '../../constants';
 import {RefreshSongsList} from '../../components';
-import {logButtonClick, logPageView} from '../../utils';
+import {logButtonClick} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import useAiSong from '../../hooks/useAiSong';
 import {StackScreenProps} from '@react-navigation/stack';
@@ -21,7 +21,6 @@ function RcdRecommendationScreen(props: RcdRecommendationScreenProps) {
     if (!songHandler.songLst) {
       songHandler.setInitSongs(); //처음에 불러온 노래 세팅
     }
-    logPageView(props.route.name);
   }, []);
 
   const _onSongPress = (

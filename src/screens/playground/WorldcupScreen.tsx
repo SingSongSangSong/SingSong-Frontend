@@ -10,7 +10,7 @@ import {
   WorldcupEntry,
   WorldcupPlay,
 } from '../../types';
-import {logButtonClick, logPageView} from '../../utils';
+import {logButtonClick} from '../../utils';
 import {bracketState} from '../../utils/game';
 
 type Props = StackScreenProps<
@@ -78,7 +78,6 @@ function WorldcupScreen({navigation, route}: Props) {
   );
 
   useEffect(() => {
-    logPageView(route.name);
     mounted.current = true;
     start();
     return () => {

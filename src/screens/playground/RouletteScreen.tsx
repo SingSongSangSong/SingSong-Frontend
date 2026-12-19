@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useRef, useState} from 'react';
 import {
   Animated,
   Easing,
@@ -16,7 +16,7 @@ import {NeedMembers, PartyButton} from '../../components/module/PartyButton';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import usePartyStore from '../../store/usePartyStore';
 import {MAX_ITEM_LEN, PENALTIES, TOPICS, wheelTurn} from '../../utils/party';
-import {logButtonClick, logPageView} from '../../utils';
+import {logButtonClick} from '../../utils';
 import {PickGenre, PlaygroundStackParamList} from '../../types';
 
 type Props = StackScreenProps<
@@ -58,9 +58,6 @@ function RouletteScreen({navigation, route}: Props) {
   const rotation = useRef(new Animated.Value(0)).current;
   const angle = useRef(0);
 
-  useEffect(() => {
-    logPageView(route.name);
-  }, []);
 
   // 멤버가 게임 중에 바뀌어도 순서가 막히지 않게, 지금 멤버 기준으로 매번 다시 계산한다
   const chosen = order.filter(m => members.includes(m));

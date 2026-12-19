@@ -1,14 +1,18 @@
 import * as amplitude from '@amplitude/analytics-react-native';
 
-const logPageView = (name: string) => {
-  // amplitude.track('Page View', {
-  //   page_name: name, // 현재 페이지 이름을 Amplitude에 기록
-  // });
-  amplitude.track(`${name}_page_view`);
+let lastScreen: string | undefined;
+
+// NavigationContainer가 화면이 바뀔 때마다 부른다. 같은 화면 재렌더는 건너뛴다.
+const trackScreen = (name?: string) => {
+  if (!name || name === lastScreen) {
+    return;
+  }
+  amplitude.track('Screen Viewed', {screen: name, previous_screen: lastScreen});
+  lastScreen = name;
 };
 
 const logTrack = (name: string) => {
   amplitude.track(name);
 };
 
-export {logPageView, logTrack};
+export {trackScreen, logTrack};

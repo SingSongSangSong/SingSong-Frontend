@@ -34,7 +34,6 @@ import {
   KONO_RATE_M,
   viewBox,
 } from '../../utils/konoGeo';
-import {logPageView} from '../../utils';
 import {showToast} from '../../utils/toast';
 import useGuestLogin from '../../hooks/useGuestLogin';
 import CustomText from '../../components/text/CustomText';
@@ -128,7 +127,6 @@ function KonoMapScreen({route}: Props) {
   };
 
   useEffect(() => {
-    logPageView(route.name);
     locate(false);
   }, []);
 

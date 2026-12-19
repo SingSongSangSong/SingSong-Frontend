@@ -32,7 +32,7 @@ import {
 // import Modal from 'react-native-modal';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
-import {logPageView, logTrack} from '../../utils';
+import {logTrack} from '../../utils';
 import {EmptyState} from '../../components/message/EmptyState';
 
 type CommentScreenProps =
@@ -54,7 +54,6 @@ function CommentScreen(props: CommentScreenProps) {
 
   useEffect(() => {
     console.log('comment screen!');
-    logPageView(props.route.name);
   }, []);
 
   const handleOnPressRecomment = (comment: Comment) => {

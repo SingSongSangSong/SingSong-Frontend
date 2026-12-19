@@ -10,7 +10,7 @@ import {
   searchStackNavigations,
 } from '../../constants';
 import {RefreshSongsList} from '../../components';
-import {logButtonClick, logPageView} from '../../utils';
+import {logButtonClick} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {EmptyState} from '../../components/message/EmptyState';
 
@@ -29,7 +29,6 @@ function RcdHomeScreen(props: RcdHomeScreenProps) {
     if (!songHandler.songLst) {
       songHandler.setInitSongs(); //처음에 불러온 노래 세팅
     }
-    logPageView(props.route.name);
   }, []);
 
   const _onSongPress = (

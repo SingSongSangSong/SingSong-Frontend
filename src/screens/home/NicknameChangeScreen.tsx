@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import {HomeStackParamList} from '../../types';
 import {designatedColor, homeStackNavigations} from '../../constants';
@@ -14,7 +14,6 @@ import tw from 'twrnc';
 import CustomText from '../../components/text/CustomText';
 import useMemberStore from '../../store/useMemberStore';
 import Toast from 'react-native-toast-message';
-import {logPageView} from '../../utils';
 import {patchMemberNickname} from '../../api/member-api';
 
 type NicknameChangeScreenProps = StackScreenProps<
@@ -30,9 +29,6 @@ function NicknameChangeScreen(props: NicknameChangeScreenProps) {
   const isButtonDisabled =
     newNickname.trim().length <= 1 || newNickname.trim().length > 10;
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   const handleNicknameChange = async () => {
     // 닉네임 변경 완료 로직

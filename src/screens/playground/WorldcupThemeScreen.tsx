@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 import {
   Image,
   SafeAreaView,
@@ -13,7 +13,6 @@ import CustomText from '../../components/text/CustomText';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {getWorldcupThemes} from '../../api/game-api';
 import {PlaygroundStackParamList} from '../../types';
-import {logPageView} from '../../utils';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -27,9 +26,6 @@ function WorldcupThemeScreen({navigation, route}: Props) {
     staleTime: 3600000, // 1시간 캐시: 목록 한 번에 서버 쿼리 21개
   });
 
-  useEffect(() => {
-    logPageView(route.name);
-  }, []);
 
   return (
     <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND}]`}>

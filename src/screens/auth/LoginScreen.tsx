@@ -21,7 +21,6 @@ import AppleBlackIcon from '../../assets/svg/appleLogo.svg';
 import CustomText from '../../components/text/CustomText';
 // import {AppleButton} from '@invertase/react-native-apple-authentication';
 import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
-import {logPageView} from '../../utils';
 
 type LoginScreenProps = StackScreenProps<
   AppStackParamList,
@@ -40,7 +39,6 @@ function LoginScreen({navigation}: LoginScreenProps) {
     //     PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
     //   );
     // }, 100);
-    logPageView('login');
   }, []);
 
   return (

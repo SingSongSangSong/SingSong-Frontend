@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 import {View} from 'react-native';
 import tw from 'twrnc';
 import {
@@ -12,7 +12,6 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
 import {KeepStackParamList} from '../../types';
 import {StackScreenProps} from '@react-navigation/stack';
-import {logPageView} from '../../utils';
 import useKeepEdit from '../../hooks/useKeepEdit';
 
 type KeepEditScreenProps = StackScreenProps<
@@ -24,9 +23,6 @@ function KeepEditScreen(props: KeepEditScreenProps) {
   const keepHandler = useKeepEdit();
   const insets = useSafeAreaInsets();
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
   return (
     <View
       style={[

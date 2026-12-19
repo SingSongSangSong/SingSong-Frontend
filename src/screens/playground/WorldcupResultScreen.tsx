@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useRef, useState} from 'react';
 import {
   Image,
   SafeAreaView,
@@ -13,7 +13,7 @@ import CustomText from '../../components/text/CustomText';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {addKeep} from '../../utils/keepActions';
 import {PlaygroundStackParamList} from '../../types';
-import {logButtonClick, logPageView} from '../../utils';
+import {logButtonClick} from '../../utils';
 import {worldcupShareText} from '../../utils/game';
 
 type Props = StackScreenProps<
@@ -28,9 +28,6 @@ function WorldcupResultScreen({navigation, route}: Props) {
   const [keep, setKeep] = useState<'idle' | 'done' | 'error'>('idle');
   const busy = useRef(false);
 
-  useEffect(() => {
-    logPageView(route.name);
-  }, []);
 
   const keepWinner = async () => {
     if (busy.current || keep === 'done') {

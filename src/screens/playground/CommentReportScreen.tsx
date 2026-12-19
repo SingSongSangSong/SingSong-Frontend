@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 import {SafeAreaView, TextInput, View} from 'react-native';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
@@ -6,7 +6,6 @@ import {PlaygroundStackParamList} from '../../types';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {OutlineButton, RadioButton} from '../../components';
 import CustomText from '../../components/text/CustomText';
-import {logPageView} from '../../utils';
 import useCommentReport from '../../hooks/useCommentReport';
 
 type CommentReportScreenProps = StackScreenProps<
@@ -23,9 +22,6 @@ function CommentReportScreen(props: CommentReportScreenProps) {
     subjectMemberId: subjectMemberId,
   });
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   return (
     <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BG}] px-4`}>

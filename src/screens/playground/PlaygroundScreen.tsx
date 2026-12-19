@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useState} from 'react';
 import {RefreshControl, ScrollView} from 'react-native';
 import tw from 'twrnc';
 import {useFocusEffect} from '@react-navigation/native';
@@ -14,7 +14,6 @@ import {
   PlaygroundGameCards,
   SectionTitle,
 } from '../../components/module/PlaygroundGameCards';
-import {logPageView} from '../../utils';
 
 type PlaygroundScreenProps = StackScreenProps<
   PlaygroundStackParamList,
@@ -57,9 +56,6 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
     }
   };
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   return (
     <ScrollView

@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 import {SafeAreaView, TextInput, View} from 'react-native';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
@@ -16,7 +16,6 @@ import {
 import {OutlineButton, RadioButton} from '../../components';
 import useReport from '../../hooks/useReport';
 import CustomText from '../../components/text/CustomText';
-import {logPageView} from '../../utils';
 
 type ReportScreenProps =
   | StackScreenProps<
@@ -34,9 +33,6 @@ function ReportScreen(props: ReportScreenProps) {
   const subjectMemberId = props.route?.params?.reportSubjectMemberId;
   const reportHandler = useReport(commentId, subjectMemberId);
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   return (
     <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BG}] px-4`}>

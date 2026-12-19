@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {Image, ScrollView, Share, TouchableOpacity, View} from 'react-native';
 import {StackScreenProps} from '@react-navigation/stack';
 import {useQuery} from '@tanstack/react-query';
@@ -11,7 +11,7 @@ import {designatedColor, playgroundStackNavigations} from '../../constants';
 import usePartyStore from '../../store/usePartyStore';
 import {getPick} from '../../api/pick-api';
 import {pairUp, shuffle} from '../../utils/party';
-import {logButtonClick, logPageView} from '../../utils';
+import {logButtonClick} from '../../utils';
 import {PickSong, PlaygroundStackParamList} from '../../types';
 
 type Props = StackScreenProps<
@@ -51,9 +51,6 @@ function DuetScreen({navigation, route}: Props) {
   });
   const songs = data ?? [];
 
-  useEffect(() => {
-    logPageView(route.name);
-  }, []);
 
   const draw = () => {
     logButtonClick('duet_pair');

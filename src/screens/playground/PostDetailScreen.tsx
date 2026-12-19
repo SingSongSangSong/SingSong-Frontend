@@ -23,7 +23,7 @@ import {
   SearchSongV2Item,
 } from '../../components';
 import CommentGrayIcon from '../../assets/svg/commentGray.svg';
-import {formatDatePost, logPageView} from '../../utils';
+import {formatDatePost} from '../../utils';
 import MoreVerticalIcon from '../../assets/svg/moreVertical.svg';
 import Popover from 'react-native-popover-view';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -41,9 +41,6 @@ function PostDetailScreen(props: PostDetailScreenProps) {
 
   const flatListRef = useRef<FlatList<PostComments>>(null);
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   const [isVisible, setIsVisible] = useState(false);
   // any: react-native-popover-view types still expect a class-component ref
