@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 import {View, FlatList} from 'react-native';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
@@ -16,7 +16,7 @@ import {
 import CustomText from '../../components/text/CustomText';
 import {SongComment, SongInfo2, SongReview} from '../../components';
 import {SongRelated} from '../../components/module/songDetail/SongRelated';
-import {logButtonClick, logPageView, logTrack} from '../../utils';
+import {logButtonClick, logTrack} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
@@ -47,9 +47,6 @@ function SongScreen(props: SongScreenProps) {
     lyricsVideoId = null,
   } = props.route?.params || {};
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   const _onPressComment = (songNumber: number, songId: number) => {
     logTrack('song_comment_button_click');

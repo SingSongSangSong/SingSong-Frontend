@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 import {Modal, Platform, TouchableWithoutFeedback, View} from 'react-native';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
@@ -23,7 +23,6 @@ import useRecomment from '../../hooks/useRecomment';
 import useKeyboardHeight from '../../hooks/useKeyboardHeight';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
-import {logPageView} from '../../utils';
 import {EmptyState} from '../../components/message/EmptyState';
 
 type RecommentScreenProps =
@@ -41,9 +40,6 @@ function RecommentScreen(props: RecommentScreenProps) {
   const commentId = props.route?.params?.comment.commentId; // 초기 카테고리
   const recommentHandler = useRecomment(commentId);
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   const handleOnPressReport = () => {
     recommentHandler.setIsModalVisible(false);

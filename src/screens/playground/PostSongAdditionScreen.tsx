@@ -1,4 +1,4 @@
-import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import React, {useLayoutEffect, useRef, useState} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -12,7 +12,7 @@ import tw from 'twrnc';
 import {StackScreenProps} from '@react-navigation/stack';
 import {GetSearchSong, PlaygroundStackParamList} from '../../types';
 import CustomText from '../../components/text/CustomText';
-import {logPageView, logTrack} from '../../utils';
+import {logTrack} from '../../utils';
 import usePostSongAddition from '../../hooks/usePostSongAddition';
 import useSearchRecentStore from '../../store/useSearchRecentStore';
 import {
@@ -37,9 +37,6 @@ function PostSongAdditionScreen(props: PostSongAdditionScreenProps) {
   });
   // 네비게이션 옵션 설정
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   useLayoutEffect(() => {
     props.navigation.setOptions({
@@ -97,9 +94,6 @@ function PostSongAdditionScreen(props: PostSongAdditionScreenProps) {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const addSearchRecent = useSearchRecentStore(state => state.addSearchRecent);
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   const inputRef = useRef<TextInputInstance>(null);
 

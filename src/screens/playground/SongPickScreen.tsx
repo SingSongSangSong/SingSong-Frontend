@@ -26,7 +26,7 @@ import {
   PickSong,
   PlaygroundStackParamList,
 } from '../../types';
-import {logButtonClick, logPageView, showToast} from '../../utils';
+import {logButtonClick, showToast} from '../../utils';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -121,7 +121,6 @@ function SongPickScreen({route}: Props) {
   };
 
   useEffect(() => {
-    logPageView(route.name);
     return () => {
       condKey.current = -1;
       stopTimers();

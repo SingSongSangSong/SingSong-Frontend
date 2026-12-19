@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
 import {HomeStackParamList} from '../../types';
@@ -6,7 +6,6 @@ import {designatedColor, homeStackNavigations} from '../../constants';
 import {SafeAreaView, View} from 'react-native';
 import useBlacklist from '../../hooks/useBlacklist';
 import {BlacklistList} from '../../components';
-import {logPageView} from '../../utils';
 import {EmptyState} from '../../components/message/EmptyState';
 
 type BlacklistScreenProps = StackScreenProps<
@@ -17,9 +16,6 @@ type BlacklistScreenProps = StackScreenProps<
 function BlacklistScreen(props: BlacklistScreenProps) {
   const blacklistHandler = useBlacklist();
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   if (blacklistHandler.blacklist === null) {
     // blacklist가 null일 때는 아무것도 렌더링하지 않음

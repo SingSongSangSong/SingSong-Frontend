@@ -23,7 +23,7 @@ import CustomText from '../../components/text/CustomText';
 import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
 import GuestStore from '../../store/GuestStore';
 import useGuestLogin from '../../hooks/useGuestLogin';
-import {logPageView, logTrack} from '../../utils';
+import {logTrack} from '../../utils';
 import {useThemeStore} from '../../store/useThemeStore';
 import Toast from 'react-native-toast-message';
 import usePreference from '../../hooks/usePreference';
@@ -50,7 +50,6 @@ function SettingScreen(props: SettingScreenProps) {
 
   useEffect(() => {
     initIsGuest();
-    logPageView(props.route.name);
   }, []);
 
   const initIsGuest = async () => {

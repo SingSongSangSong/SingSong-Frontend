@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 import {
   SafeAreaView,
   ScrollView,
@@ -13,7 +13,7 @@ import CustomText from '../../components/text/CustomText';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {getQuizRanking, getQuizToday} from '../../api/game-api';
 import {PlaygroundStackParamList, QuizRankRow} from '../../types';
-import {logButtonClick, logPageView} from '../../utils';
+import {logButtonClick} from '../../utils';
 import {quizShareText} from '../../utils/game';
 
 type Props = StackScreenProps<
@@ -45,9 +45,6 @@ function QuizResultScreen({route}: Props) {
   const today = todayQ.data;
   const ranking = rankQ.data;
 
-  useEffect(() => {
-    logPageView(route.name);
-  }, []);
 
   const share = () => {
     if (!today || !marks) {

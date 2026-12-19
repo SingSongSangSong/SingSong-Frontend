@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 import {FlatList, TouchableOpacity, View} from 'react-native';
 import {
   designatedColor,
@@ -12,7 +12,6 @@ import {StackScreenProps} from '@react-navigation/stack';
 import useAiLlmResult from '../../hooks/useAiLlmResult';
 import {OutlineButton, SongsList} from '../../components';
 import CustomText from '../../components/text/CustomText';
-import {logPageView} from '../../utils';
 import ArrowRightIcon from '../../assets/svg/arrowRightGray.svg';
 import {EmptyState} from '../../components/message/EmptyState';
 import {AiResultHeader} from '../../components/module/ai/AiResultHeader';
@@ -34,9 +33,6 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
     character: props.route.params.character,
     routeName: props.route.name,
   });
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   // searchResult는 params.resultSong을 첫 렌더 뒤에 복사한 것이라 params를 바로 쓴다(빈 화면 깜빡임 방지)
   const songs = props.route.params.resultSong;

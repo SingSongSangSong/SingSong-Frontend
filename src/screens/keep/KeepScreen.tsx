@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import {
   View,
@@ -24,7 +24,7 @@ import {
 import {fullSlots, slotsFromError} from '../../utils/keepSlots';
 import {designatedColor, keepStackNavigations} from '../../constants';
 import useKeep from '../../hooks/useKeep';
-import {logButtonClick, logPageView, showToast} from '../../utils';
+import {logButtonClick, showToast} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
@@ -57,9 +57,6 @@ function KeepScreen(props: KeepScreenProps) {
   };
   const closeMenu = () => setMenuItem(null);
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   const onRecommendPress = (s: ExploreSong) =>
     _onSongPress(

@@ -26,7 +26,6 @@ import CheckIcon from '../../assets/svg/CheckFilled2.svg';
 import {useThemeStore} from '../../store/useThemeStore';
 import useTerms from '../../hooks/useTerms';
 import CustomText from '../../components/text/CustomText';
-import {logPageView} from '../../utils';
 
 // 아이콘 글꼴은 iOS에 등록돼 있지 않아 "?"로 보인다 → 글꼴 없이 그린다.
 const CheckBox = ({
@@ -67,9 +66,6 @@ function TermsScreen(props: TermsScreenProps) {
   const mode = useThemeStore(state => state.mode);
   const {isNextStep, setIsNextStep} = termsHandler;
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   // 단계가 바뀔 때 내용만 부드럽게 바꾼다(다음 단계는 오른쪽에서 들어온다).
   const appear = useRef(new Animated.Value(0)).current;

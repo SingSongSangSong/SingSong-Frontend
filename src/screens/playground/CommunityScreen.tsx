@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, {useCallback, useLayoutEffect, useRef, useState} from 'react';
 import {ActivityIndicator, TouchableOpacity, View} from 'react-native';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import tw from 'twrnc';
@@ -19,7 +13,6 @@ import PencilIcon from '../../assets/svg/pencil.svg';
 import RefreshIcon from '../../assets/svg/refresh.svg';
 import {PostList} from '../../components';
 import {useFocusEffect} from '@react-navigation/native';
-import {logPageView} from '../../utils';
 import MoreVerticalIcon from '../../assets/svg/moreVertical.svg';
 import Popover from 'react-native-popover-view';
 import {EmptyState} from '../../components/message/EmptyState';
@@ -38,9 +31,6 @@ function CommunityScreen(props: CommunityScreenProps) {
     : playgroundHandler.handleOnPressWritePost;
   const writeLabel = isGuest ? '로그인하고 글쓰기' : '글쓰기';
 
-  useEffect(() => {
-    logPageView(props.route.name);
-  }, []);
 
   useFocusEffect(
     useCallback(() => {

@@ -13,7 +13,7 @@ import {NeedMembers, PartyButton} from '../../components/module/PartyButton';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import usePartyStore from '../../store/usePartyStore';
 import {ladderPath, ladderRungs} from '../../utils/party';
-import {logButtonClick, logPageView} from '../../utils';
+import {logButtonClick} from '../../utils';
 import {PlaygroundStackParamList} from '../../types';
 
 type Props = StackScreenProps<
@@ -38,9 +38,6 @@ function LadderScreen({navigation, route}: Props) {
   const [seed, setSeed] = useState(0);
   const [shown, setShown] = useState<string[]>([]);
 
-  useEffect(() => {
-    logPageView(route.name);
-  }, []);
 
   // 멤버나 seed가 바뀌면 새 사다리 + 당첨 칸
   const {rungs, win} = useMemo(

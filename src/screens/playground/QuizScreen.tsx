@@ -11,7 +11,7 @@ import {
   openQuizQuestion,
 } from '../../api/game-api';
 import {PlaygroundStackParamList, QuizAnswer, QuizQuestion} from '../../types';
-import {logButtonClick, logPageView} from '../../utils';
+import {logButtonClick} from '../../utils';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -139,7 +139,6 @@ function QuizScreen({navigation, route}: Props) {
   );
 
   useEffect(() => {
-    logPageView(route.name);
     mounted.current = true;
     const init = async () => {
       setRetry(null);

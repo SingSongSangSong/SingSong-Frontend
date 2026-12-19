@@ -62,6 +62,7 @@ import {
   isAppDeepLink,
   setupNotificationChannel,
   showToast,
+  trackScreen,
 } from './src/utils';
 
 const ANDROID_EDGES = ['top', 'bottom', 'left', 'right'] as const;
@@ -381,6 +382,12 @@ function App(): React.JSX.Element {
               <QueryClientProvider client={queryClient}>
                 <NavigationContainer
                   ref={navigationRef}
+                  onReady={() =>
+                    trackScreen(navigationRef.getCurrentRoute()?.name)
+                  }
+                  onStateChange={() =>
+                    trackScreen(navigationRef.getCurrentRoute()?.name)
+                  }
                   linking={linking}
                   theme={{
                     ...baseTheme,
