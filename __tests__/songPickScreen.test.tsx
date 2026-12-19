@@ -33,13 +33,13 @@ const texts = (r: TestRenderer.ReactTestRenderer) =>
     .map(n => [].concat(n.props.children).join(''))
     .join('|');
 let qc: QueryClient;
-const mount = async () => {
+const mount = async (params?: object) => {
   qc = new QueryClient({defaultOptions: {queries: {retry: false}}});
   let r!: TestRenderer.ReactTestRenderer;
   await act(async () => {
     r = TestRenderer.create(
       <QueryClientProvider client={qc}>
-        <SongPickScreen {...({route: {name: 'p'}} as any)} />
+        <SongPickScreen {...({route: {name: 'p', params}} as any)} />
       </QueryClientProvider>,
     );
   });
@@ -222,5 +222,16 @@ describe('SongPickScreen', () => {
     expect(labels(row)).toEqual(['불렀어요', '몰라요']);
     expect(labels(r.root)).toContain('다시 뽑기');
     expect(labels(row)).not.toContain('다시 뽑기');
+  });
+
+  it('starts on the genre passed in and offers 듀엣 and 고음 chips', async () => {
+    (getPick as jest.Mock).mockClear().mockResolvedValue([]);
+    const r = await mount({genre: 'duet'});
+    expect(getPick).toHaveBeenCalledWith('duet', 'any');
+    const chip = (l: string) =>
+      r.root.find(x => x.props.accessibilityLabel === l && x.props.onPress);
+    expect(chip('듀엣').props.accessibilityState).toEqual({selected: true});
+    await act(async () => chip('고음').props.onPress());
+    expect(getPick).toHaveBeenCalledWith('high', 'any');
   });
 });

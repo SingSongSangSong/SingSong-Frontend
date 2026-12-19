@@ -29,6 +29,10 @@ import WorldcupScreen from '../../screens/playground/WorldcupScreen';
 import MyCardScreen from '../../screens/playground/MyCardScreen';
 import WorldcupResultScreen from '../../screens/playground/WorldcupResultScreen';
 import PlaylistScreen from '../../screens/playground/PlaylistScreen';
+import MembersScreen from '../../screens/playground/MembersScreen';
+import RouletteScreen from '../../screens/playground/RouletteScreen';
+import LadderScreen from '../../screens/playground/LadderScreen';
+import DuetScreen from '../../screens/playground/DuetScreen';
 
 const Stack = createStackNavigator<PlaygroundStackParamList>();
 
@@ -163,7 +167,7 @@ function PlaygroundStackNavigator() {
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_SONG_PICK}
         component={SongPickScreen}
-        options={{headerTitle: '뭐 부를지 모를 때'}}
+        options={{headerTitle: '노래 뽑기'}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_MY_CARD}
@@ -174,6 +178,26 @@ function PlaygroundStackNavigator() {
         name={playgroundStackNavigations.PLAYGROUND_PLAYLIST}
         component={PlaylistScreen}
         options={{headerTitle: '이번 주 플리'}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_MEMBERS}
+        component={MembersScreen}
+        options={{headerTitle: '오늘 멤버'}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_ROULETTE}
+        component={RouletteScreen}
+        options={{headerTitle: ''}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_LADDER}
+        component={LadderScreen}
+        options={{headerTitle: '사다리'}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_DUET}
+        component={DuetScreen}
+        options={{headerTitle: '듀엣 짝꿍'}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_COMMUNITY}

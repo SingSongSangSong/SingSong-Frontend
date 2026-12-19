@@ -1,3 +1,6 @@
+import {PickGenre} from './pick';
+
+export type RouletteMode = 'order' | 'penalty' | 'topic';
 import {
   appStackNavigations,
   authNavigations,
@@ -143,9 +146,15 @@ type PlaygroundStackParamList = {
     | {marks?: boolean[]}
     | undefined;
   [playgroundStackNavigations.PLAYGROUND_WORLDCUP_THEMES]: undefined;
-  [playgroundStackNavigations.PLAYGROUND_SONG_PICK]: undefined;
+  [playgroundStackNavigations.PLAYGROUND_SONG_PICK]:
+    | {genre?: PickGenre}
+    | undefined;
   [playgroundStackNavigations.PLAYGROUND_MY_CARD]: undefined;
   [playgroundStackNavigations.PLAYGROUND_PLAYLIST]: {playlistId: number};
+  [playgroundStackNavigations.PLAYGROUND_MEMBERS]: undefined;
+  [playgroundStackNavigations.PLAYGROUND_ROULETTE]: {mode: RouletteMode};
+  [playgroundStackNavigations.PLAYGROUND_LADDER]: undefined;
+  [playgroundStackNavigations.PLAYGROUND_DUET]: undefined;
   [playgroundStackNavigations.PLAYGROUND_COMMUNITY]: undefined;
   [playgroundStackNavigations.PLAYGROUND_WORLDCUP]: {theme: string};
   [playgroundStackNavigations.PLAYGROUND_WORLDCUP_RESULT]: {

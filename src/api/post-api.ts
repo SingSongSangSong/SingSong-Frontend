@@ -22,6 +22,14 @@ export async function getPosts(cursor: number, size: number) {
   return res.data;
 }
 
+// 좋아요 많은 순 첫 쪽(놀이터 핫게시글). 옛 서버는 sort를 무시하고 최신순을 준다.
+export async function getHotPosts(size: number) {
+  const res = await axiosInstance.get(API_POST.POST, {
+    params: {size, sort: 'hot'},
+  });
+  return res.data;
+}
+
 export async function getPostsComments(
   postId: number,
   cursor: number,
