@@ -62,8 +62,12 @@ function RouletteScreen({navigation, route}: Props) {
     logPageView(route.name);
   }, []);
 
-  const items =
-    mode === 'order' ? members.filter(m => !order.includes(m)) : custom;
+  // 멤버가 게임 중에 바뀌어도 순서가 막히지 않게, 지금 멤버 기준으로 매번 다시 계산한다
+  const chosen = order.filter(m => members.includes(m));
+  const rest = members.filter(m => !chosen.includes(m));
+  const lineup =
+    chosen.length && rest.length === 1 ? [...chosen, rest[0]] : chosen;
+  const items = mode === 'order' ? rest : custom;
   const [title, sub] = TITLES[mode];
 
   const spin = () => {
@@ -88,9 +92,7 @@ function RouletteScreen({navigation, route}: Props) {
       setSpinning(false);
       setResult(picked);
       if (mode === 'order') {
-        const next = [...order, picked];
-        const left = items.filter(m => m !== picked);
-        setOrder(left.length === 1 ? [...next, left[0]] : next);
+        setOrder(o => [...o, picked]);
       }
     });
   };
@@ -102,18 +104,18 @@ function RouletteScreen({navigation, route}: Props) {
 
   const addCustom = () => {
     const n = draft.trim();
-    if (n && !custom.includes(n) && custom.length < 12) {
+    if (!spinning && n && !custom.includes(n) && custom.length < 12) {
       setCustom([...custom, n]);
       setDraft('');
       inputRef.current?.clear(); // iOS 한글 입력은 state만 비우면 글자가 남는다
     }
   };
 
-  const done = mode === 'order' && order.length > 0 && items.length === 0;
+  const done = mode === 'order' && chosen.length > 0 && rest.length < 2;
   // 결과가 보이는 동안은 방금 뽑힌 사람도 원판에 남겨 포인터가 그 칸을 가리키게 한다
   const wheelItems =
     mode === 'order' && result
-      ? members.filter(m => !order.includes(m) || m === result)
+      ? members.filter(m => !chosen.includes(m) || m === result)
       : items;
 
   return (
@@ -150,20 +152,20 @@ function RouletteScreen({navigation, route}: Props) {
               <CustomText
                 style={tw`text-[${designatedColor.ACCENT}] text-[28px] font-bold text-center`}>
                 {mode === 'order'
-                  ? `${order.indexOf(result) + 1}번 ${result}`
+                  ? `${lineup.indexOf(result) + 1}번 ${result}`
                   : result}
               </CustomText>
             ) : null}
           </View>
 
-          {mode === 'order' && order.length > 0 ? (
+          {mode === 'order' && lineup.length > 0 ? (
             <View
               style={tw`rounded-[16px] p-4 bg-[${designatedColor.SURFACE}]`}>
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mb-1`}>
                 오늘 순서
               </CustomText>
-              {order.map((m, i) => (
+              {lineup.map((m, i) => (
                 <CustomText
                   key={m}
                   style={tw`text-[${designatedColor.TEXT}] text-[16px] py-1`}>
@@ -201,6 +203,7 @@ function RouletteScreen({navigation, route}: Props) {
           {mode === 'order' ? (
             <PartyButton
               label="멤버 바꾸기"
+              disabled={spinning}
               onPress={() =>
                 navigation.push(playgroundStackNavigations.PLAYGROUND_MEMBERS)
               }
@@ -238,6 +241,7 @@ function RouletteScreen({navigation, route}: Props) {
                   <TouchableOpacity
                     key={c}
                     onPress={() =>
+                      !spinning &&
                       custom.length > 2 &&
                       setCustom(custom.filter(x => x !== c))
                     }

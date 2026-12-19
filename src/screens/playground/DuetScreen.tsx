@@ -20,7 +20,7 @@ type Props = StackScreenProps<
 function DuetScreen({navigation, route}: Props) {
   const members = usePartyStore(s => s.members);
   const [pairs, setPairs] = useState<{who: string[]; song?: PickSong}[]>([]);
-  const {data, isError} = useQuery({
+  const {data, isError, isLoading} = useQuery({
     queryKey: ['pick', 'duet', 'any'],
     queryFn: () => getPick('duet', 'any'),
     staleTime: 600000,
@@ -101,6 +101,7 @@ function DuetScreen({navigation, route}: Props) {
             label={pairs.length ? '다시 섞기' : '짝 정하기'}
             onPress={draw}
             primary
+            disabled={isLoading}
           />
         </>
       )}

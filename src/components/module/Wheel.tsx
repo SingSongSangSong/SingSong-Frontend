@@ -54,6 +54,9 @@ export const Wheel = ({
                   key={`${it}-${i}`}
                   d={`M100 100 L${x1} ${y1} A96 96 0 ${large} 1 ${x2} ${y2} Z`}
                   fill={SLICES[i % SLICES.length]}
+                  // 9칸 이상이면 같은 색이 이웃하므로 경계선으로 나눈다
+                  stroke={designatedColor.BACKGROUND}
+                  strokeWidth={1.5}
                 />
               );
             })

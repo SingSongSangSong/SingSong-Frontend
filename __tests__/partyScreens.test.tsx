@@ -121,6 +121,45 @@ describe('RouletteScreen', () => {
     expect(t).toContain('처음부터');
   });
 
+  it('keeps the order usable when members change mid-game', async () => {
+    usePartyStore.setState({members: ['민수', '지영', '현우', '수진']});
+    const r = await render(<RouletteScreen {...nav('r', {mode: 'order'})} />);
+    await press(r, '돌리기');
+    await settle(); // 1번 민수
+    // 민수 leaves, 지영 too: one person left -> placed last, can restart
+    await act(async () => usePartyStore.setState({members: ['현우', '수진']}));
+    await press(r, '돌리기');
+    await settle(); // 현우 picked
+    let t = texts(r);
+    expect(t).not.toContain('민수');
+    expect(t).toContain('1번 현우');
+    expect(t).toContain('2번 수진');
+    expect(t).toContain('처음부터');
+    // a latecomer joins after the order is done: they and the auto-placed last
+    // one get spun again instead of the game getting stuck
+    await act(async () =>
+      usePartyStore.setState({members: ['현우', '수진', '늦은']}),
+    );
+    await press(r, '돌리기');
+    await settle();
+    t = texts(r);
+    expect(t).toContain('3번 늦은');
+    expect(t).toContain('처음부터');
+  });
+
+  it('locks editing while the wheel spins', async () => {
+    const r = await render(<RouletteScreen {...nav('r', {mode: 'penalty'})} />);
+    const before = texts(r);
+    await press(r, '돌리기');
+    await press(r, '애교 한 번 빼기');
+    expect(
+      texts(r)
+        .split('|')
+        .filter(x => x.endsWith('✕')),
+    ).toEqual(before.split('|').filter(x => x.endsWith('✕')));
+    await settle();
+  });
+
   it('spins a penalty and lets you add your own', async () => {
     usePartyStore.setState({members: []});
     const r = await render(<RouletteScreen {...nav('r', {mode: 'penalty'})} />);
