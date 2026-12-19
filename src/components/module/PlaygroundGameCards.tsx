@@ -1,18 +1,13 @@
 import React from 'react';
-import {
-  FlatList,
-  Image,
-  TouchableOpacity,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import {FlatList, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import {useQuery} from '@tanstack/react-query';
 import {StackNavigationProp} from '@react-navigation/stack';
 import CustomText from '../text/CustomText';
+import {PlaylistCover} from './PlaylistCover';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
-import {getQuizToday, getWorldcupThemes} from '../../api/game-api';
-import {PlaygroundStackParamList, WorldcupTheme} from '../../types';
+import {getQuizToday, getWeeklyPlaylists} from '../../api/game-api';
+import {PlaygroundStackParamList, WeeklyPlaylist} from '../../types';
 
 interface Props {
   navigation: StackNavigationProp<PlaygroundStackParamList>;
@@ -23,216 +18,187 @@ interface Props {
 const statusOf = (e: unknown): number | undefined =>
   (e as {response?: {status?: number}} | null)?.response?.status;
 
-const GAP = 10;
-const CARD_H = 180;
-const SCRIM = 'rgba(0,0,0,0.55)';
-const Sep = () => <View style={tw`w-[${GAP}px]`} />;
+const COVER = 148;
+const Sep = () => <View style={tw`w-3`} />;
 
-// 놀이터 위쪽: 출석 칩 · 월드컵 사진 캐러셀 · 뽑기 머신 · 퀴즈/카드 칸
+const SectionTitle = ({title, sub}: {title: string; sub?: string}) => (
+  <View style={tw`flex-row items-baseline justify-between px-4 mt-6 mb-3`}>
+    <CustomText
+      style={tw`text-[${designatedColor.TEXT}] text-[18px] font-bold`}>
+      {title}
+    </CustomText>
+    {sub ? (
+      <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px]`}>
+        {sub}
+      </CustomText>
+    ) : null}
+  </View>
+);
+
+// 놀이터 위쪽 세 칸: 이번 주 플리 · 노래방에서 놀기 · 자랑하기
 const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
-  const {width} = useWindowDimensions();
-  const cardW = Math.round(width * 0.72);
-  // old servers 404 these routes; retries would only delay hiding the cards
+  // old servers 404 these routes; retries would only delay hiding the sections
   const quizQ = useQuery({
     queryKey: ['quizToday'],
     queryFn: getQuizToday,
     retry: false,
   });
-  const themesQ = useQuery({
-    queryKey: ['worldcupThemes'],
-    queryFn: getWorldcupThemes,
-    staleTime: 3600000, // 1시간 캐시: 목록 한 번에 서버 쿼리 21개
+  const listsQ = useQuery({
+    queryKey: ['weeklyPlaylists'],
+    queryFn: getWeeklyPlaylists,
+    staleTime: 3600000, // 주 1회 바뀜
     retry: false,
   });
 
-  if (statusOf(quizQ.error) === 404 || statusOf(themesQ.error) === 404) {
-    return null;
-  }
+  const go = (name: keyof PlaygroundStackParamList, params?: object) =>
+    (navigation.push as (n: string, p?: object) => void)(name, params);
 
+  const playlists = (listsQ.data ?? []).filter(p => p.songCount > 0);
+  const oldServer = statusOf(quizQ.error) === 404;
   const quiz = quizQ.data;
   const quizDown = statusOf(quizQ.error) === 503;
-  // a one-off network error would otherwise leave the tile dead until pull-to-refresh
   const goQuiz = () =>
     go(
       quiz?.finished
         ? playgroundStackNavigations.PLAYGROUND_QUIZ_RESULT
         : playgroundStackNavigations.PLAYGROUND_QUIZ,
     );
+  // a one-off network error would otherwise leave the tile dead until pull-to-refresh
   const onQuiz = quizDown
     ? undefined
     : quizQ.isError
     ? () => quizQ.refetch()
     : goQuiz;
-  const themes = themesQ.data ?? [];
-  const go = (name: keyof PlaygroundStackParamList, params?: object) =>
-    (navigation.push as (n: string, p?: object) => void)(name, params);
 
-  const chip =
-    isGuest === true ? (
-      <TouchableOpacity
-        onPress={goLogin}
-        accessibilityRole="button"
-        accessibilityLabel="로그인하고 도장 받기"
-        style={tw`min-h-[44px] justify-center`}>
-        <CustomText
-          style={tw`text-[${designatedColor.ACCENT}] text-[13px] font-bold`}>
-          로그인하고 도장 받기
-        </CustomText>
-      </TouchableOpacity>
-    ) : isGuest === false && quiz && quiz.streak > 0 ? (
-      <View style={tw`min-h-[44px] justify-center`}>
-        <CustomText
-          style={tw`text-[${designatedColor.ACCENT}] text-[13px] font-bold`}>
-          {`출석 ${quiz.streak}일째`}
-        </CustomText>
-      </View>
-    ) : null;
-
-  const photoCard = (t: WorldcupTheme) => (
+  const card = ({item}: {item: WeeklyPlaylist}) => (
     <TouchableOpacity
       onPress={() =>
-        go(playgroundStackNavigations.PLAYGROUND_WORLDCUP, {theme: t.key})
+        go(playgroundStackNavigations.PLAYGROUND_PLAYLIST, {
+          playlistId: item.playlistId,
+        })
       }
       accessibilityRole="button"
-      accessibilityLabel={`${t.name} 하기`}
-      activeOpacity={0.9}
-      style={tw`w-[${cardW}px] h-[${CARD_H}px] rounded-[18px] overflow-hidden bg-[${designatedColor.SURFACE}]`}>
-      {t.cover ? (
-        <Image source={{uri: t.cover}} style={tw`absolute inset-0`} />
-      ) : null}
-      <View
-        style={tw`absolute left-0 right-0 bottom-0 px-4 py-3 bg-[${SCRIM}]`}>
-        <CustomText
-          style={tw`text-[${designatedColor.FIXED_WHITE}] text-[12px] font-bold`}>
-          월드컵
-        </CustomText>
-        <CustomText
-          style={tw`text-[${designatedColor.FIXED_WHITE}] text-[18px] font-bold`}>
-          {t.name.replace(/ 월드컵$/, '')}
-        </CustomText>
-      </View>
-    </TouchableOpacity>
-  );
-
-  const fallbackCard = (
-    <TouchableOpacity
-      onPress={() => go(playgroundStackNavigations.PLAYGROUND_WORLDCUP_THEMES)}
-      accessibilityRole="button"
-      accessibilityLabel="최애 월드컵"
-      activeOpacity={0.9}
-      style={tw`mx-4 h-[${CARD_H}px] rounded-[18px] justify-end px-4 py-3 bg-[${designatedColor.SECONDARY}]`}>
+      accessibilityLabel={`${item.title} 플리 보기`}
+      activeOpacity={0.85}
+      style={tw`w-[${COVER}px]`}>
+      <PlaylistCover covers={item.covers} size={COVER} />
       <CustomText
-        style={tw`text-[${designatedColor.FIXED_BLACK}] text-[18px] font-bold`}>
-        최애 월드컵
+        numberOfLines={2}
+        style={tw`text-[${designatedColor.TEXT}] text-[15px] font-bold mt-2`}>
+        {item.title}
       </CustomText>
-      <CustomText style={tw`text-[${designatedColor.FIXED_BLACK}]`}>
-        둘 중 더 좋은 쪽을 골라 1등 찾기
+      <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px]`}>
+        {`${item.songCount}곡`}
       </CustomText>
     </TouchableOpacity>
   );
 
-  const balls = [
-    designatedColor.ACCENT,
-    designatedColor.SECONDARY,
-    designatedColor.GREEN,
-    designatedColor.RED,
-  ];
+  const tile = (
+    label: string,
+    sub: string,
+    onPress: (() => void) | undefined,
+    disabled = false,
+  ) => (
+    <TouchableOpacity
+      key={label}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityState={disabled ? {disabled} : undefined}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      activeOpacity={0.85}
+      style={tw`flex-1 mx-1 min-h-[92px] rounded-[16px] p-3 justify-between bg-[${designatedColor.SURFACE}]`}>
+      <CustomText
+        style={tw`text-[${designatedColor.TEXT}] text-[15px] font-bold`}>
+        {label}
+      </CustomText>
+      <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px]`}>
+        {sub}
+      </CustomText>
+    </TouchableOpacity>
+  );
+
+  const guest = isGuest === true;
+  const bragSub = guest
+    ? '로그인하면 만들 수 있어요'
+    : quiz && quiz.streak > 0
+    ? `출석 ${quiz.streak}일째`
+    : '내가 부른 노래로 만든 카드';
 
   return (
     <View>
-      <View style={tw`flex-row justify-end px-4`}>{chip}</View>
+      {playlists.length > 0 ? (
+        <>
+          <SectionTitle title="이번 주 플리" sub="매주 월요일 새로" />
+          <FlatList
+            horizontal
+            data={playlists}
+            keyExtractor={p => String(p.playlistId)}
+            renderItem={card}
+            ItemSeparatorComponent={Sep}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={tw`px-4`}
+          />
+        </>
+      ) : null}
 
-      {themesQ.isLoading ? (
-        <View
-          style={tw`mx-4 h-[${CARD_H}px] rounded-[18px] bg-[${designatedColor.SURFACE}]`}
-        />
-      ) : themes.length === 0 ? (
-        fallbackCard
-      ) : (
-        <FlatList
-          horizontal
-          data={themes}
-          keyExtractor={t => t.key}
-          renderItem={({item}) => photoCard(item)}
-          ItemSeparatorComponent={Sep}
-          snapToInterval={cardW + GAP}
-          decelerationRate="fast"
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={tw`px-4`}
-        />
-      )}
+      {oldServer ? null : (
+        <>
+          <SectionTitle title="노래방에서 놀기" />
+          <View style={tw`flex-row px-3`}>
+            {tile('노래 뽑기', '나오면 무조건', () =>
+              go(playgroundStackNavigations.PLAYGROUND_SONG_PICK),
+            )}
+            {tile('최애 월드컵', '둘 중 하나', () =>
+              go(playgroundStackNavigations.PLAYGROUND_WORLDCUP_THEMES),
+            )}
+            {tile(
+              '노래 퀴즈',
+              quizQ.isError
+                ? '잠시 후 다시'
+                : quiz?.finished
+                ? '순위 보기'
+                : quiz
+                ? `오늘 ${quiz.correct}/5`
+                : ' ',
+              onQuiz,
+              quizDown,
+            )}
+          </View>
 
-      <View
-        style={tw`mx-4 mt-4 rounded-[18px] p-4 flex-row items-center bg-[${designatedColor.SURFACE}]`}>
-        <View
-          style={tw`w-[76px] h-[76px] rounded-full border-[3px] border-[${designatedColor.TJORANGE}] bg-[${designatedColor.BG}] flex-row flex-wrap items-center justify-center p-3`}>
-          {balls.map(c => (
-            <View
-              key={c}
-              style={tw`w-[18px] h-[18px] rounded-full m-[2px] bg-[${c}]`}
-            />
-          ))}
-        </View>
-        <View style={tw`flex-1 ml-4`}>
-          <CustomText
-            style={tw`text-[${designatedColor.TEXT}] text-[16px] font-bold`}>
-            오늘 부를 노래 뽑기
-          </CustomText>
-          <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1`}>
-            나온 곡은 무조건 부르기
-          </CustomText>
+          <SectionTitle title="자랑하기" />
           <TouchableOpacity
-            onPress={() => go(playgroundStackNavigations.PLAYGROUND_SONG_PICK)}
+            onPress={
+              guest
+                ? goLogin
+                : () => go(playgroundStackNavigations.PLAYGROUND_MY_CARD)
+            }
             accessibilityRole="button"
-            accessibilityLabel="레버 돌리기"
-            activeOpacity={0.9}
-            style={tw`mt-3 min-h-[44px] rounded-[12px] items-center justify-center bg-[${designatedColor.TJORANGE}]`}>
-            <CustomText
-              style={tw`text-[${designatedColor.FIXED_BLACK}] font-bold`}>
-              레버 돌리기
-            </CustomText>
+            accessibilityLabel={
+              guest ? '로그인하고 내 카드 만들기' : '내 노래방 카드 공유하기'
+            }
+            activeOpacity={0.85}
+            style={tw`mx-4 rounded-[16px] p-4 flex-row items-center bg-[${designatedColor.SURFACE}]`}>
+            <View style={tw`flex-1`}>
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT}] text-[15px] font-bold`}>
+                내 노래방 카드
+              </CustomText>
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] mt-1`}>
+                {bragSub}
+              </CustomText>
+            </View>
+            <View
+              style={tw`min-h-[36px] px-4 rounded-full items-center justify-center bg-[${designatedColor.ACCENT}]`}>
+              <CustomText
+                style={tw`text-[${designatedColor.ON_ACCENT}] text-[13px] font-bold`}>
+                {guest ? '로그인' : '공유하기'}
+              </CustomText>
+            </View>
           </TouchableOpacity>
-        </View>
-      </View>
-
-      <View style={tw`flex-row mx-4 mt-3`}>
-        <TouchableOpacity
-          onPress={onQuiz}
-          disabled={quizDown}
-          accessibilityState={{disabled: quizDown}}
-          accessibilityRole="button"
-          accessibilityLabel="노래 퀴즈"
-          activeOpacity={0.9}
-          style={tw`flex-1 mr-2 min-h-[64px] rounded-[16px] p-4 bg-[${designatedColor.SURFACE}]`}>
-          <CustomText
-            style={tw`text-[${designatedColor.ACCENT}] text-[16px] font-bold`}>
-            노래 퀴즈
-          </CustomText>
-          <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1`}>
-            {quizQ.isError
-              ? '잠시 후 다시'
-              : quiz?.finished
-              ? '순위 보기'
-              : quiz
-              ? `오늘 ${quiz.correct}/5`
-              : ' '}
-          </CustomText>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => go(playgroundStackNavigations.PLAYGROUND_MY_CARD)}
-          accessibilityRole="button"
-          accessibilityLabel="내 노래방 카드 보기"
-          activeOpacity={0.9}
-          style={tw`flex-1 ml-2 min-h-[64px] rounded-[16px] p-4 bg-[${designatedColor.SURFACE}]`}>
-          <CustomText
-            style={tw`text-[${designatedColor.TEXT}] text-[16px] font-bold`}>
-            내 노래방 카드
-          </CustomText>
-          <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1`}>
-            보기
-          </CustomText>
-        </TouchableOpacity>
-      </View>
+        </>
+      )}
     </View>
   );
 };

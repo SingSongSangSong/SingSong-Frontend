@@ -28,6 +28,7 @@ import CommunityScreen from '../../screens/playground/CommunityScreen';
 import WorldcupScreen from '../../screens/playground/WorldcupScreen';
 import MyCardScreen from '../../screens/playground/MyCardScreen';
 import WorldcupResultScreen from '../../screens/playground/WorldcupResultScreen';
+import PlaylistScreen from '../../screens/playground/PlaylistScreen';
 
 const Stack = createStackNavigator<PlaygroundStackParamList>();
 
@@ -168,6 +169,11 @@ function PlaygroundStackNavigator() {
         name={playgroundStackNavigations.PLAYGROUND_MY_CARD}
         component={MyCardScreen}
         options={{headerTitle: '내 노래방 카드'}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_PLAYLIST}
+        component={PlaylistScreen}
+        options={{headerTitle: '이번 주 플리'}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_COMMUNITY}

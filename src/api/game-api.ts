@@ -7,6 +7,8 @@ import {
   WorldcupFinish,
   WorldcupPlay,
   WorldcupTheme,
+  WeeklyPlaylist,
+  WeeklyPlaylistDetail,
 } from '../types';
 import axiosInstance from './axiosIns';
 
@@ -51,5 +53,17 @@ export async function finishWorldcup(
   const res = await axiosInstance.post(API_GAME.WORLDCUP_FINISH(playId), {
     winners,
   });
+  return res.data.data;
+}
+
+export async function getWeeklyPlaylists(): Promise<WeeklyPlaylist[]> {
+  const res = await axiosInstance.get(API_GAME.WEEKLY_PLAYLISTS);
+  return res.data.data;
+}
+
+export async function getWeeklyPlaylist(
+  id: number,
+): Promise<WeeklyPlaylistDetail> {
+  const res = await axiosInstance.get(API_GAME.WEEKLY_PLAYLIST(id));
   return res.data.data;
 }

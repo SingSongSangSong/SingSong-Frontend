@@ -71,3 +71,28 @@ export interface WorldcupFinish {
   firstWin: boolean;
   top: WorldcupWinnerRow[];
 }
+
+export interface WeeklyPlaylist {
+  playlistId: number;
+  title: string;
+  description: string;
+  publishOn: string;
+  songCount: number;
+  covers: string[];
+}
+
+export interface WeeklyPlaylistSong {
+  songId: number;
+  title: string;
+  artist: string;
+  album: string;
+  songNumber: number;
+}
+
+export interface WeeklyPlaylistDetail {
+  playlistId: number;
+  title: string;
+  description: string;
+  publishOn: string;
+  songs: WeeklyPlaylistSong[];
+}

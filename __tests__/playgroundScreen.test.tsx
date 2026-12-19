@@ -12,7 +12,7 @@ jest.mock('../src/hooks/useGuestLogin', () => ({
 }));
 jest.mock('../src/api/game-api', () => ({
   getQuizToday: jest.fn(),
-  getWorldcupThemes: jest.fn(),
+  getWeeklyPlaylists: jest.fn(),
 }));
 jest.mock('@react-navigation/native', () => ({useFocusEffect: jest.fn()}));
 jest.mock('react-native-popover-view', () => ({
@@ -45,7 +45,7 @@ import {Image, RefreshControl} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import PlaygroundScreen from '../src/screens/playground/PlaygroundScreen';
-import {getQuizToday, getWorldcupThemes} from '../src/api/game-api';
+import {getQuizToday, getWeeklyPlaylists} from '../src/api/game-api';
 
 const board = (over: object) => ({
   isFetching: false,
@@ -99,7 +99,14 @@ const quiz = (over: object = {}) => ({
   rank: 0,
   ...over,
 });
-const ballad = {key: 'ballad', name: '발라드 월드컵', cover: 'https://x/c.jpg'};
+const rainy = {
+  playlistId: 7,
+  title: '비 오는 날',
+  description: '',
+  publishOn: '2026-12-21',
+  songCount: 12,
+  covers: ['https://x/1.jpg', 'https://x/2.jpg'],
+};
 const press = (r: TestRenderer.ReactTestRenderer, label: string) => {
   const n = r.root.findAll(
     x => x.props.accessibilityLabel === label && x.props.onPress,
@@ -119,7 +126,7 @@ beforeEach(() => {
     streak: 0,
     rank: 0,
   });
-  (getWorldcupThemes as jest.Mock).mockResolvedValue([]);
+  (getWeeklyPlaylists as jest.Mock).mockResolvedValue([rainy]);
 });
 
 const post = (n: number) => ({
@@ -133,67 +140,65 @@ const post = (n: number) => ({
   memberId: 1,
 });
 
-it('orders chip, carousel, machine, tiles, community', async () => {
-  (getWorldcupThemes as jest.Mock).mockResolvedValue([ballad]);
+it('orders playlists, games, brag row, community', async () => {
   (getQuizToday as jest.Mock).mockResolvedValue(quiz({streak: 3}));
   mockBoard.current = board({posts: [1, 2, 3, 4].map(post)});
   const r = await render();
   const t = texts(r);
   const at = (s: string) => t.indexOf(s);
-  expect(at('출석 3일째')).toBeGreaterThan(-1);
-  expect(at('발라드')).toBeGreaterThan(at('출석 3일째'));
-  expect(at('레버 돌리기')).toBeGreaterThan(at('발라드'));
-  expect(at('노래 퀴즈')).toBeGreaterThan(at('레버 돌리기'));
-  expect(at('내 노래방 카드')).toBeGreaterThan(at('노래 퀴즈'));
-  expect(at('커뮤니티')).toBeGreaterThan(at('내 노래방 카드'));
+  const order = [
+    '이번 주 플리',
+    '비 오는 날',
+    '12곡',
+    '노래방에서 놀기',
+    '노래 뽑기',
+    '최애 월드컵',
+    '노래 퀴즈',
+    '자랑하기',
+    '출석 3일째',
+    '커뮤니티',
+  ];
+  order.forEach((s, i) => {
+    expect(at(s)).toBeGreaterThan(i ? at(order[i - 1]) : -1);
+  });
+  expect(r.root.findAllByType(Image)).toHaveLength(2);
   expect(t).toContain('글3');
   expect(t).not.toContain('글4');
-  expect(t).not.toContain('오늘 해볼 것');
-  expect(t).not.toContain('내 기록');
-  expect(t).not.toContain('코노 지도');
+  for (const gone of ['레버 돌리기', '로그인하고 도장 받기', '코노 지도'])
+    expect(t).not.toContain(gone);
   act(() => r.unmount());
 });
 
-it('opens a worldcup theme from its photo card', async () => {
-  (getWorldcupThemes as jest.Mock).mockResolvedValue([ballad]);
+it('opens a playlist from its card', async () => {
   mockBoard.current = board({posts: []});
   const r = await render();
-  press(r, '발라드 월드컵 하기');
-  expect(mockPush).toHaveBeenCalledWith('_PlaygroundWorldcup', {
-    theme: 'ballad',
+  press(r, '비 오는 날 플리 보기');
+  expect(mockPush).toHaveBeenCalledWith('_PlaygroundPlaylist', {
+    playlistId: 7,
   });
   act(() => r.unmount());
 });
 
-it('shows a fallback worldcup card when themes fail or are empty', async () => {
-  (getWorldcupThemes as jest.Mock).mockRejectedValue({response: {status: 500}});
+it.each([
+  ['an error', () => Promise.reject({response: {status: 500}})],
+  ['no playlists', () => Promise.resolve([])],
+  ['only empty playlists', () => Promise.resolve([{...rainy, songCount: 0}])],
+])('hides the playlist section on %s', async (_, res) => {
+  (getWeeklyPlaylists as jest.Mock).mockImplementation(res);
   mockBoard.current = board({posts: []});
   const r = await render();
-  expect(texts(r)).toContain('최애 월드컵');
+  expect(texts(r)).not.toContain('이번 주 플리');
+  expect(texts(r)).toContain('노래방에서 놀기');
+  act(() => r.unmount());
+});
+
+it('opens song pick and the worldcup theme list from their tiles', async () => {
+  mockBoard.current = board({posts: []});
+  const r = await render();
+  press(r, '노래 뽑기');
+  expect(mockPush).toHaveBeenCalledWith('_PlaygroundSongPick', undefined);
   press(r, '최애 월드컵');
   expect(mockPush).toHaveBeenCalledWith('_PlaygroundWorldcupThemes', undefined);
-  act(() => r.unmount());
-
-  (getWorldcupThemes as jest.Mock).mockResolvedValue([]);
-  const r2 = await render();
-  expect(texts(r2)).toContain('최애 월드컵');
-  act(() => r2.unmount());
-});
-
-it('shows the theme name without an image when cover is empty', async () => {
-  (getWorldcupThemes as jest.Mock).mockResolvedValue([{...ballad, cover: ''}]);
-  mockBoard.current = board({posts: []});
-  const r = await render();
-  expect(r.root.findAllByType(Image)).toHaveLength(0);
-  expect(texts(r)).toContain('발라드');
-  act(() => r.unmount());
-});
-
-it('opens song pick from the lever', async () => {
-  mockBoard.current = board({posts: []});
-  const r = await render();
-  press(r, '레버 돌리기');
-  expect(mockPush).toHaveBeenCalledWith('_PlaygroundSongPick', undefined);
   act(() => r.unmount());
 });
 
@@ -228,31 +233,32 @@ it('quiz tile shows 잠시 후 다시 on 503 and does not navigate', async () =>
   act(() => r.unmount());
 });
 
-it('hides the game sections on 404', async () => {
+it('hides games and brag row on an old server (quiz 404)', async () => {
   (getQuizToday as jest.Mock).mockRejectedValue({response: {status: 404}});
   mockBoard.current = board({posts: []});
   const r = await render();
-  expect(texts(r)).not.toContain('레버 돌리기');
+  expect(texts(r)).not.toContain('노래방에서 놀기');
+  expect(texts(r)).not.toContain('자랑하기');
   expect(texts(r)).toContain('커뮤니티');
   act(() => r.unmount());
 });
 
-it('guest sees a login chip', async () => {
+it('brag row opens my card for members', async () => {
+  mockBoard.current = board({posts: []});
+  const r = await render();
+  expect(texts(r)).not.toContain('출석');
+  press(r, '내 노래방 카드 공유하기');
+  expect(mockPush).toHaveBeenCalledWith('_PlaygroundMyCard', undefined);
+  act(() => r.unmount());
+});
+
+it('brag row sends guests to login', async () => {
   const goLogin = jest.fn();
   mockGuest.current = {isGuest: true, goLogin};
   mockBoard.current = board({posts: []});
   const r = await render();
-  expect(texts(r)).toContain('로그인하고 도장 받기');
-  press(r, '로그인하고 도장 받기');
+  press(r, '로그인하고 내 카드 만들기');
   expect(goLogin).toHaveBeenCalled();
-  act(() => r.unmount());
-});
-
-it('hides the chip when streak is 0', async () => {
-  mockBoard.current = board({posts: []});
-  const r = await render();
-  expect(texts(r)).not.toContain('출석');
-  expect(texts(r)).not.toContain('로그인하고 도장 받기');
   act(() => r.unmount());
 });
 

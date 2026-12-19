@@ -39,7 +39,7 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
       await Promise.all([
         refetchPosts(),
         qc.invalidateQueries({queryKey: ['quizToday']}),
-        qc.invalidateQueries({queryKey: ['worldcupThemes']}),
+        qc.invalidateQueries({queryKey: ['weeklyPlaylists']}),
       ]);
     } finally {
       setRefreshing(false);
