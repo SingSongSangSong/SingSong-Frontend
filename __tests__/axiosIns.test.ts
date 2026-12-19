@@ -116,12 +116,22 @@ test('401 reissues once, stores new tokens, retries once', async () => {
 });
 
 test('failed reissue sends the user to login once and rejects', async () => {
+  await AsyncStorage.setItem(ACCESS_TOKEN, 'old');
+  await AsyncStorage.setItem(REFRESH_TOKEN, 'r1');
   adapter.mockRejectedValue(http(401));
   reissue.mockRejectedValue(http(401));
   await expect(axiosInstance.get('v2/keep')).rejects.toBeDefined();
   expect(navigateToLogin).toHaveBeenCalledTimes(1);
   expect(showToast).toHaveBeenCalledTimes(1);
   expect(adapter).toHaveBeenCalledTimes(1);
+});
+
+test('401 with no stored tokens (just logged out or withdrew) rejects quietly', async () => {
+  adapter.mockRejectedValue(http(401));
+  await expect(axiosInstance.get('v2/keep')).rejects.toBeDefined();
+  expect(postMemberReissue).not.toHaveBeenCalled();
+  expect(showToast).not.toHaveBeenCalled();
+  expect(navigateToLogin).not.toHaveBeenCalled();
 });
 
 test('reissue failing without a server response (offline) does not toast or go to login', async () => {
