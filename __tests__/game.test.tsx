@@ -9,7 +9,12 @@ jest.mock('../src/components', () => ({PostItem: () => null}));
 import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
-import {Text} from 'react-native';
+import {StyleSheet, Text} from 'react-native';
+import {
+  applyThemeMode,
+  contrast,
+  designatedColor,
+} from '../src/constants/colors';
 import {
   bracketState,
   quizShareText,
@@ -257,6 +262,87 @@ describe('PlaygroundGameCards', () => {
     );
     expect(t).toContain('잠시 후 다시');
     expect(t).toContain('|가수|');
+  });
+});
+
+describe('PlaygroundGameCards fixes', () => {
+  afterAll(() => applyThemeMode('dark'));
+  const colorOf = (r: TestRenderer.ReactTestRenderer, label: string) => {
+    const n = r.root.findAll(
+      x =>
+        (x.type as string) === 'Text' &&
+        [].concat(x.props.children).join('') === label,
+    )[0];
+    return StyleSheet.flatten(n.props.style).color as string;
+  };
+  it.each(['light', 'dark'] as const)(
+    'keeps text readable in %s mode',
+    async mode => {
+      applyThemeMode(mode);
+      (getQuizToday as jest.Mock).mockResolvedValue(today);
+      (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
+      const r = await mount(
+        <PlaygroundGameCards
+          navigation={nav}
+          isGuest={false}
+          goLogin={jest.fn()}
+        />,
+      );
+      const c = designatedColor;
+      // 0.55 black scrim over a white photo: worst case behind the label
+      const pairs: [string, string][] = [
+        ['월드컵', '#737373'],
+        ['출석 2일째', c.BG],
+        ['노래 퀴즈', c.SURFACE],
+        ['내 노래방 카드', c.SURFACE],
+        ['레버 돌리기', c.TJORANGE],
+      ];
+      for (const [label, bg] of pairs)
+        expect(contrast(colorOf(r, label), bg)).toBeGreaterThanOrEqual(4.5);
+
+      (getWorldcupThemes as jest.Mock).mockResolvedValue([]);
+      const r2 = await mount(
+        <PlaygroundGameCards
+          navigation={nav}
+          isGuest={false}
+          goLogin={jest.fn()}
+        />,
+      );
+      for (const label of ['최애 월드컵', '둘 중 더 좋은 쪽을 골라 1등 찾기'])
+        expect(
+          contrast(colorOf(r2, label), c.SECONDARY),
+        ).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+  it('retries the quiz from its tile after a network error', async () => {
+    applyThemeMode('dark');
+    (getQuizToday as jest.Mock).mockRejectedValue(new Error('network'));
+    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
+    const r = await mount(
+      <PlaygroundGameCards
+        navigation={nav}
+        isGuest={false}
+        goLogin={jest.fn()}
+      />,
+    );
+    (getQuizToday as jest.Mock).mockClear();
+    await act(async () => {
+      r.root.findByProps({accessibilityLabel: '노래 퀴즈'}).props.onPress();
+    });
+    expect(getQuizToday).toHaveBeenCalledTimes(1);
+  });
+  it('marks the quiz tile disabled on 503', async () => {
+    (getQuizToday as jest.Mock).mockRejectedValue({response: {status: 503}});
+    (getWorldcupThemes as jest.Mock).mockResolvedValue(themes);
+    const r = await mount(
+      <PlaygroundGameCards
+        navigation={nav}
+        isGuest={false}
+        goLogin={jest.fn()}
+      />,
+    );
+    const tile = r.root.findByProps({accessibilityLabel: '노래 퀴즈'});
+    expect(tile.props.accessibilityState).toEqual({disabled: true});
   });
 });
 

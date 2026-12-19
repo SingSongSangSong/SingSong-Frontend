@@ -50,16 +50,22 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
   }
 
   const quiz = quizQ.data;
-  const quizDown = quizQ.isError; // 503·네트워크 오류 모두: 퀴즈 화면도 같은 이유로 못 연다
-  const themes = themesQ.data ?? [];
-  const go = (name: keyof PlaygroundStackParamList, params?: object) =>
-    (navigation.push as (n: string, p?: object) => void)(name, params);
+  const quizDown = statusOf(quizQ.error) === 503;
+  // a one-off network error would otherwise leave the tile dead until pull-to-refresh
   const goQuiz = () =>
     go(
       quiz?.finished
         ? playgroundStackNavigations.PLAYGROUND_QUIZ_RESULT
         : playgroundStackNavigations.PLAYGROUND_QUIZ,
     );
+  const onQuiz = quizDown
+    ? undefined
+    : quizQ.isError
+    ? () => quizQ.refetch()
+    : goQuiz;
+  const themes = themesQ.data ?? [];
+  const go = (name: keyof PlaygroundStackParamList, params?: object) =>
+    (navigation.push as (n: string, p?: object) => void)(name, params);
 
   const chip =
     isGuest === true ? (
@@ -69,14 +75,14 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
         accessibilityLabel="로그인하고 도장 받기"
         style={tw`min-h-[44px] justify-center`}>
         <CustomText
-          style={tw`text-[${designatedColor.SECONDARY}] text-[13px] font-bold`}>
+          style={tw`text-[${designatedColor.ACCENT}] text-[13px] font-bold`}>
           로그인하고 도장 받기
         </CustomText>
       </TouchableOpacity>
     ) : isGuest === false && quiz && quiz.streak > 0 ? (
       <View style={tw`min-h-[44px] justify-center`}>
         <CustomText
-          style={tw`text-[${designatedColor.SECONDARY}] text-[13px] font-bold`}>
+          style={tw`text-[${designatedColor.ACCENT}] text-[13px] font-bold`}>
           {`출석 ${quiz.streak}일째`}
         </CustomText>
       </View>
@@ -94,9 +100,10 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
       {t.cover ? (
         <Image source={{uri: t.cover}} style={tw`absolute inset-0`} />
       ) : null}
-      <View style={tw`absolute left-0 right-0 bottom-0 px-4 py-3 bg-[${SCRIM}]`}>
+      <View
+        style={tw`absolute left-0 right-0 bottom-0 px-4 py-3 bg-[${SCRIM}]`}>
         <CustomText
-          style={tw`text-[${designatedColor.SECONDARY}] text-[12px] font-bold`}>
+          style={tw`text-[${designatedColor.FIXED_WHITE}] text-[12px] font-bold`}>
           월드컵
         </CustomText>
         <CustomText
@@ -114,10 +121,11 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
       accessibilityLabel="최애 월드컵"
       activeOpacity={0.9}
       style={tw`mx-4 h-[${CARD_H}px] rounded-[18px] justify-end px-4 py-3 bg-[${designatedColor.SECONDARY}]`}>
-      <CustomText style={tw`text-[${designatedColor.BG}] text-[18px] font-bold`}>
+      <CustomText
+        style={tw`text-[${designatedColor.FIXED_BLACK}] text-[18px] font-bold`}>
         최애 월드컵
       </CustomText>
-      <CustomText style={tw`text-[${designatedColor.BG}]`}>
+      <CustomText style={tw`text-[${designatedColor.FIXED_BLACK}]`}>
         둘 중 더 좋은 쪽을 골라 1등 찾기
       </CustomText>
     </TouchableOpacity>
@@ -180,7 +188,7 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
             activeOpacity={0.9}
             style={tw`mt-3 min-h-[44px] rounded-[12px] items-center justify-center bg-[${designatedColor.TJORANGE}]`}>
             <CustomText
-              style={tw`text-[${designatedColor.FIXED_WHITE}] font-bold`}>
+              style={tw`text-[${designatedColor.FIXED_BLACK}] font-bold`}>
               레버 돌리기
             </CustomText>
           </TouchableOpacity>
@@ -189,7 +197,9 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
 
       <View style={tw`flex-row mx-4 mt-3`}>
         <TouchableOpacity
-          onPress={quizDown ? undefined : goQuiz}
+          onPress={onQuiz}
+          disabled={quizDown}
+          accessibilityState={{disabled: quizDown}}
           accessibilityRole="button"
           accessibilityLabel="노래 퀴즈"
           activeOpacity={0.9}
@@ -199,7 +209,7 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
             노래 퀴즈
           </CustomText>
           <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1`}>
-            {quizDown
+            {quizQ.isError
               ? '잠시 후 다시'
               : quiz?.finished
               ? '순위 보기'
@@ -215,7 +225,7 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
           activeOpacity={0.9}
           style={tw`flex-1 ml-2 min-h-[64px] rounded-[16px] p-4 bg-[${designatedColor.SURFACE}]`}>
           <CustomText
-            style={tw`text-[${designatedColor.GREEN}] text-[16px] font-bold`}>
+            style={tw`text-[${designatedColor.TEXT}] text-[16px] font-bold`}>
             내 노래방 카드
           </CustomText>
           <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1`}>
