@@ -85,7 +85,7 @@ const useSetting = () => {
       return false;
     }
     clearLocalSession();
-    showToast('탈퇴가 완료되었습니다. \n그동안 이용해 주셔서 감사합니다.');
+    showToast('탈퇴했어요. 그동안 고마웠어요!');
     return true;
   };
 

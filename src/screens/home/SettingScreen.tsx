@@ -309,12 +309,10 @@ function SettingScreen(props: SettingScreenProps) {
           <CustomModal
             visible={isWithdraw}
             onClose={() => setIsWithdraw(false)}
-            message={
-              '탈퇴 후에는 다시 복구할 수 없습니다. \n그래도 계속 진행하시겠습니까?'
-            }
+            message={'정말 탈퇴할까요?\n탈퇴하면 계정을 되돌릴 수 없어요.'}
             onConfirm={handleWithdrawButton}
             onCancel={() => setIsWithdraw(false)}
-            confirmText="탈퇴"
+            confirmText="탈퇴하기"
             cancelText="취소"
           />
         </View>

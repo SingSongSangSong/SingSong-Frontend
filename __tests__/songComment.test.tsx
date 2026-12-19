@@ -61,8 +61,21 @@ describe('SongComment', () => {
 
   it('count 0 shows empty state and never fetches', async () => {
     const {root} = await render(0);
-    expect(texts(root)).toContain('첫 댓글을 남겨 보세요');
+    expect(texts(root)).toContain('아직 댓글이 없어요');
     expect(mockGet).not.toHaveBeenCalled();
+  });
+
+  it('count 0 shows a visible write button that opens comments', async () => {
+    const {root, onPress} = await render(0);
+    const button = root.findAll(
+      n =>
+        n.props.accessibilityRole === 'button' &&
+        n.props.accessibilityLabel === '첫 댓글 남기기' &&
+        typeof n.props.onPress === 'function',
+    )[0];
+    expect(texts(root)).toContain('첫 댓글 남기기');
+    act(() => button.props.onPress());
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 
   it('shows only the first 3 comments plus the see-all link', async () => {

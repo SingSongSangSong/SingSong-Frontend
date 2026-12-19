@@ -32,11 +32,10 @@ const CustomModal = ({
       <View
         style={tw`flex-1 justify-center items-center bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}>
         <View
-          style={tw`bg-[${designatedColor.SURFACE}] w-4/5 h-1/4 justify-between`}>
-          <View />
+          style={tw`bg-[${designatedColor.SURFACE}] w-4/5 rounded-[22px] px-5 pt-7 pb-5`}>
           <CustomText
             style={[
-              tw`text-[${designatedColor.TEXT}] text-[17px] mb-4 text-center mx-6`,
+              tw`text-[${designatedColor.TEXT}] text-[16px] mb-6 text-center`,
               {lineHeight: 24},
             ]}>
             {message}
@@ -59,7 +58,8 @@ const CustomModal = ({
           </View> */}
           <View style={tw`flex-row`}>
             <TouchableOpacity
-              style={tw`flex-1 bg-[${designatedColor.LINE_STRONG}] py-3`}
+              accessibilityRole="button"
+              style={tw`flex-1 mr-2 min-h-[44px] justify-center rounded-[12px] border border-[${designatedColor.LINE_STRONG}]`}
               onPress={onCancel}>
               <CustomText
                 style={tw`text-[${designatedColor.TEXT}] text-center`}>
@@ -67,10 +67,11 @@ const CustomModal = ({
               </CustomText>
             </TouchableOpacity>
             <TouchableOpacity
-              style={tw`flex-1 bg-[${designatedColor.ACCENT}] py-3`}
+              accessibilityRole="button"
+              style={tw`flex-1 min-h-[44px] justify-center rounded-[12px] bg-[${designatedColor.ACCENT}]`}
               onPress={onConfirm}>
               <CustomText
-                style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
+                style={tw`text-[${designatedColor.ON_ACCENT}] text-center font-bold`}>
                 {confirmText}
               </CustomText>
             </TouchableOpacity>

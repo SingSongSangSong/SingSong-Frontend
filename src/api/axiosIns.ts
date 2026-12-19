@@ -58,6 +58,14 @@ axiosInstance.interceptors.response.use(
     const originalRequest = error.config;
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
+      // 토큰이 하나도 없으면 방금 로그아웃·탈퇴한 것: 남은 요청의 401에 '만료' 안내를 띄우지 않는다.
+      const [access, refresh] = await Promise.all([
+        AsyncStorage.getItem(ACCESS_TOKEN),
+        AsyncStorage.getItem(REFRESH_TOKEN),
+      ]);
+      if (!access && !refresh) {
+        return Promise.reject(error);
+      }
       try {
         const reissueData = await postMemberReissue();
         if (reissueData.data.accessToken) {

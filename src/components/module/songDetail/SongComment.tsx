@@ -31,7 +31,20 @@ const SongComment = ({songId, handleOnPressComment}: SongCommentProps) => {
       activeOpacity={0.8}>
       <SectionHeader title={`댓글 ${commentCount}`} />
       {commentCount === 0 ? (
-        <EmptyState message="첫 댓글을 남겨 보세요" size={64} />
+        <View style={tw`items-center`}>
+          <EmptyState message="아직 댓글이 없어요" size={64} />
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="첫 댓글 남기기"
+            onPress={handleOnPressComment}
+            activeOpacity={0.8}
+            style={tw`mt-4 px-5 min-h-[44px] justify-center rounded-[12px] bg-[${designatedColor.ACCENT_SOFT}]`}>
+            <CustomText
+              style={tw`text-[14px] font-bold text-[${designatedColor.ACCENT}]`}>
+              첫 댓글 남기기
+            </CustomText>
+          </TouchableOpacity>
+        </View>
       ) : (
         <View style={tw`px-4`}>
           {preview.map(c => (
