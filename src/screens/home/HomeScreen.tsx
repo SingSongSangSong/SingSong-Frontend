@@ -41,6 +41,8 @@ import CustomText from '../../components/text/CustomText';
 // import {getTrackingStatus} from 'react-native-tracking-transparency';
 import {RESULTS} from 'react-native-permissions';
 import TrackingStore from '../../store/TrackingStore';
+import useKonoPrompt from '../../hooks/useKonoPrompt';
+import KonoPromptCard from '../../components/kono/KonoPromptCard';
 // import CuImageIcon from '../../assets/svg/cuImage.svg';
 // import BannerIcon from '../../assets/svg/banner.svg';
 
@@ -57,6 +59,7 @@ const HomeScreen = (props: HomeScreenProps) => {
   // const isGuest = getGuestState();
   const screen = Dimensions.get('window');
   const [refreshing, setRefreshing] = useState<boolean>(false);
+  const konoPrompt = useKonoPrompt();
 
   // useEffect(() => {
   //   const requestPermissions = async () => {
@@ -365,6 +368,13 @@ const HomeScreen = (props: HomeScreenProps) => {
               colors={[designatedColor.VIOLET]} // Android 로딩 아이콘 색상 배열
             />
           }>
+          {konoPrompt.kono && (
+            <KonoPromptCard
+              kono={konoPrompt.kono}
+              coinKnown={konoPrompt.coinKnown}
+              onClose={konoPrompt.dismiss}
+            />
+          )}
           <HomeSearchBar onPress={handleOnPressSearch} />
           <SingNowModule
             onPressSongButton={handleOnSingNowSongPress}

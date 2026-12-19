@@ -43,16 +43,27 @@ jest.mock('react-native-permissions', () => ({
 jest.mock('../src/store/TrackingStore', () => () => ({
   getTrackingStatus: async () => null,
 }));
-jest.mock('../src/store/useSongStore', () => (sel: any) =>
-  sel({loadingVisible: false}),
+jest.mock(
+  '../src/store/useSongStore',
+  () => (sel: any) => sel({loadingVisible: false}),
 );
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
 }));
 
+jest.mock('../src/hooks/useKonoPrompt', () => () => mockPrompt.current);
+jest.mock('../src/components/kono/KonoPromptCard', () => {
+  const {View} = require('react-native');
+  return () => <View testID="KonoPromptCard" />;
+});
+
+const mockPrompt: {current: object} = {
+  current: {kono: null, coinKnown: false, dismiss: jest.fn()},
+};
+
 import HomeScreen from '../src/screens/home/HomeScreen';
 
-it('renders home modules in the agreed order, without the comment strip', async () => {
+const render = async () => {
   let r: TestRenderer.ReactTestRenderer;
   await act(async () => {
     r = TestRenderer.create(
@@ -64,5 +75,18 @@ it('renders home modules in the agreed order, without the comment strip', async 
   const ids = r!.root
     .findAll(n => typeof n.type === 'string' && !!n.props.testID)
     .map(n => n.props.testID);
-  expect(ids).toEqual(ORDER);
+  return ids;
+};
+
+it('renders home modules in the agreed order, without the comment strip', async () => {
+  expect(await render()).toEqual(ORDER);
+});
+
+it('puts the kono prompt card above the first module', async () => {
+  mockPrompt.current = {
+    kono: {konoId: 1, name: '코인왕', lat: 0, lng: 0, coin: null, rated: false},
+    coinKnown: false,
+    dismiss: jest.fn(),
+  };
+  expect(await render()).toEqual(['KonoPromptCard', ...ORDER]);
 });

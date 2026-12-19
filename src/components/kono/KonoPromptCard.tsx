@@ -1,0 +1,159 @@
+import React, {useEffect, useRef, useState} from 'react';
+import {StyleSheet, TouchableOpacity, View} from 'react-native';
+import {useQueryClient} from '@tanstack/react-query';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {designatedColor} from '../../constants';
+import {KonoRatingBody} from '../../types';
+import {rateKono} from '../../api/kono-api';
+import {nextQuestion, promptKey} from '../../utils/konoPrompt';
+import {showToast} from '../../utils/toast';
+import CustomText from '../text/CustomText';
+
+type KonoPromptCardProps = {
+  kono: {konoId: number; name: string};
+  coinKnown: boolean;
+  onClose: () => void;
+};
+
+// 화면 읽기에서 이모지 대신 읽을 말
+const SPOKEN: Record<string, string> = {
+  '😣': '별로',
+  '😐': '보통',
+  '😆': '좋아요',
+};
+
+// 한 질문씩 묻고, 탭할 때마다 바로 저장한다. 중간에 닫아도 그때까지 답은 남는다.
+const KonoPromptCard = ({kono, coinKnown, onClose}: KonoPromptCardProps) => {
+  const qc = useQueryClient();
+  const [answered, setAnswered] = useState<Set<string>>(new Set());
+  const toasted = useRef(false);
+  const saves = useRef<Promise<boolean>[]>([]);
+  const q = nextQuestion(answered, coinKnown);
+  const done = q === null;
+
+  useEffect(() => {
+    // 지도 평가하기로 열어도 그날 홈에서 다시 묻지 않게
+    AsyncStorage.setItem(promptKey(kono.konoId, new Date()), '1');
+    const pending = saves.current;
+    // 상세 재조회는 카카오를 실시간으로 부르니, 답마다가 아니라 카드가 닫힐 때 한 번만
+    return () => {
+      Promise.all(pending).then(ok => {
+        if (ok.includes(true)) {
+          qc.invalidateQueries({queryKey: ['kono', kono.konoId]});
+          qc.invalidateQueries({queryKey: ['konos']}); // 보라 핀
+        }
+      });
+    };
+  }, []);
+
+  useEffect(() => {
+    if (done) {
+      const t = setTimeout(onClose, 1500);
+      return () => clearTimeout(t);
+    }
+  }, [done]);
+
+  const answer = (body: KonoRatingBody, key: string) => {
+    setAnswered(prev => new Set(prev).add(key));
+    saves.current.push(
+      rateKono(kono.konoId, body).then(
+        () => true,
+        () => {
+          if (!toasted.current) {
+            toasted.current = true;
+            showToast('평가를 저장하지 못했어요');
+          }
+          return false;
+        },
+      ),
+    );
+  };
+
+  return (
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: designatedColor.SURFACE,
+          borderColor: designatedColor.LINE_STRONG,
+        },
+      ]}>
+      <View style={styles.header}>
+        <CustomText style={styles.title} numberOfLines={1}>
+          🎤 지금 {kono.name}이세요?
+        </CustomText>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="닫기"
+          hitSlop={12}
+          onPress={onClose}>
+          <CustomText
+            style={[styles.close, {color: designatedColor.TEXT_MUTED}]}>
+            ✕
+          </CustomText>
+        </TouchableOpacity>
+      </View>
+      {q ? (
+        <View style={styles.row}>
+          <CustomText style={styles.question}>{q.label}</CustomText>
+          {q.choices.map(c => (
+            <TouchableOpacity
+              key={c.label}
+              accessibilityRole="button"
+              accessibilityLabel={SPOKEN[c.label] ?? c.label}
+              onPress={() =>
+                answer({[q.key]: c.value} as KonoRatingBody, q.key)
+              }
+              style={[
+                styles.choice,
+                {borderColor: designatedColor.LINE_STRONG},
+              ]}>
+              <CustomText style={c.label in SPOKEN ? styles.face : styles.word}>
+                {c.label}
+              </CustomText>
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : (
+        <CustomText style={[styles.question, styles.thanks]}>
+          고마워요!
+        </CustomText>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: {
+    marginHorizontal: 12,
+    marginBottom: 12,
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  header: {flexDirection: 'row', alignItems: 'center', gap: 8},
+  title: {flex: 1, fontSize: 15, fontWeight: '700'},
+  close: {fontSize: 16},
+  row: {
+    marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  question: {fontSize: 14, marginRight: 4},
+  thanks: {marginTop: 12},
+  choice: {
+    minWidth: 44,
+    height: 40,
+    paddingHorizontal: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  face: {fontSize: 22},
+  word: {fontSize: 14, fontWeight: '600'},
+});
+
+export default KonoPromptCard;

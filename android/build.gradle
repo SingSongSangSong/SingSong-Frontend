@@ -26,5 +26,7 @@ allprojects {
     repositories {
         // Kakao SDK is not on Maven Central
         maven { url "https://devrepo.kakao.com/nexus/content/groups/public/" }
+        // Naver Maps SDK is not on Maven Central
+        maven { url "https://repository.map.naver.com/archive/maven" }
     }
 }

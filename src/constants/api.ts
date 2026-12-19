@@ -89,3 +89,9 @@ export const API_GAME = Object.freeze({
     `v1/worldcup/${encodeURIComponent(theme)}/start`,
   WORLDCUP_FINISH: (playId: number) => `v1/worldcup/plays/${playId}/finish`,
 });
+
+export const API_KONO = Object.freeze({
+  LIST: 'v1/konos',
+  DETAIL: (id: number) => `v1/konos/${id}`,
+  RATING: (id: number) => `v1/konos/${id}/rating`,
+});

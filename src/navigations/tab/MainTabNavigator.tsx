@@ -22,6 +22,8 @@ import PlaygroundStackNavigator from '../stack/PlaygroundStackNavigator';
 import SearchIcon from '../../assets/svg/tabSearch.svg';
 import FloatingTabBar from '../../components/navigation/FloatingTabBar';
 import SearchStackNavigator from '../stack/SearchStackNavigator';
+import KonoStackNavigator from '../stack/KonoStackNavigator';
+import KonoIcon from '../../assets/svg/tabKono.svg';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -35,6 +37,8 @@ const getTabBarIcon = (routeName: string): React.FC<SvgProps> | undefined => {
       return KeepIcon;
     case mainTabNavigations.SEARCH:
       return SearchIcon;
+    case mainTabNavigations.KONO:
+      return KonoIcon;
     default:
       return undefined;
   }
@@ -127,6 +131,10 @@ const MainTabNavigator = () => {
         options={{title: '탐색'}}
         // component={HomeStackNavigator}
         component={SearchStackNavigator}
+      />
+      <Tab.Screen
+        name={mainTabNavigations.KONO}
+        component={KonoStackNavigator}
       />
       <Tab.Screen
         name={mainTabNavigations.KEEP}
