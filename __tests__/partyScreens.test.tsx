@@ -16,7 +16,10 @@ jest.mock('react-native-svg', () => {
   };
 });
 jest.mock('../src/api/pick-api', () => ({getPick: jest.fn()}));
-jest.mock('../src/utils', () => ({logPageView: jest.fn(), logButtonClick: jest.fn()}));
+jest.mock('../src/utils', () => ({
+  logPageView: jest.fn(),
+  logButtonClick: jest.fn(),
+}));
 
 jest.setTimeout(30000);
 
@@ -160,8 +163,22 @@ describe('DuetScreen', () => {
   it('pairs members and gives each pair a duet song', async () => {
     usePartyStore.setState({members: ['a', 'b', 'c', 'd']});
     (getPick as jest.Mock).mockResolvedValue([
-      {rank: 1, songId: 1, songName: '듀엣1', singerName: 'x', songNumber: 11, album: ''},
-      {rank: 2, songId: 2, songName: '듀엣2', singerName: 'y', songNumber: 22, album: ''},
+      {
+        rank: 1,
+        songId: 1,
+        songName: '듀엣1',
+        singerName: 'x',
+        songNumber: 11,
+        album: '',
+      },
+      {
+        rank: 2,
+        songId: 2,
+        songName: '듀엣2',
+        singerName: 'y',
+        songNumber: 22,
+        album: '',
+      },
     ]);
     const r = await render(<DuetScreen {...nav('d')} />);
     await press(r, '짝 정하기');

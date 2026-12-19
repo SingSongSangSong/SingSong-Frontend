@@ -207,7 +207,10 @@ it('opens a playlist from its banner and shares it from the icon', async () => {
   });
   await act(async () => {
     await r.root
-      .findAll(x => x.props.accessibilityLabel === '비 오는 날 공유' && x.props.onPress)[0]
+      .findAll(
+        x =>
+          x.props.accessibilityLabel === '비 오는 날 공유' && x.props.onPress,
+      )[0]
       .props.onPress();
   });
   expect(getWeeklyPlaylist).toHaveBeenCalledWith(7);

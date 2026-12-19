@@ -45,7 +45,8 @@ function DuetScreen({navigation, route}: Props) {
     <ScrollView
       style={tw`flex-1 bg-[${designatedColor.BACKGROUND}]`}
       contentContainerStyle={tw`px-4 pb-12`}>
-      <CustomText style={tw`text-[${designatedColor.TEXT}] text-[24px] font-bold mt-4`}>
+      <CustomText
+        style={tw`text-[${designatedColor.TEXT}] text-[24px] font-bold mt-4`}>
         듀엣 짝꿍
       </CustomText>
       <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1`}>
@@ -53,7 +54,9 @@ function DuetScreen({navigation, route}: Props) {
       </CustomText>
       {members.length < 2 ? (
         <NeedMembers
-          onAdd={() => navigation.push(playgroundStackNavigations.PLAYGROUND_MEMBERS)}
+          onAdd={() =>
+            navigation.push(playgroundStackNavigations.PLAYGROUND_MEMBERS)
+          }
         />
       ) : (
         <>
@@ -61,19 +64,27 @@ function DuetScreen({navigation, route}: Props) {
             <View
               key={who.join()}
               style={tw`mt-4 rounded-[20px] p-4 bg-[${designatedColor.SURFACE}]`}>
-              <CustomText style={tw`text-[${designatedColor.ACCENT}] text-[20px] font-bold`}>
+              <CustomText
+                style={tw`text-[${designatedColor.ACCENT}] text-[20px] font-bold`}>
                 {who.join(' & ')}
               </CustomText>
               {song ? (
                 <View style={tw`flex-row items-center mt-3`}>
                   {song.album ? (
-                    <Image source={{uri: song.album}} style={tw`w-[52px] h-[52px] rounded-[10px] mr-3`} />
+                    <Image
+                      source={{uri: song.album}}
+                      style={tw`w-[52px] h-[52px] rounded-[10px] mr-3`}
+                    />
                   ) : null}
                   <View style={tw`flex-1`}>
-                    <CustomText numberOfLines={1} style={tw`text-[${designatedColor.TEXT}] text-[16px] font-bold`}>
+                    <CustomText
+                      numberOfLines={1}
+                      style={tw`text-[${designatedColor.TEXT}] text-[16px] font-bold`}>
                       {song.songName}
                     </CustomText>
-                    <CustomText numberOfLines={1} style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
+                    <CustomText
+                      numberOfLines={1}
+                      style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
                       {`${song.singerName} · TJ ${song.songNumber}`}
                     </CustomText>
                   </View>

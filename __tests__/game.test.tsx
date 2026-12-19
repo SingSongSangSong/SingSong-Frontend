@@ -1,3 +1,4 @@
+jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
 jest.mock('../src/api/game-api', () => ({
   getQuizToday: jest.fn(),
   getWeeklyPlaylists: jest.fn(),
@@ -127,7 +128,7 @@ describe('PlaygroundGameCards', () => {
     return StyleSheet.flatten(n.props.style).color as string;
   };
   const cards = () => (
-    <PlaygroundGameCards navigation={nav} isGuest={false} goLogin={jest.fn()} />
+    <PlaygroundGameCards navigation={nav} />
   );
   it.each(['light', 'dark'] as const)(
     'keeps text readable in %s mode',
@@ -138,17 +139,17 @@ describe('PlaygroundGameCards', () => {
       const r = await mount(cards());
       const c = designatedColor;
       const pairs: [string, string][] = [
-        ['이번 주 플리', c.BG],
-        ['비 오는 날', c.BG],
-        ['12곡', c.BG],
-        ['노래방에서 놀기', c.BG],
-        ['노래 뽑기', c.SURFACE],
-        ['나오면 무조건', c.SURFACE],
-        ['노래 퀴즈', c.SURFACE],
-        ['오늘 0/5', c.SURFACE],
-        ['내 노래방 카드', c.SURFACE],
-        ['출석 2일째', c.SURFACE],
-        ['공유하기', c.ACCENT],
+        ['이번 주 플리', c.ACCENT],
+        ['비 오는 날', c.ACCENT],
+        ['12곡', c.ACCENT],
+        ['공유', c.ON_ACCENT],
+        ['노래방에서 바로', c.BG],
+        ['누가 먼저', c.BG],
+        ['노래 퀴즈', c.BG],
+        ['오늘 0/5', c.BG],
+        ['오늘 멤버', c.BG],
+        ['같이 온 사람 넣기', c.SURFACE],
+        ['한 번 넣으면 룰렛·사다리·듀엣이 바로 돌아가요', c.SURFACE],
       ];
       for (const [label, bg] of pairs)
         expect([label, contrast(colorOf(r, label), bg) >= 4.5]).toEqual([

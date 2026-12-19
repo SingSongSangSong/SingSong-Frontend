@@ -26,7 +26,10 @@ type Props = StackScreenProps<
 
 const SPIN_MS = 3200;
 const TITLES = {
-  order: ['누가 먼저 부를래?', '한 번 나온 사람은 빠지고, 오늘 순서가 완성돼요'],
+  order: [
+    '누가 먼저 부를래?',
+    '한 번 나온 사람은 빠지고, 오늘 순서가 완성돼요',
+  ],
   penalty: ['벌칙 룰렛', '점수 꼴찌는 돌리기'],
   topic: ['다음 곡 주제', '나온 주제로 다 같이 한 곡씩'],
 } as const;
@@ -67,7 +70,10 @@ function RouletteScreen({navigation, route}: Props) {
       return;
     }
     logButtonClick(`roulette_${mode}`);
-    const win = Math.min(Math.floor(Math.random() * items.length), items.length - 1);
+    const win = Math.min(
+      Math.floor(Math.random() * items.length),
+      items.length - 1,
+    );
     const picked = items[win];
     angle.current = wheelTurn(items.length, win, angle.current);
     setSpinning(true);
@@ -137,7 +143,9 @@ function RouletteScreen({navigation, route}: Props) {
             {result && !spinning ? (
               <CustomText
                 style={tw`text-[${designatedColor.ACCENT}] text-[28px] font-bold text-center`}>
-                {mode === 'order' ? `${order.indexOf(result) + 1}번 ${result}` : result}
+                {mode === 'order'
+                  ? `${order.indexOf(result) + 1}번 ${result}`
+                  : result}
               </CustomText>
             ) : null}
           </View>
@@ -174,9 +182,12 @@ function RouletteScreen({navigation, route}: Props) {
             <PartyButton
               label="이 주제로 노래 뽑기"
               onPress={() =>
-                navigation.push(playgroundStackNavigations.PLAYGROUND_SONG_PICK, {
-                  genre: TOPIC_GENRE[result],
-                })
+                navigation.push(
+                  playgroundStackNavigations.PLAYGROUND_SONG_PICK,
+                  {
+                    genre: TOPIC_GENRE[result],
+                  },
+                )
               }
             />
           ) : null}
@@ -195,7 +206,9 @@ function RouletteScreen({navigation, route}: Props) {
                   value={draft}
                   onChangeText={setDraft}
                   onSubmitEditing={addCustom}
-                  placeholder={mode === 'penalty' ? '우리만의 벌칙' : '우리만의 주제'}
+                  placeholder={
+                    mode === 'penalty' ? '우리만의 벌칙' : '우리만의 주제'
+                  }
                   placeholderTextColor={designatedColor.TEXT_MUTED}
                   maxLength={12}
                   accessibilityLabel="항목"
@@ -206,7 +219,8 @@ function RouletteScreen({navigation, route}: Props) {
                   accessibilityRole="button"
                   accessibilityLabel="추가"
                   style={tw`ml-2 min-h-[44px] px-4 rounded-[12px] items-center justify-center bg-[${designatedColor.SURFACE}]`}>
-                  <CustomText style={tw`text-[${designatedColor.TEXT}] font-bold`}>
+                  <CustomText
+                    style={tw`text-[${designatedColor.TEXT}] font-bold`}>
                     추가
                   </CustomText>
                 </TouchableOpacity>
@@ -216,7 +230,8 @@ function RouletteScreen({navigation, route}: Props) {
                   <TouchableOpacity
                     key={c}
                     onPress={() =>
-                      custom.length > 2 && setCustom(custom.filter(x => x !== c))
+                      custom.length > 2 &&
+                      setCustom(custom.filter(x => x !== c))
                     }
                     accessibilityRole="button"
                     accessibilityLabel={`${c} 빼기`}

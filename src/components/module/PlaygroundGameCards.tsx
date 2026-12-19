@@ -42,7 +42,8 @@ export const SectionTitle = ({
   onAction?: () => void;
 }) => (
   <View style={tw`flex-row items-center justify-between px-4 mt-7 mb-3`}>
-    <CustomText style={tw`text-[${designatedColor.TEXT}] text-[19px] font-bold`}>
+    <CustomText
+      style={tw`text-[${designatedColor.TEXT}] text-[19px] font-bold`}>
       {title}
     </CustomText>
     {action ? (
@@ -51,7 +52,8 @@ export const SectionTitle = ({
         accessibilityRole="button"
         accessibilityLabel={`${title} ${action}`}
         hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}>
-        <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
+        <CustomText
+          style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
           {`${action} ›`}
         </CustomText>
       </TouchableOpacity>
@@ -68,13 +70,42 @@ const GAMES: {
   params?: object;
   server?: boolean; // 옛 서버(퀴즈 404)면 숨김
 }[] = [
-  {label: '누가 먼저', icon: '🎯', bg: '#FFE3D6', screen: nav.PLAYGROUND_ROULETTE, params: {mode: 'order'}},
-  {label: '노래 뽑기', icon: '🎰', bg: '#E3DEFF', screen: nav.PLAYGROUND_SONG_PICK},
-  {label: '벌칙 룰렛', icon: '🎡', bg: '#FFDDE8', screen: nav.PLAYGROUND_ROULETTE, params: {mode: 'penalty'}},
+  {
+    label: '누가 먼저',
+    icon: '🎯',
+    bg: '#FFE3D6',
+    screen: nav.PLAYGROUND_ROULETTE,
+    params: {mode: 'order'},
+  },
+  {
+    label: '노래 뽑기',
+    icon: '🎰',
+    bg: '#E3DEFF',
+    screen: nav.PLAYGROUND_SONG_PICK,
+  },
+  {
+    label: '벌칙 룰렛',
+    icon: '🎡',
+    bg: '#FFDDE8',
+    screen: nav.PLAYGROUND_ROULETTE,
+    params: {mode: 'penalty'},
+  },
   {label: '사다리', icon: '🪜', bg: '#FFF1CC', screen: nav.PLAYGROUND_LADDER},
-  {label: '다음 곡 주제', icon: '🎲', bg: '#D9F2E6', screen: nav.PLAYGROUND_ROULETTE, params: {mode: 'topic'}},
+  {
+    label: '다음 곡 주제',
+    icon: '🎲',
+    bg: '#D9F2E6',
+    screen: nav.PLAYGROUND_ROULETTE,
+    params: {mode: 'topic'},
+  },
   {label: '듀엣 짝꿍', icon: '👯', bg: '#DCEBFF', screen: nav.PLAYGROUND_DUET},
-  {label: '최애 월드컵', icon: '🏆', bg: '#FFE9C7', screen: nav.PLAYGROUND_WORLDCUP_THEMES, server: true},
+  {
+    label: '최애 월드컵',
+    icon: '🏆',
+    bg: '#FFE9C7',
+    screen: nav.PLAYGROUND_WORLDCUP_THEMES,
+    server: true,
+  },
   {label: '노래 퀴즈', icon: '🎵', bg: '#E6F4D2', screen: '', server: true},
 ];
 
@@ -106,7 +137,11 @@ const PlaygroundGameCards = ({navigation}: Props) => {
   const goQuiz = () =>
     go(quiz?.finished ? nav.PLAYGROUND_QUIZ_RESULT : nav.PLAYGROUND_QUIZ);
   // a one-off network error would otherwise leave the tile dead until pull-to-refresh
-  const onQuiz = quizDown ? undefined : quizQ.isError ? () => quizQ.refetch() : goQuiz;
+  const onQuiz = quizDown
+    ? undefined
+    : quizQ.isError
+    ? () => quizQ.refetch()
+    : goQuiz;
   const quizSub = quizQ.isError
     ? '잠시 후 다시'
     : quiz?.finished
@@ -140,7 +175,8 @@ const PlaygroundGameCards = ({navigation}: Props) => {
       ]}>
       <PlaylistCover covers={item.covers} size={104} />
       <View style={tw`flex-1 ml-4`}>
-        <CustomText style={tw`text-[${designatedColor.ON_ACCENT}] text-[12px] opacity-80`}>
+        <CustomText
+          style={tw`text-[${designatedColor.ON_ACCENT}] text-[12px]`}>
           이번 주 플리
         </CustomText>
         <CustomText
@@ -148,7 +184,8 @@ const PlaygroundGameCards = ({navigation}: Props) => {
           style={tw`text-[${designatedColor.ON_ACCENT}] text-[20px] font-bold mt-1`}>
           {item.title}
         </CustomText>
-        <CustomText style={tw`text-[${designatedColor.ON_ACCENT}] text-[13px] mt-1 opacity-80`}>
+        <CustomText
+          style={tw`text-[${designatedColor.ON_ACCENT}] text-[13px] mt-1`}>
           {`${item.songCount}곡`}
         </CustomText>
       </View>
@@ -158,7 +195,8 @@ const PlaygroundGameCards = ({navigation}: Props) => {
         accessibilityLabel={`${item.title} 공유`}
         hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
         style={tw`self-start min-h-[36px] px-3 rounded-full justify-center bg-[${designatedColor.ON_ACCENT}]`}>
-        <CustomText style={tw`text-[${designatedColor.ACCENT}] text-[13px] font-bold`}>
+        <CustomText
+          style={tw`text-[${designatedColor.ACCENT}] text-[13px] font-bold`}>
           공유
         </CustomText>
       </TouchableOpacity>
@@ -193,7 +231,9 @@ const PlaygroundGameCards = ({navigation}: Props) => {
               key={g.label}
               onPress={onPress}
               disabled={isQuiz && quizDown}
-              accessibilityState={isQuiz && quizDown ? {disabled: true} : undefined}
+              accessibilityState={
+                isQuiz && quizDown ? {disabled: true} : undefined
+              }
               accessibilityRole="button"
               accessibilityLabel={g.label}
               activeOpacity={0.8}
@@ -208,7 +248,8 @@ const PlaygroundGameCards = ({navigation}: Props) => {
                 {g.label}
               </CustomText>
               {isQuiz && quizSub ? (
-                <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] text-[11px]`}>
+                <CustomText
+                  style={tw`text-[${designatedColor.TEXT_MUTED}] text-[11px]`}>
                   {quizSub}
                 </CustomText>
               ) : null}
@@ -228,7 +269,10 @@ const PlaygroundGameCards = ({navigation}: Props) => {
             <View
               key={m}
               style={tw`min-h-[36px] px-4 rounded-full justify-center mr-2 mb-2 bg-[${designatedColor.SURFACE}]`}>
-              <CustomText style={tw`text-[${designatedColor.TEXT}] text-[14px]`}>{m}</CustomText>
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT}] text-[14px]`}>
+                {m}
+              </CustomText>
             </View>
           ))}
           <TouchableOpacity
@@ -236,7 +280,10 @@ const PlaygroundGameCards = ({navigation}: Props) => {
             accessibilityRole="button"
             accessibilityLabel="멤버 넣기"
             style={tw`min-h-[36px] px-4 rounded-full justify-center mb-2 border border-[${designatedColor.TEXT_MUTED}]`}>
-            <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] text-[14px]`}>+</CustomText>
+            <CustomText
+              style={tw`text-[${designatedColor.TEXT_MUTED}] text-[14px]`}>
+              +
+            </CustomText>
           </TouchableOpacity>
         </View>
       ) : (
@@ -248,14 +295,19 @@ const PlaygroundGameCards = ({navigation}: Props) => {
           style={tw`mx-4 rounded-[16px] p-4 flex-row items-center bg-[${designatedColor.SURFACE}]`}>
           <CustomText style={tw`text-[26px] mr-3`}>🙌</CustomText>
           <View style={tw`flex-1`}>
-            <CustomText style={tw`text-[${designatedColor.TEXT}] text-[15px] font-bold`}>
+            <CustomText
+              style={tw`text-[${designatedColor.TEXT}] text-[15px] font-bold`}>
               같이 온 사람 넣기
             </CustomText>
-            <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] mt-1`}>
+            <CustomText
+              style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] mt-1`}>
               한 번 넣으면 룰렛·사다리·듀엣이 바로 돌아가요
             </CustomText>
           </View>
-          <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] text-[18px]`}>›</CustomText>
+          <CustomText
+            style={tw`text-[${designatedColor.TEXT_MUTED}] text-[18px]`}>
+            ›
+          </CustomText>
         </TouchableOpacity>
       )}
     </View>

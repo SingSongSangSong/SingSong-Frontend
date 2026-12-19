@@ -1,5 +1,10 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {ScrollView, TouchableOpacity, View, useWindowDimensions} from 'react-native';
+import {
+  ScrollView,
+  TouchableOpacity,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import Svg, {Line, Polyline} from 'react-native-svg';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
@@ -18,7 +23,14 @@ type Props = StackScreenProps<
 
 const ROWS = 10;
 const H = 300;
-const PATHS = ['#E24B4A', '#378ADD', '#1D9E75', '#BA7517', '#D4537E', '#7F77DD'];
+const PATHS = [
+  '#E24B4A',
+  '#378ADD',
+  '#1D9E75',
+  '#BA7517',
+  '#D4537E',
+  '#7F77DD',
+];
 
 function LadderScreen({navigation, route}: Props) {
   const members = usePartyStore(s => s.members);
@@ -47,7 +59,9 @@ function LadderScreen({navigation, route}: Props) {
     return (
       <View style={tw`flex-1 px-4 bg-[${designatedColor.BACKGROUND}]`}>
         <NeedMembers
-          onAdd={() => navigation.push(playgroundStackNavigations.PLAYGROUND_MEMBERS)}
+          onAdd={() =>
+            navigation.push(playgroundStackNavigations.PLAYGROUND_MEMBERS)
+          }
         />
       </View>
     );
@@ -58,11 +72,14 @@ function LadderScreen({navigation, route}: Props) {
   const x = (c: number) => gap * c + gap / 2;
   const y = (r: number) => ((r + 1) * H) / (ROWS + 1);
   const label = (end: number) => (end === win ? '당첨' : '통과');
-  const result = (m: string) => label(ladderPath(rungs, members.indexOf(m)).end);
+  const result = (m: string) =>
+    label(ladderPath(rungs, members.indexOf(m)).end);
   const points = (start: number) => {
     const {cols} = ladderPath(rungs, start);
     const p = [`${x(start)},0`];
-    rungs.forEach((_, k) => p.push(`${x(cols[k])},${y(k)}`, `${x(cols[k + 1])},${y(k)}`));
+    rungs.forEach((_, k) =>
+      p.push(`${x(cols[k])},${y(k)}`, `${x(cols[k + 1])},${y(k)}`),
+    );
     p.push(`${x(cols[cols.length - 1])},${H}`);
     return p.join(' ');
   };
@@ -75,7 +92,8 @@ function LadderScreen({navigation, route}: Props) {
     <ScrollView
       style={tw`flex-1 bg-[${designatedColor.BACKGROUND}]`}
       contentContainerStyle={tw`px-4 pb-12`}>
-      <CustomText style={tw`text-[${designatedColor.TEXT}] text-[24px] font-bold mt-4`}>
+      <CustomText
+        style={tw`text-[${designatedColor.TEXT}] text-[24px] font-bold mt-4`}>
         사다리
       </CustomText>
       <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1`}>
@@ -93,7 +111,9 @@ function LadderScreen({navigation, route}: Props) {
               style={[tw`items-center`, {width: gap}]}>
               <View
                 style={tw`min-h-[36px] px-2 rounded-full justify-center bg-[${
-                  shown.includes(m) ? PATHS[i % PATHS.length] : designatedColor.SURFACE
+                  shown.includes(m)
+                    ? PATHS[i % PATHS.length]
+                    : designatedColor.SURFACE
                 }]`}>
                 <CustomText
                   numberOfLines={1}
@@ -108,34 +128,63 @@ function LadderScreen({navigation, route}: Props) {
         </View>
         <Svg width={w} height={H} style={tw`mt-2`}>
           {members.map((m, i) => (
-            <Line key={m} x1={x(i)} y1={0} x2={x(i)} y2={H} stroke={designatedColor.TEXT_MUTED} strokeWidth={3} />
+            <Line
+              key={m}
+              x1={x(i)}
+              y1={0}
+              x2={x(i)}
+              y2={H}
+              stroke={designatedColor.TEXT_MUTED}
+              strokeWidth={3}
+            />
           ))}
           {rungs.flatMap((row, k) =>
             row.map((on, i) =>
               on ? (
-                <Line key={`${k}-${i}`} x1={x(i)} y1={y(k)} x2={x(i + 1)} y2={y(k)} stroke={designatedColor.TEXT_MUTED} strokeWidth={3} />
+                <Line
+                  key={`${k}-${i}`}
+                  x1={x(i)}
+                  y1={y(k)}
+                  x2={x(i + 1)}
+                  y2={y(k)}
+                  stroke={designatedColor.TEXT_MUTED}
+                  strokeWidth={3}
+                />
               ) : null,
             ),
           )}
           {shown.map(m => {
             const i = members.indexOf(m);
             return (
-              <Polyline key={`p-${m}`} points={points(i)} fill="none" stroke={PATHS[i % PATHS.length]} strokeWidth={5} strokeLinejoin="round" />
+              <Polyline
+                key={`p-${m}`}
+                points={points(i)}
+                fill="none"
+                stroke={PATHS[i % PATHS.length]}
+                strokeWidth={5}
+                strokeLinejoin="round"
+              />
             );
           })}
         </Svg>
         <View style={tw`flex-row mt-2`}>
           {members.map((m, c) => {
-            const open = shown.some(s => ladderPath(rungs, members.indexOf(s)).end === c);
+            const open = shown.some(
+              s => ladderPath(rungs, members.indexOf(s)).end === c,
+            );
             return (
               <View key={m} style={[tw`items-center`, {width: gap}]}>
                 <View
                   style={tw`min-h-[36px] px-2 rounded-[10px] justify-center bg-[${
-                    open && c === win ? designatedColor.ACCENT : designatedColor.SURFACE
+                    open && c === win
+                      ? designatedColor.ACCENT
+                      : designatedColor.SURFACE
                   }]`}>
                   <CustomText
                     style={tw`text-[13px] font-bold text-[${
-                      open && c === win ? designatedColor.ON_ACCENT : designatedColor.TEXT_MUTED
+                      open && c === win
+                        ? designatedColor.ON_ACCENT
+                        : designatedColor.TEXT_MUTED
                     }]`}>
                     {open ? label(c) : '?'}
                   </CustomText>
@@ -147,16 +196,23 @@ function LadderScreen({navigation, route}: Props) {
       </View>
 
       {shown.length > 0 ? (
-        <View style={tw`mt-6 rounded-[16px] p-4 bg-[${designatedColor.SURFACE}]`}>
+        <View
+          style={tw`mt-6 rounded-[16px] p-4 bg-[${designatedColor.SURFACE}]`}>
           {shown.map(m => (
-            <CustomText key={m} style={tw`text-[${designatedColor.TEXT}] text-[16px] py-1`}>
+            <CustomText
+              key={m}
+              style={tw`text-[${designatedColor.TEXT}] text-[16px] py-1`}>
               {`${m} → ${result(m)}`}
             </CustomText>
           ))}
         </View>
       ) : null}
 
-      <PartyButton label="전체 결과" onPress={() => setShown(members)} primary />
+      <PartyButton
+        label="전체 결과"
+        onPress={() => setShown(members)}
+        primary
+      />
       <PartyButton label="새 사다리" onPress={() => setSeed(s => s + 1)} />
     </ScrollView>
   );

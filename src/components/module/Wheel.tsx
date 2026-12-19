@@ -39,7 +39,8 @@ export const Wheel = ({
   });
   return (
     <View style={tw`items-center`}>
-      <Animated.View style={{width: size, height: size, transform: [{rotate: spin}]}}>
+      <Animated.View
+        style={{width: size, height: size, transform: [{rotate: spin}]}}>
         <Svg width={size} height={size} viewBox="0 0 200 200">
           {items.length === 1 ? (
             <Circle cx={100} cy={100} r={96} fill={SLICES[0]} />
@@ -60,7 +61,10 @@ export const Wheel = ({
           {items.map((it, i) => {
             const [x, y] = point(62, i * seg + seg / 2);
             return (
-              <G key={`t-${it}-${i}`} rotation={i * seg + seg / 2} origin={`${x}, ${y}`}>
+              <G
+                key={`t-${it}-${i}`}
+                rotation={i * seg + seg / 2}
+                origin={`${x}, ${y}`}>
                 <SvgText
                   x={x}
                   y={y + 4}

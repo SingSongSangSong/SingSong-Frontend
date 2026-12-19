@@ -1,5 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
+  Animated,
+  Easing,
   Image,
   SafeAreaView,
   ScrollView,
@@ -33,6 +35,8 @@ type Props = StackScreenProps<
 
 const GENRES: [string, PickGenre][] = [
   ['전체', 'all'],
+  ['듀엣', 'duet'],
+  ['고음', 'high'],
   ['발라드', 'ballad'],
   ['댄스', 'dance'],
   ['힙합', 'hiphop'],
@@ -48,10 +52,24 @@ const GENDERS: [string, PickGender][] = [
   ['상관없음', 'any'],
 ];
 const SPIN_MS = 1200;
+// 돔 안 캡슐 [left, top, 윗칸 색]
+const CAPSULES: [number, number, string][] = [
+  [30, 120, '#F0997B'],
+  [70, 135, '#AFA9EC'],
+  [112, 128, '#5DCAA5'],
+  [150, 118, '#FAC775'],
+  [48, 86, '#ED93B1'],
+  [92, 92, '#85B7EB'],
+  [134, 82, '#97C459'],
+  [72, 52, '#F09595'],
+  [114, 46, '#AFA9EC'],
+  [20, 150, '#FAC775'],
+  [160, 150, '#ED93B1'],
+];
 const TICK_MS = 100;
 
 function SongPickScreen({route}: Props) {
-  const [genre, setGenre] = useState<PickGenre>('all');
+  const [genre, setGenre] = useState<PickGenre>(route.params?.genre ?? 'all');
   const [gender, setGender] = useState<PickGender>('any');
   const [removed, setRemoved] = useState<Set<number>>(new Set());
   const [current, setCurrent] = useState<PickSong | null>(null);
@@ -72,6 +90,30 @@ function SongPickScreen({route}: Props) {
   });
   const pool = (data ?? []).filter(p => !removed.has(p.songId));
   const spinning = shuffleTitle !== null;
+  const knob = useRef(new Animated.Value(0)).current;
+  const pop = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (spinning) {
+      knob.setValue(0);
+      Animated.timing(knob, {
+        toValue: 1,
+        duration: SPIN_MS,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [spinning]);
+  useEffect(() => {
+    if (current) {
+      pop.setValue(0.85);
+      Animated.spring(pop, {
+        toValue: 1,
+        friction: 5,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [current]);
 
   const stopTimers = () => {
     timers.current.forEach(t => clearInterval(t));
@@ -255,9 +297,58 @@ function SongPickScreen({route}: Props) {
     </TouchableOpacity>
   );
 
+  const turn = knob.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '1080deg'],
+  });
+
+  // 캡슐 머신: 유리 돔(캡슐) + 몸통(창 + 손잡이). 돌리는 동안 창에 곡 제목이 섞여 지나간다.
+  const machine = (
+    <View style={tw`items-center mt-6`}>
+      <View
+        style={tw`w-[220px] h-[200px] rounded-t-[110px] rounded-b-[24px] overflow-hidden bg-[${designatedColor.SURFACE}] border-4 border-[${designatedColor.ACCENT}]`}>
+        {CAPSULES.map(([x, y, c], i) => (
+          <View
+            key={i}
+            style={[
+              tw`absolute w-[36px] h-[36px] rounded-full overflow-hidden`,
+              {left: x, top: y, transform: [{rotate: `${i * 40}deg`}]},
+            ]}>
+            <View style={[tw`h-1/2`, {backgroundColor: c}]} />
+            <View style={tw`h-1/2 bg-white`} />
+          </View>
+        ))}
+      </View>
+      <View
+        style={tw`w-[250px] rounded-[24px] -mt-2 p-4 flex-row items-center bg-[${designatedColor.ACCENT}]`}>
+        <View
+          style={tw`flex-1 min-h-[56px] rounded-[14px] px-3 justify-center bg-[${designatedColor.BACKGROUND}]`}>
+          <CustomText
+            numberOfLines={1}
+            style={tw`text-[${designatedColor.TEXT}] text-[15px] font-bold text-center`}>
+            {spinning
+              ? shuffleTitle
+              : current
+              ? `${current.rank}위 당첨!`
+              : '?'}
+          </CustomText>
+        </View>
+        <Animated.View
+          style={[
+            tw`ml-3 w-[52px] h-[52px] rounded-full items-center justify-center bg-[${designatedColor.ON_ACCENT}]`,
+            {transform: [{rotate: turn}]},
+          ]}>
+          <View
+            style={tw`w-[36px] h-[8px] rounded-full bg-[${designatedColor.ACCENT}]`}
+          />
+        </Animated.View>
+      </View>
+    </View>
+  );
+
   return (
     <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND}]`}>
-      <ScrollView contentContainerStyle={tw`px-4 pb-8`}>
+      <ScrollView contentContainerStyle={tw`px-4 pb-10`}>
         <CustomText
           style={tw`text-[${designatedColor.TEXT}] text-[24px] font-bold mt-2`}>
           나온 곡은 무조건 부르기!
@@ -286,49 +377,43 @@ function SongPickScreen({route}: Props) {
           </CustomText>
         ) : (
           <>
-            {spinning || current ? (
-              <View
-                style={tw`mt-5 bg-[${designatedColor.SURFACE}] rounded-[24px] p-5 items-center border-2 border-[${designatedColor.SECONDARY}]`}>
-                {spinning || !current ? (
-                  <CustomText
-                    style={tw`text-[${designatedColor.TEXT}] text-[22px] font-bold py-10 text-center`}>
-                    {shuffleTitle}
-                  </CustomText>
+            {current && !spinning ? (
+              <Animated.View
+                style={[
+                  tw`mt-6 rounded-[24px] p-5 items-center bg-[${designatedColor.SURFACE}]`,
+                  {transform: [{scale: pop}]},
+                ]}>
+                {current.album ? (
+                  <Image
+                    source={{uri: current.album}}
+                    style={tw`w-[160px] h-[160px] rounded-[20px]`}
+                  />
                 ) : (
-                  <>
-                    <View
-                      style={tw`bg-[${designatedColor.SECONDARY}] rounded-[10px] px-3 py-1`}>
-                      <CustomText
-                        style={tw`text-[${designatedColor.ON_ACCENT}] font-bold`}>
-                        {current.rank}위 당첨
-                      </CustomText>
-                    </View>
-                    {current.album ? (
-                      <Image
-                        source={{uri: current.album}}
-                        style={tw`w-[150px] h-[150px] rounded-[16px] mt-4`}
-                      />
-                    ) : null}
-                    <CustomText
-                      style={tw`text-[${designatedColor.TEXT}] text-[22px] font-bold mt-3 text-center`}>
-                      {current.songName}
-                    </CustomText>
-                    <CustomText
-                      style={tw`text-[${designatedColor.TEXT_MUTED}] text-[15px]`}>
-                      {current.singerName}
-                    </CustomText>
-                    <CustomText
-                      style={tw`text-[${designatedColor.TEXT_MUTED}] mt-3`}>
-                      TJ 번호
-                    </CustomText>
-                    <CustomText
-                      style={tw`text-[${designatedColor.ACCENT}] text-[40px] font-bold`}>
-                      {current.songNumber}
-                    </CustomText>
-                  </>
+                  <CustomText style={tw`text-[64px]`}>🎤</CustomText>
                 )}
-              </View>
-            ) : null}
+                <CustomText
+                  style={tw`text-[${designatedColor.TEXT}] text-[22px] font-bold mt-4 text-center`}>
+                  {current.songName}
+                </CustomText>
+                <CustomText
+                  style={tw`text-[${designatedColor.TEXT_MUTED}] text-[15px] mt-1`}>
+                  {current.singerName}
+                </CustomText>
+                <View
+                  style={tw`mt-4 px-5 py-2 rounded-full flex-row items-baseline bg-[${designatedColor.ACCENT}]`}>
+                  <CustomText
+                    style={tw`text-[${designatedColor.ON_ACCENT}] text-[13px] mr-2`}>
+                    TJ
+                  </CustomText>
+                  <CustomText
+                    style={tw`text-[${designatedColor.ON_ACCENT}] text-[28px] font-bold`}>
+                    {current.songNumber}
+                  </CustomText>
+                </View>
+              </Animated.View>
+            ) : (
+              machine
+            )}
             {current && !spinning ? (
               <>
                 {button('다시 뽑기', () => spin(), true)}

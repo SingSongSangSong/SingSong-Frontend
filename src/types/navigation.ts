@@ -146,7 +146,9 @@ type PlaygroundStackParamList = {
     | {marks?: boolean[]}
     | undefined;
   [playgroundStackNavigations.PLAYGROUND_WORLDCUP_THEMES]: undefined;
-  [playgroundStackNavigations.PLAYGROUND_SONG_PICK]: {genre?: PickGenre} | undefined;
+  [playgroundStackNavigations.PLAYGROUND_SONG_PICK]:
+    | {genre?: PickGenre}
+    | undefined;
   [playgroundStackNavigations.PLAYGROUND_MY_CARD]: undefined;
   [playgroundStackNavigations.PLAYGROUND_PLAYLIST]: {playlistId: number};
   [playgroundStackNavigations.PLAYGROUND_MEMBERS]: undefined;
