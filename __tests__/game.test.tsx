@@ -165,7 +165,6 @@ describe('PlaygroundGameCards', () => {
       '최애 월드컵',
       '랜덤 노래',
       '코노 지도',
-      '근처 코인노래방',
     ])
       expect(t).toContain(l);
   });

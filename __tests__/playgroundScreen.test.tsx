@@ -33,8 +33,9 @@ jest.mock('../src/assets/svg/refresh.svg', () => 'Svg');
 jest.mock('../src/assets/svg/moreVertical.svg', () => 'Svg');
 
 const mockBoard: {current: object} = {current: {}};
+const mockTabNavigate = jest.fn();
 
-import {Alert, RefreshControl} from 'react-native';
+import {RefreshControl} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import PlaygroundScreen from '../src/screens/playground/PlaygroundScreen';
@@ -61,7 +62,11 @@ const texts = (r: TestRenderer.ReactTestRenderer) =>
 
 const render = async () => {
   const props: any = {
-    navigation: {push: jest.fn(), setOptions: jest.fn()},
+    navigation: {
+      push: jest.fn(),
+      setOptions: jest.fn(),
+      getParent: () => ({navigate: mockTabNavigate}),
+    },
     route: {name: '_Playground'},
   };
   const qc = new QueryClient({defaultOptions: {queries: {gcTime: Infinity}}});
@@ -145,15 +150,15 @@ it('shows 잠시 후 다시 on 503', async () => {
   act(() => r.unmount());
 });
 
-it('opens the map chooser from 코노 지도', async () => {
+it('opens the 코노지도 tab from 코노 지도', async () => {
   mockBoard.current = board({posts: []});
-  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   const r = await render();
   const btn = r.root.findAll(
-    n => n.props.accessibilityLabel === '근처 코인노래방 지도 열기',
+    n => n.props.accessibilityLabel === '코노 지도 열기',
   )[0];
   act(() => btn.props.onPress());
-  expect(alert).toHaveBeenCalled();
+  expect(mockTabNavigate).toHaveBeenCalledWith('코노지도');
+  expect(texts(r)).not.toContain('근처 코인노래방');
   act(() => r.unmount());
 });
 

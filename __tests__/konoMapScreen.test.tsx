@@ -1,0 +1,123 @@
+import React from 'react';
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    getItem: jest.fn(async () => '1'), // 권한 창은 이미 한 번 띄웠다
+    setItem: jest.fn(async () => {}),
+  },
+}));
+jest.mock('react-native-permissions', () => ({
+  check: jest.fn(),
+  request: jest.fn(),
+  openSettings: jest.fn(),
+  PERMISSIONS: {
+    IOS: {LOCATION_WHEN_IN_USE: 'ios.loc'},
+    ANDROID: {ACCESS_FINE_LOCATION: 'android.loc'},
+  },
+  RESULTS: {
+    GRANTED: 'granted',
+    LIMITED: 'limited',
+    DENIED: 'denied',
+    BLOCKED: 'blocked',
+  },
+}));
+jest.mock('../src/api/kono-api', () => ({
+  getKonos: jest.fn(async () => ({konos: [], truncated: false})),
+  getKono: jest.fn(),
+}));
+jest.mock('../src/hooks/useGuestLogin', () => ({
+  __esModule: true,
+  default: () => ({isGuest: false, goLogin: jest.fn()}),
+}));
+jest.mock('../src/utils', () => ({logPageView: jest.fn()}));
+jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
+jest.mock('../src/components/kono/KonoSheet', () => () => null);
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
+}));
+jest.mock('@mj-studio/react-native-naver-map', () => {
+  const R = require('react');
+  const {View} = require('react-native');
+  const NaverMapView = R.forwardRef((p: object, ref: unknown) => {
+    R.useImperativeHandle(ref, () => ({animateCameraTo: jest.fn()}));
+    return R.createElement(View, p);
+  });
+  return {NaverMapView, NaverMapMarkerOverlay: View};
+});
+jest.mock('react-native-svg', () => {
+  const {View} = require('react-native');
+  return {__esModule: true, default: View, Circle: View, Path: View};
+});
+
+import TestRenderer, {act} from 'react-test-renderer';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+import Geolocation from '@react-native-community/geolocation';
+import {check} from 'react-native-permissions';
+import {getKonos} from '../src/api/kono-api';
+import KonoMapScreen from '../src/screens/kono/KonoMapScreen';
+
+const region = (latitude: number, longitude: number) => ({
+  latitude,
+  longitude,
+  latitudeDelta: 0.01,
+  longitudeDelta: 0.01,
+});
+const GANGNAM_REGION = region(37.49, 127.02);
+const BUSAN_REGION = region(35.15, 129.05);
+
+const render = async () => {
+  const qc = new QueryClient({defaultOptions: {queries: {retry: false}}});
+  let r!: TestRenderer.ReactTestRenderer;
+  await act(async () => {
+    r = TestRenderer.create(
+      <QueryClientProvider client={qc}>
+        <KonoMapScreen
+          {...({navigation: {}, route: {name: '_KonoMap'}} as any)}
+        />
+      </QueryClientProvider>,
+    );
+  });
+  const map = r.root.findAll(
+    n => typeof n.props.onCameraIdle === 'function',
+  )[0];
+  const idle = async (rg: object) =>
+    act(async () => map.props.onCameraIdle({region: rg}));
+  return {r, idle};
+};
+
+beforeEach(() => jest.clearAllMocks());
+
+it('loads konos around my location, not 강남역 first', async () => {
+  (check as jest.Mock).mockResolvedValue('granted');
+  const {r, idle} = await render();
+  await idle(GANGNAM_REGION); // 지도가 처음 강남역에서 멈춘다
+  expect(getKonos).not.toHaveBeenCalled();
+
+  const found = (Geolocation.getCurrentPosition as jest.Mock).mock.calls[0][0];
+  await act(async () =>
+    found({coords: {latitude: 35.155, longitude: 129.055}}),
+  );
+  await idle(BUSAN_REGION); // 내 위치로 옮긴 뒤 멈춘다
+  expect(getKonos).toHaveBeenCalledTimes(1);
+  expect((getKonos as jest.Mock).mock.calls[0][0].minLat).toBe(35.15);
+  act(() => r.unmount());
+});
+
+it('falls back to 강남역 when location is not allowed', async () => {
+  (check as jest.Mock).mockResolvedValue('denied');
+  const {r, idle} = await render();
+  await idle(GANGNAM_REGION);
+  expect(getKonos).toHaveBeenCalledTimes(1);
+  expect((getKonos as jest.Mock).mock.calls[0][0].minLat).toBe(37.49);
+  act(() => r.unmount());
+});
+
+it('falls back to 강남역 when my location cannot be found', async () => {
+  (check as jest.Mock).mockResolvedValue('granted');
+  const {r, idle} = await render();
+  const failed = (Geolocation.getCurrentPosition as jest.Mock).mock.calls[0][1];
+  await act(async () => failed({code: 3}));
+  await idle(GANGNAM_REGION);
+  expect(getKonos).toHaveBeenCalledTimes(1);
+  act(() => r.unmount());
+});
