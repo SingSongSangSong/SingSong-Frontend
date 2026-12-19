@@ -11,6 +11,8 @@ import tw from 'twrnc';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
+import KeepSlotLimit from './KeepSlotLimit';
+import {KeepListSlots} from '../../types';
 
 type FormProps = {
   title: string;
@@ -61,9 +63,11 @@ export const KeepListNameForm = ({
 type Props = FormProps & {
   visible: boolean;
   onClose: () => void;
+  // 있으면 이름 입력 대신 보관함 한도 안내를 보여준다
+  limit?: KeepListSlots | null;
 };
 
-const KeepListNameSheet = ({visible, onClose, ...form}: Props) => {
+const KeepListNameSheet = ({visible, onClose, limit, ...form}: Props) => {
   return (
     <Modal
       transparent
@@ -82,7 +86,11 @@ const KeepListNameSheet = ({visible, onClose, ...form}: Props) => {
         <SafeAreaView
           edges={['bottom']}
           style={tw`bg-[${designatedColor.SURFACE}] px-6 pt-6 pb-8`}>
-          <KeepListNameForm {...form} />
+          {limit ? (
+            <KeepSlotLimit slots={limit} onLeave={onClose} />
+          ) : (
+            <KeepListNameForm {...form} />
+          )}
         </SafeAreaView>
       </KeyboardAvoidingView>
     </Modal>

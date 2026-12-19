@@ -15,7 +15,13 @@ import {
   KeepSongsV2List,
 } from '../../components';
 import tw from 'twrnc';
-import {ExploreSong, KeepListItem, KeepStackParamList} from '../../types';
+import {
+  ExploreSong,
+  KeepListItem,
+  KeepListSlots,
+  KeepStackParamList,
+} from '../../types';
+import {fullSlots, slotsFromError} from '../../utils/keepSlots';
 import {designatedColor, keepStackNavigations} from '../../constants';
 import useKeep from '../../hooks/useKeep';
 import {logButtonClick, logPageView, showToast} from '../../utils';
@@ -39,6 +45,7 @@ type KeepScreenProps = StackScreenProps<
 function KeepScreen(props: KeepScreenProps) {
   const keepHandler = useKeep();
   const [creating, setCreating] = useState(false);
+  const [limit, setLimit] = useState<KeepListSlots | null>(null);
   const [menuItem, setMenuItem] = useState<KeepListItem | null>(null);
   // iOS는 닫히는 Modal과 같은 때 새 Modal을 띄우지 못해서, 메뉴 Modal 안의 내용만 바꾼다
   const [menuStep, setMenuStep] = useState<'menu' | 'rename' | 'delete'>(
@@ -178,7 +185,10 @@ function KeepScreen(props: KeepScreenProps) {
         lists={keepHandler.lists}
         selectedId={keepHandler.selectedId}
         onSelect={keepHandler.selectList}
-        onCreate={() => setCreating(true)}
+        onCreate={async () => {
+          const full = await fullSlots();
+          full ? setLimit(full) : setCreating(true);
+        }}
         onLongPress={openMenu}
         onUnknown={() =>
           props.navigation.push(keepStackNavigations.KEEP_UNKNOWN)
@@ -282,17 +292,22 @@ function KeepScreen(props: KeepScreenProps) {
           <View />
         )}
       </View>
-      {creating && (
+      {(creating || limit) && (
         <KeepListNameSheet
           visible
           title="새 보관함"
+          limit={limit}
           onSubmit={name => {
             setCreating(false);
-            keepHandler
-              .createList(name)
-              .catch(() => showToast('보관함을 만들 수 없어요'));
+            keepHandler.createList(name).catch(e => {
+              const full = slotsFromError(e);
+              full ? setLimit(full) : showToast('보관함을 만들 수 없어요');
+            });
           }}
-          onClose={() => setCreating(false)}
+          onClose={() => {
+            setCreating(false);
+            setLimit(null);
+          }}
         />
       )}
       <Modal

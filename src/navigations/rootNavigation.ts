@@ -4,7 +4,7 @@ import {
   CommonActions,
 } from '@react-navigation/native';
 import {AppStackParamList} from '../types';
-import {appStackNavigations} from '../constants';
+import {appStackNavigations, mainTabNavigations} from '../constants';
 
 export const navigationRef = createNavigationContainerRef<AppStackParamList>();
 
@@ -27,5 +27,13 @@ export function navigateToSplash() {
         routes: [{name: appStackNavigations.SPLASH}],
       }),
     );
+  }
+}
+
+export function navigateToKonoMap() {
+  if (navigationRef.isReady()) {
+    navigationRef.navigate(appStackNavigations.MAIN, {
+      screen: mainTabNavigations.KONO,
+    });
   }
 }

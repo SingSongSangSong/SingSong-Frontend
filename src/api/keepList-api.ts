@@ -1,5 +1,5 @@
 import {API_KEEP_LIST} from '../constants/api';
-import {ExploreSong, KeepListItem} from '../types';
+import {ExploreSong, KeepListItem, KeepListSlots} from '../types';
 import axiosInstance from './axiosIns';
 
 export async function getKeepLists(): Promise<KeepListItem[]> {
@@ -9,6 +9,11 @@ export async function getKeepLists(): Promise<KeepListItem[]> {
 
 export async function createKeepList(name: string): Promise<KeepListItem> {
   const res = await axiosInstance.post(API_KEEP_LIST.LISTS, {name});
+  return res.data.data;
+}
+
+export async function getKeepListSlots(): Promise<KeepListSlots> {
+  const res = await axiosInstance.get(API_KEEP_LIST.SLOTS);
   return res.data.data;
 }
 

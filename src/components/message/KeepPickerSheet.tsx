@@ -20,6 +20,9 @@ import {
   removeKeepListSongs,
 } from '../../api/keepList-api';
 import {showToast} from '../../utils/toast';
+import {fullSlots, slotsFromError} from '../../utils/keepSlots';
+import KeepSlotLimit from './KeepSlotLimit';
+import {KeepListSlots} from '../../types';
 
 const KeepPickerSheet = () => {
   const request = useKeepPickerStore(s => s.request);
@@ -28,6 +31,7 @@ const KeepPickerSheet = () => {
   const [initial, setInitial] = useState<number[]>([]);
   const [checked, setChecked] = useState<number[]>([]);
   const [naming, setNaming] = useState(false);
+  const [limit, setLimit] = useState<KeepListSlots | null>(null);
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
   // 토스트는 Modal 아래에 깔려 안 보여서 시트 안에 적는다
@@ -39,6 +43,7 @@ const KeepPickerSheet = () => {
     }
     let alive = true;
     setNaming(false);
+    setLimit(null);
     setBusy(false);
     setLoaded(false);
     setError(null);
@@ -123,9 +128,20 @@ const KeepPickerSheet = () => {
       setNaming(false);
       setError(null);
     } catch (e) {
+      const full = slotsFromError(e);
+      if (full) {
+        setNaming(false);
+        setLimit(full);
+        return;
+      }
       console.error('Error creating keep list:', e);
       setError('보관함을 만들지 못했어요.');
     }
+  };
+
+  const openNew = async () => {
+    const full = await fullSlots();
+    full ? setLimit(full) : setNaming(true);
   };
 
   // 저장 중엔 닫지 않는다: 닫으면 부른 쪽은 취소(null)로 알지만 저장은 끝난다
@@ -134,8 +150,15 @@ const KeepPickerSheet = () => {
       finish(null);
     }
   };
-  // 이름 입력 중 바깥을 누르면 목록으로 돌아간다
-  const back = () => (naming ? setNaming(false) : close());
+  // 이름 입력·한도 안내 중 바깥을 누르면 목록으로 돌아간다
+  const back = () => {
+    if (naming || limit) {
+      setNaming(false);
+      setLimit(null);
+    } else {
+      close();
+    }
+  };
 
   return (
     <Modal
@@ -162,7 +185,9 @@ const KeepPickerSheet = () => {
               {error}
             </CustomText>
           )}
-          {naming ? (
+          {limit ? (
+            <KeepSlotLimit slots={limit} onLeave={() => finish(null)} />
+          ) : naming ? (
             // 두 번째 Modal 대신 이 시트 안에서 이름을 받는다 (열 때마다 새로 마운트 = 빈 칸)
             <KeepListNameForm title="새 보관함" onSubmit={create} />
           ) : (
@@ -199,7 +224,7 @@ const KeepPickerSheet = () => {
                 testID="keep-new"
                 accessibilityRole="button"
                 style={tw`py-3`}
-                onPress={() => setNaming(true)}>
+                onPress={openNew}>
                 <CustomText style={tw`text-[${designatedColor.ACCENT}]`}>
                   + 새 보관함
                 </CustomText>
