@@ -195,3 +195,26 @@ it('hides the location notice once my location is known', async () => {
   expect(notice(r)).toHaveLength(0);
   act(() => r.unmount());
 });
+
+it('rechecks location when I come back from Settings', async () => {
+  const {AppState} = require('react-native');
+  const listeners: ((s: string) => void)[] = [];
+  jest
+    .spyOn(AppState, 'addEventListener')
+    .mockImplementation((_: unknown, fn: unknown) => {
+      listeners.push(fn as (s: string) => void);
+      return {remove: jest.fn()};
+    });
+  (check as jest.Mock).mockResolvedValue('blocked');
+  const {r} = await render();
+  expect(notice(r).length).toBeGreaterThan(0);
+
+  (check as jest.Mock).mockResolvedValue('granted'); // 설정에서 켜고 돌아온다
+  await act(async () => listeners.forEach(fn => fn('active')));
+  const found = (Geolocation.getCurrentPosition as jest.Mock).mock.calls[0][0];
+  await act(async () =>
+    found({coords: {latitude: 35.155, longitude: 129.055}}),
+  );
+  expect(notice(r)).toHaveLength(0);
+  act(() => r.unmount());
+});

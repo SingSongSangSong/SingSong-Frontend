@@ -1,5 +1,11 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Platform, StyleSheet, TouchableOpacity, View} from 'react-native';
+import {
+  AppState,
+  Platform,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   NaverMapMarkerOverlay,
   NaverMapView,
@@ -125,6 +131,18 @@ function KonoMapScreen({route}: Props) {
     logPageView(route.name);
     locate(false);
   }, []);
+
+  // 설정에서 위치를 켜고 돌아오면 안내를 다시 누르지 않아도 내 위치로 간다
+  useEffect(() => {
+    if (!noLocation) {
+      return;
+    }
+    const sub = AppState.addEventListener(
+      'change',
+      s => s === 'active' && locate(false),
+    );
+    return () => sub.remove();
+  }, [noLocation]);
 
   useEffect(() => {
     if (detail.isError) {
