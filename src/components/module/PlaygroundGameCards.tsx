@@ -1,6 +1,8 @@
 import React from 'react';
 import {
   FlatList,
+  Image,
+  ImageSourcePropType,
   Share,
   TouchableOpacity,
   View,
@@ -61,52 +63,59 @@ export const SectionTitle = ({
   </View>
 );
 
-// 아이콘 칸 배경: 테마와 상관없이 같은 파스텔(이모지가 잘 보이게)
+// 3D 아이콘: Microsoft Fluent Emoji (MIT, assets/png/party/LICENSE)
 const GAMES: {
   label: string;
-  icon: string;
-  bg: string;
+  icon: ImageSourcePropType;
   screen: string;
   params?: object;
   server?: boolean; // 옛 서버(퀴즈 404)면 숨김
 }[] = [
   {
     label: '누가 먼저',
-    icon: '🎯',
-    bg: '#FFE3D6',
+    icon: require('../../assets/png/party/order.png'),
     screen: nav.PLAYGROUND_ROULETTE,
     params: {mode: 'order'},
   },
   {
     label: '노래 뽑기',
-    icon: '🎰',
-    bg: '#E3DEFF',
+    icon: require('../../assets/png/party/pick.png'),
     screen: nav.PLAYGROUND_SONG_PICK,
   },
   {
     label: '벌칙 룰렛',
-    icon: '🎡',
-    bg: '#FFDDE8',
+    icon: require('../../assets/png/party/penalty.png'),
     screen: nav.PLAYGROUND_ROULETTE,
     params: {mode: 'penalty'},
   },
-  {label: '사다리', icon: '🪜', bg: '#FFF1CC', screen: nav.PLAYGROUND_LADDER},
+  {
+    label: '사다리',
+    icon: require('../../assets/png/party/ladder.png'),
+    screen: nav.PLAYGROUND_LADDER,
+  },
   {
     label: '다음 곡 주제',
-    icon: '🎲',
-    bg: '#D9F2E6',
+    icon: require('../../assets/png/party/topic.png'),
     screen: nav.PLAYGROUND_ROULETTE,
     params: {mode: 'topic'},
   },
-  {label: '듀엣 짝꿍', icon: '👯', bg: '#DCEBFF', screen: nav.PLAYGROUND_DUET},
+  {
+    label: '듀엣 짝꿍',
+    icon: require('../../assets/png/party/duet.png'),
+    screen: nav.PLAYGROUND_DUET,
+  },
   {
     label: '최애 월드컵',
-    icon: '🏆',
-    bg: '#FFE9C7',
+    icon: require('../../assets/png/party/worldcup.png'),
     screen: nav.PLAYGROUND_WORLDCUP_THEMES,
     server: true,
   },
-  {label: '노래 퀴즈', icon: '🎵', bg: '#E6F4D2', screen: '', server: true},
+  {
+    label: '노래 퀴즈',
+    icon: require('../../assets/png/party/quiz.png'),
+    screen: '',
+    server: true,
+  },
 ];
 
 // 놀이터 위쪽: 이번 주 플리 배너 · 노래방에서 바로(8개) · 오늘 멤버
@@ -175,8 +184,7 @@ const PlaygroundGameCards = ({navigation}: Props) => {
       ]}>
       <PlaylistCover covers={item.covers} size={104} />
       <View style={tw`flex-1 ml-4`}>
-        <CustomText
-          style={tw`text-[${designatedColor.ON_ACCENT}] text-[12px]`}>
+        <CustomText style={tw`text-[${designatedColor.ON_ACCENT}] text-[12px]`}>
           이번 주 플리
         </CustomText>
         <CustomText
@@ -239,8 +247,8 @@ const PlaygroundGameCards = ({navigation}: Props) => {
               activeOpacity={0.8}
               style={tw`w-1/4 items-center mb-4`}>
               <View
-                style={tw`w-[60px] h-[60px] rounded-[20px] items-center justify-center bg-[${g.bg}]`}>
-                <CustomText style={tw`text-[30px]`}>{g.icon}</CustomText>
+                style={tw`w-[60px] h-[60px] rounded-[20px] items-center justify-center bg-[${designatedColor.SURFACE}]`}>
+                <Image source={g.icon} style={tw`w-[42px] h-[42px]`} />
               </View>
               <CustomText
                 numberOfLines={1}

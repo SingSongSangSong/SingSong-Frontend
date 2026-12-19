@@ -16,6 +16,7 @@ jest.mock('react-native-svg', () => {
   };
 });
 jest.mock('../src/api/pick-api', () => ({getPick: jest.fn()}));
+jest.mock('../src/assets/svg/refresh.svg', () => 'Svg');
 jest.mock('../src/utils', () => ({
   logPageView: jest.fn(),
   logButtonClick: jest.fn(),
@@ -23,7 +24,7 @@ jest.mock('../src/utils', () => ({
 
 jest.setTimeout(30000);
 
-import {TextInput} from 'react-native';
+import {Share, TextInput} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import usePartyStore from '../src/store/usePartyStore';
@@ -199,32 +200,50 @@ describe('LadderScreen', () => {
 });
 
 describe('DuetScreen', () => {
-  it('pairs members and gives each pair a duet song', async () => {
+  const duets = [1, 2, 3].map(n => ({
+    rank: n,
+    songId: n,
+    songName: `듀엣${n}`,
+    singerName: `가수${n}`,
+    songNumber: n * 11,
+    album: '',
+  }));
+
+  it('pairs members into teams, each with a duet song', async () => {
     usePartyStore.setState({members: ['a', 'b', 'c', 'd']});
-    (getPick as jest.Mock).mockResolvedValue([
-      {
-        rank: 1,
-        songId: 1,
-        songName: '듀엣1',
-        singerName: 'x',
-        songNumber: 11,
-        album: '',
-      },
-      {
-        rank: 2,
-        songId: 2,
-        songName: '듀엣2',
-        singerName: 'y',
-        songNumber: 22,
-        album: '',
-      },
-    ]);
+    (getPick as jest.Mock).mockResolvedValue(duets);
     const r = await render(<DuetScreen {...nav('d')} />);
     await press(r, '짝 정하기');
     const t = texts(r);
     expect(getPick).toHaveBeenCalledWith('duet', 'any');
-    expect(t.match(/ & /g)).toHaveLength(2);
-    expect(t).toContain('TJ ');
+    expect(t).toContain('1팀');
+    expect(t).toContain('2팀');
+    expect(t.match(/TJ \d+/g)).toHaveLength(2);
+  });
+
+  it('swaps one team song for one nobody else has', async () => {
+    usePartyStore.setState({members: ['a', 'b', 'c', 'd']});
+    (getPick as jest.Mock).mockResolvedValue(duets);
+    const r = await render(<DuetScreen {...nav('d')} />);
+    await press(r, '짝 정하기');
+    const before = texts(r).match(/듀엣\d/g)!;
+    await press(r, '1팀 곡 바꾸기');
+    const after = texts(r).match(/듀엣\d/g)!;
+    expect(after[1]).toBe(before[1]);
+    expect(new Set(after).size).toBe(2);
+    expect(after[0]).not.toBe(before[0]);
+  });
+
+  it('shares the teams and songs', async () => {
+    usePartyStore.setState({members: ['a', 'b']});
+    (getPick as jest.Mock).mockResolvedValue(duets);
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({} as any);
+    const r = await render(<DuetScreen {...nav('d')} />);
+    await press(r, '짝 정하기');
+    await press(r, '결과 공유');
+    expect(share.mock.calls[0][0]).toMatchObject({
+      message: expect.stringMatching(/1팀 (a & b|b & a) — 듀엣\d/),
+    });
   });
 
   it('says so when duet songs fail to load', async () => {

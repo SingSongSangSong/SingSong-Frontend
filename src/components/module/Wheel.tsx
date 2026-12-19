@@ -6,7 +6,7 @@ import {designatedColor} from '../../constants';
 import {wheelLabel} from '../../utils/party';
 
 // 밝은 조각 + 진한 글자: 라이트·다크 어디서나 같은 대비
-const SLICES = [
+export const SLICES = [
   '#AFA9EC',
   '#F0997B',
   '#5DCAA5',
@@ -16,7 +16,7 @@ const SLICES = [
   '#97C459',
   '#F09595',
 ];
-const INK = '#1A1A1A';
+export const INK = '#1A1A1A';
 
 const point = (r: number, deg: number) => {
   const a = ((deg - 90) * Math.PI) / 180;

@@ -185,7 +185,10 @@ it('orders playlist banner, 8 games, members, hot posts', async () => {
     expect(at(s)).toBeGreaterThan(i ? at(order[i - 1]) : -1);
   });
   expect(getHotPosts).toHaveBeenCalledWith(3);
-  expect(r.root.findAllByType(Image)).toHaveLength(2);
+  const covers = r.root
+    .findAllByType(Image)
+    .filter(i => i.props.source?.uri);
+  expect(covers).toHaveLength(2);
   expect(t).toContain('글3');
   expect(t).not.toContain('글4');
   for (const gone of ['자랑하기', '내 노래방 카드', '커뮤니티'])
