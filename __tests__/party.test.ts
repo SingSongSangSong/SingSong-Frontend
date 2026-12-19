@@ -25,6 +25,18 @@ describe('ladder', () => {
       });
     }
   });
+  it('puts at least one rung in every gap so the ladder never splits', () => {
+    for (const rand of [() => 0.99, seq(0.99, 0.3, 0.99, 0.99), Math.random]) {
+      const r = ladderRungs(5, 10, rand);
+      for (let g = 0; g < 4; g++) {
+        expect(r.some(row => row[g])).toBe(true);
+      }
+      for (const row of r) {
+        expect(row).toHaveLength(4);
+        row.forEach((on, i) => on && i > 0 && expect(row[i - 1]).toBe(false));
+      }
+    }
+  });
   it('follows rungs and gives every start a different end', () => {
     const rungs = [
       [true, false],

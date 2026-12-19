@@ -20,7 +20,7 @@ type Props = StackScreenProps<
 function DuetScreen({navigation, route}: Props) {
   const members = usePartyStore(s => s.members);
   const [pairs, setPairs] = useState<{who: string[]; song?: PickSong}[]>([]);
-  const {data} = useQuery({
+  const {data, isError} = useQuery({
     queryKey: ['pick', 'duet', 'any'],
     queryFn: () => getPick('duet', 'any'),
     staleTime: 600000,
@@ -89,6 +89,11 @@ function DuetScreen({navigation, route}: Props) {
                     </CustomText>
                   </View>
                 </View>
+              ) : isError ? (
+                <CustomText
+                  style={tw`text-[${designatedColor.TEXT_MUTED}] mt-2`}>
+                  듀엣곡을 불러오지 못했어요
+                </CustomText>
               ) : null}
             </View>
           ))}

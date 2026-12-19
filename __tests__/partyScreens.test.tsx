@@ -187,4 +187,12 @@ describe('DuetScreen', () => {
     expect(t.match(/ & /g)).toHaveLength(2);
     expect(t).toContain('TJ ');
   });
+
+  it('says so when duet songs fail to load', async () => {
+    usePartyStore.setState({members: ['a', 'b']});
+    (getPick as jest.Mock).mockRejectedValue(new Error('400'));
+    const r = await render(<DuetScreen {...nav('d')} />);
+    await press(r, '짝 정하기');
+    expect(texts(r)).toContain('듀엣곡을 불러오지 못했어요');
+  });
 });

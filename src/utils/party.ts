@@ -12,13 +12,31 @@ export function shuffle<T>(list: T[], rand: Rand): T[] {
 
 // rungs[row][i] = 기둥 i와 i+1 사이 가로줄. 같은 줄에서 붙은 가로줄은 만들지 않는다.
 export function ladderRungs(cols: number, rows: number, rand: Rand) {
-  return Array.from({length: rows}, () => {
+  const grid = Array.from({length: rows}, () => {
     const row: boolean[] = [];
     for (let i = 0; i < cols - 1; i++) {
       row.push(!row[i - 1] && rand() < 0.5);
     }
     return row;
   });
+  // 가로줄 없는 칸이 있으면 사다리가 둘로 갈라진다. 왼쪽 칸 줄을 지우지 않는 행에 하나 넣는다
+  // (그런 행이 없으면 왼쪽 칸이 모든 행에 있어 하나 지워도 남는다)
+  for (let g = 0; g < cols - 1; g++) {
+    if (grid.some(row => row[g])) {
+      continue;
+    }
+    const free = grid.filter(row => !row[g - 1]);
+    const pool = free.length ? free : grid;
+    const row = pool[Math.floor(rand() * pool.length)];
+    row[g] = true;
+    if (g > 0) {
+      row[g - 1] = false;
+    }
+    if (g + 1 < row.length) {
+      row[g + 1] = false;
+    }
+  }
+  return grid;
 }
 
 // cols[k] = k번째 줄을 지나기 전 기둥(마지막은 도착 기둥)

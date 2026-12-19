@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 import {ScrollView, TextInput, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import CustomText from '../../components/text/CustomText';
@@ -9,9 +9,11 @@ import usePartyStore, {MAX_MEMBERS} from '../../store/usePartyStore';
 function MembersScreen({navigation}: {navigation: {goBack: () => void}}) {
   const {members, add, remove} = usePartyStore();
   const [name, setName] = useState('');
+  const inputRef = useRef<React.ElementRef<typeof TextInput>>(null);
   const submit = () => {
     if (add(name)) {
       setName('');
+      inputRef.current?.clear(); // iOS 한글 입력은 state만 비우면 글자가 남는다
     }
   };
   return (
@@ -28,7 +30,9 @@ function MembersScreen({navigation}: {navigation: {goBack: () => void}}) {
       </CustomText>
       <View style={tw`flex-row items-center mt-5`}>
         <TextInput
+          ref={inputRef}
           value={name}
+          blurOnSubmit={false}
           onChangeText={setName}
           onSubmitEditing={submit}
           placeholder="이름 또는 별명"

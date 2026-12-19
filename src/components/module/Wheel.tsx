@@ -1,6 +1,6 @@
 import React from 'react';
 import {Animated, View} from 'react-native';
-import Svg, {Circle, G, Path, Text as SvgText} from 'react-native-svg';
+import Svg, {Circle, Path, Text as SvgText} from 'react-native-svg';
 import tw from 'twrnc';
 import {designatedColor} from '../../constants';
 
@@ -61,20 +61,16 @@ export const Wheel = ({
           {items.map((it, i) => {
             const [x, y] = point(62, i * seg + seg / 2);
             return (
-              <G
+              <SvgText
                 key={`t-${it}-${i}`}
-                rotation={i * seg + seg / 2}
-                origin={`${x}, ${y}`}>
-                <SvgText
-                  x={x}
-                  y={y + 4}
-                  fill={INK}
-                  fontSize={items.length > 6 ? 11 : 13}
-                  fontWeight="bold"
-                  textAnchor="middle">
-                  {it.length > 6 ? `${it.slice(0, 6)}…` : it}
-                </SvgText>
-              </G>
+                x={x}
+                y={y + 4}
+                fill={INK}
+                fontSize={items.length > 6 ? 11 : 13}
+                fontWeight="bold"
+                textAnchor="middle">
+                {it.length > 6 ? `${it.slice(0, 6)}…` : it}
+              </SvgText>
             );
           })}
           <Circle cx={100} cy={100} r={14} fill={designatedColor.SURFACE} />

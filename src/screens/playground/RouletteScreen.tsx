@@ -54,6 +54,7 @@ function RouletteScreen({navigation, route}: Props) {
   const [result, setResult] = useState<string | null>(null);
   const [spinning, setSpinning] = useState(false);
   const [draft, setDraft] = useState('');
+  const inputRef = useRef<React.ElementRef<typeof TextInput>>(null);
   const rotation = useRef(new Animated.Value(0)).current;
   const angle = useRef(0);
 
@@ -104,11 +105,16 @@ function RouletteScreen({navigation, route}: Props) {
     if (n && !custom.includes(n) && custom.length < 12) {
       setCustom([...custom, n]);
       setDraft('');
+      inputRef.current?.clear(); // iOS 한글 입력은 state만 비우면 글자가 남는다
     }
   };
 
   const done = mode === 'order' && order.length > 0 && items.length === 0;
-  const wheelItems = done ? order : items;
+  // 결과가 보이는 동안은 방금 뽑힌 사람도 원판에 남겨 포인터가 그 칸을 가리키게 한다
+  const wheelItems =
+    mode === 'order' && result
+      ? members.filter(m => !order.includes(m) || m === result)
+      : items;
 
   return (
     <ScrollView
@@ -203,7 +209,9 @@ function RouletteScreen({navigation, route}: Props) {
             <View style={tw`mt-6`}>
               <View style={tw`flex-row items-center`}>
                 <TextInput
+                  ref={inputRef}
                   value={draft}
+                  blurOnSubmit={false}
                   onChangeText={setDraft}
                   onSubmitEditing={addCustom}
                   placeholder={
