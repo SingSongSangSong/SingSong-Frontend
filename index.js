@@ -21,6 +21,9 @@ if (Config.KAKAO_API_KEY) {
 }
 if (Config.AMPLITUDE_KEY) {
   amplitude.init(Config.AMPLITUDE_KEY);
+} else {
+  // 키가 비면 이벤트가 0건이 된다(2026-12 iOS 빌드). 개발 중에 바로 보이게 남긴다.
+  console.warn('[Amplitude] AMPLITUDE_KEY is empty: analytics is off');
 }
 
 const RootApp = () => <App />;
