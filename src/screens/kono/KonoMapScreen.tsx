@@ -65,6 +65,8 @@ function KonoMapScreen({route}: Props) {
   const {isGuest, goLogin} = useGuestLogin();
   const [me, setMe] = useState<Coord | null>(null);
   const [box, setBox] = useState<Box | null>(null);
+  // 첫 위치 찾기가 끝나야 목록을 받는다: 내 위치를 아는데 강남역 코노가 먼저 뜨지 않게
+  const [located, setLocated] = useState(false);
   const [coinOnly, setCoinOnly] = useState(false);
   const [pin, setPin] = useState<KonoPin | null>(null);
   const [ratingId, setRatingId] = useState<number | null>(null); // 평가 카드를 연 코노
@@ -72,7 +74,7 @@ function KonoMapScreen({route}: Props) {
   const list = useQuery({
     queryKey: ['konos', box, coinOnly],
     queryFn: () => getKonos(box!, coinOnly),
-    enabled: box !== null,
+    enabled: box !== null && located,
     placeholderData: keepPreviousData,
   });
   // 카카오 전화·링크가 들어 있어 react-query 메모리 캐시에만 둔다.
@@ -95,15 +97,21 @@ function KonoMapScreen({route}: Props) {
       return;
     }
     if (status !== RESULTS.GRANTED && status !== RESULTS.LIMITED) {
-      return; // 거절이면 강남역 그대로
+      setLocated(true); // 거절이면 강남역 그대로
+      return;
     }
     Geolocation.getCurrentPosition(
       ({coords}) => {
         const c = {latitude: coords.latitude, longitude: coords.longitude};
         setMe(c);
+        setBox(null); // 옮긴 뒤 멈춘 화면으로 다시 받는다
+        setLocated(true);
         mapRef.current?.animateCameraTo({...c, zoom: 15});
       },
-      () => fromButton && showToast('내 위치를 찾지 못했어요'),
+      () => {
+        setLocated(true);
+        fromButton && showToast('내 위치를 찾지 못했어요');
+      },
       {timeout: 10000, maximumAge: 60000},
     );
   };

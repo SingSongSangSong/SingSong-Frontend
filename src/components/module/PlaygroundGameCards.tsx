@@ -4,10 +4,13 @@ import tw from 'twrnc';
 import {useQuery} from '@tanstack/react-query';
 import {StackNavigationProp} from '@react-navigation/stack';
 import CustomText from '../text/CustomText';
-import {designatedColor, playgroundStackNavigations} from '../../constants';
+import {
+  designatedColor,
+  mainTabNavigations,
+  playgroundStackNavigations,
+} from '../../constants';
 import {getQuizToday, getWorldcupThemes} from '../../api/game-api';
 import {PlaygroundStackParamList} from '../../types';
-import {openMapChooser} from '../../utils/map';
 
 interface Props {
   navigation: StackNavigationProp<PlaygroundStackParamList>;
@@ -208,7 +211,9 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
           icon="📍"
           label="코노 지도"
           a11y="코노 지도 열기"
-          onPress={openMapChooser}
+          onPress={() =>
+            navigation.getParent()?.navigate(mainTabNavigations.KONO)
+          }
         />
       </View>
 
@@ -241,13 +246,6 @@ const PlaygroundGameCards = ({navigation, isGuest, goLogin}: Props) => {
           action="뽑기"
           a11y="나온 곡은 무조건 부르기"
           onPress={goPick}
-        />
-        <TodoRow
-          title="근처 코인노래방"
-          sub="지금 근처"
-          action="지도"
-          a11y="근처 코인노래방 지도 열기"
-          onPress={openMapChooser}
         />
         <TodoRow
           title="내 노래방 카드"
