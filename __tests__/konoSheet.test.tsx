@@ -67,7 +67,7 @@ beforeEach(() => jest.clearAllMocks());
 test('shows each rated item as rounded dots out of 3 and the rater count', () => {
   const {byLabel, texts} = render({});
   expect(byLabel('마이크 3점 중 2점')).not.toHaveLength(0);
-  expect(byLabel('에코 3점 중 3점')).not.toHaveLength(0);
+  expect(texts()).not.toContain('에코'); // 질문에서 뺐으니 지도에도 안 보인다
   expect(byLabel('청결 3점 중 1점')).not.toHaveLength(0);
   expect(byLabel('음향 평가 없음')).not.toHaveLength(0);
   expect(texts()).toContain('(12명)');

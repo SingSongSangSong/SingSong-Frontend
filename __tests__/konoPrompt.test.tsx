@@ -140,7 +140,6 @@ describe('nextQuestion', () => {
   test('asks in the spec order and ends with the coin question', () => {
     expect(keys(false)).toEqual([
       'mic',
-      'echo',
       'sound',
       'clean',
       'newSongs',
@@ -152,13 +151,12 @@ describe('nextQuestion', () => {
 
   test('skips the coin question when coin is known', () => {
     expect(keys(true)).not.toContain('isCoin');
-    expect(keys(true)).toHaveLength(7);
+    expect(keys(true)).toHaveLength(6);
   });
 
   test('labels and choices', () => {
     expect(KONO_QUESTIONS.map(q => q.label)).toEqual([
       '마이크 어때요?',
-      '에코 어때요?',
       '음향 어때요?',
       '깨끗해요?',
       '최신곡 잘 들어와요?',
@@ -171,17 +169,23 @@ describe('nextQuestion', () => {
       {label: '😐', value: 2},
       {label: '😆', value: 3},
     ]);
-    expect(KONO_QUESTIONS[5].choices.map(c => c.label)).toEqual([
+    // 최신곡은 얼굴 대신 말로: 늦어요 1 · 보통 2 · 잘 들어와요 3
+    expect(KONO_QUESTIONS[3].choices).toEqual([
+      {label: '늦어요', value: 1},
+      {label: '보통', value: 2},
+      {label: '잘 들어와요', value: 3},
+    ]);
+    expect(KONO_QUESTIONS[4].choices.map(c => c.label)).toEqual([
       '없음',
       '조금',
       '많음',
     ]);
-    expect(KONO_QUESTIONS[6].choices).toEqual([
+    expect(KONO_QUESTIONS[5].choices).toEqual([
       {label: 'TJ', value: 'TJ'},
       {label: '금영', value: 'KY'},
       {label: '둘 다', value: 'BOTH'},
     ]);
-    expect(KONO_QUESTIONS[7].choices).toEqual([
+    expect(KONO_QUESTIONS[6].choices).toEqual([
       {label: '네', value: true},
       {label: '아니요', value: false},
     ]);
@@ -240,11 +244,11 @@ test('the second foreground of the same day shows no card', async () => {
   expect(r.toJSON()).toBeNull();
 });
 
-test('the first tap saves mic and moves on to echo', async () => {
+test('the first tap saves mic and moves on to sound', async () => {
   const {texts, tap} = await mount();
   await tap('좋아요');
   expect(rateKono).toHaveBeenCalledWith(7, {mic: 3});
-  expect(texts()).toContain('에코 어때요?');
+  expect(texts()).toContain('음향 어때요?');
 });
 
 test('answers refresh the map once, when the card closes', async () => {
@@ -287,7 +291,7 @@ test('a failed save toasts once and still moves on', async () => {
   const {texts, tap} = await mount();
   await tap('보통');
   await tap('보통');
-  expect(texts()).toContain('음향 어때요?');
+  expect(texts()).toContain('깨끗해요?');
   expect(showToast).toHaveBeenCalledTimes(1);
 });
 
@@ -297,8 +301,7 @@ test('after the last question it thanks and closes after 1.5s', async () => {
     '좋아요',
     '좋아요',
     '좋아요',
-    '좋아요',
-    '좋아요',
+    '잘 들어와요',
     '없음',
   ]) {
     await tap(label);

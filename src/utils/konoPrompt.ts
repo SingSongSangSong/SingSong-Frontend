@@ -12,13 +12,20 @@ const FACES = [
   {label: '😆', value: 3 as const},
 ];
 
-// 스펙 순서: 마이크 → 에코 → 음향 → 청결 → 최신곡 → 대기 → 기계 → (코인 모름일 때만) 코인
+// 순서: 마이크 → 음향 → 청결 → 최신곡 → 대기 → 기계 → (코인 모름일 때만) 코인. 에코는 잘 몰라서 뺐다
 export const KONO_QUESTIONS: KonoQuestion[] = [
   {key: 'mic', label: '마이크 어때요?', choices: FACES},
-  {key: 'echo', label: '에코 어때요?', choices: FACES},
   {key: 'sound', label: '음향 어때요?', choices: FACES},
   {key: 'clean', label: '깨끗해요?', choices: FACES},
-  {key: 'newSongs', label: '최신곡 잘 들어와요?', choices: FACES},
+  {
+    key: 'newSongs',
+    label: '최신곡 잘 들어와요?',
+    choices: [
+      {label: '늦어요', value: 1},
+      {label: '보통', value: 2},
+      {label: '잘 들어와요', value: 3},
+    ],
+  },
   {
     key: 'wait',
     label: '대기 있었어요?',

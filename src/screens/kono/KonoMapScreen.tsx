@@ -49,7 +49,7 @@ const ASKED = 'konoLocationAsked';
 const PIN_IMAGE = {symbol: 'black'} as const; // 핀 500개에 매 렌더 새 객체를 넘기지 않게
 const CHIPS: [string, boolean][] = [
   ['전체', false],
-  ['코인만', true],
+  ['코노만', true],
 ];
 
 const pinColor = (k: KonoPin) =>
