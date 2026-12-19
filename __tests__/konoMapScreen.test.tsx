@@ -55,7 +55,7 @@ jest.mock('react-native-svg', () => {
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import Geolocation from '@react-native-community/geolocation';
-import {check} from 'react-native-permissions';
+import {check, request} from 'react-native-permissions';
 import {getKono, getKonos} from '../src/api/kono-api';
 import KonoSheet from '../src/components/kono/KonoSheet';
 import KonoMapScreen from '../src/screens/kono/KonoMapScreen';
@@ -159,5 +159,39 @@ it('lets me rate only within 50m of the kono', async () => {
   };
   expect(await canRateAt(40)).toBe(true);
   expect(await canRateAt(70)).toBe(false);
+  act(() => r.unmount());
+});
+
+const NOTICE = '위치를 켜면 내 주변 코노를 보고 평가할 수 있어요';
+const notice = (r: TestRenderer.ReactTestRenderer) =>
+  r.root.findAll(n => n.props.accessibilityLabel === NOTICE);
+
+it('tells me why rating needs location when it is off, and asks again on tap', async () => {
+  (check as jest.Mock).mockResolvedValue('denied');
+  const {r} = await render();
+  expect(notice(r).length).toBeGreaterThan(0);
+  await act(async () => notice(r)[0].props.onPress());
+  expect(request).toHaveBeenCalledTimes(1); // 다시 물어본다
+  act(() => r.unmount());
+});
+
+it('shows the location notice when my location cannot be found', async () => {
+  (check as jest.Mock).mockResolvedValue('granted');
+  const {r} = await render();
+  const failed = (Geolocation.getCurrentPosition as jest.Mock).mock.calls[0][1];
+  await act(async () => failed({code: 2}));
+  expect(notice(r).length).toBeGreaterThan(0);
+  act(() => r.unmount());
+});
+
+it('hides the location notice once my location is known', async () => {
+  (check as jest.Mock).mockResolvedValue('granted');
+  const {r} = await render();
+  expect(notice(r)).toHaveLength(0); // 찾는 중엔 띄우지 않는다
+  const found = (Geolocation.getCurrentPosition as jest.Mock).mock.calls[0][0];
+  await act(async () =>
+    found({coords: {latitude: 35.155, longitude: 129.055}}),
+  );
+  expect(notice(r)).toHaveLength(0);
   act(() => r.unmount());
 });

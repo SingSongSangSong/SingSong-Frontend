@@ -12,6 +12,10 @@
 
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- 위치 권한이 GPS를 필수로 만들어 GPS 없는 기기가 Play에서 빠진다. 위치 없이도 지도 둘러보기는 된다 -->
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
 
     <application
       android:name=".MainApplication"

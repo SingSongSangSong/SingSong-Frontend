@@ -46,6 +46,7 @@ const LOCATION =
     ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
     : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
 const ASKED = 'konoLocationAsked';
+const LOCATION_NOTICE = '위치를 켜면 내 주변 코노를 보고 평가할 수 있어요';
 const PIN_IMAGE = {symbol: 'black'} as const; // 핀 500개에 매 렌더 새 객체를 넘기지 않게
 const CHIPS: [string, boolean][] = [
   ['전체', false],
@@ -67,6 +68,7 @@ function KonoMapScreen({route}: Props) {
   const [box, setBox] = useState<Box | null>(null);
   // 첫 위치 찾기가 끝나야 목록을 받는다: 내 위치를 아는데 강남역 코노가 먼저 뜨지 않게
   const [located, setLocated] = useState(false);
+  const [noLocation, setNoLocation] = useState(false); // 거절·못 찾음: 둘러보기는 되고 평가만 막힌다
   const [coinOnly, setCoinOnly] = useState(false);
   const [pin, setPin] = useState<KonoPin | null>(null);
   const [ratingId, setRatingId] = useState<number | null>(null); // 평가 카드를 연 코노
@@ -98,18 +100,21 @@ function KonoMapScreen({route}: Props) {
     }
     if (status !== RESULTS.GRANTED && status !== RESULTS.LIMITED) {
       setLocated(true); // 거절이면 강남역 그대로
+      setNoLocation(true);
       return;
     }
     Geolocation.getCurrentPosition(
       ({coords}) => {
         const c = {latitude: coords.latitude, longitude: coords.longitude};
         setMe(c);
+        setNoLocation(false);
         setBox(null); // 옮긴 뒤 멈춘 화면으로 다시 받는다
         setLocated(true);
         mapRef.current?.animateCameraTo({...c, zoom: 15});
       },
       () => {
         setLocated(true);
+        setNoLocation(true);
         fromButton && showToast('내 위치를 찾지 못했어요');
       },
       {timeout: 10000, maximumAge: 60000},
@@ -210,6 +215,23 @@ function KonoMapScreen({route}: Props) {
             style={[styles.banner, {backgroundColor: designatedColor.SURFACE}]}>
             <CustomText style={styles.chipText}>{banner}</CustomText>
           </View>
+        )}
+        {noLocation && (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={LOCATION_NOTICE}
+            onPress={() => locate(true)}
+            style={[
+              styles.banner,
+              styles.row,
+              {backgroundColor: designatedColor.SURFACE},
+            ]}>
+            <CustomText style={styles.chipText}>{LOCATION_NOTICE}</CustomText>
+            <CustomText
+              style={[styles.chipText, {color: designatedColor.ACCENT}]}>
+              켜기
+            </CustomText>
+          </TouchableOpacity>
         )}
       </View>
 
