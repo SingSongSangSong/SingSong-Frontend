@@ -7,6 +7,18 @@ jest.mock('../src/api/keepList-api', () => ({
   addKeepListSongs: jest.fn(() => Promise.resolve()),
   removeKeepListSongs: jest.fn(() => Promise.resolve()),
   createKeepList: jest.fn(),
+  getKeepListSlots: jest.fn(() =>
+    Promise.resolve({
+      used: 1,
+      allowed: 2,
+      ratedKonos: 5,
+      konosPerSlot: 5,
+      nextSlotIn: 5,
+    }),
+  ),
+}));
+jest.mock('../src/navigations/rootNavigation', () => ({
+  navigateToKonoMap: jest.fn(),
 }));
 import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
@@ -17,9 +29,20 @@ import {Modal} from 'react-native';
 import {
   addKeepListSongs,
   createKeepList,
+  getKeepListSlots,
   getSongKeepLists,
   removeKeepListSongs,
 } from '../src/api/keepList-api';
+import {navigateToKonoMap} from '../src/navigations/rootNavigation';
+
+const full = {
+  used: 2,
+  allowed: 2,
+  ratedKonos: 7,
+  konosPerSlot: 5,
+  nextSlotIn: 3,
+};
+const limitText = '코노 3곳 더 평가하면 보관함을 하나 더 만들 수 있어요 (2/5)';
 
 const list = (id: number) => ({
   keepListId: id,
@@ -132,5 +155,33 @@ it('ignores close while saving and shows save errors inside the sheet', async ()
   await act(async () => reject(new Error('x')));
   expect(r.root.findByProps({testID: 'keep-error'}).props.children).toBe(
     '저장하지 못했어요. 다시 시도해주세요.',
+  );
+});
+
+it('at the limit, new shows konos left and opens the kono map', async () => {
+  (getKeepListSlots as jest.Mock).mockResolvedValueOnce(full);
+  const {press, result, r} = await setup();
+  await press('keep-new');
+  expect(r.root.findAllByProps({testID: 'keep-name-input'})).toHaveLength(0);
+  expect(r.root.findByProps({testID: 'keep-slot-limit'}).props.children).toBe(
+    limitText,
+  );
+  await press('keep-slot-map');
+  expect(result).toHaveBeenCalledWith(null);
+  expect(navigateToKonoMap).toHaveBeenCalled();
+});
+
+it('a limit 400 on create switches to the limit view', async () => {
+  (createKeepList as jest.Mock).mockRejectedValueOnce({
+    response: {status: 400, data: {data: full}},
+  });
+  const {press, r} = await setup();
+  await press('keep-new');
+  await act(async () =>
+    r.root.findByProps({testID: 'keep-name-input'}).props.onChangeText('셋째'),
+  );
+  await press('keep-name-submit');
+  expect(r.root.findByProps({testID: 'keep-slot-limit'}).props.children).toBe(
+    limitText,
   );
 });
