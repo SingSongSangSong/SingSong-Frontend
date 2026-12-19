@@ -1,0 +1,82 @@
+// 노래방 단체 게임(룰렛·사다리·듀엣)용 순수 함수. rand는 테스트에서 바꿔 끼운다.
+type Rand = () => number;
+
+export function shuffle<T>(list: T[], rand: Rand): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+// rungs[row][i] = 기둥 i와 i+1 사이 가로줄. 같은 줄에서 붙은 가로줄은 만들지 않는다.
+export function ladderRungs(cols: number, rows: number, rand: Rand) {
+  return Array.from({length: rows}, () => {
+    const row: boolean[] = [];
+    for (let i = 0; i < cols - 1; i++) {
+      row.push(!row[i - 1] && rand() < 0.5);
+    }
+    return row;
+  });
+}
+
+// cols[k] = k번째 줄을 지나기 전 기둥(마지막은 도착 기둥)
+export function ladderPath(rungs: boolean[][], start: number) {
+  const cols = [start];
+  let c = start;
+  for (const row of rungs) {
+    if (row[c]) {
+      c += 1;
+    } else if (row[c - 1]) {
+      c -= 1;
+    }
+    cols.push(c);
+  }
+  return {cols, end: c};
+}
+
+// 두 명씩, 홀수면 마지막 조가 세 명
+export function pairUp<T>(members: T[], rand: Rand): T[][] {
+  const s = shuffle(members, rand);
+  const out: T[][] = [];
+  for (let i = 0; i + 1 < s.length; i += 2) {
+    out.push(s.slice(i, i + 2));
+  }
+  if (s.length % 2 === 1) {
+    if (out.length) {
+      out[out.length - 1].push(s[s.length - 1]);
+    } else {
+      out.push([s[0]]);
+    }
+  }
+  return out;
+}
+
+// 조각 i는 위(포인터)에서 시계 방향 [i·seg, (i+1)·seg). 당첨 조각 가운데가 위로 오는 회전 각도(누적).
+export function wheelTurn(n: number, winner: number, from: number, turns = 5) {
+  const seg = 360 / n;
+  const target = (360 - (winner * seg + seg / 2)) % 360;
+  const base = from - (from % 360) + 360 * turns;
+  return base + ((target - (base % 360) + 360) % 360);
+}
+
+export const PENALTIES = [
+  '음료수 쏘기',
+  '다음 곡 바로 부르기',
+  '애교 한 번',
+  '고음 곡 부르기',
+  '박수 10번 받기',
+  '면제!',
+];
+
+export const TOPICS = [
+  '90년대 노래',
+  '발라드',
+  '신나는 댄스',
+  '듀엣곡',
+  '드라마 OST',
+  '고음 도전',
+  '랩 있는 곡',
+  '트로트',
+];

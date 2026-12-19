@@ -73,6 +73,10 @@ const playgroundStackNavigations = {
   PLAYGROUND_SONG_PICK: '_PlaygroundSongPick',
   PLAYGROUND_MY_CARD: '_PlaygroundMyCard',
   PLAYGROUND_PLAYLIST: '_PlaygroundPlaylist',
+  PLAYGROUND_MEMBERS: '_PlaygroundMembers',
+  PLAYGROUND_ROULETTE: '_PlaygroundRoulette',
+  PLAYGROUND_LADDER: '_PlaygroundLadder',
+  PLAYGROUND_DUET: '_PlaygroundDuet',
   PLAYGROUND_COMMUNITY: '_PlaygroundCommunity',
 } as const;
 

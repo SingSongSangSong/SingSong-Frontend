@@ -1,0 +1,173 @@
+import React from 'react';
+jest.mock('react-native-svg', () => {
+  const R = require('react');
+  const {View, Text} = require('react-native');
+  const C = (p: any) => R.createElement(View, null, p.children);
+  return {
+    __esModule: true,
+    default: C,
+    Svg: C,
+    G: C,
+    Path: C,
+    Line: C,
+    Polyline: C,
+    Circle: C,
+    Text: (p: any) => R.createElement(Text, null, p.children),
+  };
+});
+jest.mock('../src/api/pick-api', () => ({getPick: jest.fn()}));
+jest.mock('../src/utils', () => ({logPageView: jest.fn(), logButtonClick: jest.fn()}));
+
+jest.setTimeout(30000);
+
+import {TextInput} from 'react-native';
+import TestRenderer, {act} from 'react-test-renderer';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+import usePartyStore from '../src/store/usePartyStore';
+import MembersScreen from '../src/screens/playground/MembersScreen';
+import RouletteScreen from '../src/screens/playground/RouletteScreen';
+import LadderScreen from '../src/screens/playground/LadderScreen';
+import DuetScreen from '../src/screens/playground/DuetScreen';
+import {getPick} from '../src/api/pick-api';
+
+const push = jest.fn();
+const texts = (r: TestRenderer.ReactTestRenderer) =>
+  r.root
+    .findAll(n => (n.type as string) === 'Text')
+    .map(n => [].concat(n.props.children).join(''))
+    .join('|');
+const mounted: TestRenderer.ReactTestRenderer[] = [];
+const render = async (el: React.ReactElement) => {
+  const qc = new QueryClient({defaultOptions: {queries: {retry: false}}});
+  let r!: TestRenderer.ReactTestRenderer;
+  await act(async () => {
+    r = TestRenderer.create(
+      <QueryClientProvider client={qc}>{el}</QueryClientProvider>,
+    );
+  });
+  await act(async () => {
+    await new Promise<void>(res => setTimeout(res, 0));
+  });
+  mounted.push(r);
+  return r;
+};
+const press = async (r: TestRenderer.ReactTestRenderer, label: string) => {
+  const n = r.root.findAll(
+    x => x.props.accessibilityLabel === label && x.props.onPress,
+  )[0];
+  if (!n) {
+    throw new Error(`no button ${label}: ${texts(r)}`);
+  }
+  await act(async () => {
+    await n.props.onPress();
+  });
+};
+const nav = (name: string, params?: object) =>
+  ({navigation: {push, goBack: jest.fn()}, route: {name, params}} as any);
+// the wheel animation is real; let it finish
+const settle = async () => {
+  await act(async () => {
+    await new Promise<void>(res => setTimeout(res, 3600));
+  });
+};
+
+beforeEach(() => {
+  push.mockClear();
+  usePartyStore.setState({members: []});
+  jest.spyOn(Math, 'random').mockReturnValue(0);
+});
+afterEach(() => {
+  mounted.splice(0).forEach(r => act(() => r.unmount()));
+  jest.restoreAllMocks();
+});
+
+describe('MembersScreen', () => {
+  it('adds, ignores duplicates and removes members', async () => {
+    const r = await render(<MembersScreen {...nav('m')} />);
+    const input = r.root.findByType(TextInput);
+    for (const name of ['민수', ' 민수 ', '지영']) {
+      await act(async () => input.props.onChangeText(name));
+      await press(r, '추가');
+    }
+    expect(usePartyStore.getState().members).toEqual(['민수', '지영']);
+    await press(r, '민수 빼기');
+    expect(usePartyStore.getState().members).toEqual(['지영']);
+  });
+});
+
+describe('RouletteScreen', () => {
+  it('asks for members when fewer than two', async () => {
+    usePartyStore.setState({members: ['민수']});
+    const r = await render(<RouletteScreen {...nav('r', {mode: 'order'})} />);
+    expect(texts(r)).toContain('멤버를 2명 이상 넣어 주세요');
+    await press(r, '멤버 넣기');
+    expect(push).toHaveBeenCalledWith('_PlaygroundMembers');
+  });
+
+  it('builds the singing order, removing each winner', async () => {
+    usePartyStore.setState({members: ['민수', '지영', '현우']});
+    const r = await render(<RouletteScreen {...nav('r', {mode: 'order'})} />);
+    await press(r, '돌리기');
+    await settle();
+    expect(texts(r)).toContain('1번 민수');
+    await press(r, '돌리기');
+    await settle();
+    const t = texts(r);
+    expect(t).toContain('2번 지영');
+    expect(t).toContain('3번 현우'); // last one is placed automatically
+    expect(t).toContain('처음부터');
+  });
+
+  it('spins a penalty and lets you add your own', async () => {
+    usePartyStore.setState({members: []});
+    const r = await render(<RouletteScreen {...nav('r', {mode: 'penalty'})} />);
+    await act(async () =>
+      r.root.findByType(TextInput).props.onChangeText('노래 한 소절'),
+    );
+    await press(r, '추가');
+    expect(texts(r)).toContain('노래 한 소절');
+    await press(r, '돌리기');
+    await settle();
+    expect(texts(r)).toContain('음료수 쏘기');
+  });
+
+  it('turns a topic into a song pick', async () => {
+    (Math.random as jest.Mock).mockReturnValue(0.15); // slice 1 of 8
+    const r = await render(<RouletteScreen {...nav('r', {mode: 'topic'})} />);
+    await press(r, '돌리기');
+    await settle();
+    expect(texts(r)).toContain('발라드');
+    await press(r, '이 주제로 노래 뽑기');
+    expect(push).toHaveBeenCalledWith('_PlaygroundSongPick', {genre: 'ballad'});
+  });
+});
+
+describe('LadderScreen', () => {
+  it('reveals one result, then all', async () => {
+    usePartyStore.setState({members: ['민수', '지영']});
+    const r = await render(<LadderScreen {...nav('l')} />);
+    expect(texts(r)).not.toContain('→');
+    await press(r, '민수 결과 보기');
+    expect(texts(r)).toMatch(/민수 → (당첨|통과)/);
+    await press(r, '전체 결과');
+    const t = texts(r);
+    expect(t).toMatch(/지영 → (당첨|통과)/);
+    expect(t.match(/→ 당첨/g)).toHaveLength(1);
+  });
+});
+
+describe('DuetScreen', () => {
+  it('pairs members and gives each pair a duet song', async () => {
+    usePartyStore.setState({members: ['a', 'b', 'c', 'd']});
+    (getPick as jest.Mock).mockResolvedValue([
+      {rank: 1, songId: 1, songName: '듀엣1', singerName: 'x', songNumber: 11, album: ''},
+      {rank: 2, songId: 2, songName: '듀엣2', singerName: 'y', songNumber: 22, album: ''},
+    ]);
+    const r = await render(<DuetScreen {...nav('d')} />);
+    await press(r, '짝 정하기');
+    const t = texts(r);
+    expect(getPick).toHaveBeenCalledWith('duet', 'any');
+    expect(t.match(/ & /g)).toHaveLength(2);
+    expect(t).toContain('TJ ');
+  });
+});

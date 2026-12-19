@@ -7,6 +7,8 @@ export type PickGenre =
   | 'rock'
   | 'trot'
   | 'pop'
+  | 'duet'
+  | 'high'
   | 'jpop';
 export type PickGender = 'male' | 'female' | 'any';
 

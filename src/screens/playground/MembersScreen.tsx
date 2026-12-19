@@ -1,0 +1,76 @@
+import React, {useState} from 'react';
+import {ScrollView, TextInput, TouchableOpacity, View} from 'react-native';
+import tw from 'twrnc';
+import CustomText from '../../components/text/CustomText';
+import {PartyButton} from '../../components/module/PartyButton';
+import {designatedColor} from '../../constants';
+import usePartyStore, {MAX_MEMBERS} from '../../store/usePartyStore';
+
+function MembersScreen({navigation}: {navigation: {goBack: () => void}}) {
+  const {members, add, remove} = usePartyStore();
+  const [name, setName] = useState('');
+  const submit = () => {
+    if (add(name)) {
+      setName('');
+    }
+  };
+  return (
+    <ScrollView
+      style={tw`flex-1 bg-[${designatedColor.BACKGROUND}]`}
+      contentContainerStyle={tw`px-4 pb-10`}
+      keyboardShouldPersistTaps="handled">
+      <CustomText
+        style={tw`text-[${designatedColor.TEXT}] text-[22px] font-bold mt-4`}>
+        오늘 같이 온 사람
+      </CustomText>
+      <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1`}>
+        룰렛·사다리·듀엣이 이 이름으로 돌아가요 (최대 {MAX_MEMBERS}명)
+      </CustomText>
+      <View style={tw`flex-row items-center mt-5`}>
+        <TextInput
+          value={name}
+          onChangeText={setName}
+          onSubmitEditing={submit}
+          placeholder="이름 또는 별명"
+          placeholderTextColor={designatedColor.TEXT_MUTED}
+          maxLength={8}
+          returnKeyType="done"
+          accessibilityLabel="이름"
+          style={tw`flex-1 min-h-[48px] rounded-[14px] px-4 text-[16px] text-[${designatedColor.TEXT}] bg-[${designatedColor.SURFACE}]`}
+        />
+        <TouchableOpacity
+          onPress={submit}
+          accessibilityRole="button"
+          accessibilityLabel="추가"
+          style={tw`ml-2 min-h-[48px] px-5 rounded-[14px] items-center justify-center bg-[${designatedColor.ACCENT}]`}>
+          <CustomText
+            style={tw`text-[${designatedColor.ON_ACCENT}] font-bold text-[16px]`}>
+            추가
+          </CustomText>
+        </TouchableOpacity>
+      </View>
+      <View style={tw`flex-row flex-wrap mt-4`}>
+        {members.map(m => (
+          <TouchableOpacity
+            key={m}
+            onPress={() => remove(m)}
+            accessibilityRole="button"
+            accessibilityLabel={`${m} 빼기`}
+            style={tw`flex-row items-center min-h-[40px] px-4 rounded-full mr-2 mb-2 bg-[${designatedColor.SURFACE}]`}>
+            <CustomText style={tw`text-[${designatedColor.TEXT}] text-[15px]`}>
+              {m}
+            </CustomText>
+            <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] ml-2`}>
+              ✕
+            </CustomText>
+          </TouchableOpacity>
+        ))}
+      </View>
+      {members.length >= 2 ? (
+        <PartyButton label="완료" onPress={() => navigation.goBack()} primary />
+      ) : null}
+    </ScrollView>
+  );
+}
+
+export default MembersScreen;
