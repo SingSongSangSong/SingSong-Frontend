@@ -14,7 +14,6 @@ type KonoSheetProps = {
 
 const ITEMS: [Exclude<KonoItem, 'wait'>, string][] = [
   ['mic', '마이크'],
-  ['echo', '에코'],
   ['clean', '청결'],
   ['sound', '음향'],
   ['newSongs', '최신곡'],
@@ -135,7 +134,7 @@ const KonoSheet = ({
               ({kono.raters}명)
             </CustomText>
           </View>
-          <CustomText style={styles.body}>
+          <CustomText style={[styles.body, styles.gap]}>
             {`대기 ${wait ? WAIT[wait - 1] : '-'}`}
           </CustomText>
         </View>
