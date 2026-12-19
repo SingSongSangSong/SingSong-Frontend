@@ -117,3 +117,13 @@ test('renders nothing without a kono', () => {
   const {r} = render({kono: null});
   expect(r.toJSON()).toBeNull();
 });
+
+// 전화·카카오맵·로그인 버튼 셋이 한 줄에 서면 폭이 좁아 긴 라벨이 두 줄로 잘렸다.
+test('button labels stay on one line and shrink to fit', () => {
+  const {r} = render({isGuest: true, canRate: false});
+  const label = r.root
+    .findAllByType(Text)
+    .find(t => t.props.children === '로그인하고 평가하기')!;
+  expect(label.props.numberOfLines).toBe(1);
+  expect(label.props.adjustsFontSizeToFit).toBe(true);
+});
