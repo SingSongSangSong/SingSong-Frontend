@@ -31,7 +31,7 @@ const Chip = ({
     accessibilityState={{selected: !!on}}
     hitSlop={{top: 5, bottom: 5, left: 5, right: 5}}
     activeOpacity={0.8}
-    style={tw`mr-1.5 min-w-[34px] h-[34px] px-2 rounded-full border items-center justify-center ${
+    style={tw`mr-1.5 mb-1 min-w-[34px] h-[34px] px-2 rounded-full border items-center justify-center ${
       on
         ? `bg-[${designatedColor.ACCENT}] border-[${designatedColor.ACCENT}]`
         : `border-[${designatedColor.LINE_STRONG}]`
@@ -119,7 +119,7 @@ const ExploreSongRow = ({
             </CustomText>
           ) : null}
         </CustomText>
-        <View style={tw`flex-row mt-1.5`}>
+        <View style={tw`flex-row flex-wrap mt-1.5`}>
           <Chip
             label="✓ 불렀어요"
             a11y={`${song.songName} 불렀어요`}
