@@ -72,7 +72,22 @@ const PublicKeepListBrowse = ({onPress}: {onPress: (id: number) => void}) => {
         }
         onEndReachedThreshold={0.5}
         ListEmptyComponent={
-          q.isPending ? undefined : (
+          q.isPending ? undefined : q.isError ? (
+            <View style={tw`items-center mt-20`}>
+              <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
+                불러오지 못했어요
+              </CustomText>
+              <TouchableOpacity
+                testID="public-retry"
+                accessibilityRole="button"
+                onPress={() => q.refetch()}
+                style={tw`mt-3 px-4 py-2 rounded-full bg-[${designatedColor.GRAY5}]`}>
+                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                  다시 시도
+                </CustomText>
+              </TouchableOpacity>
+            </View>
+          ) : (
             <CustomText
               style={tw`text-center mt-20 text-[${designatedColor.TEXT_MUTED}]`}>
               아직 공개된 보관함이 없어요
