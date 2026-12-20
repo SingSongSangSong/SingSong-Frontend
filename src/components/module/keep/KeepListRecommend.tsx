@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {FlatList, View} from 'react-native';
+import {View} from 'react-native';
 import tw from 'twrnc';
 import {useQuery} from '@tanstack/react-query';
 import {
@@ -11,7 +11,9 @@ import {refreshKeepStore} from '../../../utils/keepActions';
 import {showToast} from '../../../utils/toast';
 import {ExploreSong} from '../../../types';
 import {SectionHeader} from '../SectionHeader';
-import {SingNowCard} from '../../card/SingNowCard';
+import {ExploreSongRow} from '../../item/ExploreSongRow';
+
+const PAGE = 10;
 
 type Props = {
   keepListId: number;
@@ -23,6 +25,7 @@ const KeepListRecommend = ({keepListId, onPressSong}: Props) => {
     queryKey: ['keepListRecommend', keepListId],
     queryFn: () => getKeepListRecommend(keepListId),
   });
+  const [page, setPage] = useState(0);
   const [added, setAdded] = useState<number[]>([]);
   const add = async (songId: number) => {
     try {
@@ -41,23 +44,22 @@ const KeepListRecommend = ({keepListId, onPressSong}: Props) => {
   }
   return (
     <View style={tw`mt-6`}>
-      <SectionHeader title="이 보관함에 어울리는 곡" />
-      <FlatList
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={tw`flex-grow-0`}
-        contentContainerStyle={tw`px-4 items-start`}
-        data={data}
-        keyExtractor={s => String(s.songId)}
-        renderItem={({item}) => (
-          <SingNowCard
-            item={{...item, reason: item.reasons?.[0], kept: item.isKeep}}
-            onPress={() => onPressSong(item)}
-            onAdd={() => add(item.songId)}
-            added={added.includes(item.songId)}
-          />
-        )}
+      <SectionHeader
+        title="이 보관함에 어울리는 곡"
+        actionLabel={data.length > PAGE ? '다른 곡 보기' : undefined}
+        onPressAction={() =>
+          setPage(p => (p + 1) % Math.ceil(data.length / PAGE))
+        }
       />
+      {data.slice(page * PAGE, page * PAGE + PAGE).map(item => (
+        <ExploreSongRow
+          key={item.songId}
+          song={item}
+          onPressSong={onPressSong}
+          onAdd={() => add(item.songId)}
+          added={added.includes(item.songId)}
+        />
+      ))}
     </View>
   );
 };
