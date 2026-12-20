@@ -2,8 +2,8 @@
   "name": "singsongsangsong_frontend",
   "displayName": "singsongsangsong_frontend",
   "react-native-google-mobile-ads": {
-    "android_app_id": "ca-app-pub-3940256099942544~3347511713",
-    "ios_app_id": "ca-app-pub-3940256099942544~1458002511",
+    "android_app_id": "ca-app-pub-8566696579540742~5130029283",
+    "ios_app_id": "ca-app-pub-8566696579540742~5700874923",
     "user_tracking_usage_description": "맞춤 광고를 보여 드리기 위해 사용해요. 거부해도 앱은 그대로 쓸 수 있어요.",
     "sk_ad_network_items": [
       "cstr6suwn9.skadnetwork",
