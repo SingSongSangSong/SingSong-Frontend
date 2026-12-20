@@ -250,7 +250,7 @@ describe('몰라요 N 칩', () => {
   });
   test('게스트면 숨기고 부르지도 않는다', async () => {
     mockGuest = true;
-    (getUnknownSongs as jest.Mock).mockResolvedValue({songs: [song(1)], playlists: []});
+    (getUnknownSongs as jest.Mock).mockResolvedValue([song(1)]);
     const r = await mount(<UnknownChip onPress={jest.fn()} />);
     expect(texts(r)).toBe('');
     expect(getUnknownSongs).not.toHaveBeenCalled();

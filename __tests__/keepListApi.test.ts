@@ -122,6 +122,10 @@ test('public keep list api', async () => {
   });
   await renameKeepList(3, 'b');
   expect(m.patch).toHaveBeenLastCalledWith('v1/keep-lists/3', {name: 'b'});
+  await renameKeepList(3, undefined, true);
+  expect(JSON.stringify(m.patch.mock.calls.at(-1)[1])).toBe('{"isPublic":true}');
+  await renameKeepList(3, '', false);
+  expect(JSON.stringify(m.patch.mock.calls.at(-1)[1])).toBe('{"isPublic":false}');
 
   m.get.mockResolvedValue({data: {data: {lists: [], nextOffset: null}}});
   expect(await getPublicKeepLists('popular', 20)).toEqual({

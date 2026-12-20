@@ -57,7 +57,6 @@ function KeepScreen(props: KeepScreenProps) {
   };
   const closeMenu = () => setMenuItem(null);
 
-
   const onRecommendPress = (s: ExploreSong) =>
     _onSongPress(
       s.songId,
@@ -296,9 +295,10 @@ function KeepScreen(props: KeepScreenProps) {
           visible
           title="새 보관함"
           limit={limit}
-          onSubmit={name => {
+          showPublic
+          onSubmit={(name, isPublic) => {
             setCreating(false);
-            keepHandler.createList(name).catch(e => {
+            keepHandler.createList(name, isPublic).catch(e => {
               const full = slotsFromError(e);
               full ? setLimit(full) : showToast('보관함을 만들 수 없어요');
             });
@@ -374,6 +374,19 @@ function KeepScreen(props: KeepScreenProps) {
                       onPress={() => setMenuStep('rename')}>
                       <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
                         이름 바꾸기
+                      </CustomText>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      testID="keep-menu-public"
+                      style={tw`p-3`}
+                      onPress={() => {
+                        keepHandler
+                          .setPublic(menuItem.keepListId, !menuItem.isPublic)
+                          .catch(() => showToast('잠시 후 다시 시도해 주세요'));
+                        closeMenu();
+                      }}>
+                      <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                        {menuItem.isPublic ? '비공개로' : '공개하기'}
                       </CustomText>
                     </TouchableOpacity>
                     {menuItem.isDefault ? null : (

@@ -31,10 +31,15 @@ export async function renameKeepList(
   name?: string,
   isPublic?: boolean,
 ): Promise<KeepListItem> {
-  const res = await axiosInstance.patch(API_KEEP_LIST.LIST(id), {
-    name,
-    isPublic,
-  });
+  // 서버는 빈 이름 PATCH를 400으로 거절한다 — 값 있는 필드만 보낸다
+  const body: {name?: string; isPublic?: boolean} = {};
+  if (name) {
+    body.name = name;
+  }
+  if (isPublic !== undefined) {
+    body.isPublic = isPublic;
+  }
+  const res = await axiosInstance.patch(API_KEEP_LIST.LIST(id), body);
   return res.data.data;
 }
 

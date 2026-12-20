@@ -33,6 +33,7 @@ jest.mock('../src/utils', () => ({
   logRefresh: jest.fn(),
   logTrack: jest.fn(),
   logButtonClick: jest.fn(),
+  showToast: jest.fn(),
 }));
 jest.mock('../src/components', () => ({
   AddTextButton: () => null,
@@ -59,6 +60,11 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
 }));
 jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: jest.fn(),
+  setItem: jest.fn(),
+  removeItem: jest.fn(),
+}));
 
 const lists = [
   {keepListId: 1, name: '기본', songCount: 0, covers: [], isDefault: true, isPublic: false},
@@ -162,6 +168,7 @@ it('a failed song delete shows an error toast, not the success one', async () =>
 });
 
 describe('KeepScreen ⋯ button', () => {
+  let screen: TestRenderer.ReactTestRenderer;
   const openMore = async (selectedId: number) => {
     useKeepListsStore.setState({selectedId});
     const KeepScreen = require('../src/screens/keep/KeepScreen').default;
@@ -180,6 +187,7 @@ describe('KeepScreen ⋯ button', () => {
       await new Promise<void>(res => setTimeout(res, 50));
     });
     mounted.push(r!);
+    screen = r!;
     const text = () => JSON.stringify(r!.toJSON());
     expect(text()).not.toContain('이름 바꾸기');
     await act(async () =>
@@ -199,4 +207,72 @@ describe('KeepScreen ⋯ button', () => {
     expect(t).toContain('이름 바꾸기');
     expect(t).not.toContain('삭제');
   });
+
+  it('메뉴 공개하기 → 공개로 바꾼다', async () => {
+    const {renameKeepList} = require('../src/api/keepList-api');
+    const t = await openMore(2);
+    expect(t).toContain('공개하기');
+    await act(async () =>
+      screen.root.findByProps({testID: 'keep-menu-public'}).props.onPress(),
+    );
+    expect(renameKeepList).toHaveBeenCalledWith(2, undefined, true);
+  });
+
+  it('공개 중이면 비공개로 바꾼다', async () => {
+    const {renameKeepList} = require('../src/api/keepList-api');
+    (getKeepLists as jest.Mock).mockResolvedValue([
+      lists[0],
+      {...lists[1], isPublic: true},
+    ]);
+    const t = await openMore(2);
+    expect(t).toContain('비공개로');
+    await act(async () =>
+      screen.root.findByProps({testID: 'keep-menu-public'}).props.onPress(),
+    );
+    expect(renameKeepList).toHaveBeenCalledWith(2, undefined, false);
+  });
+
+  it('공개 변경이 실패하면 토스트를 띄운다', async () => {
+    const {showToast} = require('../src/utils');
+    const {renameKeepList} = require('../src/api/keepList-api');
+    renameKeepList.mockRejectedValueOnce(new Error('403'));
+    await openMore(2);
+    await act(async () => {
+      screen.root.findByProps({testID: 'keep-menu-public'}).props.onPress();
+      await new Promise<void>(res => setTimeout(res, 20));
+    });
+    expect(showToast).toHaveBeenCalledWith('잠시 후 다시 시도해 주세요');
+  });
+});
+
+it('createList passes the public flag', async () => {
+  const {createKeepList} = require('../src/api/keepList-api');
+  createKeepList.mockResolvedValue({keepListId: 9});
+  await mount(useKeep);
+  await act(async () => {
+    await hook.createList('회식', true);
+  });
+  expect(createKeepList).toHaveBeenCalledWith('회식', true);
+});
+
+it('setPublic patches only isPublic and refreshes the lists', async () => {
+  const {renameKeepList} = require('../src/api/keepList-api');
+  await mount(useKeep);
+  (getKeepLists as jest.Mock).mockClear();
+  await act(async () => {
+    await hook.setPublic(2, true);
+  });
+  expect(renameKeepList).toHaveBeenCalledWith(2, undefined, true);
+  expect(getKeepLists).toHaveBeenCalled();
+});
+
+it('a failed setPublic still refreshes the lists and rejects', async () => {
+  const {renameKeepList} = require('../src/api/keepList-api');
+  renameKeepList.mockRejectedValueOnce(new Error('403'));
+  await mount(useKeep);
+  (getKeepLists as jest.Mock).mockClear();
+  await act(async () => {
+    await expect(hook.setPublic(2, true)).rejects.toThrow('403');
+  });
+  expect(getKeepLists).toHaveBeenCalled();
 });
