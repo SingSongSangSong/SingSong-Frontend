@@ -119,7 +119,9 @@ const ExploreSongRow = ({
             </CustomText>
           ) : null}
         </CustomText>
-        <View style={tw`flex-row flex-wrap mt-1.5`}>
+        <View
+          testID={`chips-${song.songId}`}
+          style={tw`flex-row flex-wrap mt-1.5`}>
           <Chip
             label="✓ 불렀어요"
             a11y={`${song.songName} 불렀어요`}
@@ -132,30 +134,44 @@ const ExploreSongRow = ({
             onPress={toggleUnknown}
             testID={`unknown-${song.songId}`}
           />
-          {onAdd ? (
+        </View>
+      </View>
+      {/* 세 번째 버튼(☆·담기)은 칩 줄에 두면 좁은 화면에서 혼자 다음 줄로 떨어져서 번호 밑에 둔다 */}
+      <View style={tw`items-end`}>
+        <View
+          style={tw`px-[9px] py-1 rounded-[10px] bg-[${designatedColor.ACCENT_SOFT}]`}>
+          <CustomText
+            style={tw`text-[17px] font-extrabold text-[${designatedColor.ACCENT}]`}>
+            {song.songNumber}
+          </CustomText>
+        </View>
+        {onAdd ? (
+          <View style={tw`mt-1.5 -mr-1.5`}>
             <Chip
               label={added ? '✓ 담았어요' : '+ 담기'}
               a11y={`${song.songName} 담기`}
               on={added}
               onPress={onAdd}
             />
-          ) : (
-            <Chip
-              label={kept ? '★' : '☆'}
-              a11y={`${song.songName} 보관`}
-              on={kept}
-              onPress={toggleKeep}
-              testID={`keep-${song.songId}`}
-            />
-          )}
-        </View>
-      </View>
-      <View
-        style={tw`px-[9px] py-1 rounded-[10px] bg-[${designatedColor.ACCENT_SOFT}]`}>
-        <CustomText
-          style={tw`text-[17px] font-extrabold text-[${designatedColor.ACCENT}]`}>
-          {song.songNumber}
-        </CustomText>
+          </View>
+        ) : (
+          <TouchableOpacity
+            testID={`keep-${song.songId}`}
+            onPress={toggleKeep}
+            accessibilityRole="button"
+            accessibilityLabel={`${song.songName} 보관`}
+            accessibilityState={{selected: kept}}
+            hitSlop={{top: 8, bottom: 8, left: 12, right: 12}}
+            activeOpacity={0.8}
+            style={tw`mt-1 w-[34px] h-[30px] items-center justify-center`}>
+            <CustomText
+              style={tw`text-[22px] text-[${
+                kept ? designatedColor.ACCENT : designatedColor.TEXT_MUTED
+              }]`}>
+              {kept ? '★' : '☆'}
+            </CustomText>
+          </TouchableOpacity>
+        )}
       </View>
     </TouchableOpacity>
   );

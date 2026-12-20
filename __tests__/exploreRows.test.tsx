@@ -148,6 +148,13 @@ test('칩이 글자로 보인다', () => {
   expect(t).toContain('몰라요');
 });
 
+test('☆는 칩 줄이 아니라 곡 번호 옆 칸에 있어 칩 줄이 두 줄로 안 넘친다', () => {
+  const r = mountRow(false);
+  const chips = r.root.findByProps({testID: 'chips-1'});
+  expect(chips.findAllByProps({testID: 'keep-1'})).toHaveLength(0);
+  expect(r.root.findAllByProps({testID: 'keep-1'}).length).toBeGreaterThan(0);
+});
+
 test('☆를 누르면 보관하고 ★이 된다', async () => {
   mockAddKeep.mockResolvedValue(true);
   const r = mountRow(false);
