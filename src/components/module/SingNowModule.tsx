@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {FlatList, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import {useQuery} from '@tanstack/react-query';
@@ -32,6 +32,7 @@ interface SingNowModuleProps {
 const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
   const [open, setOpen] = useState(false);
   const {preference, save} = usePreference();
+  const listRef = useRef<FlatList>(null);
 
   // the viewer's own keeps, newest first (same call as the 보관함 screen); guests have a member row and token too
   const keepQ = useQuery({
@@ -99,7 +100,10 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
             testID="singnow-more"
             accessibilityRole="button"
             disabled={singNowQ.isFetching}
-            onPress={() => refetchSingNow()}>
+            onPress={async () => {
+              await refetchSingNow();
+              listRef.current?.scrollToOffset({offset: 0, animated: true});
+            }}>
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
               {singNowQ.isFetching ? '고르는 중…' : '다른 곡 보기'}
@@ -118,6 +122,7 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
         </View>
       ) : (
         <FlatList
+          ref={listRef}
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={tw`px-4`}

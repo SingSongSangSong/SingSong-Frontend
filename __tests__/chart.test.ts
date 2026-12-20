@@ -1,4 +1,4 @@
-import {firstSongs, chunkSongs} from '../src/utils/chart';
+import {firstSongs, chunkSongs, chartDefaults} from '../src/utils/chart';
 import {ChartSong} from '../src/types/songs';
 
 const song = (ranking: number, songId = ranking) =>
@@ -37,5 +37,26 @@ describe('chunkSongs', () => {
   });
   it('returns [] for an empty list', () => {
     expect(chunkSongs([], 5)).toEqual([]);
+  });
+});
+
+describe('chartDefaults', () => {
+  it('prefers the chosen sing gender, then the account gender, else MIXED', () => {
+    expect(chartDefaults('Unknown', '20', 'male')).toEqual({
+      gender: 'MALE',
+      ageGroup: '20',
+    });
+    expect(chartDefaults('FEMALE', '30', 'any')).toEqual({
+      gender: 'MIXED',
+      ageGroup: '30',
+    });
+    expect(chartDefaults('FEMALE', '30', undefined)).toEqual({
+      gender: 'FEMALE',
+      ageGroup: '30',
+    });
+    expect(chartDefaults('Unknown', '', undefined)).toEqual({
+      gender: 'MIXED',
+      ageGroup: 'ALL',
+    });
   });
 });

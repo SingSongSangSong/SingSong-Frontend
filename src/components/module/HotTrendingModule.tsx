@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   Modal,
@@ -22,6 +22,8 @@ import CheckFilled2Icon from '../../assets/svg/CheckFilled2.svg';
 import CustomText from '../text/CustomText';
 import {SectionHeader} from './SectionHeader';
 import {getV2Chart} from '../../api/song-api';
+import usePreference from '../../hooks/usePreference';
+import {chartDefaults} from '../../utils/chart';
 interface HotTrendingModuleProps {
   onPressSongButton: (
     songId: number,
@@ -63,6 +65,13 @@ const HotTrendingModule = ({
   // const ageGroups = useChartV2Store(state => state.ageGroups);
   // const userGender = useChartV2Store(state => state.userGender);
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+  const singGender = usePreference().preference?.singGender ?? undefined;
+  // 처음 적용한 기본값. 사용자가 탭을 바꿨으면 새로고침·늦은 취향이 덮어쓰지 않는다.
+  const applied = useRef<{
+    gender: string;
+    ageGroup: string;
+    singGender?: string;
+  } | null>(null);
 
   // const {
   //   data: tempCharts,
@@ -94,29 +103,33 @@ const HotTrendingModule = ({
   }, [refreshing, refetch]);
 
   useEffect(() => {
-    if (tempCharts) {
-      // console.log('tempCharts:', tempCharts);
-      // console.log('tempCharts:', tempCharts);
-      setInitCharts(tempCharts.charts, 5);
-      setUserAgeGroup(tempCharts.ageGroup);
-      // console.log('ageGroup:', tempCharts.ageGroup);
-      setTime(tempCharts.time);
-      if (tempCharts.gender === 'Unknown') {
-        setSelectedGender('MIXED');
-        setUserGender('MIXED');
-        setSelectedCharts('MIXED', tempCharts.ageGroup);
-      } else if (tempCharts.gender) {
-        // console.log('selectedGender!');
-        setSelectedGender(tempCharts.gender);
-        setUserGender(tempCharts.gender);
-        setSelectedCharts(tempCharts.gender, tempCharts.ageGroup);
-      } else {
-        setSelectedGender('MIXED');
-        setUserGender('MIXED');
-        setSelectedCharts('MIXED', tempCharts.ageGroup);
-      }
+    if (!tempCharts) {
+      return;
     }
-  }, [tempCharts]);
+    setInitCharts(tempCharts.charts, 5);
+    setUserAgeGroup(tempCharts.ageGroup);
+    setTime(tempCharts.time);
+    const store = useChartV2Store.getState();
+    const prev = applied.current;
+    const untouched =
+      !prev ||
+      (prev.singGender !== singGender &&
+        prev.gender === store.selectedGender &&
+        prev.ageGroup === store.selectedAgeGroup);
+    if (untouched) {
+      const {gender, ageGroup} = chartDefaults(
+        tempCharts.gender,
+        tempCharts.ageGroup,
+        singGender,
+      );
+      setUserGender(gender);
+      setSelectedGender(gender);
+      setSelectedAgeGroup(ageGroup);
+      applied.current = {gender, ageGroup, singGender};
+    }
+    const {selectedGender: g, selectedAgeGroup: a} = useChartV2Store.getState();
+    setSelectedCharts(g, a);
+  }, [tempCharts, singGender]);
 
   // const changeGender = () => {
   //   if (selectedGender === 'FEMALE') {

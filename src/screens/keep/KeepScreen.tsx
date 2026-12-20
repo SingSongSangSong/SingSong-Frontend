@@ -74,6 +74,7 @@ function KeepScreen(props: KeepScreenProps) {
   const recommend =
     keepHandler.selectedId !== null ? (
       <KeepListRecommend
+        key={keepHandler.selectedId}
         keepListId={keepHandler.selectedId}
         onPressSong={onRecommendPress}
       />
@@ -187,6 +188,7 @@ function KeepScreen(props: KeepScreenProps) {
           full ? setLimit(full) : setCreating(true);
         }}
         onLongPress={openMenu}
+        onMore={openMenu}
         onUnknown={() =>
           props.navigation.push(keepStackNavigations.KEEP_UNKNOWN)
         }

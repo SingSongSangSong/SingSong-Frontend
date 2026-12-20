@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Image, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import {designatedColor} from '../../constants';
@@ -6,6 +6,8 @@ import CustomText from '../text/CustomText';
 import WhiteLogoIcon from '../../assets/svg/whiteLogo.svg';
 import useSing from '../../hooks/useSing';
 import useUnknown from '../../hooks/useUnknown';
+import {addKeep, removeKeep} from '../../utils/keepActions';
+import {showToast} from '../../utils/toast';
 import type {ExploreSong} from '../../types';
 
 const Chip = ({
@@ -29,7 +31,7 @@ const Chip = ({
     accessibilityState={{selected: !!on}}
     hitSlop={{top: 5, bottom: 5, left: 5, right: 5}}
     activeOpacity={0.8}
-    style={tw`ml-2 w-[34px] h-[34px] rounded-full border items-center justify-center ${
+    style={tw`mr-1.5 mb-1 min-w-[34px] h-[34px] px-2 rounded-full border items-center justify-center ${
       on
         ? `bg-[${designatedColor.ACCENT}] border-[${designatedColor.ACCENT}]`
         : `border-[${designatedColor.LINE_STRONG}]`
@@ -48,19 +50,41 @@ const ExploreSongRow = ({
   song,
   onPressSong,
   onHiddenChange,
+  onAdd,
+  added,
 }: {
   song: ExploreSong;
   onPressSong: (song: ExploreSong) => void;
   onHiddenChange?: (songId: number, hidden: boolean) => void; // 부모가 숨긴 곡을 빼고 3줄을 채우게
+  onAdd?: () => void; // 주면 ☆ 대신 "담기" 칩(어울리는 곡 행)
+  added?: boolean;
 }) => {
+  const [kept, setKept] = useState(song.isKeep);
   const {sung, toggle} = useSing(song.songId, song.isSungToday);
   const {unknown, toggle: toggleUnknown} = useUnknown(song.songId, false);
   useEffect(() => {
     onHiddenChange?.(song.songId, unknown);
   }, [unknown]); // eslint-disable-line react-hooks/exhaustive-deps -- 콜백/곡은 unknown이 바뀔 때만 필요
+  const pending = useRef(false);
   if (unknown) {
     return null;
   }
+  const toggleKeep = async () => {
+    if (pending.current) {
+      return;
+    }
+    pending.current = true;
+    try {
+      const res = await (kept ? removeKeep(song.songId) : addKeep(song.songId));
+      if (res !== null) {
+        setKept(res); // null = 보관함 고르기 취소
+      }
+    } catch {
+      showToast('잠시 후 다시 시도해 주세요');
+    } finally {
+      pending.current = false;
+    }
+  };
   const reason = song.reasons?.[0] ?? (song.isKeep ? '보관한 곡' : '');
   return (
     <TouchableOpacity
@@ -95,6 +119,36 @@ const ExploreSongRow = ({
             </CustomText>
           ) : null}
         </CustomText>
+        <View style={tw`flex-row flex-wrap mt-1.5`}>
+          <Chip
+            label="✓ 불렀어요"
+            a11y={`${song.songName} 불렀어요`}
+            on={sung}
+            onPress={toggle}
+          />
+          <Chip
+            label="몰라요"
+            a11y={`${song.songName} 몰라요`}
+            onPress={toggleUnknown}
+            testID={`unknown-${song.songId}`}
+          />
+          {onAdd ? (
+            <Chip
+              label={added ? '✓ 담았어요' : '+ 담기'}
+              a11y={`${song.songName} 담기`}
+              on={added}
+              onPress={onAdd}
+            />
+          ) : (
+            <Chip
+              label={kept ? '★' : '☆'}
+              a11y={`${song.songName} 보관`}
+              on={kept}
+              onPress={toggleKeep}
+              testID={`keep-${song.songId}`}
+            />
+          )}
+        </View>
       </View>
       <View
         style={tw`px-[9px] py-1 rounded-[10px] bg-[${designatedColor.ACCENT_SOFT}]`}>
@@ -103,13 +157,6 @@ const ExploreSongRow = ({
           {song.songNumber}
         </CustomText>
       </View>
-      <Chip label="✓" a11y="불렀어요" on={sung} onPress={toggle} />
-      <Chip
-        label="?"
-        a11y="몰라요"
-        onPress={toggleUnknown}
-        testID={`unknown-${song.songId}`}
-      />
     </TouchableOpacity>
   );
 };

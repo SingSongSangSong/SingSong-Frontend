@@ -1,3 +1,12 @@
+jest.mock('@react-navigation/native', () => ({useFocusEffect: jest.fn()}));
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    setItem: async () => undefined,
+    getItem: async () => null,
+    removeItem: async () => undefined,
+  },
+}));
 jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
 jest.mock('../src/api/game-api', () => ({
   getQuizToday: jest.fn(),
