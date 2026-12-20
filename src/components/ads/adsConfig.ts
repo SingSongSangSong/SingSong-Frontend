@@ -46,13 +46,17 @@ export const isAdsReady = (): boolean => useAdsReadyStore.getState().ready;
 export const markAdsReady = (): void =>
   useAdsReadyStore.setState({ready: true});
 
-// App.tsx와 initAds가 같이 부르므로 ATT 창은 한 번만 띄운다
+// App.tsx와 initAds가 동시에 불러도 ATT 창은 하나만 띄운다(끝나면 비워서 다음 호출은 현재 상태를 다시 읽는다)
 let trackingPromise: Promise<PermissionStatus> | null = null;
 export const requestTrackingOnce = (): Promise<PermissionStatus> => {
   if (Platform.OS !== 'ios') {
     return Promise.resolve(RESULTS.UNAVAILABLE);
   }
-  trackingPromise ??= request(PERMISSIONS.IOS.APP_TRACKING_TRANSPARENCY);
+  trackingPromise ??= request(
+    PERMISSIONS.IOS.APP_TRACKING_TRANSPARENCY,
+  ).finally(() => {
+    trackingPromise = null;
+  });
   return trackingPromise;
 };
 

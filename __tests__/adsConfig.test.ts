@@ -44,5 +44,11 @@ describe('requestTrackingOnce', () => {
     ]);
     expect(a).toBe(b);
     expect(request).toHaveBeenCalledTimes(1);
+
+    // settled -> next call re-queries; a rejection does not stick
+    request.mockRejectedValueOnce(new Error('boom'));
+    await expect(requestTrackingOnce()).rejects.toThrow('boom');
+    expect(await requestTrackingOnce()).toBe('granted');
+    expect(request).toHaveBeenCalledTimes(3);
   });
 });
