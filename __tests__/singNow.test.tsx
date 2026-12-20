@@ -20,7 +20,7 @@ const mockPref: {current: object | undefined} = {current: undefined};
 const mockProvider = {current: 'KAKAO_KEY'};
 
 import React from 'react';
-import {StyleSheet} from 'react-native';
+import {FlatList, StyleSheet} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {mergeSingNow} from '../src/utils/singNow';
@@ -77,14 +77,15 @@ const mountModule = async () => {
   return r!;
 };
 
-test('보관곡이 먼저, 같은 곡은 한 번', () => {
+test('추천이 먼저, 같은 곡은 한 번', () => {
   const out = mergeSingNow(
     [keep(1), keep(2)],
     [rec(2, '발라드라서'), rec(3, '이별 노래')],
   );
-  expect(out.map(x => x.songId)).toEqual([1, 2, 3]);
-  expect(out[1].kept).toBe(true);
-  expect(out[2].reason).toBe('이별 노래');
+  expect(out.map(x => x.songId)).toEqual([2, 3, 1]);
+  expect(out[0].kept).toBe(true); // 추천이면서 보관곡
+  expect(out[0].reason).toBe('발라드라서');
+  expect(out[1].kept).toBe(false);
   const many = Array.from({length: 40}, (_, i) => keep(i));
   expect(mergeSingNow(many, [])).toHaveLength(30);
 });
@@ -192,6 +193,24 @@ test('기준 줄과 다른 곡 보기', async () => {
     await new Promise<void>(res => setTimeout(res, 50));
   });
   expect(getSingNow).toHaveBeenCalledTimes(2);
+});
+
+test('다른 곡 보기를 누르면 새 추천을 받아 목록을 맨 앞으로 돌린다', async () => {
+  mockPref.current = {vocalRange: null, preferEasy: false, tags: [], singGender: 'male', singGenderChosen: true};
+  (getKeepV2 as jest.Mock).mockResolvedValue(keeps([keep(1)]));
+  (getSingNow as jest.Mock)
+    .mockResolvedValueOnce({songs: [rec(2, '발라드')], needsTaste: false, basis: 'a'})
+    .mockResolvedValueOnce({songs: [rec(3, '신곡')], needsTaste: false, basis: 'a'});
+  const r = await mountModule();
+  const scroll = jest.spyOn(r.root.findByType(FlatList).instance, 'scrollToOffset');
+  await act(async () => {
+    r.root.findByProps({testID: 'singnow-more'}).props.onPress();
+    await new Promise<void>(res => setTimeout(res, 50));
+  });
+  expect(getSingNow).toHaveBeenCalledTimes(2);
+  expect(scroll).toHaveBeenCalledWith({offset: 0, animated: true});
+  const json = texts(r);
+  expect(json.indexOf('노래3')).toBeLessThan(json.indexOf('노래1'));
 });
 
 test('성별을 안 골랐으면 기준 줄 대신 고르기 링크가 시트를 연다', async () => {
