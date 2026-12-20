@@ -5,7 +5,6 @@ import useKeep from '../src/hooks/useKeep';
 import useKeepEdit from '../src/hooks/useKeepEdit';
 import useKeepSongAddition from '../src/hooks/useKeepSongAddition';
 import useKeepV2Store from '../src/store/useKeepV2Store';
-import useMemberStore from '../src/store/useMemberStore';
 import useKeepListsStore from '../src/store/useKeepListsStore';
 import useKeepAdditionSongStore from '../src/store/useKeepAdditionSongStore';
 import {
@@ -44,9 +43,10 @@ jest.mock('../src/navigations/rootNavigation', () => ({navigate: jest.fn()}));
 jest.mock('../src/api/unknown-api', () => ({
   getUnknownSongs: jest.fn().mockResolvedValue([]),
 }));
+let mockGuest: boolean | null = false;
 jest.mock('../src/hooks/useGuestLogin', () => ({
   __esModule: true,
-  default: () => ({isGuest: false, goLogin: jest.fn()}),
+  default: () => ({isGuest: mockGuest, goLogin: jest.fn()}),
 }));
 jest.mock('../src/components/module/keep/KeepListRecommend', () => ({
   KeepListRecommend: () => null,
@@ -122,7 +122,7 @@ beforeEach(() => {
     selectedFilter: 'recent',
   });
   useKeepListsStore.setState({lists: [], selectedId: 2, lastPicked: []});
-  useMemberStore.setState({provider: 'Kakao'});
+  mockGuest = false;
 });
 
 it('loads the songs of the selected keep list', async () => {
@@ -190,7 +190,7 @@ describe('KeepScreen ⋯ button', () => {
     await act(async () => {
       r = TestRenderer.create(
         <QueryClientProvider client={client}>
-          <KeepScreen navigation={{push: jest.fn()}} route={{}} />
+          <KeepScreen navigation={{push: jest.fn(), setParams: jest.fn()}} route={{}} />
         </QueryClientProvider>,
       );
     });
@@ -229,16 +229,19 @@ describe('KeepScreen ⋯ button', () => {
     expect(renameKeepList).toHaveBeenCalledWith(2, undefined, true);
   });
 
-  it('게스트 + 비공개 보관함이면 공개하기가 없다', async () => {
-    useMemberStore.setState({provider: 'Anonymous'});
-    await openMore(2);
-    expect(
-      screen.root.findAllByProps({testID: 'keep-menu-public'}),
-    ).toHaveLength(0);
-  });
+  it.each([true, null])(
+    'isGuest=%s + 비공개 보관함이면 공개하기가 없다',
+    async g => {
+      mockGuest = g;
+      await openMore(2);
+      expect(
+        screen.root.findAllByProps({testID: 'keep-menu-public'}),
+      ).toHaveLength(0);
+    },
+  );
 
   it('게스트 + 공개 보관함이면 비공개로는 보인다', async () => {
-    useMemberStore.setState({provider: 'Anonymous'});
+    mockGuest = true;
     (getKeepLists as jest.Mock).mockResolvedValue([
       lists[0],
       {...lists[1], isPublic: true},

@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import {
   View,
@@ -29,7 +29,7 @@ import {
   playgroundStackNavigations,
 } from '../../constants';
 import useKeep from '../../hooks/useKeep';
-import useMemberStore from '../../store/useMemberStore';
+import useGuestLogin from '../../hooks/useGuestLogin';
 import {logButtonClick, showToast} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -51,8 +51,12 @@ type KeepScreenProps = StackScreenProps<
 
 function KeepScreen(props: KeepScreenProps) {
   const keepHandler = useKeep();
-  const isGuest = useMemberStore(s => s.provider) === 'Anonymous';
+  const {isGuest} = useGuestLogin();
   const [tab, setTab] = useState<'mine' | 'browse'>('mine');
+  const {setParams} = props.navigation;
+  useEffect(() => {
+    setParams({browse: tab === 'browse'});
+  }, [tab, setParams]);
   const [creating, setCreating] = useState(false);
   const [limit, setLimit] = useState<KeepListSlots | null>(null);
   const [menuItem, setMenuItem] = useState<KeepListItem | null>(null);
@@ -442,7 +446,7 @@ function KeepScreen(props: KeepScreenProps) {
                             이름 바꾸기
                           </CustomText>
                         </TouchableOpacity>
-                        {!isGuest || menuItem.isPublic ? (
+                        {isGuest === false || menuItem.isPublic ? (
                           <TouchableOpacity
                             testID="keep-menu-public"
                             style={tw`p-3`}

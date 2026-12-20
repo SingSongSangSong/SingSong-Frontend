@@ -1,6 +1,11 @@
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: require('react-native').View,
 }));
+let mockGuest: boolean | null = false;
+jest.mock('../src/hooks/useGuestLogin', () => ({
+  __esModule: true,
+  default: () => ({isGuest: mockGuest, goLogin: jest.fn()}),
+}));
 jest.mock('../src/api/keepList-api', () => ({}));
 jest.mock('../src/navigations/rootNavigation', () => ({
   navigateToKonoMap: jest.fn(),
@@ -12,7 +17,6 @@ import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
 import KeepListNameSheet from '../src/components/message/KeepListNameSheet';
 import {KeepListChips} from '../src/components/module/keep/KeepListChips';
-import useMemberStore from '../src/store/useMemberStore';
 
 jest.setTimeout(30000);
 
@@ -40,7 +44,9 @@ const sheet = (onSubmit = jest.fn()) =>
     />,
   );
 
-beforeEach(() => useMemberStore.setState({provider: 'Kakao'}));
+beforeEach(() => {
+  mockGuest = false;
+});
 
 it('switch on submits isPublic true', async () => {
   const onSubmit = jest.fn();
@@ -70,9 +76,26 @@ it('default is private', async () => {
   expect(onSubmit).toHaveBeenCalledWith('회식', false);
 });
 
-it('guest has no switch, only the login hint', async () => {
+afterEach(() => {
+  mockGuest = false;
+});
+
+it('non-guest sees the 3-song hint under the switch', async () => {
   const r = await sheet();
-  await act(async () => useMemberStore.setState({provider: 'Anonymous'}));
+  expect(text(r)).toContain('곡이 3개 이상이면 둘러보기에 보여요');
+});
+
+it('isGuest=null (loading) offers nothing', async () => {
+  mockGuest = null;
+  const r = await sheet();
+  expect(r.root.findAllByProps({testID: 'keep-public-switch'})).toHaveLength(0);
+  expect(text(r)).not.toContain('로그인하면 공개할 수 있어요');
+  expect(text(r)).not.toContain('곡이 3개 이상이면');
+});
+
+it('guest has no switch, only the login hint', async () => {
+  mockGuest = true;
+  const r = await sheet();
   expect(r.root.findAllByProps({testID: 'keep-public-switch'})).toHaveLength(0);
   expect(text(r)).toContain('로그인하면 공개할 수 있어요');
 });

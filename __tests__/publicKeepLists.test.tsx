@@ -1,3 +1,7 @@
+jest.mock('../src/hooks/useGuestLogin', () => ({
+  __esModule: true,
+  default: () => ({isGuest: false, goLogin: jest.fn()}),
+}));
 jest.mock('../src/api/keepList-api', () => ({getPublicKeepLists: jest.fn()}));
 jest.mock('../src/hooks/useKeep', () => ({
   __esModule: true,
@@ -173,7 +177,7 @@ describe('KeepScreen tabs', () => {
     await act(async () => {
       r = TestRenderer.create(
         <QueryClientProvider client={client}>
-          <KeepScreen navigation={{push, navigate: jest.fn()}} />
+          <KeepScreen navigation={{push, navigate: jest.fn(), setParams: jest.fn()}} />
         </QueryClientProvider>,
       );
     });

@@ -16,7 +16,7 @@ import {postBlacklist} from '../../api/member-api';
 import {importPlaylist} from '../../utils/playlist';
 import {fullSlots} from '../../utils/keepSlots';
 import {showToast} from '../../utils/toast';
-import useMemberStore from '../../store/useMemberStore';
+import useGuestLogin from '../../hooks/useGuestLogin';
 import {ExploreSong, KeepListSlots, KeepStackParamList} from '../../types';
 
 type Props = StackScreenProps<
@@ -29,7 +29,7 @@ const RETRY = '잠시 후 다시 시도해 주세요';
 function PublicKeepListScreen({navigation, route}: Props) {
   const {keepListId} = route.params;
   const qc = useQueryClient();
-  const isGuest = useMemberStore(s => s.provider) === 'Anonymous';
+  const {isGuest} = useGuestLogin();
   const {data, error, isError, refetch} = useQuery({
     queryKey: ['publicKeepList', keepListId],
     queryFn: () => getPublicKeepListSongs(keepListId),
@@ -46,6 +46,8 @@ function PublicKeepListScreen({navigation, route}: Props) {
   const notFound = (error as any)?.response?.status === 404;
   useEffect(() => {
     if (notFound) {
+      qc.invalidateQueries({queryKey: ['publicKeepLists']});
+      qc.invalidateQueries({queryKey: ['keepListRecommend']});
       showToast('볼 수 없는 보관함이에요');
       navigation.goBack();
     }
@@ -81,11 +83,12 @@ function PublicKeepListScreen({navigation, route}: Props) {
   const leave = (message: string) => {
     showToast(message);
     qc.invalidateQueries({queryKey: ['publicKeepLists']});
+    qc.invalidateQueries({queryKey: ['keepListRecommend']});
     navigation.goBack();
   };
 
   const toggleLike = async () => {
-    if (isGuest) {
+    if (isGuest !== false) {
       showToast('로그인하면 좋아요를 누를 수 있어요');
       return;
     }
@@ -231,11 +234,11 @@ function PublicKeepListScreen({navigation, route}: Props) {
             </View>
             {menu === 'menu' ? (
               <View>
-                {isGuest
-                  ? null
-                  : menuRow('public-report', '신고하기', () =>
+                {isGuest === false
+                  ? menuRow('public-report', '신고하기', () =>
                       setMenu('report'),
-                    )}
+                    )
+                  : null}
                 {menuRow('public-hide', '이 사람 숨기기', hide)}
               </View>
             ) : null}

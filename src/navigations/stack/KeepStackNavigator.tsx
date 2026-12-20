@@ -66,14 +66,17 @@ function KeepStackNavigator() {
       <Stack.Screen
         name={keepStackNavigations.KEEP}
         component={KeepScreen}
-        options={({navigation}) => ({
+        options={({navigation, route}) => ({
           headerTitle: '보관함', // 헤더 제목을 비움
-          headerRight: () => (
-            <NavButton
-              onPress={() => handleOnPress(navigation)}
-              title={'편집'}
-            />
-          ), // EditButton 컴포넌트를 전달
+          // 둘러보기 탭에서는 내 보관함 편집을 숨긴다
+          headerRight: route.params?.browse
+            ? () => null
+            : () => (
+                <NavButton
+                  onPress={() => handleOnPress(navigation)}
+                  title={'편집'}
+                />
+              ),
           headerLeft: () => null,
         })}
       />

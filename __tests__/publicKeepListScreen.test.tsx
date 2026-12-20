@@ -3,6 +3,11 @@ jest.mock('../src/api/keepList-api', () => ({
   reportKeepList: jest.fn(),
   likeKeepList: jest.fn(),
 }));
+let mockGuest: boolean | null = false;
+jest.mock('../src/hooks/useGuestLogin', () => ({
+  __esModule: true,
+  default: () => ({isGuest: mockGuest, goLogin: jest.fn()}),
+}));
 jest.mock('../src/api/member-api', () => ({postBlacklist: jest.fn()}));
 jest.mock('../src/utils/playlist', () => ({importPlaylist: jest.fn()}));
 jest.mock('../src/utils/keepSlots', () => ({fullSlots: jest.fn()}));
@@ -29,7 +34,6 @@ import {postBlacklist} from '../src/api/member-api';
 import {importPlaylist} from '../src/utils/playlist';
 import {fullSlots} from '../src/utils/keepSlots';
 import {showToast} from '../src/utils/toast';
-import useMemberStore from '../src/store/useMemberStore';
 
 jest.setTimeout(30000);
 const flush = () =>
@@ -56,7 +60,7 @@ const renderers: TestRenderer.ReactTestRenderer[] = [];
 afterEach(() => {
   renderers.splice(0).forEach(r => act(() => r.unmount()));
   clients.splice(0).forEach(c => c.clear());
-  useMemberStore.setState({provider: 'Kakao'} as any);
+  mockGuest = false;
 });
 beforeEach(() => {
   jest.clearAllMocks();
@@ -128,6 +132,7 @@ it('report sends trimmed reason, toasts, invalidates browse, goes back', async (
   expect(reportKeepList).toHaveBeenCalledWith(5, '욕설');
   expect(showToast).toHaveBeenCalledWith('신고했어요');
   expect(spy).toHaveBeenCalledWith({queryKey: ['publicKeepLists']});
+  expect(spy).toHaveBeenCalledWith({queryKey: ['keepListRecommend']});
   expect(navigation.goBack).toHaveBeenCalled();
 });
 
@@ -174,8 +179,10 @@ it('successful like also invalidates this screen query', async () => {
   expect(spy).toHaveBeenCalledWith({queryKey: ['publicKeepList', 5]});
 });
 
-it('guest has no report menu but can hide; like shows login toast without API', async () => {
-  useMemberStore.setState({provider: 'Anonymous'} as any);
+it.each([true, null])(
+  'isGuest=%s has no report menu but can hide; like shows login toast without API',
+  async g => {
+  mockGuest = g;
   const {r} = await render();
   await press(r, 'public-more');
   expect(r.root.findAllByProps({testID: 'public-report'})).toHaveLength(0);
@@ -185,7 +192,8 @@ it('guest has no report menu but can hide; like shows login toast without API', 
   await press(r, 'public-like');
   expect(likeKeepList).not.toHaveBeenCalled();
   expect(showToast).toHaveBeenCalledWith('로그인하면 좋아요를 누를 수 있어요');
-});
+  },
+);
 
 it('like flips optimistically and reverts on error', async () => {
   (likeKeepList as jest.Mock).mockRejectedValueOnce(new Error('x'));
@@ -201,7 +209,11 @@ it('like flips optimistically and reverts on error', async () => {
 
 it('404 toasts 볼 수 없는 보관함이에요 and goes back; other errors do not', async () => {
   mockGet.mockRejectedValueOnce({response: {status: 404}});
+  const spy = jest.spyOn(QueryClient.prototype, 'invalidateQueries');
   const a = await render();
+  expect(spy).toHaveBeenCalledWith({queryKey: ['publicKeepLists']});
+  expect(spy).toHaveBeenCalledWith({queryKey: ['keepListRecommend']});
+  spy.mockRestore();
   expect(showToast).toHaveBeenCalledWith('볼 수 없는 보관함이에요');
   expect(a.navigation.goBack).toHaveBeenCalled();
 

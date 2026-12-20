@@ -14,7 +14,7 @@ import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import KeepSlotLimit from './KeepSlotLimit';
 import {KeepListSlots} from '../../types';
-import useMemberStore from '../../store/useMemberStore';
+import useGuestLogin from '../../hooks/useGuestLogin';
 
 type FormProps = {
   title: string;
@@ -33,7 +33,7 @@ export const KeepListNameForm = ({
 }: FormProps) => {
   const [name, setName] = useState(initialName);
   const [isPublic, setIsPublic] = useState(false);
-  const isGuest = useMemberStore(s => s.provider) === 'Anonymous';
+  const {isGuest} = useGuestLogin();
   const trimmed = name.trim();
 
   return (
@@ -51,14 +51,15 @@ export const KeepListNameForm = ({
         value={name}
         onChangeText={setName}
       />
-      {showPublic &&
-        (isGuest ? (
-          <CustomText
-            testID="keep-public-guest"
-            style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-4`}>
-            로그인하면 공개할 수 있어요
-          </CustomText>
-        ) : (
+      {showPublic && isGuest === true ? (
+        <CustomText
+          testID="keep-public-guest"
+          style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-4`}>
+          로그인하면 공개할 수 있어요
+        </CustomText>
+      ) : null}
+      {showPublic && isGuest === false ? (
+        <>
           <View style={tw`flex-row items-center justify-between mt-4`}>
             <CustomText
               style={tw`flex-1 text-[${designatedColor.TEXT_MUTED}] text-[13px] mr-3`}>
@@ -72,7 +73,12 @@ export const KeepListNameForm = ({
               trackColor={{true: designatedColor.ACCENT}}
             />
           </View>
-        ))}
+          <CustomText
+            style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] mt-1`}>
+            곡이 3개 이상이면 둘러보기에 보여요
+          </CustomText>
+        </>
+      ) : null}
       <TouchableOpacity
         testID="keep-name-submit"
         accessibilityRole="button"
@@ -80,7 +86,7 @@ export const KeepListNameForm = ({
         style={tw`bg-[${designatedColor.ACCENT}] py-3 mt-4${
           trimmed ? '' : ' opacity-40'
         }`}
-        onPress={() => onSubmit(trimmed, !!showPublic && !isGuest && isPublic)}>
+        onPress={() => onSubmit(trimmed, !!showPublic && isGuest === false && isPublic)}>
         <CustomText style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
           확인
         </CustomText>

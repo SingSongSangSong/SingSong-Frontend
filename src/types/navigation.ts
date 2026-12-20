@@ -84,7 +84,7 @@ type HomeStackParamList = {
 };
 
 type KeepStackParamList = {
-  [keepStackNavigations.KEEP]: undefined;
+  [keepStackNavigations.KEEP]: {browse?: boolean} | undefined;
   [keepStackNavigations.KEEP_EDIT]: undefined;
   [keepStackNavigations.KEEP_SONG_DETAIL]: {
     songId: number;
