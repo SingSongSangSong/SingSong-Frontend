@@ -27,3 +27,22 @@ describe('adsConfig', () => {
     expect(isAdsReady()).toBe(true);
   });
 });
+
+describe('requestTrackingOnce', () => {
+  it('asks the OS only once on iOS', async () => {
+    jest.resetModules();
+    jest.doMock('react-native/Libraries/Utilities/Platform', () => ({
+      __esModule: true,
+      default: {OS: 'ios', select: (o: any) => o.ios ?? o.default},
+    }));
+    const {request} = require('react-native-permissions');
+    request.mockResolvedValue('granted');
+    const {requestTrackingOnce} = require('../src/components/ads/adsConfig');
+    const [a, b] = await Promise.all([
+      requestTrackingOnce(),
+      requestTrackingOnce(),
+    ]);
+    expect(a).toBe(b);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+});

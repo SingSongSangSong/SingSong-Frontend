@@ -3,7 +3,12 @@ import Config from 'react-native-config';
 import {create} from 'zustand';
 import {getRemoteConfig, getString} from '@react-native-firebase/remote-config';
 import mobileAds, {AdsConsent, TestIds} from 'react-native-google-mobile-ads';
-import {PERMISSIONS, request} from 'react-native-permissions';
+import {
+  PERMISSIONS,
+  PermissionStatus,
+  request,
+  RESULTS,
+} from 'react-native-permissions';
 
 export type AdKind = 'banner' | 'interstitial' | 'rewarded';
 
@@ -41,17 +46,23 @@ export const isAdsReady = (): boolean => useAdsReadyStore.getState().ready;
 export const markAdsReady = (): void =>
   useAdsReadyStore.setState({ready: true});
 
+// App.tsx와 initAds가 같이 부르므로 ATT 창은 한 번만 띄운다
+let trackingPromise: Promise<PermissionStatus> | null = null;
+export const requestTrackingOnce = (): Promise<PermissionStatus> => {
+  if (Platform.OS !== 'ios') {
+    return Promise.resolve(RESULTS.UNAVAILABLE);
+  }
+  trackingPromise ??= request(PERMISSIONS.IOS.APP_TRACKING_TRANSPARENCY);
+  return trackingPromise;
+};
+
 // 어느 단계가 실패해도 앱 시작을 막지 않는다
 export const initAds = async (): Promise<void> => {
   try {
     if (!adsEnabled()) {
       return;
     }
-    if (Platform.OS === 'ios') {
-      await request(PERMISSIONS.IOS.APP_TRACKING_TRANSPARENCY).catch(e =>
-        console.warn('[Ads] ATT failed', e),
-      );
-    }
+    await requestTrackingOnce().catch(e => console.warn('[Ads] ATT failed', e));
     await AdsConsent.gatherConsent().catch(e =>
       console.warn('[Ads] consent failed', e),
     );

@@ -14,13 +14,12 @@ import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import 'react-native-reanimated'; // 꼭 추가하세요.
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {
-  request,
-  PERMISSIONS,
   RESULTS,
   check,
   requestNotifications,
   checkNotifications,
 } from 'react-native-permissions';
+import {requestTrackingOnce} from './src/components/ads/adsConfig';
 import {
   ActivityIndicator,
   AppState,
@@ -287,7 +286,7 @@ function App(): React.JSX.Element {
     // AppState 이벤트 리스너 추가
     const listener = AppState.addEventListener('change', status => {
       if (Platform.OS === 'ios' && status === 'active') {
-        request(PERMISSIONS.IOS.APP_TRACKING_TRANSPARENCY)
+        requestTrackingOnce()
           .then(result => {
             setTrackingStatus(result); // 추적 상태 업데이트 (TrackingStore로 저장)
             // TrackingStore().setTrackingStatus(result); // 추적 상태 저장
