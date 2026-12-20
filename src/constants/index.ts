@@ -8,3 +8,7 @@ export * from './feature';
 
 // 아이폰·안드로이드 둘 다 열리는 링크(2026-12-20).
 export const STORE_LINK = 'https://linktr.ee/singsong7';
+
+// 구글 로그인 OAuth 클라이언트 ID(비밀 아님). 웹 ID가 비면 버튼을 숨긴다.
+export const GOOGLE_WEB_CLIENT_ID = '';
+export const GOOGLE_IOS_CLIENT_ID = '';

@@ -1,6 +1,18 @@
 PODS:
   - amplitude-react-native (1.15.0):
     - React-Core
+  - AppAuth (3.0.0):
+    - AppAuth/Core (= 3.0.0)
+    - AppAuth/ExternalUserAgent (= 3.0.0)
+  - AppAuth/Core (3.0.0)
+  - AppAuth/ExternalUserAgent (3.0.0):
+    - AppAuth/Core
+  - AppCheckCore (11.3.2):
+    - GoogleUtilities/Environment (~> 8.0)
+    - GoogleUtilities/UserDefaults (~> 8.0)
+    - PromisesObjC (~> 2.4)
+    - PromisesSwift (~> 2.4)
+    - RecaptchaInterop (~> 101.0)
   - AsyncStorage (3.2.1):
     - hermes-engine
     - RCTRequired
@@ -40,7 +52,25 @@ PODS:
     - ReactNativeDependencies
   - Google-Mobile-Ads-SDK (13.13.0):
     - GoogleUserMessagingPlatform (>= 1.1)
+  - GoogleSignIn (10.1.0):
+    - AppAuth (~> 3.0)
+    - AppCheckCore (< 13.0, >= 11.0)
+    - GTMAppAuth (~> 6.0)
+    - GTMSessionFetcher/Core (< 6.0, >= 3.3)
   - GoogleUserMessagingPlatform (3.1.0)
+  - GoogleUtilities/Environment (8.1.5):
+    - GoogleUtilities/Privacy
+  - GoogleUtilities/Logger (8.1.5):
+    - GoogleUtilities/Environment
+    - GoogleUtilities/Privacy
+  - GoogleUtilities/Privacy (8.1.5)
+  - GoogleUtilities/UserDefaults (8.1.5):
+    - GoogleUtilities/Logger
+    - GoogleUtilities/Privacy
+  - GTMAppAuth (6.0.0):
+    - AppAuth/Core (~> 3.0)
+    - GTMSessionFetcher/Core (< 6.0, >= 3.3)
+  - GTMSessionFetcher/Core (5.3.1)
   - hermes-engine (260318099.0.5):
     - hermes-engine/Pre-built (= 260318099.0.5)
   - hermes-engine/Pre-built (260318099.0.5)
@@ -71,6 +101,9 @@ PODS:
   - NMapsGeometry (1.0.8)
   - NMapsMap (3.23.2):
     - NMapsGeometry
+  - PromisesObjC (2.4.1)
+  - PromisesSwift (2.4.1):
+    - PromisesObjC (= 2.4.1)
   - RCT-Folly (2024.11.18.00):
     - RCT-Folly/Default (= 2024.11.18.00)
     - ReactNativeDependencies
@@ -2011,6 +2044,7 @@ PODS:
     - React-utils (= 0.88.1)
     - ReactNativeDependencies
   - ReactNativeDependencies (0.88.1)
+  - RecaptchaInterop (101.0.0)
   - RNAppleAuthentication (2.5.1):
     - React-Core
   - RNCKakaoCore (3.2.0):
@@ -2256,6 +2290,30 @@ PODS:
   - RNGoogleMobileAds (17.6.1):
     - Google-Mobile-Ads-SDK (= 13.13.0)
     - GoogleUserMessagingPlatform (= 3.1.0)
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-Core-prebuilt
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
+  - RNGoogleSignin (17.0.0):
+    - GoogleSignIn (= 10.1.0)
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2781,6 +2839,7 @@ DEPENDENCIES:
   - "RNFBRemoteConfig (from `../node_modules/@react-native-firebase/remote-config`)"
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
   - RNGoogleMobileAds (from `../node_modules/react-native-google-mobile-ads`)
+  - "RNGoogleSignin (from `../node_modules/@react-native-google-signin/google-signin`)"
   - RNNotifee (from `../node_modules/react-native-notify-kit`)
   - RNPermissions (from `../node_modules/react-native-permissions`)
   - RNReanimated (from `../node_modules/react-native-reanimated`)
@@ -2794,10 +2853,19 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
+    - AppAuth
+    - AppCheckCore
     - Google-Mobile-Ads-SDK
+    - GoogleSignIn
     - GoogleUserMessagingPlatform
+    - GoogleUtilities
+    - GTMAppAuth
+    - GTMSessionFetcher
     - NMapsGeometry
     - NMapsMap
+    - PromisesObjC
+    - PromisesSwift
+    - RecaptchaInterop
 
 EXTERNAL SOURCES:
   amplitude-react-native:
@@ -3015,6 +3083,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-gesture-handler"
   RNGoogleMobileAds:
     :path: "../node_modules/react-native-google-mobile-ads"
+  RNGoogleSignin:
+    :path: "../node_modules/@react-native-google-signin/google-signin"
   RNNotifee:
     :path: "../node_modules/react-native-notify-kit"
   RNPermissions:
@@ -3038,6 +3108,8 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   amplitude-react-native: 31576dd951926708bf8881e8597635bc6d03aa30
+  AppAuth: b19b479e4e20f31869ce3fc2302312dc3fce98b8
+  AppCheckCore: be8fce5469f68d7f6a29aa94b25f097409ff7fdc
   AsyncStorage: ccf65424f8f21f818ca66dea0beb66cd7dee4c0e
   boost: 8502bfdc46e2804408af2e163049ece181009af4
   BVLinearGradient: cb006ba232a1f3e4f341bb62c42d1098c284da70
@@ -3047,11 +3119,17 @@ SPEC CHECKSUMS:
   fmt: ba0886e864ebb21d14c98b2e12e164b8002f5b93
   glog: 3cf7cb46f743c4bc758ae3e6d9c15bd1b4cfd6d4
   Google-Mobile-Ads-SDK: 868e0a62cf09e990ce7ac0a593072857a1ba83a3
+  GoogleSignIn: 6c0681460b202440022a4029ac0cbd71ef72068f
   GoogleUserMessagingPlatform: befe603da6501006420c206222acd449bba45a9c
-  hermes-engine: ba86732ef76056a378e17774f850bfc08a63093a
+  GoogleUtilities: 7dc09b3fa9ecb5c2298b952313d14628b61b9da3
+  GTMAppAuth: d5a53b9611d30bb40d92293f72f12c3ac3a08321
+  GTMSessionFetcher: a6d2b2aa203485893d4511ff64642dc811f7c09f
+  hermes-engine: 79484fc4e58f328d01b9339ef899ca633d3702ee
   mj-studio-react-native-naver-map: f69bdb5442b94b1d60c440dee646c72d31dfd7ec
   NMapsGeometry: 314c179fc1190f04dbc1ab4ce99cd5b7a48bba4a
   NMapsMap: 617b1cec04331deb72fb7553f791bfe7d6b27bb2
+  PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
+  PromisesSwift: 217dea0fd5d2ad65222a109c48698add13cc1c5b
   RCT-Folly: 82921e585c0400eda46fac1068297aa9dfb035e4
   RCTDeprecation: c62b9b3fbf0d26b76755f3ebd1c913a4fb469dde
   RCTRequired: d0563e2484633b657976195f0543e180133afd3a
@@ -3132,9 +3210,10 @@ SPEC CHECKSUMS:
   React-viewtransitionnativemodule: 7657af846e7fa5950b33e0c1b2ac22bcee3285e8
   React-webperformancenativemodule: 7beb95d6d2cf007dbf08e7a3fb2a052b2a4fe2c2
   ReactAppDependencyProvider: 2dbb2d65f3a487b8a69449f5b1b12b44656d2204
-  ReactCodegen: a0ec968831ceb46dac8ac664022df89b4a2c2045
+  ReactCodegen: f86c7174727b80d18803561bbdfff9f91c098607
   ReactCommon: b63ce798b898ed77c6cfdeb80b18080161f52ed5
   ReactNativeDependencies: a5164c3ebbe90d992022b5d9cbabbf770a6d7d05
+  RecaptchaInterop: 11e0b637842dfb48308d242afc3f448062325aba
   RNAppleAuthentication: a89c9804592b38ed4ab11f0aee68d05ba12ad432
   RNCKakaoCore: 8d50a6f05ffe388b0e853c44db02b2e7c7abead8
   RNCKakaoUser: 4d38cec3847033509a1686dfddd18e7c06dc5dd9
@@ -3148,17 +3227,18 @@ SPEC CHECKSUMS:
   RNFBRemoteConfig: 00bf16e5a6efd1025719ac284172cdc0a1132e99
   RNGestureHandler: 46eae322c68a556212ec61146f2e041e3c735d83
   RNGoogleMobileAds: bec105a611d379da6d10e6ff12de5653d6227a9b
+  RNGoogleSignin: e51f34000941d6fca9fd14734d36a7846cfa18a9
   RNNotifee: 79d119065ae3565210f5ec4adb4645e4ad31bdc7
   RNPermissions: b5a6ed0da119aba65bd54df65abb70448b1930db
-  RNReanimated: ffe46ac432cacd1b8e7c676fb327dc6488dcee58
+  RNReanimated: 64471e205ecc0f9d37a3666367b41dd49dccb196
   RNScreens: fdca179295dcb421672af2a9e2979a9cebeda720
   RNShare: 2782800e2fdb15e946048e6acbc17b5652a4380d
   RNSVG: 1120cfc2a27e5561fed703e5daaec7484d6021e5
   RNVectorIcons: d42eb9762518db642728999cd5a93a1c224034cc
-  RNWorklets: 35ab00fb95b5cb4c27ea25d4a14caa3d18f81cfc
+  RNWorklets: 663695ae0dae2677f11c213a80dc75c6e47d2f74
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 
-PODFILE CHECKSUM: 880626c890b9e598f3d3cfb976ffafdf65acce06
+PODFILE CHECKSUM: afc75798e1a096b599e28c6635d43bf074955cfe
 
 COCOAPODS: 1.17.0

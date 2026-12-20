@@ -29,6 +29,8 @@ const LargeButton: React.FC<LargeButtonProps> = ({
             title == 'Sign in with Kakao' && tw`ml-4`,
             title == '카카오로 로그인' && tw`ml-4`,
             title == 'Sign in with Apple' && tw`pr-4`,
+            (title == 'Sign in with Google' || title == 'Google로 로그인') &&
+              tw`ml-3`,
           ]}>
           {title}
         </CustomText>

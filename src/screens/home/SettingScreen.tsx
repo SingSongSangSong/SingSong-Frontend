@@ -19,6 +19,7 @@ import {CommonActions} from '@react-navigation/native';
 import VersionStore from '../../store/VersionStore';
 import useSetting from '../../hooks/useSetting';
 import AppleIcon from '../../assets/svg/appleWhiteLogo.svg';
+import GoogleLogo from '../../assets/svg/googleLogo.svg';
 import CustomText from '../../components/text/CustomText';
 import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
 import GuestStore from '../../store/GuestStore';
@@ -127,13 +128,16 @@ function SettingScreen(props: SettingScreenProps) {
                     source={require('../../assets/png/kakaotalk.png')}
                     style={tw`w-4 h-4`}
                   />
+                ) : settingHandler.provider == 'GOOGLE_KEY' ? (
+                  <GoogleLogo width={16} height={16} />
                 ) : (
                   // <Icon name="apple" size={30} color="#000" />
                   <AppleIcon width={32} height={32} />
                 )}
 
                 <CustomText style={tw`text-[${designatedColor.TEXT}] ml-2`}>
-                  {settingHandler.provider == 'KAKAO_KEY'
+                  {settingHandler.provider == 'KAKAO_KEY' ||
+                  settingHandler.provider == 'GOOGLE_KEY'
                     ? settingHandler.memberInfo?.email
                     : 'Apple'}
                 </CustomText>
