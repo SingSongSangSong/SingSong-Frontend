@@ -21,10 +21,11 @@ type Props = {
 };
 
 const KeepListRecommend = ({keepListId, onPressSong}: Props) => {
-  const {data} = useQuery({
+  const {data: rec} = useQuery({
     queryKey: ['keepListRecommend', keepListId],
     queryFn: () => getKeepListRecommend(keepListId),
   });
+  const data = rec?.songs;
   const [page, setPage] = useState(0);
   const [added, setAdded] = useState<number[]>([]);
   const add = async (songId: number) => {

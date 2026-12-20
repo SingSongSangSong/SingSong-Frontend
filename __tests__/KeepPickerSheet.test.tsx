@@ -50,6 +50,7 @@ const list = (id: number) => ({
   songCount: 0,
   covers: [],
   isDefault: id === 1,
+  isPublic: false,
 });
 
 const setup = async (pending?: Promise<number[]>) => {

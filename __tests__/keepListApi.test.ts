@@ -4,6 +4,10 @@ import {
   createKeepList,
   deleteKeepList,
   getKeepListRecommend,
+  getPublicKeepListSongs,
+  getPublicKeepLists,
+  likeKeepList,
+  reportKeepList,
   getKeepListSongs,
   getKeepLists,
   getSongKeepLists,
@@ -15,7 +19,12 @@ import useKeepListsStore from '../src/store/useKeepListsStore';
 
 jest.mock('../src/api/axiosIns', () => ({
   __esModule: true,
-  default: {get: jest.fn(), delete: jest.fn(), post: jest.fn(), patch: jest.fn()},
+  default: {
+    get: jest.fn(),
+    delete: jest.fn(),
+    post: jest.fn(),
+    patch: jest.fn(),
+  },
 }));
 
 const m = axiosInstance as unknown as Record<string, jest.Mock>;
@@ -61,8 +70,13 @@ test('song keep lists and recommend unwrap', async () => {
   expect(await getSongKeepLists(9)).toEqual([1, 2]);
   expect(m.get).toHaveBeenCalledWith('v1/songs/9/keep-lists');
   m.get.mockResolvedValue({data: {data: {songs: ['s']}}});
-  expect(await getKeepListRecommend(3)).toEqual(['s']);
+  expect(await getKeepListRecommend(3)).toEqual({songs: ['s'], playlists: []});
   expect(m.get).toHaveBeenLastCalledWith('v1/keep-lists/3/recommend');
+  m.get.mockResolvedValue({data: {data: {songs: ['s'], playlists: ['p']}}});
+  expect(await getKeepListRecommend(3)).toEqual({
+    songs: ['s'],
+    playlists: ['p'],
+  });
 });
 
 test('explore and sing', async () => {
@@ -81,6 +95,7 @@ test('store falls back to default list', () => {
     songCount: 0,
     covers: [],
     isDefault,
+    isPublic: false,
   });
   const s = useKeepListsStore.getState();
   s.setLists([l(1, true), l(2, false)]);
@@ -91,4 +106,39 @@ test('store falls back to default list', () => {
   useKeepListsStore.getState().reset();
   expect(useKeepListsStore.getState().lists).toEqual([]);
   expect(useKeepListsStore.getState().selectedId).toBeNull();
+});
+
+test('public keep list api', async () => {
+  await createKeepList('a', true);
+  expect(m.post).toHaveBeenLastCalledWith('v1/keep-lists', {
+    name: 'a',
+    isPublic: true,
+  });
+  await createKeepList('a');
+  expect(m.post).toHaveBeenLastCalledWith('v1/keep-lists', {name: 'a'});
+  await renameKeepList(3, undefined, false);
+  expect(m.patch).toHaveBeenLastCalledWith('v1/keep-lists/3', {
+    isPublic: false,
+  });
+  await renameKeepList(3, 'b');
+  expect(m.patch).toHaveBeenLastCalledWith('v1/keep-lists/3', {name: 'b'});
+
+  m.get.mockResolvedValue({data: {data: {lists: [], nextOffset: null}}});
+  expect(await getPublicKeepLists('popular', 20)).toEqual({
+    lists: [],
+    nextOffset: null,
+  });
+  expect(m.get).toHaveBeenLastCalledWith('v1/keep-lists/public', {
+    params: {sort: 'popular', offset: 20},
+  });
+  m.get.mockResolvedValue({data: {data: {list: 'l', songs: []}}});
+  expect(await getPublicKeepListSongs(5)).toEqual({list: 'l', songs: []});
+  expect(m.get).toHaveBeenLastCalledWith('v1/keep-lists/public/5/songs');
+
+  await reportKeepList(5, '');
+  expect(m.post).toHaveBeenLastCalledWith('v1/keep-lists/public/5/report', {
+    reason: '',
+  });
+  await likeKeepList(5);
+  expect(m.post).toHaveBeenLastCalledWith('v1/keep/5/like');
 });

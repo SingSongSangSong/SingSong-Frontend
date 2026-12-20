@@ -61,8 +61,8 @@ jest.mock('react-native-safe-area-context', () => ({
 jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
 
 const lists = [
-  {keepListId: 1, name: '기본', songCount: 0, covers: [], isDefault: true},
-  {keepListId: 2, name: '발라드', songCount: 0, covers: [], isDefault: false},
+  {keepListId: 1, name: '기본', songCount: 0, covers: [], isDefault: true, isPublic: false},
+  {keepListId: 2, name: '발라드', songCount: 0, covers: [], isDefault: false, isPublic: false},
 ];
 const page = {data: {songs: [], lastCursor: -1}};
 
