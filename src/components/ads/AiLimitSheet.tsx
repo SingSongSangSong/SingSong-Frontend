@@ -42,8 +42,9 @@ const AiLimitSheet = ({
           ]}>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[18px] mb-4`}>
-            {message ||
-              (canWatchAd ? '오늘 무료 5번을 다 썼어요' : '내일 다시 써 주세요')}
+            {canWatchAd
+              ? message || '오늘 무료 5번을 다 썼어요'
+              : '내일 다시 써 주세요'}
           </CustomText>
           {canWatchAd && (
             <TouchableOpacity
