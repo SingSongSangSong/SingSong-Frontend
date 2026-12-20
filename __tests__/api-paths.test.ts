@@ -1,4 +1,4 @@
-import {API_MEMBER, API_POST, API_SEARCH, API_SONG} from '../src/constants/api';
+import {API_KEEP_LIST, API_MEMBER, API_POST, API_SEARCH, API_SONG} from '../src/constants/api';
 import {deletePostComment} from '../src/api/post-api';
 import {getMemberPreference, putMemberPreference} from '../src/api/member-api';
 import {getPopularSung, getSingNow} from '../src/api/song-api';
@@ -80,4 +80,10 @@ test('getPopularSung reads data.songs from the popular-sung route', async () => 
   await expect(getPopularSung()).resolves.toEqual([{songId: 1}]);
   expect(axiosInstance.get).toHaveBeenCalledWith('v1/recommend/popular-sung');
   expect(API_SONG.POPULAR_SUNG).toBe('v1/recommend/popular-sung');
+});
+
+test('public keep list paths', () => {
+  expect(API_KEEP_LIST.PUBLIC_SONGS(5)).toBe('v1/keep-lists/public/5/songs');
+  expect(API_KEEP_LIST.PUBLIC_REPORT(5)).toBe('v1/keep-lists/public/5/report');
+  expect(API_KEEP_LIST.LIKE(5)).toBe('v1/keep/5/like');
 });

@@ -19,6 +19,7 @@ import ReportScreen from '../../screens/song/ReportScreen';
 import {Platform} from 'react-native';
 import RcdRecommendationScreen from '../../screens/recommendation/RcdRecommendationScreen';
 import UnknownSongsScreen from '../../screens/keep/UnknownSongsScreen';
+import PublicKeepListScreen from '../../screens/keep/PublicKeepListScreen';
 import KeepSongAdditionScreen from '../../screens/keep/KeepAdditionScreen';
 
 const Stack = createStackNavigator<KeepStackParamList>();
@@ -65,14 +66,17 @@ function KeepStackNavigator() {
       <Stack.Screen
         name={keepStackNavigations.KEEP}
         component={KeepScreen}
-        options={({navigation}) => ({
+        options={({navigation, route}) => ({
           headerTitle: '보관함', // 헤더 제목을 비움
-          headerRight: () => (
-            <NavButton
-              onPress={() => handleOnPress(navigation)}
-              title={'편집'}
-            />
-          ), // EditButton 컴포넌트를 전달
+          // 둘러보기 탭에서는 내 보관함 편집을 숨긴다
+          headerRight: route.params?.browse
+            ? () => null
+            : () => (
+                <NavButton
+                  onPress={() => handleOnPress(navigation)}
+                  title={'편집'}
+                />
+              ),
           headerLeft: () => null,
         })}
       />
@@ -182,6 +186,11 @@ function KeepStackNavigator() {
             backgroundColor: designatedColor.BG, // 헤더 배경색을 검정색으로 설정
           },
         })}
+      />
+      <Stack.Screen
+        name={keepStackNavigations.KEEP_PUBLIC_LIST}
+        component={PublicKeepListScreen}
+        options={{headerTitle: '공개 보관함'}}
       />
       <Stack.Screen
         name={keepStackNavigations.KEEP_EDIT}

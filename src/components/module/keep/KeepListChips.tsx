@@ -46,6 +46,15 @@ const KeepListChips = ({
               on ? designatedColor.ON_ACCENT : designatedColor.TEXT
             }]`}>
             {l.name} {l.songCount}
+            {l.isPublic ? (
+              <CustomText
+                testID="keeplist-public-badge"
+                style={tw`text-[10px] text-[${
+                  on ? designatedColor.ON_ACCENT : designatedColor.TEXT_MUTED
+                }]`}>
+                {' 공개'}
+              </CustomText>
+            ) : null}
           </CustomText>
         </TouchableOpacity>
       );

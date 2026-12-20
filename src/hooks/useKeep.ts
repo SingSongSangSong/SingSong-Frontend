@@ -215,8 +215,8 @@ const useKeep = () => {
     setIsInitialized(false);
   };
 
-  const createList = async (name: string) => {
-    const created = await createKeepList(name);
+  const createList = async (name: string, isPublic?: boolean) => {
+    const created = await createKeepList(name, isPublic);
     setLists(await getKeepLists());
     selectList(created.keepListId);
   };
@@ -224,6 +224,15 @@ const useKeep = () => {
   const renameList = async (id: number, name: string) => {
     await renameKeepList(id, name);
     setLists(await getKeepLists());
+  };
+
+  // 실패해도 서버의 실제 상태로 다시 맞춘 뒤 에러를 그대로 올린다
+  const setPublic = async (id: number, isPublic: boolean) => {
+    try {
+      await renameKeepList(id, undefined, isPublic);
+    } finally {
+      setLists(await getKeepLists());
+    }
   };
 
   const deleteList = async (id: number) => {
@@ -241,6 +250,7 @@ const useKeep = () => {
     selectList,
     createList,
     renameList,
+    setPublic,
     deleteList,
     keepList,
     handleDownRefreshKeep,

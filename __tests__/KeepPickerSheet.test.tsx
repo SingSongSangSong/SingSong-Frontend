@@ -1,3 +1,7 @@
+jest.mock('../src/hooks/useGuestLogin', () => ({
+  __esModule: true,
+  default: () => ({isGuest: false, goLogin: jest.fn()}),
+}));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: require('react-native').View,
 }));
@@ -50,6 +54,7 @@ const list = (id: number) => ({
   songCount: 0,
   covers: [],
   isDefault: id === 1,
+  isPublic: false,
 });
 
 const setup = async (pending?: Promise<number[]>) => {

@@ -84,7 +84,7 @@ type HomeStackParamList = {
 };
 
 type KeepStackParamList = {
-  [keepStackNavigations.KEEP]: undefined;
+  [keepStackNavigations.KEEP]: {browse?: boolean} | undefined;
   [keepStackNavigations.KEEP_EDIT]: undefined;
   [keepStackNavigations.KEEP_SONG_DETAIL]: {
     songId: number;
@@ -106,6 +106,7 @@ type KeepStackParamList = {
   [keepStackNavigations.KEEP_AI_RECOMMENDATION]: undefined;
   [keepStackNavigations.KEEP_SONG_ADDITION]: undefined;
   [keepStackNavigations.KEEP_UNKNOWN]: undefined;
+  [keepStackNavigations.KEEP_PUBLIC_LIST]: {keepListId: number};
 };
 
 type SearchStackParamList = {

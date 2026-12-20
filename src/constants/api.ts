@@ -27,6 +27,10 @@ export const API_KEEP = Object.freeze({
 export const API_KEEP_LIST = Object.freeze({
   LISTS: 'v1/keep-lists',
   SLOTS: 'v1/keep-lists/slots',
+  PUBLIC: 'v1/keep-lists/public',
+  PUBLIC_SONGS: (id: number) => `v1/keep-lists/public/${id}/songs`,
+  PUBLIC_REPORT: (id: number) => `v1/keep-lists/public/${id}/report`,
+  LIKE: (id: number) => `v1/keep/${id}/like`,
   LIST: (id: number) => `v1/keep-lists/${id}`,
   SONGS: (id: number) => `v1/keep-lists/${id}/songs`,
   RECOMMEND: (id: number) => `v1/keep-lists/${id}/recommend`,

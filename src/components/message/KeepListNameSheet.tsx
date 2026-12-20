@@ -3,6 +3,7 @@ import {
   KeyboardAvoidingView,
   Modal,
   Pressable,
+  Switch,
   TextInput,
   TouchableOpacity,
   View,
@@ -13,11 +14,14 @@ import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import KeepSlotLimit from './KeepSlotLimit';
 import {KeepListSlots} from '../../types';
+import useGuestLogin from '../../hooks/useGuestLogin';
 
 type FormProps = {
   title: string;
   initialName?: string;
-  onSubmit: (name: string) => void;
+  onSubmit: (name: string, isPublic: boolean) => void;
+  // 새로 만들 때만: 공개 스위치(게스트는 안내 문구)를 보여준다
+  showPublic?: boolean;
 };
 
 // 이미 열린 Modal 안에서도 쓴다: iOS는 Modal 위에 Modal을 또 띄우지 못한다.
@@ -25,8 +29,11 @@ export const KeepListNameForm = ({
   title,
   initialName = '',
   onSubmit,
+  showPublic,
 }: FormProps) => {
   const [name, setName] = useState(initialName);
+  const [isPublic, setIsPublic] = useState(false);
+  const {isGuest} = useGuestLogin();
   const trimmed = name.trim();
 
   return (
@@ -44,6 +51,34 @@ export const KeepListNameForm = ({
         value={name}
         onChangeText={setName}
       />
+      {showPublic && isGuest === true ? (
+        <CustomText
+          testID="keep-public-guest"
+          style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-4`}>
+          로그인하면 공개할 수 있어요
+        </CustomText>
+      ) : null}
+      {showPublic && isGuest === false ? (
+        <>
+          <View style={tw`flex-row items-center justify-between mt-4`}>
+            <CustomText
+              style={tw`flex-1 text-[${designatedColor.TEXT_MUTED}] text-[13px] mr-3`}>
+              공개하면 닉네임과 함께 다른 사람에게 보여요
+            </CustomText>
+            <Switch
+              testID="keep-public-switch"
+              accessibilityLabel="공개"
+              value={isPublic}
+              onValueChange={setIsPublic}
+              trackColor={{true: designatedColor.ACCENT}}
+            />
+          </View>
+          <CustomText
+            style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] mt-1`}>
+            곡이 3개 이상이면 둘러보기에 보여요
+          </CustomText>
+        </>
+      ) : null}
       <TouchableOpacity
         testID="keep-name-submit"
         accessibilityRole="button"
@@ -51,7 +86,7 @@ export const KeepListNameForm = ({
         style={tw`bg-[${designatedColor.ACCENT}] py-3 mt-4${
           trimmed ? '' : ' opacity-40'
         }`}
-        onPress={() => onSubmit(trimmed)}>
+        onPress={() => onSubmit(trimmed, !!showPublic && isGuest === false && isPublic)}>
         <CustomText style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
           확인
         </CustomText>
