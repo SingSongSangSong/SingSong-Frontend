@@ -40,6 +40,16 @@ describe('maybeShowInterstitial', () => {
     expect(ads.show).not.toHaveBeenCalled();
   });
 
+  it('preloads once after init so the first leave can show', () => {
+    const {ads, mod} = setup();
+    mod.preloadInterstitial();
+    mod.preloadInterstitial();
+    expect(ads.load).toHaveBeenCalledTimes(1);
+    ads.handlers.loaded();
+    mod.maybeShowInterstitial();
+    expect(ads.show).toHaveBeenCalledTimes(1);
+  });
+
   it('does nothing before ads are initialised', () => {
     const {ads, mod} = setup(false);
     mod.maybeShowInterstitial();

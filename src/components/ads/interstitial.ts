@@ -34,6 +34,13 @@ const load = () => {
   next.load();
 };
 
+// 광고 초기화 직후 첫 광고를 미리 받아 둔다(첫 퇴장부터 보여주기 위해)
+export const preloadInterstitial = (): void => {
+  if (adsEnabled() && isAdsReady() && !ad) {
+    load();
+  }
+};
+
 // 화면을 떠나는 순간 호출. 내비게이션을 막지 않도록 준비 안 됐으면 그냥 건너뛴다
 export const maybeShowInterstitial = (): void => {
   if (!adsEnabled() || !isAdsReady()) {
