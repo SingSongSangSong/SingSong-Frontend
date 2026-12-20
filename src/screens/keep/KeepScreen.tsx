@@ -24,6 +24,7 @@ import {
 import {fullSlots, slotsFromError} from '../../utils/keepSlots';
 import {designatedColor, keepStackNavigations} from '../../constants';
 import useKeep from '../../hooks/useKeep';
+import useMemberStore from '../../store/useMemberStore';
 import {logButtonClick, showToast} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -44,6 +45,7 @@ type KeepScreenProps = StackScreenProps<
 
 function KeepScreen(props: KeepScreenProps) {
   const keepHandler = useKeep();
+  const isGuest = useMemberStore(s => s.provider) === 'Anonymous';
   const [creating, setCreating] = useState(false);
   const [limit, setLimit] = useState<KeepListSlots | null>(null);
   const [menuItem, setMenuItem] = useState<KeepListItem | null>(null);
@@ -376,19 +378,23 @@ function KeepScreen(props: KeepScreenProps) {
                         이름 바꾸기
                       </CustomText>
                     </TouchableOpacity>
-                    <TouchableOpacity
-                      testID="keep-menu-public"
-                      style={tw`p-3`}
-                      onPress={() => {
-                        keepHandler
-                          .setPublic(menuItem.keepListId, !menuItem.isPublic)
-                          .catch(() => showToast('잠시 후 다시 시도해 주세요'));
-                        closeMenu();
-                      }}>
-                      <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                        {menuItem.isPublic ? '비공개로' : '공개하기'}
-                      </CustomText>
-                    </TouchableOpacity>
+                    {!isGuest || menuItem.isPublic ? (
+                      <TouchableOpacity
+                        testID="keep-menu-public"
+                        style={tw`p-3`}
+                        onPress={() => {
+                          keepHandler
+                            .setPublic(menuItem.keepListId, !menuItem.isPublic)
+                            .catch(() =>
+                              showToast('잠시 후 다시 시도해 주세요'),
+                            );
+                          closeMenu();
+                        }}>
+                        <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                          {menuItem.isPublic ? '비공개로' : '공개하기'}
+                        </CustomText>
+                      </TouchableOpacity>
+                    ) : null}
                     {menuItem.isDefault ? null : (
                       <TouchableOpacity
                         style={tw`p-3`}

@@ -5,6 +5,7 @@ import useKeep from '../src/hooks/useKeep';
 import useKeepEdit from '../src/hooks/useKeepEdit';
 import useKeepSongAddition from '../src/hooks/useKeepSongAddition';
 import useKeepV2Store from '../src/store/useKeepV2Store';
+import useMemberStore from '../src/store/useMemberStore';
 import useKeepListsStore from '../src/store/useKeepListsStore';
 import useKeepAdditionSongStore from '../src/store/useKeepAdditionSongStore';
 import {
@@ -60,15 +61,24 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
 }));
 jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
-jest.mock('@react-native-async-storage/async-storage', () => ({
-  getItem: jest.fn(),
-  setItem: jest.fn(),
-  removeItem: jest.fn(),
-}));
 
 const lists = [
-  {keepListId: 1, name: '기본', songCount: 0, covers: [], isDefault: true, isPublic: false},
-  {keepListId: 2, name: '발라드', songCount: 0, covers: [], isDefault: false, isPublic: false},
+  {
+    keepListId: 1,
+    name: '기본',
+    songCount: 0,
+    covers: [],
+    isDefault: true,
+    isPublic: false,
+  },
+  {
+    keepListId: 2,
+    name: '발라드',
+    songCount: 0,
+    covers: [],
+    isDefault: false,
+    isPublic: false,
+  },
 ];
 const page = {data: {songs: [], lastCursor: -1}};
 
@@ -112,6 +122,7 @@ beforeEach(() => {
     selectedFilter: 'recent',
   });
   useKeepListsStore.setState({lists: [], selectedId: 2, lastPicked: []});
+  useMemberStore.setState({provider: 'Kakao'});
 });
 
 it('loads the songs of the selected keep list', async () => {
@@ -216,6 +227,24 @@ describe('KeepScreen ⋯ button', () => {
       screen.root.findByProps({testID: 'keep-menu-public'}).props.onPress(),
     );
     expect(renameKeepList).toHaveBeenCalledWith(2, undefined, true);
+  });
+
+  it('게스트 + 비공개 보관함이면 공개하기가 없다', async () => {
+    useMemberStore.setState({provider: 'Anonymous'});
+    await openMore(2);
+    expect(
+      screen.root.findAllByProps({testID: 'keep-menu-public'}),
+    ).toHaveLength(0);
+  });
+
+  it('게스트 + 공개 보관함이면 비공개로는 보인다', async () => {
+    useMemberStore.setState({provider: 'Anonymous'});
+    (getKeepLists as jest.Mock).mockResolvedValue([
+      lists[0],
+      {...lists[1], isPublic: true},
+    ]);
+    const t = await openMore(2);
+    expect(t).toContain('비공개로');
   });
 
   it('공개 중이면 비공개로 바꾼다', async () => {

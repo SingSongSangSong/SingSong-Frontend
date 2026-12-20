@@ -17,3 +17,9 @@ jest.mock('@react-native-community/geolocation', () => ({
     clearWatch: jest.fn(),
   },
 }));
+// Stores (useMemberStore) import AsyncStorage at load; tests that need real behavior mock it themselves.
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: jest.fn(),
+  setItem: jest.fn(),
+  removeItem: jest.fn(),
+}));
