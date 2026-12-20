@@ -8,6 +8,7 @@ import CustomText from '../text/CustomText';
 type AiLimitSheetProps = {
   visible: boolean;
   canWatchAd: boolean;
+  message?: string;
   onWatch: () => void;
   onClose: () => void;
 };
@@ -15,6 +16,7 @@ type AiLimitSheetProps = {
 const AiLimitSheet = ({
   visible,
   canWatchAd,
+  message,
   onWatch,
   onClose,
 }: AiLimitSheetProps) => {
@@ -40,7 +42,8 @@ const AiLimitSheet = ({
           ]}>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[18px] mb-4`}>
-            {canWatchAd ? '오늘 무료 5번을 다 썼어요' : '내일 다시 써 주세요'}
+            {message ||
+              (canWatchAd ? '오늘 무료 5번을 다 썼어요' : '내일 다시 써 주세요')}
           </CustomText>
           {canWatchAd && (
             <TouchableOpacity

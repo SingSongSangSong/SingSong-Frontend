@@ -178,6 +178,7 @@ function AiLlmScreen(props: AiLlmScreenProps) {
       <AiLimitSheet
         visible={!!aiLlmHandler.limitSheet}
         canWatchAd={!!aiLlmHandler.limitSheet?.canWatchAd}
+        message={aiLlmHandler.limitSheet?.message}
         onWatch={aiLlmHandler.handleLimitWatch}
         onClose={aiLlmHandler.handleLimitClose}
       />

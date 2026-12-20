@@ -18,6 +18,8 @@ const TEST_IDS: Record<AdKind, string> = {
   rewarded: TestIds.REWARDED,
 };
 
+const warned = new Set<string>();
+
 export const adUnitId = (kind: AdKind): string => {
   // 개발 중엔 항상 Google 테스트 광고(실제 단위로 자기 광고를 누르면 계정이 정지될 수 있다)
   if (__DEV__) {
@@ -26,7 +28,12 @@ export const adUnitId = (kind: AdKind): string => {
   const key = `ADMOB_${kind.toUpperCase()}_${
     Platform.OS === 'ios' ? 'IOS' : 'ANDROID'
   }`;
-  return (Config as Record<string, string | undefined>)[key] ?? '';
+  const id = (Config as Record<string, string | undefined>)[key] ?? '';
+  if (!id && !warned.has(key)) {
+    warned.add(key);
+    console.warn(`[Ads] 릴리스 광고 단위 ID 없음: ${key}`);
+  }
+  return id;
 };
 
 // 기본 켜짐: Remote Config 값이 비어도(기본값 미적용) 끄지 않는다

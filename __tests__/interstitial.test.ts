@@ -4,6 +4,7 @@ const mockAd = () => {
     handlers,
     load: jest.fn(),
     show: jest.fn(() => Promise.resolve()),
+    destroy: jest.fn(),
     addAdEventListener: jest.fn((type: string, cb: () => void) => {
       handlers[type] = cb;
       return jest.fn();
@@ -67,5 +68,14 @@ describe('maybeShowInterstitial', () => {
     ads.handlers.loaded();
     mod.maybeShowInterstitial();
     expect(ads.show).toHaveBeenCalledTimes(1);
+  });
+
+  it('destroys the used instance and unsubscribes on close and on error', () => {
+    const {ads, mod} = setup();
+    mod.maybeShowInterstitial();
+    ads.handlers.closed();
+    expect(ads.destroy).toHaveBeenCalledTimes(1);
+    ads.handlers.error();
+    expect(ads.destroy).toHaveBeenCalledTimes(2);
   });
 });

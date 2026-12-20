@@ -21,16 +21,23 @@ const load = () => {
   const next = InterstitialAd.createForAdRequest(adUnitId('interstitial'));
   ad = next;
   loaded = false;
-  next.addAdEventListener(AdEventType.LOADED, () => {
-    loaded = true;
-  });
-  next.addAdEventListener(AdEventType.CLOSED, () => {
+  const unsubs: (() => void)[] = [];
+  // 끝난 인스턴스는 리스너를 끊고 네이티브 쪽도 해제한다
+  const release = () => {
+    unsubs.forEach(u => u());
+    next.destroy();
     ad = null;
-    load();
-  });
-  next.addAdEventListener(AdEventType.ERROR, () => {
-    ad = null;
-  });
+  };
+  unsubs.push(
+    next.addAdEventListener(AdEventType.LOADED, () => {
+      loaded = true;
+    }),
+    next.addAdEventListener(AdEventType.CLOSED, () => {
+      release();
+      load();
+    }),
+    next.addAdEventListener(AdEventType.ERROR, release),
+  );
   next.load();
 };
 

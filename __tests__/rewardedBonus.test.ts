@@ -45,3 +45,29 @@ describe('onceAtATime', () => {
     expect(fn).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('showRewarded', () => {
+  it('destroys the ad instance once settled', async () => {
+    jest.resetModules();
+    const handlers: Record<string, () => void> = {};
+    const ad = {
+      load: jest.fn(),
+      show: jest.fn(() => Promise.resolve()),
+      destroy: jest.fn(),
+      addAdEventListener: jest.fn((t: string, cb: () => void) => {
+        handlers[t] = cb;
+        return jest.fn();
+      }),
+    };
+    require('react-native-google-mobile-ads').RewardedAd.createForAdRequest.mockImplementation(
+      () => ad,
+    );
+    require('../src/components/ads/adsConfig').markAdsReady();
+    const {showRewarded} = require('../src/components/ads/rewarded');
+    const p = showRewarded();
+    handlers.earned_reward();
+    handlers.closed();
+    await expect(p).resolves.toBe('earned');
+    expect(ad.destroy).toHaveBeenCalledTimes(1);
+  });
+});

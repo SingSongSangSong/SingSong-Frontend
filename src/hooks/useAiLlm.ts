@@ -41,9 +41,10 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
   const [sheetVisible, setSheetVisible] = useState<boolean>(false);
   const {preference, shouldAsk, save, skip} = usePreference();
   // 한도 시트: 막힌 문장을 보관했다가 보너스를 받으면 그 문장으로 다시 검색한다
-  const [limitSheet, setLimitSheet] = useState<{canWatchAd: boolean} | null>(
-    null,
-  );
+  const [limitSheet, setLimitSheet] = useState<{
+    canWatchAd: boolean;
+    message?: string;
+  } | null>(null);
   const [remaining, setRemaining] = useState<number>();
   const limitedSentenceRef = useRef('');
   const runSearchRef = useRef<(text: string) => void>(() => {});
@@ -132,10 +133,15 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
     },
     onSuccess: (tempData, sentence) => {
       setIsLoading(false);
-      setRemaining(tempData.data.remaining);
+      setRemaining(
+        tempData.data.remaining ?? (tempData.data.limited ? 0 : undefined),
+      );
       if (tempData.data.limited) {
         limitedSentenceRef.current = sentence;
-        setLimitSheet({canWatchAd: !!tempData.data.canWatchAd});
+        setLimitSheet({
+          canWatchAd: !!tempData.data.canWatchAd,
+          message: tempData.data.message,
+        });
         return;
       }
       if ('navigate' in navigation) {
@@ -166,6 +172,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
     onceAtATime(async () => {
       // iOS에서 Modal이 떠 있는 채로 전면 광고를 띄우면 present 실패 위험이 있어 먼저 닫는다
       setLimitSheet(null);
+      setIsLoading(true); // 광고 로드(최대 5초) 동안 입력을 막고 진행 중임을 보여준다
       let r;
       try {
         r = await runRewardedBonus(showRewarded, postAiBonus);
@@ -177,6 +184,8 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
           visibilityTime: 2000,
         });
         return;
+      } finally {
+        setIsLoading(false);
       }
       if (r === 'refused') {
         setLimitSheet({canWatchAd: false});

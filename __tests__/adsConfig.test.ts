@@ -14,6 +14,18 @@ describe('adsConfig', () => {
     expect(adUnitId('rewarded')).toBe(TestIds.REWARDED);
   });
 
+  it('warns once when a release ad id is missing', () => {
+    jest.resetModules();
+    (globalThis as any).__DEV__ = false;
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const {adUnitId: f} = require('../src/components/ads/adsConfig');
+    expect(f('banner')).toBe('');
+    expect(f('banner')).toBe('');
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+    (globalThis as any).__DEV__ = true;
+  });
+
   it('reads the interstitial interval, falling back to 180', () => {
     (getString as jest.Mock).mockReturnValueOnce('90');
     expect(interstitialMinIntervalSec()).toBe(90);

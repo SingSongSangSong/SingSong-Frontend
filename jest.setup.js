@@ -29,6 +29,7 @@ jest.mock('react-native-google-mobile-ads', () => {
       addAdEventListener: jest.fn(() => jest.fn()),
       load: jest.fn(),
       show: jest.fn(() => Promise.resolve()),
+      destroy: jest.fn(),
     })),
   });
   return {

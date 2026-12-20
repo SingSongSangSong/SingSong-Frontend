@@ -26,6 +26,7 @@ export const showRewarded = (): Promise<RewardedResult> => {
       settled = true;
       clearTimeout(timer);
       unsubs.forEach(u => u());
+      ad.destroy();
       resolve(r);
     };
     const timer = setTimeout(() => settle('unavailable'), LOAD_TIMEOUT_MS);
