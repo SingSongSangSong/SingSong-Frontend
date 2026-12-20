@@ -16,6 +16,7 @@ jest.mock('../src/components/item/ExploreSongRow', () => ({
 }));
 
 import React from 'react';
+import {FlatList} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import PublicKeepListScreen from '../src/screens/keep/PublicKeepListScreen';
@@ -132,11 +133,45 @@ it('report sends trimmed reason, toasts, invalidates browse, goes back', async (
 
 it('hide uses the blacklist API on the owner then goes back', async () => {
   (postBlacklist as jest.Mock).mockResolvedValue({});
-  const {r, navigation} = await render();
+  const {r, navigation, client} = await render();
+  const spy = jest.spyOn(client, 'invalidateQueries');
   await press(r, 'public-more');
   await press(r, 'public-hide');
   expect(postBlacklist).toHaveBeenCalledWith(9);
+  expect(showToast).toHaveBeenCalledWith('이 사람의 보관함을 숨겼어요');
+  expect(spy).toHaveBeenCalledWith({queryKey: ['publicKeepLists']});
   expect(navigation.goBack).toHaveBeenCalled();
+});
+
+it('failing report and failing hide toast the retry copy and stay', async () => {
+  (reportKeepList as jest.Mock).mockRejectedValueOnce(new Error('x'));
+  (postBlacklist as jest.Mock).mockRejectedValueOnce(new Error('x'));
+  const {r, navigation} = await render();
+  await press(r, 'public-more');
+  await press(r, 'public-hide');
+  expect(showToast).toHaveBeenCalledWith('잠시 후 다시 시도해 주세요');
+  await press(r, 'public-report');
+  await press(r, 'public-report-submit');
+  expect(showToast).toHaveBeenCalledTimes(2);
+  expect(navigation.goBack).not.toHaveBeenCalled();
+});
+
+it('failed import toasts the retry copy; list keeps taps while keyboard is up', async () => {
+  (importPlaylist as jest.Mock).mockRejectedValueOnce(new Error('x'));
+  const {r} = await render();
+  expect(r.root.findByType(FlatList).props.keyboardShouldPersistTaps).toBe(
+    'handled',
+  );
+  await press(r, 'public-import');
+  expect(showToast).toHaveBeenCalledWith('잠시 후 다시 시도해 주세요');
+});
+
+it('successful like also invalidates this screen query', async () => {
+  (likeKeepList as jest.Mock).mockResolvedValue(undefined);
+  const {r, client} = await render();
+  const spy = jest.spyOn(client, 'invalidateQueries');
+  await press(r, 'public-like');
+  expect(spy).toHaveBeenCalledWith({queryKey: ['publicKeepList', 5]});
 });
 
 it('guest has no report menu but can hide; like shows login toast without API', async () => {

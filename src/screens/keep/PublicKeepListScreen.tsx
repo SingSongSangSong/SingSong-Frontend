@@ -101,6 +101,7 @@ function PublicKeepListScreen({navigation, route}: Props) {
     try {
       await likeKeepList(keepListId);
       qc.invalidateQueries({queryKey: ['publicKeepLists']});
+      qc.invalidateQueries({queryKey: ['publicKeepList', keepListId]});
     } catch {
       setLike(prev);
       showToast(RETRY);
@@ -130,28 +131,40 @@ function PublicKeepListScreen({navigation, route}: Props) {
         }
       }
     } catch {
-      showToast('담지 못했어요');
+      showToast(RETRY);
     } finally {
       busy.current = false;
     }
   };
 
   const report = async () => {
+    if (busy.current) {
+      return;
+    }
+    busy.current = true;
     try {
       await reportKeepList(keepListId, reason.trim().slice(0, 255));
     } catch {
       showToast(RETRY);
       return;
+    } finally {
+      busy.current = false;
     }
     leave('신고했어요');
   };
 
   const hide = async () => {
+    if (busy.current) {
+      return;
+    }
+    busy.current = true;
     try {
       await postBlacklist(list.memberId);
     } catch {
       showToast(RETRY);
       return;
+    } finally {
+      busy.current = false;
     }
     leave('이 사람의 보관함을 숨겼어요');
   };
@@ -185,6 +198,7 @@ function PublicKeepListScreen({navigation, route}: Props) {
     <View style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
       <FlatList
         data={songs}
+        keyboardShouldPersistTaps="handled"
         keyExtractor={s => String(s.songId)}
         contentContainerStyle={tw`pb-28`}
         renderItem={({item}) => (
