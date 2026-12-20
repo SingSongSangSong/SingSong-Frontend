@@ -126,3 +126,14 @@ export const TOPICS = [
   '랩 있는 곡',
   '트로트',
 ];
+
+const KST_OFFSET = 9 * 3600 * 1000;
+const DAY = 24 * 3600 * 1000;
+const SIX_AM = 6 * 3600 * 1000;
+
+// savedAtMs 이후 처음 오는 KST 06:00(epoch ms). 한국은 서머타임이 없어 UTC+9 고정.
+export function partyExpiresAt(savedAtMs: number): number {
+  const kst = savedAtMs + KST_OFFSET;
+  const sixToday = kst - (((kst % DAY) + DAY) % DAY) + SIX_AM;
+  return (kst < sixToday ? sixToday : sixToday + DAY) - KST_OFFSET;
+}

@@ -1,4 +1,12 @@
 import React from 'react';
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    setItem: async () => undefined,
+    getItem: async () => null,
+    removeItem: async () => undefined,
+  },
+}));
 jest.mock('../src/hooks/usePlayground', () => ({
   __esModule: true,
   default: () => mockBoard.current,
@@ -260,7 +268,7 @@ it('members strip: invite when empty, names when filled', async () => {
   const r = await render();
   press(r, '멤버 넣기');
   expect(mockPush).toHaveBeenCalledWith('_PlaygroundMembers', undefined);
-  act(() => usePartyStore.setState({members: ['민수', '지영']}));
+  act(() => {usePartyStore.setState({savedAt: Date.now(), members: ['민수', '지영']});});
   const t = texts(r);
   expect(t).toContain('민수');
   expect(t).toContain('지영');

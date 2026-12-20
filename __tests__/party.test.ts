@@ -8,7 +8,21 @@ import {
   pairUp,
   shuffle,
   wheelTurn,
+  partyExpiresAt,
 } from '../src/utils/party';
+import usePartyStore from '../src/store/usePartyStore';
+
+jest.mock('@react-native-async-storage/async-storage', () => {
+  const store = new Map<string, string>();
+  return {
+    __esModule: true,
+    default: {
+      setItem: async (k: string, v: string) => void store.set(k, v),
+      getItem: async (k: string) => store.get(k) ?? null,
+      removeItem: async (k: string) => void store.delete(k),
+    },
+  };
+});
 
 // deterministic rand: cycles through the given values
 const seq = (...v: number[]) => {
@@ -112,5 +126,22 @@ describe('wheelLabel', () => {
       expect(wheelLabel(t).join('')).not.toContain('…');
     }
     expect(PENALTIES).not.toContain('박수 10번 받기');
+  });
+});
+
+describe('party members expiry', () => {
+  const kst = (t: string) => Date.parse(t + '+09:00');
+  it('expires at the next KST 06:00', () => {
+    expect(partyExpiresAt(kst('2026-12-20T21:00:00'))).toBe(kst('2026-12-21T06:00:00'));
+    expect(partyExpiresAt(kst('2026-12-21T03:00:00'))).toBe(kst('2026-12-21T06:00:00'));
+    expect(partyExpiresAt(kst('2026-12-21T06:00:00'))).toBe(kst('2026-12-22T06:00:00'));
+  });
+  it('store keeps members before 06:00 and clears at 06:00', () => {
+    usePartyStore.setState({members: [], savedAt: 0});
+    usePartyStore.getState().add('철수');
+    usePartyStore.getState().expireIfStale(Date.now() + 60000);
+    expect(usePartyStore.getState().members).toEqual(['철수']);
+    usePartyStore.getState().expireIfStale(partyExpiresAt(Date.now()));
+    expect(usePartyStore.getState().members).toEqual([]);
   });
 });
