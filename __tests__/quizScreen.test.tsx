@@ -276,6 +276,8 @@ describe('QuizScreen failures', () => {
   });
 });
 
+const quizNav = {addListener: jest.fn(() => jest.fn())};
+
 describe('QuizResultScreen', () => {
   beforeEach(() => {
     (getQuizToday as jest.Mock).mockResolvedValue(
@@ -294,7 +296,9 @@ describe('QuizResultScreen', () => {
     const share = jest.spyOn(Share, 'share').mockResolvedValue({} as any);
     const marks = [true, true, false, true, true];
     const {r} = await mount(
-      <QuizResultScreen {...({route: {params: {marks}}} as any)} />,
+      <QuizResultScreen
+        {...({navigation: quizNav, route: {params: {marks}}} as any)}
+      />,
     );
     expect(texts(r.root)).toContain('일등');
     expect(texts(r.root)).toContain('내 순위');
@@ -305,7 +309,9 @@ describe('QuizResultScreen', () => {
   });
 
   it('hides share without marks', async () => {
-    const {r} = await mount(<QuizResultScreen {...({route: {}} as any)} />);
+    const {r} = await mount(
+      <QuizResultScreen {...({navigation: quizNav, route: {}} as any)} />,
+    );
     expect(texts(r.root)).toContain('일등');
     expect(texts(r.root)).not.toContain('공유');
   });

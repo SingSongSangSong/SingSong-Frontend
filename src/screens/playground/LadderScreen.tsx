@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
   ScrollView,
   TouchableOpacity,
@@ -9,6 +9,7 @@ import Svg, {Line, Polyline} from 'react-native-svg';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
 import CustomText from '../../components/text/CustomText';
+import {maybeShowInterstitial} from '../../components/ads/interstitial';
 import {NeedMembers, PartyButton} from '../../components/module/PartyButton';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import usePartyStore from '../../store/usePartyStore';
@@ -38,7 +39,6 @@ function LadderScreen({navigation, route}: Props) {
   const [seed, setSeed] = useState(0);
   const [shown, setShown] = useState<string[]>([]);
 
-
   // 멤버나 seed가 바뀌면 새 사다리 + 당첨 칸
   const {rungs, win} = useMemo(
     () => ({
@@ -51,6 +51,18 @@ function LadderScreen({navigation, route}: Props) {
     [members, seed],
   );
   useEffect(() => setShown([]), [rungs]);
+  const hasShown = useRef(false);
+  hasShown.current = shown.length > 0;
+  // 결과를 연 뒤 화면을 떠날 때만 전면 광고
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', () => {
+        if (hasShown.current) {
+          maybeShowInterstitial();
+        }
+      }),
+    [navigation],
+  );
 
   if (members.length < 2) {
     return (

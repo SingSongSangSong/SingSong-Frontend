@@ -16,6 +16,7 @@ import {
 import CustomText from '../../components/text/CustomText';
 import {SongComment, SongInfo2, SongReview} from '../../components';
 import {SongRelated} from '../../components/module/songDetail/SongRelated';
+import {InlineBanner} from '../../components/ads/InlineBanner';
 import {logButtonClick, logTrack} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -202,6 +203,7 @@ function SongScreen(props: SongScreenProps) {
         ListFooterComponent={
           <>
             <SongRelated songId={songId} onSongPress={_onSongPress} />
+            <InlineBanner />
             <CustomText
               style={tw`text-[${designatedColor.GRAY2}] text-[10px] text-center py-4`}>
               곡 정보 출처: TJ미디어

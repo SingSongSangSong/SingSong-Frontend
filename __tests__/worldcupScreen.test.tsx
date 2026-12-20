@@ -66,7 +66,12 @@ const texts = (r: {findAll: TestRenderer.ReactTestInstance['findAll']}) =>
     .findAll(n => (n.type as string) === 'Text')
     .map(n => [].concat(n.props.children).join(''))
     .join('|');
-const navigation = {replace: jest.fn(), navigate: jest.fn(), goBack: jest.fn()};
+const navigation = {
+  replace: jest.fn(),
+  navigate: jest.fn(),
+  goBack: jest.fn(),
+  addListener: jest.fn(() => jest.fn()),
+};
 const mount = async (el: React.ReactElement) => {
   const qc = new QueryClient({defaultOptions: {queries: {retry: false}}});
   let r!: TestRenderer.ReactTestRenderer;

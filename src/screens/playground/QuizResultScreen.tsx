@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {
   SafeAreaView,
   ScrollView,
@@ -10,6 +10,7 @@ import {StackScreenProps} from '@react-navigation/stack';
 import {useQuery} from '@tanstack/react-query';
 import tw from 'twrnc';
 import CustomText from '../../components/text/CustomText';
+import {maybeShowInterstitial} from '../../components/ads/interstitial';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {getQuizRanking, getQuizToday} from '../../api/game-api';
 import {PlaygroundStackParamList, QuizRankRow} from '../../types';
@@ -38,13 +39,18 @@ const Row = ({row, me}: {row: QuizRankRow; me?: boolean}) => (
   </View>
 );
 
-function QuizResultScreen({route}: Props) {
+function QuizResultScreen({navigation, route}: Props) {
   const marks = route.params?.marks;
   const todayQ = useQuery({queryKey: ['quizToday'], queryFn: getQuizToday});
   const rankQ = useQuery({queryKey: ['quizRanking'], queryFn: getQuizRanking});
   const today = todayQ.data;
   const ranking = rankQ.data;
 
+  // 결과 화면을 떠날 때(뒤로 포함) 전면 광고
+  useEffect(
+    () => navigation.addListener('beforeRemove', maybeShowInterstitial),
+    [navigation],
+  );
 
   const share = () => {
     if (!today || !marks) {

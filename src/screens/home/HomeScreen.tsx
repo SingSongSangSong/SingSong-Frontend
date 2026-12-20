@@ -43,6 +43,7 @@ import {RESULTS} from 'react-native-permissions';
 import TrackingStore from '../../store/TrackingStore';
 import useKonoPrompt from '../../hooks/useKonoPrompt';
 import KonoPromptCard from '../../components/kono/KonoPromptCard';
+import {InlineBanner} from '../../components/ads/InlineBanner';
 // import CuImageIcon from '../../assets/svg/cuImage.svg';
 // import BannerIcon from '../../assets/svg/banner.svg';
 
@@ -414,6 +415,7 @@ const HomeScreen = (props: HomeScreenProps) => {
             onPressSongButton={handleOnSongPress}
             refreshing={refreshing}
           /> */}
+          <InlineBanner />
           <NewSongModule
             onPressTotalButton={handleOnPressNewSongTotalButton}
             onPressSongButton={handleOnSongPress}

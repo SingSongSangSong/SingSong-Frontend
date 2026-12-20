@@ -42,7 +42,13 @@ interface Song {
 }
 
 interface LlmSongResponse {
-  data: {songs: Song[]; message?: string};
+  data: {
+    songs: Song[];
+    message?: string;
+    limited?: boolean;
+    canWatchAd?: boolean;
+    remaining?: number;
+  };
   message: string;
 }
 

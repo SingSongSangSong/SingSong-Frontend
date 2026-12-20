@@ -10,6 +10,7 @@ import {Post, PlaygroundStackParamList} from '../../types';
 import {getHotPosts} from '../../api/post-api';
 import CustomText from '../../components/text/CustomText';
 import {PostItem} from '../../components';
+import {InlineBanner} from '../../components/ads/InlineBanner';
 import {
   PlaygroundGameCards,
   SectionTitle,
@@ -70,6 +71,7 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
         />
       }>
       <PlaygroundGameCards navigation={props.navigation} />
+      <InlineBanner />
       <SectionTitle
         title="핫게시글"
         action="전체 보기"

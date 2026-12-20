@@ -76,7 +76,14 @@ const press = async (r: TestRenderer.ReactTestRenderer, label: string) => {
   });
 };
 const nav = (name: string, params?: object) =>
-  ({navigation: {push, goBack: jest.fn()}, route: {name, params}} as any);
+  ({
+    navigation: {
+      push,
+      goBack: jest.fn(),
+      addListener: jest.fn(() => jest.fn()),
+    },
+    route: {name, params},
+  } as any);
 // the wheel animation is real; let it finish
 const settle = async () => {
   await act(async () => {

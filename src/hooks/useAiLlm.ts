@@ -1,5 +1,10 @@
 import {useEffect, useRef, useState} from 'react';
-import {postRcdRecommendationLlm} from '../api/song-api';
+import {postAiBonus, postRcdRecommendationLlm} from '../api/song-api';
+import {
+  onceAtATime,
+  runRewardedBonus,
+  showRewarded,
+} from '../components/ads/rewarded';
 import {HomeStackParamList, SearchStackParamList} from '../types';
 import {StackNavigationProp, StackScreenProps} from '@react-navigation/stack';
 import {homeStackNavigations, searchStackNavigations} from '../constants';
@@ -35,6 +40,13 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
 
   const [sheetVisible, setSheetVisible] = useState<boolean>(false);
   const {preference, shouldAsk, save, skip} = usePreference();
+  // 한도 시트: 막힌 문장을 보관했다가 보너스를 받으면 그 문장으로 다시 검색한다
+  const [limitSheet, setLimitSheet] = useState<{
+    canWatchAd: boolean;
+    message?: string;
+  } | null>(null);
+  const [remaining, setRemaining] = useState<number>();
+  const limitedSentenceRef = useRef('');
   const runSearchRef = useRef<(text: string) => void>(() => {});
   const flowRef = useRef(createSearchFlow(t => runSearchRef.current(t)));
 
@@ -121,6 +133,17 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
     },
     onSuccess: (tempData, sentence) => {
       setIsLoading(false);
+      setRemaining(
+        tempData.data.remaining ?? (tempData.data.limited ? 0 : undefined),
+      );
+      if (tempData.data.limited) {
+        limitedSentenceRef.current = sentence;
+        setLimitSheet({
+          canWatchAd: !!tempData.data.canWatchAd,
+          message: tempData.data.message,
+        });
+        return;
+      }
       if ('navigate' in navigation) {
         if (routeName === searchStackNavigations.SEARCH_AI_LLM) {
           (
@@ -144,6 +167,33 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
       }
     },
   });
+
+  const handleLimitWatch = useRef(
+    onceAtATime(async () => {
+      // iOS에서 Modal이 떠 있는 채로 전면 광고를 띄우면 present 실패 위험이 있어 먼저 닫는다
+      setLimitSheet(null);
+      setIsLoading(true); // 광고 로드(최대 5초) 동안 입력을 막고 진행 중임을 보여준다
+      let r;
+      try {
+        r = await runRewardedBonus(showRewarded, postAiBonus);
+      } catch {
+        Toast.show({
+          type: 'selectedToast',
+          text1: '잠시 후 다시 시도해주세요.',
+          position: 'bottom',
+          visibilityTime: 2000,
+        });
+        return;
+      } finally {
+        setIsLoading(false);
+      }
+      if (r === 'refused') {
+        setLimitSheet({canWatchAd: false});
+      } else if (r === 'retry') {
+        runSearchRef.current(limitedSentenceRef.current);
+      }
+    }),
+  ).current;
 
   const handleOnPressRecentKeyword = (recentKeyword: string) => {
     // console.log('press recent keyword');
@@ -204,6 +254,10 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
     handleSheetSave,
     handleSheetSkip,
     handleSheetClose,
+    limitSheet,
+    remaining,
+    handleLimitWatch,
+    handleLimitClose: () => setLimitSheet(null),
   };
 };
 
