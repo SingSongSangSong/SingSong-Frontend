@@ -84,10 +84,18 @@ export async function postRcdHome(tags: TagProps) {
   return res.data;
 }
 
-export async function postRcdRefreshV2(page: number, tag: string) {
+// 'popular' = 멜론 좋아요 순. 옛 서버는 sort를 무시하고 추천순으로 준다
+export type TagSort = 'recommend' | 'popular';
+
+export async function postRcdRefreshV2(
+  page: number,
+  tag: string,
+  sort: TagSort = 'recommend',
+) {
   const res = await axiosInstance.post(API_SONG.SONG_RECOMMEND_REFRESH, {
     page,
     tag,
+    sort,
   });
   return res.data;
 }
