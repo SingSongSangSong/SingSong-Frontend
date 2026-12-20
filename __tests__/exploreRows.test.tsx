@@ -20,9 +20,16 @@ jest.mock('../src/hooks/useUnknown', () => ({
   },
 }));
 jest.mock('../src/assets/svg/whiteLogo.svg', () => 'Logo');
+const mockAddKeep = jest.fn();
+const mockRemoveKeep = jest.fn();
+jest.mock('../src/utils/keepActions', () => ({
+  addKeep: (...a: unknown[]) => mockAddKeep(...a),
+  removeKeep: (...a: unknown[]) => mockRemoveKeep(...a),
+}));
 
 import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
+import {ExploreSongRow} from '../src/components/item/ExploreSongRow';
 import ExploreSections from '../src/screens/search/ExploreSections';
 import type {ExploreResponse, ExploreSong} from '../src/types';
 
@@ -109,4 +116,67 @@ test('몰라요가 실패해 되돌아오면 행이 다시 보이고 3줄을 채
   ['노래4', '노래5', '노래6'].forEach(n => expect(t).toContain(n));
   expect(t).not.toContain('노래7');
   expect(t).toContain('더 보기 ›');
+});
+
+const keepLabel = (r: TestRenderer.ReactTestRenderer, id: number) =>
+  []
+    .concat(
+      r.root
+        .findByProps({testID: `keep-${id}`})
+        .findAll(n => (n.type as string) === 'Text')[0].props.children,
+    )
+    .join('');
+
+const mountRow = (isKeep: boolean) => {
+  let r: TestRenderer.ReactTestRenderer;
+  act(() => {
+    r = TestRenderer.create(
+      <ExploreSongRow song={{...song(1), isKeep}} onPressSong={jest.fn()} />,
+    );
+  });
+  return r!;
+};
+
+test('칩이 글자로 보인다', () => {
+  const t = texts(mountRow(false));
+  expect(t).toContain('✓ 불렀어요');
+  expect(t).toContain('몰라요');
+});
+
+test('☆를 누르면 보관하고 ★이 된다', async () => {
+  mockAddKeep.mockResolvedValue(true);
+  const r = mountRow(false);
+  await act(async () => r.root.findByProps({testID: 'keep-1'}).props.onPress());
+  expect(mockAddKeep).toHaveBeenCalledTimes(1);
+  expect(keepLabel(r, 1)).toBe('★');
+});
+
+test('보관함 고르기를 취소하면 ☆ 그대로', async () => {
+  mockAddKeep.mockResolvedValue(null);
+  const r = mountRow(false);
+  await act(async () => r.root.findByProps({testID: 'keep-1'}).props.onPress());
+  expect(keepLabel(r, 1)).toBe('☆');
+});
+
+test('이미 보관한 곡은 누르면 뺀다', async () => {
+  mockRemoveKeep.mockResolvedValue(false);
+  const r = mountRow(true);
+  expect(keepLabel(r, 1)).toBe('★');
+  await act(async () => r.root.findByProps({testID: 'keep-1'}).props.onPress());
+  expect(mockRemoveKeep).toHaveBeenCalledWith(1);
+  expect(keepLabel(r, 1)).toBe('☆');
+});
+
+test('onAdd를 주면 ☆ 대신 담기 칩', () => {
+  const onAdd = jest.fn();
+  let r: TestRenderer.ReactTestRenderer;
+  act(() => {
+    r = TestRenderer.create(
+      <ExploreSongRow song={song(1)} onPressSong={jest.fn()} onAdd={onAdd} />,
+    );
+  });
+  expect(texts(r!)).toContain('+ 담기');
+  expect(r!.root.findAllByProps({testID: 'keep-1'})).toHaveLength(0);
+  act(() => r!.root.findByProps({accessibilityLabel: '담기'}).props.onPress());
+  expect(onAdd).toHaveBeenCalled();
 });

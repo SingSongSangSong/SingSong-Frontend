@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Image, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import {designatedColor} from '../../constants';
@@ -6,6 +6,7 @@ import CustomText from '../text/CustomText';
 import WhiteLogoIcon from '../../assets/svg/whiteLogo.svg';
 import useSing from '../../hooks/useSing';
 import useUnknown from '../../hooks/useUnknown';
+import {addKeep, removeKeep} from '../../utils/keepActions';
 import type {ExploreSong} from '../../types';
 
 const Chip = ({
@@ -29,7 +30,7 @@ const Chip = ({
     accessibilityState={{selected: !!on}}
     hitSlop={{top: 5, bottom: 5, left: 5, right: 5}}
     activeOpacity={0.8}
-    style={tw`ml-2 w-[34px] h-[34px] rounded-full border items-center justify-center ${
+    style={tw`ml-1.5 min-w-[34px] h-[34px] px-2 rounded-full border items-center justify-center ${
       on
         ? `bg-[${designatedColor.ACCENT}] border-[${designatedColor.ACCENT}]`
         : `border-[${designatedColor.LINE_STRONG}]`
@@ -48,11 +49,16 @@ const ExploreSongRow = ({
   song,
   onPressSong,
   onHiddenChange,
+  onAdd,
+  added,
 }: {
   song: ExploreSong;
   onPressSong: (song: ExploreSong) => void;
   onHiddenChange?: (songId: number, hidden: boolean) => void; // 부모가 숨긴 곡을 빼고 3줄을 채우게
+  onAdd?: () => void; // 주면 ☆ 대신 "담기" 칩(어울리는 곡 행)
+  added?: boolean;
 }) => {
+  const [kept, setKept] = useState(song.isKeep);
   const {sung, toggle} = useSing(song.songId, song.isSungToday);
   const {unknown, toggle: toggleUnknown} = useUnknown(song.songId, false);
   useEffect(() => {
@@ -61,6 +67,12 @@ const ExploreSongRow = ({
   if (unknown) {
     return null;
   }
+  const toggleKeep = async () => {
+    const res = await (kept ? removeKeep(song.songId) : addKeep(song.songId));
+    if (res !== null) {
+      setKept(res); // null = 보관함 고르기 취소
+    }
+  };
   const reason = song.reasons?.[0] ?? (song.isKeep ? '보관한 곡' : '');
   return (
     <TouchableOpacity
@@ -103,13 +115,29 @@ const ExploreSongRow = ({
           {song.songNumber}
         </CustomText>
       </View>
-      <Chip label="✓" a11y="불렀어요" on={sung} onPress={toggle} />
+      <Chip label="✓ 불렀어요" a11y="불렀어요" on={sung} onPress={toggle} />
       <Chip
-        label="?"
+        label="몰라요"
         a11y="몰라요"
         onPress={toggleUnknown}
         testID={`unknown-${song.songId}`}
       />
+      {onAdd ? (
+        <Chip
+          label={added ? '✓ 담았어요' : '+ 담기'}
+          a11y="담기"
+          on={added}
+          onPress={onAdd}
+        />
+      ) : (
+        <Chip
+          label={kept ? '★' : '☆'}
+          a11y="보관"
+          on={kept}
+          onPress={toggleKeep}
+          testID={`keep-${song.songId}`}
+        />
+      )}
     </TouchableOpacity>
   );
 };
