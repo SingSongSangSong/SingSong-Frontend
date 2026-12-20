@@ -36,6 +36,7 @@ import KeepListNameSheet, {
 } from '../../components/message/KeepListNameSheet';
 import {KeepListChips} from '../../components/module/keep/KeepListChips';
 import {KeepListRecommend} from '../../components/module/keep/KeepListRecommend';
+import {InlineBanner} from '../../components/ads/InlineBanner';
 
 type KeepScreenProps = StackScreenProps<
   KeepStackParamList,
@@ -238,7 +239,12 @@ function KeepScreen(props: KeepScreenProps) {
               refreshing={keepHandler.refreshing}
               onSongPress={_onSongPress}
               renderHeader={renderHeader}
-              footer={recommend}
+              footer={
+                <>
+                  {recommend}
+                  <InlineBanner />
+                </>
+              }
             />
           </>
         ) : keepHandler.keepList &&
