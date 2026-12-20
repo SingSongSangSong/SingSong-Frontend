@@ -10,6 +10,15 @@ jest.mock('@react-native-kakao/user', () => ({
 jest.mock('@invertase/react-native-apple-authentication', () => ({
   appleAuth: {},
 }));
+const mockGoogleSignIn = jest.fn();
+jest.mock('@react-native-google-signin/google-signin', () => ({
+  GoogleSignin: {
+    configure: jest.fn(),
+    hasPlayServices: jest.fn(async () => true),
+    signOut: jest.fn(async () => null),
+    signIn: (...args: any[]) => mockGoogleSignIn(...args),
+  },
+}));
 jest.mock('@react-native-firebase/messaging', () => ({
   getMessaging: jest.fn(),
   getToken: jest.fn(),
@@ -105,4 +114,53 @@ it('kakao login still goes through when the push token cannot be fetched', async
   expect(postMemberLoginV2).toHaveBeenCalledWith('', 'id', 'KAKAO_KEY');
   expect(navigation.replace).toHaveBeenCalled();
   expect(warn).toHaveBeenCalled();
+});
+
+const renderLogin = async () => {
+  const navigation = {replace: jest.fn()} as any;
+  let hook: ReturnType<typeof useLogin>;
+  const C = () => {
+    hook = useLogin({navigation});
+    return null;
+  };
+  await act(async () => {
+    TestRenderer.create(<C />);
+  });
+  return {navigation, hook: () => hook!};
+};
+
+it('google login sends the Google id token as GOOGLE_KEY', async () => {
+  mockGoogleSignIn.mockResolvedValue({
+    type: 'success',
+    data: {idToken: 'gid', user: {email: 'a@gmail.com'}},
+  });
+  (postMemberLoginV2 as jest.Mock).mockClear();
+  (postMemberLoginV2 as jest.Mock).mockResolvedValue({
+    data: {accessToken: 'a', refreshToken: 'r', isInfoRequired: true},
+  });
+  mockSetGuestState.mockClear();
+  const {navigation, hook} = await renderLogin();
+  await act(async () => {
+    await hook().handleGoogleLogin();
+  });
+  expect((postMemberLoginV2 as jest.Mock).mock.calls[0].slice(1)).toEqual([
+    'gid',
+    'GOOGLE_KEY',
+  ]);
+  expect(mockSetGuestState).toHaveBeenCalledWith(false);
+  expect(navigation.replace).toHaveBeenCalledWith('Terms');
+});
+
+it('cancelling the Google account picker stays on the login screen quietly', async () => {
+  mockGoogleSignIn.mockResolvedValue({type: 'cancelled', data: null});
+  (postMemberLoginV2 as jest.Mock).mockClear();
+  (Toast.show as jest.Mock).mockClear();
+  const {navigation, hook} = await renderLogin();
+  await act(async () => {
+    await hook().handleGoogleLogin();
+  });
+  expect(postMemberLoginV2).not.toHaveBeenCalled();
+  expect(Toast.show).not.toHaveBeenCalled();
+  expect(navigation.replace).not.toHaveBeenCalled();
+  expect(hook().isLoggedProcess).toBe(false);
 });

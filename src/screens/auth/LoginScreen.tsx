@@ -13,11 +13,18 @@ import LogoWhiteIcon from '../../assets/svg/whiteLogo.svg';
 import CharactersIcon from '../../assets/svg/singsongsangsong.svg';
 import {useThemeStore} from '../../store/useThemeStore';
 import tw from 'twrnc';
-import {appStackNavigations, designatedColor} from '../../constants';
+import {
+  appStackNavigations,
+  designatedColor,
+  GOOGLE_WEB_CLIENT_ID,
+} from '../../constants';
 import {AppStackParamList} from '../../types';
 import {StackScreenProps} from '@react-navigation/stack';
 import useLogin from '../../hooks/useLogin';
 import AppleBlackIcon from '../../assets/svg/appleLogo.svg';
+import GoogleLogo from '../../assets/svg/googleLogo.svg';
+
+const GoogleIcon = () => <GoogleLogo width={20} height={20} />;
 import CustomText from '../../components/text/CustomText';
 // import {AppleButton} from '@invertase/react-native-apple-authentication';
 import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
@@ -70,6 +77,18 @@ function LoginScreen({navigation}: LoginScreenProps) {
               }
               color={designatedColor.FIXED_WHITE}
               Icon={AppleBlackIcon}
+            />
+          </View>
+        )}
+        {GOOGLE_WEB_CLIENT_ID !== '' && (
+          <View style={tw`mb-4`}>
+            <LargeButton
+              title={
+                Platform.OS == 'ios' ? 'Sign in with Google' : 'Google로 로그인'
+              }
+              onPress={loginHandler.handleGoogleLogin}
+              color={designatedColor.FIXED_WHITE}
+              Icon={GoogleIcon}
             />
           </View>
         )}

@@ -2,7 +2,14 @@ import {login} from '@react-native-kakao/user';
 import {useState} from 'react';
 // import postMemberLogin from '../api/member/postMemberLogin';
 import TokenStore from '../store/TokenStore';
-import {ACCESS_TOKEN, appStackNavigations, REFRESH_TOKEN} from '../constants';
+import {
+  ACCESS_TOKEN,
+  appStackNavigations,
+  GOOGLE_IOS_CLIENT_ID,
+  GOOGLE_WEB_CLIENT_ID,
+  REFRESH_TOKEN,
+} from '../constants';
+import {GoogleSignin} from '@react-native-google-signin/google-signin';
 import {Toast} from 'react-native-toast-message/lib/src/Toast';
 // import PermissionStore from '../store/PermissionStore';
 import {appleAuth} from '@invertase/react-native-apple-authentication';
@@ -189,6 +196,51 @@ const useLogin = ({navigation}: UseLoginProps) => {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    setIsInitialized(false);
+    useKeepListsStore.getState().reset();
+    setProvider('GOOGLE_KEY');
+    try {
+      setIsLoggedProcess(true);
+      GoogleSignin.configure({
+        webClientId: GOOGLE_WEB_CLIENT_ID,
+        iosClientId: GOOGLE_IOS_CLIENT_ID || undefined,
+      });
+      await GoogleSignin.hasPlayServices();
+      await GoogleSignin.signOut(); // 매번 계정 고르기 창을 띄운다
+      const result = await GoogleSignin.signIn();
+      if (result.type !== 'success') {
+        setIsLoggedProcess(false); // 사용자가 창을 닫음
+        return;
+      }
+      const token = await getToken();
+      const tempData = await postMemberLoginV2(
+        token,
+        result.data.idToken || '',
+        'GOOGLE_KEY',
+      );
+      setSecureValue(ACCESS_TOKEN, tempData.data.accessToken);
+      setSecureValue(REFRESH_TOKEN, tempData.data.refreshToken);
+      await setGuestState(false); // 게스트였다가 정식 로그인하면 게스트 표시를 지운다
+      setIsLoggedProcess(false);
+      logTrack('google_login_button_click');
+      navigation.replace(
+        tempData.data.isInfoRequired
+          ? appStackNavigations.TERMS
+          : appStackNavigations.MAIN,
+      );
+    } catch (err) {
+      console.error('Login Failed', err);
+      setIsLoggedProcess(false);
+      Toast.show({
+        type: 'selectedToast',
+        text1: 'Google 로그인에 실패했습니다. \n잠시 후 다시 시도해주세요.',
+        position: 'bottom',
+        visibilityTime: 10000,
+      });
+    }
+  };
+
   // //회원가입이 아닌 그냥 로그인인 경우
   // const handleAppleLogin2 = async () => {
   //   setProvider('APPLE_KEY');
@@ -273,6 +325,7 @@ const useLogin = ({navigation}: UseLoginProps) => {
     // handleKakaoLogin2,
     handleAppleLogin,
     // handleAppleLogin2,
+    handleGoogleLogin,
     handleGuestLogin,
   };
 };
