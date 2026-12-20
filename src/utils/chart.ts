@@ -16,3 +16,22 @@ export function chunkSongs<T>(songs: T[], size: number): T[][] {
   }
   return pages;
 }
+
+// 핫 트렌딩 첫 화면: 고른 노래 성별 > 계정 성별(MALE/FEMALE만) > 전체. 서버와 같은 규칙.
+export function chartDefaults(
+  chartGender: string | undefined,
+  ageGroup: string,
+  singGender?: 'male' | 'female' | 'any',
+): {gender: 'MALE' | 'FEMALE' | 'MIXED'; ageGroup: string} {
+  const fromAccount =
+    chartGender === 'MALE' || chartGender === 'FEMALE' ? chartGender : 'MIXED';
+  const gender =
+    singGender === 'male'
+      ? 'MALE'
+      : singGender === 'female'
+      ? 'FEMALE'
+      : singGender === 'any'
+      ? 'MIXED'
+      : fromAccount;
+  return {gender, ageGroup: ageGroup || 'ALL'};
+}
