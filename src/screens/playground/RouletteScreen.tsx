@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   Animated,
   Easing,
@@ -11,6 +11,7 @@ import {
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
 import CustomText from '../../components/text/CustomText';
+import {maybeShowInterstitial} from '../../components/ads/interstitial';
 import {Wheel} from '../../components/module/Wheel';
 import {NeedMembers, PartyButton} from '../../components/module/PartyButton';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
@@ -52,12 +53,25 @@ function RouletteScreen({navigation, route}: Props) {
   );
   const [order, setOrder] = useState<string[]>([]);
   const [result, setResult] = useState<string | null>(null);
+  const hadResult = useRef(false);
+  if (result) {
+    hadResult.current = true;
+  }
   const [spinning, setSpinning] = useState(false);
   const [draft, setDraft] = useState('');
   const inputRef = useRef<React.ElementRef<typeof TextInput>>(null);
+  // 결과를 본 뒤 화면을 떠날 때만 전면 광고(다시 돌리기는 떠나는 게 아님)
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', () => {
+        if (hadResult.current) {
+          maybeShowInterstitial();
+        }
+      }),
+    [navigation],
+  );
   const rotation = useRef(new Animated.Value(0)).current;
   const angle = useRef(0);
-
 
   // 멤버가 게임 중에 바뀌어도 순서가 막히지 않게, 지금 멤버 기준으로 매번 다시 계산한다
   const chosen = order.filter(m => members.includes(m));

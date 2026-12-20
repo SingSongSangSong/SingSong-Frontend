@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   Image,
   SafeAreaView,
@@ -10,6 +10,7 @@ import {
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
 import CustomText from '../../components/text/CustomText';
+import {maybeShowInterstitial} from '../../components/ads/interstitial';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {addKeep} from '../../utils/keepActions';
 import {PlaygroundStackParamList} from '../../types';
@@ -28,6 +29,11 @@ function WorldcupResultScreen({navigation, route}: Props) {
   const [keep, setKeep] = useState<'idle' | 'done' | 'error'>('idle');
   const busy = useRef(false);
 
+  // 결과 화면을 떠날 때(뒤로 포함) 전면 광고
+  useEffect(
+    () => navigation.addListener('beforeRemove', maybeShowInterstitial),
+    [navigation],
+  );
 
   const keepWinner = async () => {
     if (busy.current || keep === 'done') {
