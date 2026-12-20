@@ -1,4 +1,4 @@
-import {SafeAreaView, View} from 'react-native';
+import {SafeAreaView, TouchableOpacity, View} from 'react-native';
 import React, {useEffect} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
@@ -13,6 +13,13 @@ import {RefreshSongsList} from '../../components';
 import {logButtonClick} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {EmptyState} from '../../components/message/EmptyState';
+import CustomText from '../../components/text/CustomText';
+import type {TagSort} from '../../api/song-api';
+
+const SORTS: [TagSort, string][] = [
+  ['recommend', '추천순'],
+  ['popular', '인기순'],
+];
 
 type RcdHomeScreenProps =
   | StackScreenProps<HomeStackParamList, typeof homeStackNavigations.RCD_DETAIL>
@@ -81,6 +88,30 @@ function RcdHomeScreen(props: RcdHomeScreenProps) {
   return (
     <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
       <View style={tw`flex-1`}>
+        <View style={tw`flex-row px-4 py-2`}>
+          {SORTS.map(([key, label]) => {
+            const on = songHandler.sort === key;
+            return (
+              <TouchableOpacity
+                key={key}
+                testID={`tag-sort-${key}`}
+                accessibilityRole="button"
+                accessibilityState={{selected: on}}
+                activeOpacity={0.8}
+                onPress={() => songHandler.setSort(key)}
+                style={tw`mr-2 px-3 py-1.5 rounded-full bg-[${
+                  on ? designatedColor.ACCENT : designatedColor.SURFACE
+                }]`}>
+                <CustomText
+                  style={tw`text-[13px] text-[${
+                    on ? designatedColor.ON_ACCENT : designatedColor.TEXT
+                  }]`}>
+                  {label}
+                </CustomText>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
         <View style={tw`flex-1 h-[50%]`}>
           {songHandler.songLst && songHandler.songLst.length === 0 && (
             <View style={tw`flex-1 justify-center items-center`}>
@@ -89,6 +120,7 @@ function RcdHomeScreen(props: RcdHomeScreenProps) {
           )}
           {songHandler.songLst && songHandler.songLst.length > 0 && (
             <RefreshSongsList
+              key={songHandler.sort} // 정렬을 바꾸면 맨 위부터
               songlistData={songHandler.songLst}
               isShowKeepIcon={true}
               onSongPress={_onSongPress} //노래 눌렀을 경우 song_detail로 이동
