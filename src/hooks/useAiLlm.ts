@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
-import {postRcdRecommendationLlm} from '../api/song-api';
+import {postAiBonus, postRcdRecommendationLlm} from '../api/song-api';
+import {runRewardedBonus, showRewarded} from '../components/ads/rewarded';
 import {HomeStackParamList, SearchStackParamList} from '../types';
 import {StackNavigationProp, StackScreenProps} from '@react-navigation/stack';
 import {homeStackNavigations, searchStackNavigations} from '../constants';
@@ -35,6 +36,12 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
 
   const [sheetVisible, setSheetVisible] = useState<boolean>(false);
   const {preference, shouldAsk, save, skip} = usePreference();
+  // 한도 시트: 막힌 문장을 보관했다가 보너스를 받으면 그 문장으로 다시 검색한다
+  const [limitSheet, setLimitSheet] = useState<{canWatchAd: boolean} | null>(
+    null,
+  );
+  const [remaining, setRemaining] = useState<number>();
+  const limitedSentenceRef = useRef('');
   const runSearchRef = useRef<(text: string) => void>(() => {});
   const flowRef = useRef(createSearchFlow(t => runSearchRef.current(t)));
 
@@ -121,6 +128,12 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
     },
     onSuccess: (tempData, sentence) => {
       setIsLoading(false);
+      setRemaining(tempData.data.remaining);
+      if (tempData.data.limited) {
+        limitedSentenceRef.current = sentence;
+        setLimitSheet({canWatchAd: !!tempData.data.canWatchAd});
+        return;
+      }
       if ('navigate' in navigation) {
         if (routeName === searchStackNavigations.SEARCH_AI_LLM) {
           (
@@ -144,6 +157,20 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
       }
     },
   });
+
+  const handleLimitWatch = async () => {
+    const r = await runRewardedBonus(showRewarded, postAiBonus).catch(
+      () => 'refused' as const,
+    );
+    if (r === 'refused') {
+      setLimitSheet({canWatchAd: false});
+      return;
+    }
+    setLimitSheet(null);
+    if (r === 'retry') {
+      runSearchRef.current(limitedSentenceRef.current);
+    }
+  };
 
   const handleOnPressRecentKeyword = (recentKeyword: string) => {
     // console.log('press recent keyword');
@@ -204,6 +231,10 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
     handleSheetSave,
     handleSheetSkip,
     handleSheetClose,
+    limitSheet,
+    remaining,
+    handleLimitWatch,
+    handleLimitClose: () => setLimitSheet(null),
   };
 };
 

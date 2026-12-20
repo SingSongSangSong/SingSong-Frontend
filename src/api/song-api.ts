@@ -140,3 +140,11 @@ export async function postRcdRecommendationLlm(userInput: string) {
   );
   return res.data;
 }
+
+export async function postAiBonus() {
+  const res = await axiosInstance.post<{
+    data: {granted: boolean; remaining: number};
+    message: string;
+  }>('v2/recommend/recommendation/ai-bonus');
+  return res.data.data;
+}

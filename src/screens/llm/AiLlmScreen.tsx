@@ -36,6 +36,7 @@ import {getRandomKeywords} from '../../utils';
 // import InfoIcon from '../../assets/svg/Info.svg';
 import {useFocusEffect} from '@react-navigation/native';
 import AiSangsongIcon from '../../assets/svg/aiSangsong.svg';
+import AiLimitSheet from '../../components/ads/AiLimitSheet';
 import ArrowRightIcon from '../../assets/svg/arrowRightGray.svg';
 
 type AiLlmScreenProps =
@@ -147,6 +148,12 @@ function AiLlmScreen(props: AiLlmScreenProps) {
               />
             </TouchableOpacity>
 
+            {aiLlmHandler.remaining !== undefined && (
+              <CustomText
+                style={tw`text-[${designatedColor.GRAY2}] text-[12px] px-6 pt-2`}>
+                오늘 {aiLlmHandler.remaining}번 남음
+              </CustomText>
+            )}
             <SearchKeyboard
               text="문장으로 검색하고, 맞춤 노래를 추천 받으세요."
               onSearchPress={aiLlmHandler.handleOnPressSearch}
@@ -166,6 +173,13 @@ function AiLlmScreen(props: AiLlmScreenProps) {
         onSave={aiLlmHandler.handleSheetSave}
         onSkip={aiLlmHandler.handleSheetSkip}
         onClose={aiLlmHandler.handleSheetClose}
+      />
+
+      <AiLimitSheet
+        visible={!!aiLlmHandler.limitSheet}
+        canWatchAd={!!aiLlmHandler.limitSheet?.canWatchAd}
+        onWatch={aiLlmHandler.handleLimitWatch}
+        onClose={aiLlmHandler.handleLimitClose}
       />
 
       {aiLlmHandler.isLoading && (
