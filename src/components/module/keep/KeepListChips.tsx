@@ -12,6 +12,7 @@ type Props = {
   onSelect: (id: number) => void;
   onCreate: () => void;
   onLongPress: (item: KeepListItem) => void;
+  onMore: (item: KeepListItem) => void;
   onUnknown: () => void;
 };
 
@@ -21,6 +22,7 @@ const KeepListChips = ({
   onSelect,
   onCreate,
   onLongPress,
+  onMore,
   onUnknown,
 }: Props) => (
   <ScrollView
@@ -48,6 +50,21 @@ const KeepListChips = ({
         </TouchableOpacity>
       );
     })}
+    <TouchableOpacity
+      testID="keeplist-more"
+      accessibilityLabel="보관함 메뉴"
+      activeOpacity={0.8}
+      onPress={() => {
+        const cur = lists.find(l => l.keepListId === selectedId) ?? lists[0];
+        if (cur) {
+          onMore(cur);
+        }
+      }}
+      style={tw`mr-2 px-3 py-2 rounded-full bg-[${designatedColor.GRAY5}]`}>
+      <CustomText style={tw`text-[13px] text-[${designatedColor.TEXT}]`}>
+        ⋯
+      </CustomText>
+    </TouchableOpacity>
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={onCreate}
