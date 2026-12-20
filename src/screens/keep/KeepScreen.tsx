@@ -219,7 +219,7 @@ function KeepScreen(props: KeepScreenProps) {
             accessibilityState={{selected: tab === key}}
             activeOpacity={0.8}
             onPress={() => setTab(key)}
-            style={tw`mr-5 pb-1 border-b-2 border-[${
+            style={tw`flex-1 items-center pb-2 border-b-2 border-[${
               tab === key ? designatedColor.VIOLET : 'transparent'
             }]`}>
             <CustomText
