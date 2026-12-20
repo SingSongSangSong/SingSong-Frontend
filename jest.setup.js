@@ -23,3 +23,6 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   setItem: jest.fn(),
   removeItem: jest.fn(),
 }));
+
+// PlaylistCover가 빈 표지에 로고를 그린다
+jest.mock('./src/assets/svg/whiteLogo.svg', () => 'Svg');

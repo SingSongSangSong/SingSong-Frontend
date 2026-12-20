@@ -56,6 +56,7 @@ const keepStackNavigations = {
   KEEP_AI_RECOMMENDATION: '_KeepAiRecommendation',
   KEEP_SONG_ADDITION: '_KeepSongAddition',
   KEEP_UNKNOWN: '_KeepUnknown',
+  KEEP_PUBLIC_LIST: '_KeepPublicList',
 } as const;
 
 const playgroundStackNavigations = {
