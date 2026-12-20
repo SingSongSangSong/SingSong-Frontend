@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {View} from 'react-native';
+import {FlatList, View} from 'react-native';
 import tw from 'twrnc';
 import {useQuery} from '@tanstack/react-query';
 import {
@@ -10,22 +10,32 @@ import queryClient from '../../../api/queryClient';
 import {refreshKeepStore} from '../../../utils/keepActions';
 import {showToast} from '../../../utils/toast';
 import {ExploreSong} from '../../../types';
+import {SimilarPlaylist} from '../../../types/keepList';
 import {SectionHeader} from '../SectionHeader';
 import {ExploreSongRow} from '../../item/ExploreSongRow';
+import {PublicKeepListCard} from '../../card/PublicKeepListCard';
 
 const PAGE = 10;
 
 type Props = {
   keepListId: number;
   onPressSong: (song: ExploreSong) => void;
+  onPressPlaylist: (playlist: SimilarPlaylist) => void;
 };
 
-const KeepListRecommend = ({keepListId, onPressSong}: Props) => {
+const CARD = 140;
+
+const KeepListRecommend = ({
+  keepListId,
+  onPressSong,
+  onPressPlaylist,
+}: Props) => {
   const {data: rec} = useQuery({
     queryKey: ['keepListRecommend', keepListId],
     queryFn: () => getKeepListRecommend(keepListId),
   });
-  const data = rec?.songs;
+  const data = rec?.songs ?? [];
+  const playlists = rec?.playlists ?? []; // 다시 불러오는 동안에도 data가 남아 카드가 깜빡이지 않는다
   const [page, setPage] = useState(0);
   const [added, setAdded] = useState<number[]>([]);
   const add = async (songId: number) => {
@@ -40,28 +50,59 @@ const KeepListRecommend = ({keepListId, onPressSong}: Props) => {
     refreshKeepStore().catch(() => {});
     queryClient.invalidateQueries({queryKey: ['keepLists']});
   };
-  if (!data?.length) {
+  if (!data.length && !playlists.length) {
     return null;
   }
-  const cur = page % Math.ceil(data.length / PAGE); // 다시 불러와 곡이 줄어도 빈 쪽이 되지 않게
+  const cur = data.length ? page % Math.ceil(data.length / PAGE) : 0; // 다시 불러와 곡이 줄어도 빈 쪽이 되지 않게
   return (
     <View style={tw`mt-6`}>
-      <SectionHeader
-        title="이 보관함에 어울리는 곡"
-        actionLabel={data.length > PAGE ? '다른 곡 보기' : undefined}
-        onPressAction={() =>
-          setPage(p => (p + 1) % Math.ceil(data.length / PAGE))
-        }
-      />
-      {data.slice(cur * PAGE, cur * PAGE + PAGE).map(item => (
-        <ExploreSongRow
-          key={item.songId}
-          song={item}
-          onPressSong={onPressSong}
-          onAdd={() => add(item.songId)}
-          added={added.includes(item.songId)}
-        />
-      ))}
+      {data.length > 0 && (
+        <>
+          <SectionHeader
+            title="이 보관함에 어울리는 곡"
+            actionLabel={data.length > PAGE ? '다른 곡 보기' : undefined}
+            onPressAction={() =>
+              setPage(p => (p + 1) % Math.ceil(data.length / PAGE))
+            }
+          />
+          {data.slice(cur * PAGE, cur * PAGE + PAGE).map(item => (
+            <ExploreSongRow
+              key={item.songId}
+              song={item}
+              onPressSong={onPressSong}
+              onAdd={() => add(item.songId)}
+              added={added.includes(item.songId)}
+            />
+          ))}
+        </>
+      )}
+      {playlists.length > 0 && (
+        <>
+          <SectionHeader title="비슷한 플리" />
+          <FlatList
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            data={playlists}
+            keyExtractor={p => `${p.kind}-${p.id}`}
+            contentContainerStyle={tw`px-4`}
+            ItemSeparatorComponent={() => <View style={tw`w-3`} />}
+            renderItem={({item}) => (
+              <PublicKeepListCard
+                title={item.title}
+                subtitle={
+                  item.kind === 'weekly'
+                    ? '이번 주 플리'
+                    : `by ${item.nickname}`
+                }
+                covers={item.covers}
+                songCount={item.songCount}
+                size={CARD}
+                onPress={() => onPressPlaylist(item)}
+              />
+            )}
+          />
+        </>
+      )}
     </View>
   );
 };

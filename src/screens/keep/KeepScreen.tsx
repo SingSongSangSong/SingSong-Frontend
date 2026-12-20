@@ -22,7 +22,12 @@ import {
   KeepStackParamList,
 } from '../../types';
 import {fullSlots, slotsFromError} from '../../utils/keepSlots';
-import {designatedColor, keepStackNavigations} from '../../constants';
+import {
+  designatedColor,
+  keepStackNavigations,
+  mainTabNavigations,
+  playgroundStackNavigations,
+} from '../../constants';
 import useKeep from '../../hooks/useKeep';
 import useMemberStore from '../../store/useMemberStore';
 import {logButtonClick, showToast} from '../../utils';
@@ -80,6 +85,19 @@ function KeepScreen(props: KeepScreenProps) {
         key={keepHandler.selectedId}
         keepListId={keepHandler.selectedId}
         onPressSong={onRecommendPress}
+        onPressPlaylist={p =>
+          p.kind === 'weekly'
+            ? props.navigation
+                .getParent()
+                ?.navigate(mainTabNavigations.PLAYGROUND, {
+                  screen: playgroundStackNavigations.PLAYGROUND_PLAYLIST,
+                  initial: false, // 스택을 [놀이터, 플리 상세]로 만들어 뒤로가기가 놀이터로 가게 한다
+                  params: {playlistId: p.id},
+                })
+            : props.navigation.push(keepStackNavigations.KEEP_PUBLIC_LIST, {
+                keepListId: p.id,
+              })
+        }
       />
     ) : null;
 

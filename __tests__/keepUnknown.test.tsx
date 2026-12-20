@@ -84,7 +84,10 @@ const byLabel = (r: TestRenderer.ReactTestRenderer, label: string) =>
 
 beforeEach(() => {
   mockGuest = false;
-  (getKeepListRecommend as jest.Mock).mockResolvedValue({songs: [song(1)], playlists: []});
+  (getKeepListRecommend as jest.Mock).mockResolvedValue({
+    songs: [song(1)],
+    playlists: [],
+  });
 });
 afterEach(() => jest.clearAllMocks());
 
@@ -92,7 +95,11 @@ describe('+ 담기', () => {
   test('성공하면 ✓ 담았어요로 바뀌고 보관함을 새로 읽는다', async () => {
     (addKeepListSongs as jest.Mock).mockResolvedValue(undefined);
     const r = await mount(
-      <KeepListRecommend keepListId={7} onPressSong={jest.fn()} />,
+      <KeepListRecommend
+        keepListId={7}
+        onPressSong={jest.fn()}
+        onPressPlaylist={jest.fn()}
+      />,
     );
     expect(texts(r)).toContain('+ 담기');
     await act(async () => {
@@ -109,7 +116,11 @@ describe('+ 담기', () => {
   test('실패하면 토스트를 띄우고 그대로 둔다', async () => {
     (addKeepListSongs as jest.Mock).mockRejectedValue(new Error('x'));
     const r = await mount(
-      <KeepListRecommend keepListId={7} onPressSong={jest.fn()} />,
+      <KeepListRecommend
+        keepListId={7}
+        onPressSong={jest.fn()}
+        onPressPlaylist={jest.fn()}
+      />,
     );
     await act(async () => {
       byLabel(r, '노래1 담기')[0].props.onPress();
@@ -131,9 +142,16 @@ describe('어울리는 곡 10곡씩', () => {
     });
   };
   test('10곡씩 보여주고 다른 곡 보기로 넘기며 끝에서 처음으로 돈다', async () => {
-    (getKeepListRecommend as jest.Mock).mockResolvedValue({songs: many(20), playlists: []});
+    (getKeepListRecommend as jest.Mock).mockResolvedValue({
+      songs: many(20),
+      playlists: [],
+    });
     const r = await mount(
-      <KeepListRecommend keepListId={7} onPressSong={jest.fn()} />,
+      <KeepListRecommend
+        keepListId={7}
+        onPressSong={jest.fn()}
+        onPressPlaylist={jest.fn()}
+      />,
     );
     expect(texts(r)).toContain('노래10');
     expect(texts(r)).not.toContain('노래11');
@@ -146,9 +164,16 @@ describe('어울리는 곡 10곡씩', () => {
     expect(texts(r)).not.toContain('노래11');
   });
   test('10곡 이하면 다른 곡 보기가 없다', async () => {
-    (getKeepListRecommend as jest.Mock).mockResolvedValue({songs: many(8), playlists: []});
+    (getKeepListRecommend as jest.Mock).mockResolvedValue({
+      songs: many(8),
+      playlists: [],
+    });
     const r = await mount(
-      <KeepListRecommend keepListId={7} onPressSong={jest.fn()} />,
+      <KeepListRecommend
+        keepListId={7}
+        onPressSong={jest.fn()}
+        onPressPlaylist={jest.fn()}
+      />,
     );
     expect(texts(r)).toContain('노래8');
     expect(texts(r)).not.toContain('다른 곡 보기');
@@ -158,14 +183,22 @@ describe('어울리는 곡 10곡씩', () => {
 describe('보관함을 바꾸면', () => {
   const many = (n: number) => Array.from({length: n}, (_, i) => song(i + 1));
   test('key로 다시 만들어 담은 표시가 남지 않는다', async () => {
-    (getKeepListRecommend as jest.Mock).mockResolvedValue({songs: [song(1)], playlists: []});
+    (getKeepListRecommend as jest.Mock).mockResolvedValue({
+      songs: [song(1)],
+      playlists: [],
+    });
     (addKeepListSongs as jest.Mock).mockResolvedValue(undefined);
     const client = new QueryClient({
       defaultOptions: {queries: {retry: false, gcTime: Infinity}},
     });
     const el = (id: number) => (
       <QueryClientProvider client={client}>
-        <KeepListRecommend key={id} keepListId={id} onPressSong={jest.fn()} />
+        <KeepListRecommend
+          key={id}
+          keepListId={id}
+          onPressSong={jest.fn()}
+          onPressPlaylist={jest.fn()}
+        />
       </QueryClientProvider>
     );
     const wait = () =>
@@ -195,7 +228,11 @@ describe('보관함을 바꾸면', () => {
     });
     const el = (id: number) => (
       <QueryClientProvider client={client}>
-        <KeepListRecommend keepListId={id} onPressSong={jest.fn()} />
+        <KeepListRecommend
+          keepListId={id}
+          onPressSong={jest.fn()}
+          onPressPlaylist={jest.fn()}
+        />
       </QueryClientProvider>
     );
     const wait = () =>
@@ -219,6 +256,72 @@ describe('보관함을 바꾸면', () => {
   });
 });
 
+describe('비슷한 플리', () => {
+  const pls = [
+    {kind: 'weekly', id: 3, title: '12월 3주 플리', songCount: 20, covers: []},
+    {
+      kind: 'user',
+      id: 9,
+      title: '새벽 발라드',
+      nickname: '민수',
+      songCount: 5,
+      covers: [],
+    },
+  ];
+  test('weekly와 user 카드를 보여주고 누르면 각각 넘긴다', async () => {
+    (getKeepListRecommend as jest.Mock).mockResolvedValue({
+      songs: [song(1)],
+      playlists: pls,
+    });
+    const onPressPlaylist = jest.fn();
+    const r = await mount(
+      <KeepListRecommend
+        keepListId={7}
+        onPressSong={jest.fn()}
+        onPressPlaylist={onPressPlaylist}
+      />,
+    );
+    expect(texts(r)).toContain('비슷한 플리');
+    await act(async () => {
+      byLabel(r, '12월 3주 플리, 이번 주 플리')[0].props.onPress();
+    });
+    expect(onPressPlaylist).toHaveBeenLastCalledWith(pls[0]);
+    await act(async () => {
+      byLabel(r, '새벽 발라드, by 민수')[0].props.onPress();
+    });
+    expect(onPressPlaylist).toHaveBeenLastCalledWith(pls[1]);
+  });
+  test('비면 섹션을 숨긴다', async () => {
+    const r = await mount(
+      <KeepListRecommend
+        keepListId={7}
+        onPressSong={jest.fn()}
+        onPressPlaylist={jest.fn()}
+      />,
+    );
+    expect(texts(r)).not.toContain('비슷한 플리');
+  });
+  test('다른 곡 보기로 쪽이 바뀌어도 플리 카드는 그대로다', async () => {
+    (getKeepListRecommend as jest.Mock).mockResolvedValue({
+      songs: Array.from({length: 20}, (_, i) => song(i + 1)),
+      playlists: pls,
+    });
+    const r = await mount(
+      <KeepListRecommend
+        keepListId={7}
+        onPressSong={jest.fn()}
+        onPressPlaylist={jest.fn()}
+      />,
+    );
+    await act(async () => {
+      r.root
+        .find(n => n.props.actionLabel === '다른 곡 보기')
+        .props.onPressAction();
+    });
+    expect(byLabel(r, '새벽 발라드, by 민수').length).toBeGreaterThan(0);
+  });
+});
+
 describe('다른 보관함에 있는 곡', () => {
   test('isKeep이어도 + 담기가 보이고 담을 수 있다', async () => {
     (getKeepListRecommend as jest.Mock).mockResolvedValue({
@@ -227,7 +330,11 @@ describe('다른 보관함에 있는 곡', () => {
     });
     (addKeepListSongs as jest.Mock).mockResolvedValue(undefined);
     const r = await mount(
-      <KeepListRecommend keepListId={7} onPressSong={jest.fn()} />,
+      <KeepListRecommend
+        keepListId={7}
+        onPressSong={jest.fn()}
+        onPressPlaylist={jest.fn()}
+      />,
     );
     expect(texts(r)).toContain('+ 담기');
     await act(async () => {
