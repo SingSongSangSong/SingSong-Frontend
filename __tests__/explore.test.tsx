@@ -38,6 +38,7 @@ import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import SearchScreen from '../src/screens/search/SearchScreen';
+import ExploreSections from '../src/screens/search/ExploreSections';
 import {getExplore} from '../src/api/explore-api';
 import type {ExploreResponse, ExploreSong} from '../src/types';
 
@@ -222,6 +223,32 @@ describe('오늘 부른 곡 칩 = 탭', () => {
     const r = await render(sung);
     act(() => r.root.findByProps({testID: 'sung-tab-1'}).props.onLongPress());
     expect(lastNav.push).toHaveBeenCalledTimes(1);
+  });
+
+  test('다시 불러와 새로 부른 곡이 앞에 와도 보던 탭은 그대로', async () => {
+    const client = new QueryClient();
+    const view = (data: ExploreResponse) => (
+      <QueryClientProvider client={client}>
+        <ExploreSections data={data} onPressSong={jest.fn()} />
+      </QueryClientProvider>
+    );
+    const first = {...base, ...sung};
+    let r!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      r = TestRenderer.create(view(first));
+    });
+    // 목록에서 노래3에 불렀어요 → 다시 불러오면 노래3이 맨 앞
+    const again = {
+      ...first,
+      sungToday: [{...song(3), isSungToday: true}, ...first.sungToday],
+      sungSimilar: [{songId: 3, songs: [song(31)]}, ...sung.sungSimilar],
+    };
+    await act(async () => {
+      r.update(view(again));
+    });
+    const t = texts(r);
+    expect(t).toContain('노래1와 비슷한 곡');
+    expect(t).not.toContain('노래31');
   });
 
   test('sungSimilar가 없으면(옛 서버) 전체 탭 없이 예전 화면', async () => {

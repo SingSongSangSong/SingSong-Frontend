@@ -128,17 +128,20 @@ const SungChip = ({
   on,
   onPress,
   onLongPress,
+  accessibilityHint,
 }: {
   label: string;
   testID: string;
   on?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
+  accessibilityHint?: string;
 }) => (
   <TouchableOpacity
     testID={testID}
     onPress={onPress}
     onLongPress={onLongPress}
+    accessibilityHint={accessibilityHint}
     activeOpacity={0.8}
     accessibilityRole="button"
     accessibilityState={{selected: !!on}}
@@ -166,7 +169,10 @@ const ExploreSections = ({
 }) => {
   const rows = data.sungSimilar ?? [];
   // 기본은 가장 최근에 부른 곡: 평균 낸 전체는 한 장르(발라드)로 쏠리기 쉽다
-  const [picked, setPicked] = useState<number | null>(null);
+  // 처음 연 순간에 정한다: 불렀어요 뒤 다시 불러와 새 곡이 앞에 와도 보던 탭이 바뀌지 않게
+  const [picked, setPicked] = useState<number | null>(
+    data.sungSimilar?.[0]?.songId ?? null,
+  );
   const tabs = rows.length > 0;
   const tab =
     picked !== null && (picked === ALL || rows.some(r => r.songId === picked))
@@ -209,6 +215,9 @@ const ExploreSections = ({
                   hasRow ? setPicked(s.songId) : onPressSong(s)
                 }
                 onLongPress={hasRow ? () => onPressSong(s) : undefined}
+                accessibilityHint={
+                  hasRow ? '길게 누르면 곡 상세로 가요' : undefined
+                }
               />
             );
           })}
