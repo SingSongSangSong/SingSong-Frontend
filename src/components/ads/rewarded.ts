@@ -55,3 +55,19 @@ export const runRewardedBonus = async (
   }
   return (await grant()).granted ? 'retry' : 'refused';
 };
+
+// 연타로 보상형이 두 번 뜨고 보너스가 두 번 청구되는 것을 막는다
+export const onceAtATime = (fn: () => Promise<void>) => {
+  let busy = false;
+  return async () => {
+    if (busy) {
+      return;
+    }
+    busy = true;
+    try {
+      await fn();
+    } finally {
+      busy = false;
+    }
+  };
+};

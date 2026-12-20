@@ -29,3 +29,19 @@ describe('runRewardedBonus', () => {
     ).resolves.toBe('refused');
   });
 });
+
+describe('onceAtATime', () => {
+  it('ignores calls while the first is pending, then allows again', async () => {
+    const {onceAtATime} = require('../src/components/ads/rewarded');
+    let release: () => void = () => {};
+    const fn = jest.fn(() => new Promise<void>(r => (release = r)));
+    const guarded = onceAtATime(fn);
+    const first = guarded();
+    await guarded();
+    expect(fn).toHaveBeenCalledTimes(1);
+    release();
+    await first;
+    guarded();
+    expect(fn).toHaveBeenCalledTimes(2);
+  });
+});

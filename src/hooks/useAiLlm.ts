@@ -1,6 +1,10 @@
 import {useEffect, useRef, useState} from 'react';
 import {postAiBonus, postRcdRecommendationLlm} from '../api/song-api';
-import {runRewardedBonus, showRewarded} from '../components/ads/rewarded';
+import {
+  onceAtATime,
+  runRewardedBonus,
+  showRewarded,
+} from '../components/ads/rewarded';
 import {HomeStackParamList, SearchStackParamList} from '../types';
 import {StackNavigationProp, StackScreenProps} from '@react-navigation/stack';
 import {homeStackNavigations, searchStackNavigations} from '../constants';
@@ -158,19 +162,29 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
     },
   });
 
-  const handleLimitWatch = async () => {
-    const r = await runRewardedBonus(showRewarded, postAiBonus).catch(
-      () => 'refused' as const,
-    );
-    if (r === 'refused') {
-      setLimitSheet({canWatchAd: false});
-      return;
-    }
-    setLimitSheet(null);
-    if (r === 'retry') {
-      runSearchRef.current(limitedSentenceRef.current);
-    }
-  };
+  const handleLimitWatch = useRef(
+    onceAtATime(async () => {
+      // iOS에서 Modal이 떠 있는 채로 전면 광고를 띄우면 present 실패 위험이 있어 먼저 닫는다
+      setLimitSheet(null);
+      let r;
+      try {
+        r = await runRewardedBonus(showRewarded, postAiBonus);
+      } catch {
+        Toast.show({
+          type: 'selectedToast',
+          text1: '잠시 후 다시 시도해주세요.',
+          position: 'bottom',
+          visibilityTime: 2000,
+        });
+        return;
+      }
+      if (r === 'refused') {
+        setLimitSheet({canWatchAd: false});
+      } else if (r === 'retry') {
+        runSearchRef.current(limitedSentenceRef.current);
+      }
+    }),
+  ).current;
 
   const handleOnPressRecentKeyword = (recentKeyword: string) => {
     // console.log('press recent keyword');
