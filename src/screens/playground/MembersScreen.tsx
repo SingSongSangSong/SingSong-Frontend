@@ -1,4 +1,5 @@
-import React, {useRef, useState} from 'react';
+import React, {useCallback, useRef, useState} from 'react';
+import {useFocusEffect} from '@react-navigation/native';
 import {ScrollView, TextInput, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import CustomText from '../../components/text/CustomText';
@@ -7,7 +8,8 @@ import {designatedColor} from '../../constants';
 import usePartyStore, {MAX_MEMBERS} from '../../store/usePartyStore';
 
 function MembersScreen({navigation}: {navigation: {goBack: () => void}}) {
-  const {members, add, remove} = usePartyStore();
+  const {members, add, remove, expireIfStale} = usePartyStore();
+  useFocusEffect(useCallback(() => expireIfStale(), [expireIfStale]));
   const [name, setName] = useState('');
   const inputRef = useRef<React.ElementRef<typeof TextInput>>(null);
   const submit = () => {

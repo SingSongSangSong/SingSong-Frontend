@@ -53,16 +53,15 @@ const showAgeGroup = (ageGroup: string) => {
 const HotTrendingV2 = ({onPressSongButton}: HotTrendingV2Props) => {
   const selectedCharts = useChartV2Store(state => state.selectedCharts);
   const selectedAgeGroup = useChartV2Store(state => state.selectedAgeGroup);
-  const selectedGender = useChartV2Store(state => state.selectedGender);
-  const [currentAgeGroup, setCurrentAgeGroup] = useState(selectedAgeGroup); // 연령대
-  const setSelectedCharts = useChartV2Store(state => state.setSelectedCharts);
+  const setSelectedAgeGroup = useChartV2Store(
+    state => state.setSelectedAgeGroup,
+  );
 
   // 연령대 버튼 클릭 시 연령대 데이터 로드
   const handleAgeGroupChange = (ageGroup: string) => {
-    setCurrentAgeGroup(ageGroup);
     setPage(0);
     listRef.current?.scrollToOffset({offset: 0, animated: false});
-    setSelectedCharts(selectedGender, ageGroup);
+    setSelectedAgeGroup(ageGroup);
   };
 
   const [page, setPage] = useState(0);
@@ -86,14 +85,14 @@ const HotTrendingV2 = ({onPressSongButton}: HotTrendingV2Props) => {
             style={[
               tw`py-2 mr-5`,
               {
-                borderBottomWidth: currentAgeGroup === ageGroup ? 2 : 0,
+                borderBottomWidth: selectedAgeGroup === ageGroup ? 2 : 0,
                 borderBottomColor: designatedColor.ACCENT,
               },
             ]}>
             <CustomText
               style={[
                 tw`text-[13px]`,
-                currentAgeGroup === ageGroup
+                selectedAgeGroup === ageGroup
                   ? tw`font-bold text-[${designatedColor.ACCENT}]`
                   : tw`text-[${designatedColor.TEXT_MUTED}]`,
               ]}>

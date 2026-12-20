@@ -34,6 +34,30 @@ jest.mock('../src/utils', () => ({
   logTrack: jest.fn(),
   logButtonClick: jest.fn(),
 }));
+jest.mock('../src/components', () => ({
+  AddTextButton: () => null,
+  KeepSongsV2List: () => null,
+}));
+jest.mock('../src/navigations/rootNavigation', () => ({navigate: jest.fn()}));
+jest.mock('../src/api/unknown-api', () => ({
+  getUnknownSongs: jest.fn().mockResolvedValue([]),
+}));
+jest.mock('../src/hooks/useGuestLogin', () => ({
+  __esModule: true,
+  default: () => ({isGuest: false, goLogin: jest.fn()}),
+}));
+jest.mock('../src/components/module/keep/KeepListRecommend', () => ({
+  KeepListRecommend: () => null,
+}));
+jest.mock('../src/components/message/EmptyState', () => ({
+  EmptyState: () => null,
+}));
+jest.mock('../src/assets/svg/arrowBottom.svg', () => 'Svg');
+jest.mock('../src/assets/svg/CheckFilled2.svg', () => 'Svg');
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: 'View',
+  useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
+}));
 jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
 
 const lists = [
@@ -135,4 +159,44 @@ it('a failed song delete shows an error toast, not the success one', async () =>
   expect(Toast.show).toHaveBeenCalledWith(
     expect.objectContaining({text1: '삭제하지 못했어요. 다시 시도해주세요.'}),
   );
+});
+
+describe('KeepScreen ⋯ button', () => {
+  const openMore = async (selectedId: number) => {
+    useKeepListsStore.setState({selectedId});
+    const KeepScreen = require('../src/screens/keep/KeepScreen').default;
+    const client = new QueryClient({
+      defaultOptions: {queries: {gcTime: Infinity, retry: false}},
+    });
+    let r: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      r = TestRenderer.create(
+        <QueryClientProvider client={client}>
+          <KeepScreen navigation={{push: jest.fn()}} route={{}} />
+        </QueryClientProvider>,
+      );
+    });
+    await act(async () => {
+      await new Promise<void>(res => setTimeout(res, 50));
+    });
+    mounted.push(r!);
+    const text = () => JSON.stringify(r!.toJSON());
+    expect(text()).not.toContain('이름 바꾸기');
+    await act(async () =>
+      r!.root.findByProps({testID: 'keeplist-more'}).props.onPress(),
+    );
+    return text();
+  };
+
+  it('⋯ 버튼을 누르면 선택된 보관함 메뉴가 열리고 이름 바꾸기가 보인다', async () => {
+    const t = await openMore(2);
+    expect(t).toContain('이름 바꾸기');
+    expect(t).toContain('삭제');
+  });
+
+  it('기본 보관함이면 삭제는 보이지 않는다', async () => {
+    const t = await openMore(1);
+    expect(t).toContain('이름 바꾸기');
+    expect(t).not.toContain('삭제');
+  });
 });

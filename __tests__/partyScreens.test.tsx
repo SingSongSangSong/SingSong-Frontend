@@ -1,4 +1,13 @@
 import React from 'react';
+jest.mock('@react-navigation/native', () => ({useFocusEffect: jest.fn()}));
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    setItem: async () => undefined,
+    getItem: async () => null,
+    removeItem: async () => undefined,
+  },
+}));
 jest.mock('react-native-svg', () => {
   const R = require('react');
   const {View, Text} = require('react-native');
@@ -108,7 +117,7 @@ describe('MembersScreen', () => {
 
 describe('RouletteScreen', () => {
   it('asks for members when fewer than two', async () => {
-    usePartyStore.setState({members: ['민수']});
+    usePartyStore.setState({savedAt: Date.now(), members: ['민수']});
     const r = await render(<RouletteScreen {...nav('r', {mode: 'order'})} />);
     expect(texts(r)).toContain('멤버를 2명 이상 넣어 주세요');
     await press(r, '멤버 넣기');
@@ -116,7 +125,7 @@ describe('RouletteScreen', () => {
   });
 
   it('builds the singing order, removing each winner', async () => {
-    usePartyStore.setState({members: ['민수', '지영', '현우']});
+    usePartyStore.setState({savedAt: Date.now(), members: ['민수', '지영', '현우']});
     const r = await render(<RouletteScreen {...nav('r', {mode: 'order'})} />);
     await press(r, '돌리기');
     await settle();
@@ -130,12 +139,12 @@ describe('RouletteScreen', () => {
   });
 
   it('keeps the order usable when members change mid-game', async () => {
-    usePartyStore.setState({members: ['민수', '지영', '현우', '수진']});
+    usePartyStore.setState({savedAt: Date.now(), members: ['민수', '지영', '현우', '수진']});
     const r = await render(<RouletteScreen {...nav('r', {mode: 'order'})} />);
     await press(r, '돌리기');
     await settle(); // 1번 민수
     // 민수 leaves, 지영 too: one person left -> placed last, can restart
-    await act(async () => usePartyStore.setState({members: ['현우', '수진']}));
+    await act(async () => {usePartyStore.setState({savedAt: Date.now(), members: ['현우', '수진']});});
     await press(r, '돌리기');
     await settle(); // 현우 picked
     let t = texts(r);
@@ -145,9 +154,9 @@ describe('RouletteScreen', () => {
     expect(t).toContain('처음부터');
     // a latecomer joins after the order is done: they and the auto-placed last
     // one get spun again instead of the game getting stuck
-    await act(async () =>
-      usePartyStore.setState({members: ['현우', '수진', '늦은']}),
-    );
+    await act(async () => {
+      usePartyStore.setState({savedAt: Date.now(), members: ['현우', '수진', '늦은']});
+    });
     await press(r, '돌리기');
     await settle();
     t = texts(r);
@@ -194,7 +203,7 @@ describe('RouletteScreen', () => {
 
 describe('LadderScreen', () => {
   it('reveals one result, then all', async () => {
-    usePartyStore.setState({members: ['민수', '지영']});
+    usePartyStore.setState({savedAt: Date.now(), members: ['민수', '지영']});
     const r = await render(<LadderScreen {...nav('l')} />);
     expect(texts(r)).not.toContain('→');
     await press(r, '민수 결과 보기');
@@ -217,7 +226,7 @@ describe('DuetScreen', () => {
   }));
 
   it('pairs members into teams, each with a duet song', async () => {
-    usePartyStore.setState({members: ['a', 'b', 'c', 'd']});
+    usePartyStore.setState({savedAt: Date.now(), members: ['a', 'b', 'c', 'd']});
     (getPick as jest.Mock).mockResolvedValue(duets);
     const r = await render(<DuetScreen {...nav('d')} />);
     await press(r, '짝 정하기');
@@ -229,7 +238,7 @@ describe('DuetScreen', () => {
   });
 
   it('swaps one team song for one nobody else has', async () => {
-    usePartyStore.setState({members: ['a', 'b', 'c', 'd']});
+    usePartyStore.setState({savedAt: Date.now(), members: ['a', 'b', 'c', 'd']});
     (getPick as jest.Mock).mockResolvedValue(duets);
     const r = await render(<DuetScreen {...nav('d')} />);
     await press(r, '짝 정하기');
@@ -242,7 +251,7 @@ describe('DuetScreen', () => {
   });
 
   it('shares the teams and songs', async () => {
-    usePartyStore.setState({members: ['a', 'b']});
+    usePartyStore.setState({savedAt: Date.now(), members: ['a', 'b']});
     (getPick as jest.Mock).mockResolvedValue(duets);
     const share = jest.spyOn(Share, 'share').mockResolvedValue({} as any);
     const r = await render(<DuetScreen {...nav('d')} />);
@@ -254,7 +263,7 @@ describe('DuetScreen', () => {
   });
 
   it('says so when duet songs fail to load', async () => {
-    usePartyStore.setState({members: ['a', 'b']});
+    usePartyStore.setState({savedAt: Date.now(), members: ['a', 'b']});
     (getPick as jest.Mock).mockRejectedValue(new Error('400'));
     const r = await render(<DuetScreen {...nav('d')} />);
     await press(r, '짝 정하기');

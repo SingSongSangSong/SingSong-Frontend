@@ -15,6 +15,10 @@ jest.mock('../src/components/list/TagExploreList', () => ({
 }));
 jest.mock('../src/assets/svg/search.svg', () => 'SearchIcon');
 jest.mock('../src/assets/svg/whiteLogo.svg', () => 'Logo');
+jest.mock('../src/utils/keepActions', () => ({
+  addKeep: jest.fn(),
+  removeKeep: jest.fn(),
+}));
 jest.mock('../src/utils', () => ({
   logPageView: jest.fn(),
   logButtonClick: jest.fn(),

@@ -80,7 +80,10 @@ test('no item counts means the empty message, even when raters > 0', () => {
     ['mic', 'echo', 'sound', 'clean', 'newSongs', 'wait'].map(k => [k, none]),
   ) as KonoDetail['ratings'];
   const {texts} = render({kono: detail({ratings, raters: 2})});
-  expect(texts()).toContain('아직 평가가 없어요. 여기 가면 싱송을 켜 주세요');
+  expect(texts()).toContain(
+    '아직 평가가 없어요. 근처에서 앱을 켜면 평가할 수 있어요',
+  );
+  expect(texts()).not.toContain('싱송을 켜 주세요');
   expect(texts()).not.toContain('명)');
 });
 

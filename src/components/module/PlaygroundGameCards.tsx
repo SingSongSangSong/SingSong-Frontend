@@ -1,4 +1,5 @@
-import React from 'react';
+import React, {useCallback} from 'react';
+import {useFocusEffect} from '@react-navigation/native';
 import {
   FlatList,
   Image,
@@ -123,6 +124,8 @@ const PlaygroundGameCards = ({navigation}: Props) => {
   const qc = useQueryClient();
   const {width} = useWindowDimensions();
   const members = usePartyStore(s => s.members);
+  const expireIfStale = usePartyStore(s => s.expireIfStale);
+  useFocusEffect(useCallback(() => expireIfStale(), [expireIfStale]));
   // old servers 404 these routes; retries would only delay hiding the sections
   const quizQ = useQuery({
     queryKey: ['quizToday'],
