@@ -104,7 +104,7 @@ const KonoSheet = ({
 
       {empty ? (
         <CustomText style={[styles.body, styles.gap, muted]}>
-          아직 평가가 없어요. 여기 가면 싱송을 켜 주세요
+          아직 평가가 없어요. 근처에서 앱을 켜면 평가할 수 있어요
         </CustomText>
       ) : (
         <View style={styles.gap}>
