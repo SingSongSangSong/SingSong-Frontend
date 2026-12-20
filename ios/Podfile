@@ -17,6 +17,7 @@ prepare_react_native_project!
 # AppTrackingTransparency는 main과 같게 뺀다: App.tsx의 ATT 요청은 unavailable로 끝난다
 setup_permissions([
   'LocationWhenInUse', # 코노지도·코노 평가 묻기
+  'AppTrackingTransparency', # 광고 추적 동의(ATT)
   # Notifications는 넣지 않는다: iOS 알림 권한은 Firebase requestPermission이 묻고,
   # 넣으면 App.tsx의 비활성 분기가 위치 창 위에 알림 창을 하나 더 띄운다
 ])
@@ -31,6 +32,19 @@ target 'singsongsangsong_frontend' do
   config = use_native_modules!
   # Firebase(RNFB 27, SPM)는 동적 프레임워크만 된다(정적이면 pod install이 막음)
   use_frameworks! :linkage => :dynamic
+
+  # Google UMP는 정적 xcframework라 dynamic 링크와 충돌한다(RNGoogleMobileAds 알려진 이슈)
+  pre_install do |installer|
+    Pod::Installer::Xcode::TargetValidator.send(:define_method, :verify_no_static_framework_transitive_dependencies) {}
+    # 정적 SDK(Google Ads·UMP)를 dynamic 프레임워크에 링크하면 심볼 오류가 나서 이 브리지만 정적으로 만든다
+    installer.pod_targets.each do |pod|
+      if pod.name == 'RNGoogleMobileAds'
+        def pod.build_type
+          Pod::BuildType.static_library
+        end
+      end
+    end
+  end
 
   use_react_native!(
     :path => config[:reactNativePath],

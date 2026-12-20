@@ -1,7 +1,7 @@
 PODS:
   - amplitude-react-native (1.15.0):
     - React-Core
-  - AsyncStorage (3.1.1):
+  - AsyncStorage (3.2.1):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -38,6 +38,9 @@ PODS:
     - ReactNativeDependencies
   - glog (0.3.5):
     - ReactNativeDependencies
+  - Google-Mobile-Ads-SDK (13.13.0):
+    - GoogleUserMessagingPlatform (>= 1.1)
+  - GoogleUserMessagingPlatform (3.1.0)
   - hermes-engine (260318099.0.5):
     - hermes-engine/Pre-built (= 260318099.0.5)
   - hermes-engine/Pre-built (260318099.0.5)
@@ -2250,6 +2253,31 @@ PODS:
     - ReactNativeDependencies
     - RNWorklets (>= 0.8.0)
     - Yoga
+  - RNGoogleMobileAds (17.6.1):
+    - Google-Mobile-Ads-SDK (= 13.13.0)
+    - GoogleUserMessagingPlatform (= 3.1.0)
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-Core-prebuilt
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - RNNotifee (10.10.2):
     - hermes-engine
     - RCTRequired
@@ -2752,6 +2780,7 @@ DEPENDENCIES:
   - "RNFBMessaging (from `../node_modules/@react-native-firebase/messaging`)"
   - "RNFBRemoteConfig (from `../node_modules/@react-native-firebase/remote-config`)"
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
+  - RNGoogleMobileAds (from `../node_modules/react-native-google-mobile-ads`)
   - RNNotifee (from `../node_modules/react-native-notify-kit`)
   - RNPermissions (from `../node_modules/react-native-permissions`)
   - RNReanimated (from `../node_modules/react-native-reanimated`)
@@ -2765,6 +2794,8 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
+    - Google-Mobile-Ads-SDK
+    - GoogleUserMessagingPlatform
     - NMapsGeometry
     - NMapsMap
 
@@ -2982,6 +3013,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-firebase/remote-config"
   RNGestureHandler:
     :path: "../node_modules/react-native-gesture-handler"
+  RNGoogleMobileAds:
+    :path: "../node_modules/react-native-google-mobile-ads"
   RNNotifee:
     :path: "../node_modules/react-native-notify-kit"
   RNPermissions:
@@ -3005,7 +3038,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   amplitude-react-native: 31576dd951926708bf8881e8597635bc6d03aa30
-  AsyncStorage: f466b71ac81b4da3e90eee86bbbb16b49c86dae0
+  AsyncStorage: ccf65424f8f21f818ca66dea0beb66cd7dee4c0e
   boost: 8502bfdc46e2804408af2e163049ece181009af4
   BVLinearGradient: cb006ba232a1f3e4f341bb62c42d1098c284da70
   DoubleConversion: 501a575c40c0b50c89685762dd3e415e6bb26fb0
@@ -3013,7 +3046,9 @@ SPEC CHECKSUMS:
   FBLazyVector: 07cb4c5b92110c132f2bb73b908e87f35cbe0a19
   fmt: ba0886e864ebb21d14c98b2e12e164b8002f5b93
   glog: 3cf7cb46f743c4bc758ae3e6d9c15bd1b4cfd6d4
-  hermes-engine: 7048f8c6550b5f9e0d8232362ab585f5600b1ca2
+  Google-Mobile-Ads-SDK: 868e0a62cf09e990ce7ac0a593072857a1ba83a3
+  GoogleUserMessagingPlatform: befe603da6501006420c206222acd449bba45a9c
+  hermes-engine: ba86732ef76056a378e17774f850bfc08a63093a
   mj-studio-react-native-naver-map: f69bdb5442b94b1d60c440dee646c72d31dfd7ec
   NMapsGeometry: 314c179fc1190f04dbc1ab4ce99cd5b7a48bba4a
   NMapsMap: 617b1cec04331deb72fb7553f791bfe7d6b27bb2
@@ -3097,7 +3132,7 @@ SPEC CHECKSUMS:
   React-viewtransitionnativemodule: 7657af846e7fa5950b33e0c1b2ac22bcee3285e8
   React-webperformancenativemodule: 7beb95d6d2cf007dbf08e7a3fb2a052b2a4fe2c2
   ReactAppDependencyProvider: 2dbb2d65f3a487b8a69449f5b1b12b44656d2204
-  ReactCodegen: 314ad331e8c3beb4c9db7774551d70ccd0c0d1f0
+  ReactCodegen: a0ec968831ceb46dac8ac664022df89b4a2c2045
   ReactCommon: b63ce798b898ed77c6cfdeb80b18080161f52ed5
   ReactNativeDependencies: a5164c3ebbe90d992022b5d9cbabbf770a6d7d05
   RNAppleAuthentication: a89c9804592b38ed4ab11f0aee68d05ba12ad432
@@ -3112,17 +3147,18 @@ SPEC CHECKSUMS:
   RNFBMessaging: d9e35f596489eece28e02889f972f40e10ecb4cd
   RNFBRemoteConfig: 00bf16e5a6efd1025719ac284172cdc0a1132e99
   RNGestureHandler: 46eae322c68a556212ec61146f2e041e3c735d83
+  RNGoogleMobileAds: bec105a611d379da6d10e6ff12de5653d6227a9b
   RNNotifee: 79d119065ae3565210f5ec4adb4645e4ad31bdc7
-  RNPermissions: 0be0adb7e702ec51f585a36bfca12edebe902d18
-  RNReanimated: 56a0492883e8dc4ebf7122acda1feec7a34acf32
+  RNPermissions: b5a6ed0da119aba65bd54df65abb70448b1930db
+  RNReanimated: ffe46ac432cacd1b8e7c676fb327dc6488dcee58
   RNScreens: fdca179295dcb421672af2a9e2979a9cebeda720
   RNShare: 2782800e2fdb15e946048e6acbc17b5652a4380d
   RNSVG: 1120cfc2a27e5561fed703e5daaec7484d6021e5
   RNVectorIcons: d42eb9762518db642728999cd5a93a1c224034cc
-  RNWorklets: da32c897be7a80034857805b5e1b32aa49d181be
+  RNWorklets: 35ab00fb95b5cb4c27ea25d4a14caa3d18f81cfc
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 
-PODFILE CHECKSUM: a1bdbb9bb2a91d30ea021ff5c68b9de5be29946c
+PODFILE CHECKSUM: 880626c890b9e598f3d3cfb976ffafdf65acce06
 
 COCOAPODS: 1.17.0

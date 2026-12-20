@@ -8,6 +8,7 @@ import {
 } from '@react-native-firebase/remote-config';
 import {BackHandler, Linking, Platform} from 'react-native';
 import VersionStore from '../store/VersionStore';
+import {initAds} from '../components/ads/adsConfig';
 
 const useInit = () => {
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
@@ -48,6 +49,8 @@ const useInit = () => {
       updateUrl:
         'https://play.google.com/store/apps/details?id=com.singsongsangsong_frontend',
       updateUrlForIOS: 'https://apps.apple.com/kr/app/id1234567890',
+      ads_enabled: true,
+      interstitial_min_interval_sec: 180,
     };
 
     // Remote Config 설정
@@ -72,6 +75,9 @@ const useInit = () => {
       ]);
 
       // console.log('Remote Config 업데이트 완료:', activated);
+
+      // 시작을 늦추지 않도록 기다리지 않는다
+      initAds();
 
       // 로컬에서 현재 버전 정보 가져오기
       const currentVersion = await getCurrentVersion();
