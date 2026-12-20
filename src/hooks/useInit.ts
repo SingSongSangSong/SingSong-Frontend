@@ -8,6 +8,8 @@ import {
 } from '@react-native-firebase/remote-config';
 import {BackHandler, Linking, Platform} from 'react-native';
 import VersionStore from '../store/VersionStore';
+import {initAds} from '../components/ads/adsConfig';
+import {preloadInterstitial} from '../components/ads/interstitial';
 
 const useInit = () => {
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
@@ -48,6 +50,8 @@ const useInit = () => {
       updateUrl:
         'https://play.google.com/store/apps/details?id=com.singsongsangsong_frontend',
       updateUrlForIOS: 'https://apps.apple.com/kr/app/id1234567890',
+      ads_enabled: true,
+      interstitial_min_interval_sec: 180,
     };
 
     // Remote Config 설정
@@ -66,12 +70,15 @@ const useInit = () => {
       // console.log('Remote Config 설정 완료');
 
       // fetchAndActivate에 2초 타임아웃 적용
-      const activated = await Promise.race([
-        fetchAndActivate(getRemoteConfig()),
-        new Promise(resolve => setTimeout(() => resolve(true), 1500)), // 2초 후에 true 반환
-      ]);
-
-      // console.log('Remote Config 업데이트 완료:', activated);
+      try {
+        await Promise.race([
+          fetchAndActivate(getRemoteConfig()),
+          new Promise(resolve => setTimeout(() => resolve(true), 1500)), // 2초 후에 true 반환
+        ]);
+      } finally {
+        // fetch가 실패해도 광고는 기본값/마지막 활성값으로 시작한다. 시작을 늦추지 않도록 기다리지 않는다
+        initAds().then(preloadInterstitial);
+      }
 
       // 로컬에서 현재 버전 정보 가져오기
       const currentVersion = await getCurrentVersion();
