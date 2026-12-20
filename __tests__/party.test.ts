@@ -137,11 +137,14 @@ describe('party members expiry', () => {
     expect(partyExpiresAt(kst('2026-12-21T06:00:00'))).toBe(kst('2026-12-22T06:00:00'));
   });
   it('store keeps members before 06:00 and clears at 06:00', () => {
+    const t0 = kst('2026-12-20T21:00:00');
+    const spy = jest.spyOn(Date, 'now').mockReturnValue(t0);
     usePartyStore.setState({members: [], savedAt: 0});
     usePartyStore.getState().add('철수');
-    usePartyStore.getState().expireIfStale(Date.now() + 60000);
+    usePartyStore.getState().expireIfStale(t0 + 60000);
     expect(usePartyStore.getState().members).toEqual(['철수']);
-    usePartyStore.getState().expireIfStale(partyExpiresAt(Date.now()));
+    usePartyStore.getState().expireIfStale(partyExpiresAt(t0));
+    spy.mockRestore();
     expect(usePartyStore.getState().members).toEqual([]);
   });
 });

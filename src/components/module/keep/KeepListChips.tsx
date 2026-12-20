@@ -53,6 +53,8 @@ const KeepListChips = ({
     <TouchableOpacity
       testID="keeplist-more"
       accessibilityLabel="보관함 메뉴"
+      accessibilityRole="button"
+      hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
       activeOpacity={0.8}
       onPress={() => {
         const cur = lists.find(l => l.keepListId === selectedId) ?? lists[0];

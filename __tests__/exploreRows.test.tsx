@@ -1,3 +1,7 @@
+jest.mock('react-native-toast-message', () => ({
+  __esModule: true,
+  default: {show: jest.fn()},
+}));
 jest.mock('../src/hooks/useSing', () => ({
   __esModule: true,
   default: () => ({sung: false, toggle: jest.fn()}),
@@ -31,6 +35,7 @@ import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
 import {ExploreSongRow} from '../src/components/item/ExploreSongRow';
 import ExploreSections from '../src/screens/search/ExploreSections';
+import Toast from 'react-native-toast-message';
 import type {ExploreResponse, ExploreSong} from '../src/types';
 
 const song = (id: number): ExploreSong => ({
@@ -177,6 +182,38 @@ test('onAdd를 주면 ☆ 대신 담기 칩', () => {
   });
   expect(texts(r!)).toContain('+ 담기');
   expect(r!.root.findAllByProps({testID: 'keep-1'})).toHaveLength(0);
-  act(() => r!.root.findByProps({accessibilityLabel: '담기'}).props.onPress());
+  act(() =>
+    r!.root.findByProps({accessibilityLabel: '노래1 담기'}).props.onPress(),
+  );
   expect(onAdd).toHaveBeenCalled();
+});
+
+test('보관이 실패하면 토스트를 띄우고 ☆ 그대로', async () => {
+  mockAddKeep.mockRejectedValue(new Error('x'));
+  const r = mountRow(false);
+  await act(async () => r.root.findByProps({testID: 'keep-1'}).props.onPress());
+  expect(Toast.show).toHaveBeenCalled();
+  expect(keepLabel(r, 1)).toBe('☆');
+});
+
+test('보관 중 다시 눌러도 한 번만 부른다', async () => {
+  let done: (v: boolean) => void = () => {};
+  mockAddKeep.mockClear();
+  mockAddKeep.mockReturnValue(new Promise<boolean>(res => (done = res)));
+  const r = mountRow(false);
+  await act(async () => {
+    r.root.findByProps({testID: 'keep-1'}).props.onPress();
+    r.root.findByProps({testID: 'keep-1'}).props.onPress();
+  });
+  expect(mockAddKeep).toHaveBeenCalledTimes(1);
+  await act(async () => done(true));
+});
+
+test('칩 접근성 라벨에 곡명이 들어간다', () => {
+  const r = mountRow(false);
+  ['노래1 불렀어요', '노래1 몰라요', '노래1 보관'].forEach(l =>
+    expect(
+      r.root.findAllByProps({accessibilityLabel: l}).length,
+    ).toBeGreaterThan(0),
+  );
 });

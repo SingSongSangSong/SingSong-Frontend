@@ -42,6 +42,7 @@ const KeepListRecommend = ({keepListId, onPressSong}: Props) => {
   if (!data?.length) {
     return null;
   }
+  const cur = page % Math.ceil(data.length / PAGE); // 다시 불러와 곡이 줄어도 빈 쪽이 되지 않게
   return (
     <View style={tw`mt-6`}>
       <SectionHeader
@@ -51,7 +52,7 @@ const KeepListRecommend = ({keepListId, onPressSong}: Props) => {
           setPage(p => (p + 1) % Math.ceil(data.length / PAGE))
         }
       />
-      {data.slice(page * PAGE, page * PAGE + PAGE).map(item => (
+      {data.slice(cur * PAGE, cur * PAGE + PAGE).map(item => (
         <ExploreSongRow
           key={item.songId}
           song={item}

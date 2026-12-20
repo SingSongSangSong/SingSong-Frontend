@@ -74,6 +74,7 @@ function KeepScreen(props: KeepScreenProps) {
   const recommend =
     keepHandler.selectedId !== null ? (
       <KeepListRecommend
+        key={keepHandler.selectedId}
         keepListId={keepHandler.selectedId}
         onPressSong={onRecommendPress}
       />
