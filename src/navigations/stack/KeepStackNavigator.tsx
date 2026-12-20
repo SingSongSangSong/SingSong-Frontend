@@ -19,6 +19,7 @@ import ReportScreen from '../../screens/song/ReportScreen';
 import {Platform} from 'react-native';
 import RcdRecommendationScreen from '../../screens/recommendation/RcdRecommendationScreen';
 import UnknownSongsScreen from '../../screens/keep/UnknownSongsScreen';
+import PublicKeepListScreen from '../../screens/keep/PublicKeepListScreen';
 import KeepSongAdditionScreen from '../../screens/keep/KeepAdditionScreen';
 
 const Stack = createStackNavigator<KeepStackParamList>();
@@ -182,6 +183,11 @@ function KeepStackNavigator() {
             backgroundColor: designatedColor.BG, // 헤더 배경색을 검정색으로 설정
           },
         })}
+      />
+      <Stack.Screen
+        name={keepStackNavigations.KEEP_PUBLIC_LIST}
+        component={PublicKeepListScreen}
+        options={{headerTitle: '공개 보관함'}}
       />
       <Stack.Screen
         name={keepStackNavigations.KEEP_EDIT}

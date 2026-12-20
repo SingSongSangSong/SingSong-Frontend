@@ -1,0 +1,179 @@
+jest.mock('../src/api/keepList-api', () => ({
+  getPublicKeepListSongs: jest.fn(),
+  reportKeepList: jest.fn(),
+  likeKeepList: jest.fn(),
+}));
+jest.mock('../src/api/member-api', () => ({postBlacklist: jest.fn()}));
+jest.mock('../src/utils/playlist', () => ({importPlaylist: jest.fn()}));
+jest.mock('../src/utils/keepSlots', () => ({fullSlots: jest.fn()}));
+jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
+jest.mock('../src/components/message/KeepSlotLimit', () => ({
+  __esModule: true,
+  default: () => null,
+}));
+jest.mock('../src/components/item/ExploreSongRow', () => ({
+  ExploreSongRow: () => null,
+}));
+
+import React from 'react';
+import TestRenderer, {act} from 'react-test-renderer';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+import PublicKeepListScreen from '../src/screens/keep/PublicKeepListScreen';
+import {
+  getPublicKeepListSongs,
+  likeKeepList,
+  reportKeepList,
+} from '../src/api/keepList-api';
+import {postBlacklist} from '../src/api/member-api';
+import {importPlaylist} from '../src/utils/playlist';
+import {fullSlots} from '../src/utils/keepSlots';
+import {showToast} from '../src/utils/toast';
+import useMemberStore from '../src/store/useMemberStore';
+
+jest.setTimeout(30000);
+const flush = () =>
+  act(async () => {
+    await new Promise(res => setTimeout(() => res(null), 10));
+  });
+
+const list = (over = {}) => ({
+  keepListId: 5,
+  name: '비 오는 날',
+  nickname: '노래왕',
+  memberId: 9,
+  songCount: 2,
+  likes: 3,
+  liked: false,
+  covers: [],
+  ...over,
+});
+const song = (n: number) => ({songId: n, songName: `곡${n}`});
+const mockGet = getPublicKeepListSongs as jest.Mock;
+
+const clients: QueryClient[] = [];
+const renderers: TestRenderer.ReactTestRenderer[] = [];
+afterEach(() => {
+  renderers.splice(0).forEach(r => act(() => r.unmount()));
+  clients.splice(0).forEach(c => c.clear());
+  useMemberStore.setState({provider: 'Kakao'} as any);
+});
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockGet.mockResolvedValue({list: list(), songs: [song(1), song(2)]});
+});
+
+const render = async () => {
+  const client = new QueryClient({defaultOptions: {queries: {retry: false}}});
+  clients.push(client);
+  const navigation = {goBack: jest.fn(), push: jest.fn()};
+  let r!: TestRenderer.ReactTestRenderer;
+  await act(async () => {
+    r = TestRenderer.create(
+      <QueryClientProvider client={client}>
+        <PublicKeepListScreen
+          {...({navigation, route: {params: {keepListId: 5}}} as any)}
+        />
+      </QueryClientProvider>,
+    );
+  });
+  renderers.push(r);
+  await flush();
+  return {r, navigation, client};
+};
+const text = (r: TestRenderer.ReactTestRenderer) =>
+  r.root
+    .findAll(n => (n.type as string) === 'Text')
+    .map(n => [].concat(n.props.children).join(''))
+    .join('|');
+const press = async (r: TestRenderer.ReactTestRenderer, id: string) => {
+  await act(async () => r.root.findByProps({testID: id}).props.onPress());
+  await flush();
+};
+
+it('shows name and by nickname', async () => {
+  const {r} = await render();
+  expect(text(r)).toContain('비 오는 날');
+  expect(text(r)).toContain('by 노래왕');
+});
+
+it('통째로 담기 imports title and all song ids', async () => {
+  (importPlaylist as jest.Mock).mockResolvedValue('ok');
+  const {r} = await render();
+  await press(r, 'public-import');
+  expect(importPlaylist).toHaveBeenCalledWith('비 오는 날', [1, 2]);
+  expect(showToast).toHaveBeenCalledWith('보관함에 담았어요');
+});
+
+it('full import with no slots info falls back to the toast', async () => {
+  (importPlaylist as jest.Mock).mockResolvedValue('full');
+  (fullSlots as jest.Mock).mockResolvedValue(null);
+  const {r} = await render();
+  await press(r, 'public-import');
+  expect(showToast).toHaveBeenCalledWith('보관함 리스트가 가득 찼어요');
+});
+
+it('report sends trimmed reason, toasts, invalidates browse, goes back', async () => {
+  (reportKeepList as jest.Mock).mockResolvedValue(undefined);
+  const {r, navigation, client} = await render();
+  const spy = jest.spyOn(client, 'invalidateQueries');
+  await press(r, 'public-more');
+  await press(r, 'public-report');
+  await act(async () =>
+    r.root
+      .findByProps({testID: 'public-report-input'})
+      .props.onChangeText('  욕설  '),
+  );
+  await press(r, 'public-report-submit');
+  expect(reportKeepList).toHaveBeenCalledWith(5, '욕설');
+  expect(showToast).toHaveBeenCalledWith('신고했어요');
+  expect(spy).toHaveBeenCalledWith({queryKey: ['publicKeepLists']});
+  expect(navigation.goBack).toHaveBeenCalled();
+});
+
+it('hide uses the blacklist API on the owner then goes back', async () => {
+  (postBlacklist as jest.Mock).mockResolvedValue({});
+  const {r, navigation} = await render();
+  await press(r, 'public-more');
+  await press(r, 'public-hide');
+  expect(postBlacklist).toHaveBeenCalledWith(9);
+  expect(navigation.goBack).toHaveBeenCalled();
+});
+
+it('guest has no report menu but can hide; like shows login toast without API', async () => {
+  useMemberStore.setState({provider: 'Anonymous'} as any);
+  const {r} = await render();
+  await press(r, 'public-more');
+  expect(r.root.findAllByProps({testID: 'public-report'})).toHaveLength(0);
+  expect(r.root.findAllByProps({testID: 'public-hide'}).length).toBeGreaterThan(
+    0,
+  );
+  await press(r, 'public-like');
+  expect(likeKeepList).not.toHaveBeenCalled();
+  expect(showToast).toHaveBeenCalledWith('로그인하면 좋아요를 누를 수 있어요');
+});
+
+it('like flips optimistically and reverts on error', async () => {
+  (likeKeepList as jest.Mock).mockRejectedValueOnce(new Error('x'));
+  const {r} = await render();
+  await press(r, 'public-like');
+  expect(likeKeepList).toHaveBeenCalledWith(5);
+  expect(text(r)).toContain('♥ 3');
+  expect(showToast).toHaveBeenCalledWith('잠시 후 다시 시도해 주세요');
+  (likeKeepList as jest.Mock).mockResolvedValueOnce(undefined);
+  await press(r, 'public-like');
+  expect(text(r)).toContain('♥ 4');
+});
+
+it('404 toasts 볼 수 없는 보관함이에요 and goes back; other errors do not', async () => {
+  mockGet.mockRejectedValueOnce({response: {status: 404}});
+  const a = await render();
+  expect(showToast).toHaveBeenCalledWith('볼 수 없는 보관함이에요');
+  expect(a.navigation.goBack).toHaveBeenCalled();
+
+  jest.clearAllMocks();
+  mockGet.mockRejectedValueOnce({response: {status: 500}});
+  const b = await render();
+  expect(showToast).not.toHaveBeenCalledWith('볼 수 없는 보관함이에요');
+  expect(b.navigation.goBack).not.toHaveBeenCalled();
+  expect(text(b.r)).toContain('불러오지 못했어요');
+});
