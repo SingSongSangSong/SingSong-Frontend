@@ -50,5 +50,7 @@ export interface ExploreResponse {
   sungToday: ExploreSong[];
   seedKind: SeedKind;
   next: ExploreSong[];
+  // 오늘 부른 곡(최근 앞 6곡)마다 비슷한 곡. 옛 서버는 없음
+  sungSimilar?: {songId: number; songs: ExploreSong[]}[];
   keepLists: {keepListId: number; name: string; songs: ExploreSong[]}[];
 }

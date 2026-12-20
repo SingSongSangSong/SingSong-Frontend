@@ -122,54 +122,141 @@ const KeepListRows = ({
   );
 };
 
+const SungChip = ({
+  label,
+  testID,
+  on,
+  onPress,
+  onLongPress,
+  accessibilityHint,
+}: {
+  label: string;
+  testID: string;
+  on?: boolean;
+  onPress: () => void;
+  onLongPress?: () => void;
+  accessibilityHint?: string;
+}) => (
+  <TouchableOpacity
+    testID={testID}
+    onPress={onPress}
+    onLongPress={onLongPress}
+    accessibilityHint={accessibilityHint}
+    activeOpacity={0.8}
+    accessibilityRole="button"
+    accessibilityState={{selected: !!on}}
+    style={tw`mr-2 px-3 py-2 rounded-full bg-[${
+      on ? designatedColor.ACCENT : designatedColor.SURFACE
+    }]`}>
+    <CustomText
+      numberOfLines={1}
+      style={tw`text-[13px] text-[${
+        on ? designatedColor.ON_ACCENT : designatedColor.TEXT
+      }]`}>
+      {label}
+    </CustomText>
+  </TouchableOpacity>
+);
+
+const ALL = 0;
+
 const ExploreSections = ({
   data,
   onPressSong,
 }: {
   data: ExploreResponse;
   onPressSong: (song: ExploreSong) => void;
-}) => (
-  <View>
-    <SectionHeader title="오늘 부른 곡" />
-    {data.sungToday.length === 0 ? (
-      <CustomText
-        style={tw`px-4 mb-6 text-[13px] text-[${designatedColor.TEXT_MUTED}]`}>
-        노래방에서 부른 곡에 '불렀어요'를 누르면 다음 곡을 더 잘 골라 드려요
-      </CustomText>
-    ) : (
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={tw`px-4`}
-        style={tw`mb-6`}>
-        {data.sungToday.map(s => (
-          <TouchableOpacity
-            key={s.songId}
-            onPress={() => onPressSong(s)}
-            activeOpacity={0.8}
-            style={tw`mr-2 px-3 py-2 rounded-full bg-[${designatedColor.SURFACE}]`}>
-            <CustomText
-              numberOfLines={1}
-              style={tw`text-[13px] text-[${designatedColor.TEXT}]`}>
-              {s.songName}
-            </CustomText>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
-    )}
-    <SectionHeader title={SEED_TITLE[data.seedKind]} />
-    <CardRow songs={data.next} onPressSong={onPressSong} />
-    {data.keepLists.map(l => (
-      <View key={l.keepListId}>
-        <SectionHeader title={`${withParticle(l.name)} 비슷한 곡`} />
-        <KeepListRows
-          id={l.keepListId}
-          songs={l.songs}
-          onPressSong={onPressSong}
-        />
-      </View>
-    ))}
-  </View>
-);
+}) => {
+  const rows = data.sungSimilar ?? [];
+  // 기본은 가장 최근에 부른 곡: 평균 낸 전체는 한 장르(발라드)로 쏠리기 쉽다
+  // 처음 연 순간에 정한다: 불렀어요 뒤 다시 불러와 새 곡이 앞에 와도 보던 탭이 바뀌지 않게
+  const [picked, setPicked] = useState<number | null>(
+    data.sungSimilar?.[0]?.songId ?? null,
+  );
+  const tabs = rows.length > 0;
+  const tab =
+    picked !== null && (picked === ALL || rows.some(r => r.songId === picked))
+      ? picked
+      : rows[0]?.songId ?? ALL;
+  const row = rows.find(r => r.songId === tab);
+  const tabSong = data.sungToday.find(s => s.songId === tab);
+  return (
+    <View>
+      <SectionHeader title="오늘 부른 곡" />
+      {data.sungToday.length === 0 ? (
+        <CustomText
+          style={tw`px-4 mb-6 text-[13px] text-[${designatedColor.TEXT_MUTED}]`}>
+          노래방에서 부른 곡에 '불렀어요'를 누르면 다음 곡을 더 잘 골라 드려요
+        </CustomText>
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={tw`px-4`}
+          style={tw`mb-6`}>
+          {tabs && (
+            <SungChip
+              label="전체"
+              testID="sung-tab-all"
+              on={tab === ALL}
+              onPress={() => setPicked(ALL)}
+            />
+          )}
+          {data.sungToday.map(s => {
+            const hasRow = rows.some(r => r.songId === s.songId);
+            return (
+              <SungChip
+                key={s.songId}
+                label={s.songName}
+                testID={`sung-tab-${s.songId}`}
+                on={tabs && tab === s.songId}
+                // 줄이 있는 칩은 탭, 길게 누르면 곡 상세. 줄이 없으면 예전처럼 곡 상세
+                onPress={() =>
+                  hasRow ? setPicked(s.songId) : onPressSong(s)
+                }
+                onLongPress={hasRow ? () => onPressSong(s) : undefined}
+                accessibilityHint={
+                  hasRow ? '길게 누르면 곡 상세로 가요' : undefined
+                }
+              />
+            );
+          })}
+        </ScrollView>
+      )}
+      {tabs ? (
+        <>
+          <SectionHeader
+            title={
+              row && tabSong
+                ? `${withParticle(tabSong.songName)} 비슷한 곡`
+                : SEED_TITLE[data.seedKind]
+            }
+          />
+          <KeepListRows
+            key={tab}
+            id={tab}
+            songs={row ? row.songs : data.next}
+            onPressSong={onPressSong}
+          />
+        </>
+      ) : (
+        <>
+          <SectionHeader title={SEED_TITLE[data.seedKind]} />
+          <CardRow songs={data.next} onPressSong={onPressSong} />
+        </>
+      )}
+      {data.keepLists.map(l => (
+        <View key={l.keepListId}>
+          <SectionHeader title={`${withParticle(l.name)} 비슷한 곡`} />
+          <KeepListRows
+            id={l.keepListId}
+            songs={l.songs}
+            onPressSong={onPressSong}
+          />
+        </View>
+      ))}
+    </View>
+  );
+};
 
 export default ExploreSections;
