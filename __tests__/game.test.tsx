@@ -34,8 +34,7 @@ import {PlaygroundGameCards} from '../src/components/module/PlaygroundGameCards'
 import {PostList} from '../src/components/list/PostList';
 import {getQuizToday, getWeeklyPlaylists} from '../src/api/game-api';
 
-const STORE =
-  'https://play.google.com/store/apps/details?id=com.singsongsangsong_frontend';
+const STORE = 'https://linktr.ee/singsong7';
 
 describe('share text', () => {
   it('quiz', () => {

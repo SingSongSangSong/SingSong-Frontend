@@ -7,7 +7,11 @@ import CustomText from '../../components/text/CustomText';
 import {NeedMembers, PartyButton} from '../../components/module/PartyButton';
 import {INK, SLICES} from '../../components/module/Wheel';
 import RefreshIcon from '../../assets/svg/refresh.svg';
-import {designatedColor, playgroundStackNavigations} from '../../constants';
+import {
+  STORE_LINK,
+  designatedColor,
+  playgroundStackNavigations,
+} from '../../constants';
 import usePartyStore from '../../store/usePartyStore';
 import {getPick} from '../../api/pick-api';
 import {pairUp, shuffle} from '../../utils/party';
@@ -31,6 +35,7 @@ const shareText = (teams: Team[]) =>
             : ''),
       ),
     )
+    .concat(STORE_LINK)
     .join('\n');
 
 const Chip = ({name, color}: {name: string; color: string}) => (
