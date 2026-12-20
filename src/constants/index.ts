@@ -6,5 +6,5 @@ export * from './keywords';
 export * from './alarm';
 export * from './feature';
 
-export const STORE_LINK =
-  'https://play.google.com/store/apps/details?id=com.singsongsangsong_frontend';
+// 아이폰·안드로이드 둘 다 열리는 링크(2026-12-20).
+export const STORE_LINK = 'https://linktr.ee/singsong7';

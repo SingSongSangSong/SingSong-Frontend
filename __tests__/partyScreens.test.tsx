@@ -253,6 +253,9 @@ describe('DuetScreen', () => {
     expect(share.mock.calls[0][0]).toMatchObject({
       message: expect.stringMatching(/1팀 (a & b|b & a) — 듀엣\d/),
     });
+    expect(share.mock.calls[0][0].message).toMatch(
+      /\nhttps:\/\/linktr\.ee\/singsong7$/,
+    );
   });
 
   it('says so when duet songs fail to load', async () => {
