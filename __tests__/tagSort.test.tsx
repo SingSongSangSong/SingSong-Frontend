@@ -83,7 +83,7 @@ beforeEach(() => (postRcdRefreshV2 as jest.Mock).mockReset());
 
 test('처음엔 추천순으로 불러오고 정렬 칩이 보인다', async () => {
   const r = await render();
-  expect(postRcdRefreshV2).toHaveBeenCalledWith(1, '밴드송', 'recommend');
+  expect(postRcdRefreshV2).toHaveBeenCalledWith(1, '밴드송', 'recommend', {});
   const t = texts(r);
   expect(t).toContain('추천순');
   expect(t).toContain('인기순');
@@ -96,7 +96,7 @@ test('인기순을 누르면 1쪽부터 인기순으로 다시 불러온다', as
     r.root.findByProps({testID: 'tag-sort-popular'}).props.onPress();
   });
   await flush();
-  expect(postRcdRefreshV2).toHaveBeenLastCalledWith(1, '밴드송', 'popular');
+  expect(postRcdRefreshV2).toHaveBeenLastCalledWith(1, '밴드송', 'popular', {});
   expect(texts(r)).toContain('인기0');
   expect(texts(r)).not.toContain('추천0');
 });
@@ -111,5 +111,47 @@ test('인기순에서 더 불러오기도 인기순', async () => {
     r.root.findByProps({testID: 'more'}).props.onPress();
   });
   await flush();
-  expect(postRcdRefreshV2).toHaveBeenLastCalledWith(2, '밴드송', 'popular');
+  expect(postRcdRefreshV2).toHaveBeenLastCalledWith(2, '밴드송', 'popular', {});
+});
+
+const press = async (r: TestRenderer.ReactTestRenderer, testID: string) => {
+  await act(async () => {
+    r.root.findByProps({testID}).props.onPress();
+  });
+  await flush();
+};
+
+test('MR 빼기를 누르면 1쪽부터 MR 없이 다시 불러오고, 다시 누르면 풀린다', async () => {
+  const r = await render();
+  await press(r, 'tag-filter-nomr');
+  expect(postRcdRefreshV2).toHaveBeenLastCalledWith(1, '밴드송', 'recommend', {
+    noMr: true,
+  });
+  await press(r, 'tag-filter-nomr');
+  expect(postRcdRefreshV2).toHaveBeenLastCalledWith(1, '밴드송', 'recommend', {});
+});
+
+test('성별·연대는 하나씩만 고르고, 정렬을 바꾸거나 더 불러와도 필터가 유지된다', async () => {
+  const r = await render();
+  await press(r, 'tag-filter-gender-male');
+  await press(r, 'tag-filter-gender-female');
+  await press(r, 'tag-filter-decade-2000');
+  expect(postRcdRefreshV2).toHaveBeenLastCalledWith(1, '밴드송', 'recommend', {
+    gender: 'female',
+    decade: 2000,
+  });
+  await press(r, 'tag-sort-popular');
+  expect(postRcdRefreshV2).toHaveBeenLastCalledWith(1, '밴드송', 'popular', {
+    gender: 'female',
+    decade: 2000,
+  });
+  await press(r, 'more');
+  expect(postRcdRefreshV2).toHaveBeenLastCalledWith(2, '밴드송', 'popular', {
+    gender: 'female',
+    decade: 2000,
+  });
+  await press(r, 'tag-filter-decade-2000');
+  expect(postRcdRefreshV2).toHaveBeenLastCalledWith(1, '밴드송', 'popular', {
+    gender: 'female',
+  });
 });

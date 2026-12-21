@@ -5,7 +5,7 @@ import Toast from 'react-native-toast-message';
 import {logButtonClick, logRefresh} from '../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 // import useKeepListStore from '../store/useKeepStore';
-import {postRcdRefreshV2, TagSort} from '../api/song-api';
+import {postRcdRefreshV2, TagFilter, TagSort} from '../api/song-api';
 import {addKeep, removeKeep} from '../utils/keepActions';
 
 type UseSongProps = {
@@ -17,8 +17,9 @@ const useSong = ({initTag}: UseSongProps) => {
   const [songLst, setSongLst] = useState<Song[]>(); //songlist를 렌더링하기 위함
   const [isLoading, setIsLoading] = useState(false);
   const [page, setPage] = useState(1);
-  const [sort, setSortState] = useState<TagSort>('recommend');
-  const sortRef = useRef<TagSort>('recommend'); // 정렬을 바꾼 뒤 도착한 예전 정렬 응답은 버린다
+  type Req = {sort: TagSort; filter: TagFilter};
+  const [req, setReqState] = useState<Req>({sort: 'recommend', filter: {}});
+  const reqRef = useRef<Req>(req); // 정렬·필터를 바꾼 뒤 도착한 예전 응답은 버린다
   // const setKeepList = useKeepListStore(state => state.setKeepList);
 
   // const {data: tempAiSongs} = useQuery({
@@ -37,27 +38,32 @@ const useSong = ({initTag}: UseSongProps) => {
   // }, [tempAiSongs]);
 
   //초기 노래 리스트 세팅하는 함수
-  const setInitSongs = async (next: TagSort = sortRef.current) => {
-    const initSongs = await postRcdRefreshV2(1, initTag, next);
-    if (sortRef.current !== next) {
+  const setInitSongs = async (next: Req = reqRef.current) => {
+    const initSongs = await postRcdRefreshV2(1, initTag, next.sort, next.filter);
+    if (reqRef.current !== next) {
       return;
     }
     setSongLst(initSongs.data.songs ?? []);
     setPage(initSongs.data.nextPage);
   };
 
-  const setSort = (next: TagSort) => {
-    if (next === sortRef.current) {
-      return;
-    }
-    sortRef.current = next;
-    setSortState(next);
+  const setReq = (next: Req) => {
+    reqRef.current = next;
+    setReqState(next);
     setSongLst(undefined); // 1쪽부터 다시
     setPage(1);
     setInitSongs(next).catch(error =>
       console.error('Error fetching songs:', error),
     );
   };
+
+  const setSort = (sort: TagSort) => {
+    if (sort !== reqRef.current.sort) {
+      setReq({...reqRef.current, sort});
+    }
+  };
+
+  const setFilter = (filter: TagFilter) => setReq({...reqRef.current, filter});
 
   //위로 당겨서 새로고침시 실행되는 함수
   const onRefresh = async () => {
@@ -73,9 +79,14 @@ const useSong = ({initTag}: UseSongProps) => {
       if (songLst && songLst.length >= 20 && songLst.length < 500) {
         // 새로운 API 호출을 비동기로 실행 (await 하지 않음)
         // console.log('on refresh!!!!!!!!!!!!!!!!!!!');
-        const requested = sortRef.current;
-        const songData = await postRcdRefreshV2(1, initTag, requested);
-        if (sortRef.current !== requested) {
+        const requested = reqRef.current;
+        const songData = await postRcdRefreshV2(
+          1,
+          initTag,
+          requested.sort,
+          requested.filter,
+        );
+        if (reqRef.current !== requested) {
           return;
         }
         setSongLst(songData.data.songs);
@@ -98,10 +109,10 @@ const useSong = ({initTag}: UseSongProps) => {
       if (songLst && songLst.length >= 20 && songLst.length < 500) {
         // 새로운 API 호출을 비동기로 실행 (await 하지 않음)
         logRefresh('recommendation_down_songs');
-        const requested = sortRef.current;
-        postRcdRefreshV2(page, initTag, requested)
+        const requested = reqRef.current;
+        postRcdRefreshV2(page, initTag, requested.sort, requested.filter)
           .then(response => {
-            if (sortRef.current !== requested) {
+            if (reqRef.current !== requested) {
               setIsLoading(false);
               return;
             }
@@ -174,8 +185,10 @@ const useSong = ({initTag}: UseSongProps) => {
     refreshing,
     onRefresh,
     setInitSongs,
-    sort,
+    sort: req.sort,
     setSort,
+    filter: req.filter,
+    setFilter,
     _onKeepAddPress,
     _onKeepRemovePress,
   };
