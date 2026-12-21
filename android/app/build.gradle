@@ -133,5 +133,9 @@ dependencies {
     }
 }
 
+// 앱이 쓰는 아이콘 폰트만 넣는다(기본은 19종 전부). iOS는 Podfile post_install에서 같은 2종만 남긴다
+project.ext.vectoricons = [iconFontNames: ['Ionicons.ttf', 'MaterialIcons.ttf']]
 apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"
+// fonts.gradle의 Copy는 예전 빌드가 남긴 폰트를 지우지 않는다: 복사 전에 비워야 기존 build 폴더에서도 2종만 남는다
+afterEvaluate { tasks.named("copyReactNativeVectorIconFonts") { doFirst { delete destinationDir } } }
 apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
