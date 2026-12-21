@@ -5,6 +5,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import SegmentedControl from '../../button/SegmentedControl';
 import tw from 'twrnc';
 import {useInfiniteQuery} from '@tanstack/react-query';
 import {designatedColor} from '../../../constants';
@@ -13,10 +14,10 @@ import {PublicKeepListCard} from '../../card/PublicKeepListCard';
 import CustomText from '../../text/CustomText';
 
 type Sort = 'similar' | 'popular';
-const SORTS: {sort: Sort; label: string}[] = [
-  {sort: 'similar', label: '나와 비슷한 순'},
-  {sort: 'popular', label: '인기순'},
-];
+const SORTS = [
+  ['similar', '나와 비슷한 순'],
+  ['popular', '인기순'],
+] as const satisfies readonly (readonly [Sort, string])[];
 
 const PublicKeepListBrowse = ({onPress}: {onPress: (id: number) => void}) => {
   const [sort, setSort] = useState<Sort>('similar');
@@ -37,29 +38,13 @@ const PublicKeepListBrowse = ({onPress}: {onPress: (id: number) => void}) => {
 
   return (
     <View style={tw`flex-1`}>
-      <View style={tw`flex-row px-3 py-2`}>
-        {SORTS.map(s => {
-          const on = s.sort === sort;
-          return (
-            <TouchableOpacity
-              key={s.sort}
-              testID={`public-sort-${s.sort}`}
-              accessibilityRole="button"
-              accessibilityState={{selected: on}}
-              activeOpacity={0.8}
-              onPress={() => setSort(s.sort)}
-              style={tw`mr-2 px-3 py-2 rounded-full bg-[${
-                on ? designatedColor.VIOLET : designatedColor.GRAY5
-              }]`}>
-              <CustomText
-                style={tw`text-[13px] text-[${
-                  on ? designatedColor.ON_ACCENT : designatedColor.TEXT
-                }]`}>
-                {s.label}
-              </CustomText>
-            </TouchableOpacity>
-          );
-        })}
+      <View style={tw`px-3 pt-3 pb-4`}>
+        <SegmentedControl
+          options={SORTS}
+          value={sort}
+          onChange={setSort}
+          testIDPrefix="public-sort"
+        />
       </View>
       <FlatList
         testID="public-list"

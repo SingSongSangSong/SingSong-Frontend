@@ -1,4 +1,4 @@
-import {SafeAreaView, TouchableOpacity, View} from 'react-native';
+import {SafeAreaView, ScrollView, View} from 'react-native';
 import React, {useEffect} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
@@ -13,13 +13,20 @@ import {RefreshSongsList} from '../../components';
 import {logButtonClick} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {EmptyState} from '../../components/message/EmptyState';
-import CustomText from '../../components/text/CustomText';
-import type {TagSort} from '../../api/song-api';
+import SegmentedControl from '../../components/button/SegmentedControl';
+import FilterChip from '../../components/button/FilterChip';
+import type {TagFilter, TagSort} from '../../api/song-api';
 
-const SORTS: [TagSort, string][] = [
+const SORTS = [
   ['recommend', '추천순'],
   ['popular', '인기순'],
-];
+] as const satisfies readonly (readonly [TagSort, string])[];
+const GENDERS = [
+  ['male', '남자'],
+  ['female', '여자'],
+  ['mixed', '혼성'],
+] as const;
+const DECADES = [1990, 2000, 2010, 2020] as const;
 
 type RcdHomeScreenProps =
   | StackScreenProps<HomeStackParamList, typeof homeStackNavigations.RCD_DETAIL>
@@ -31,6 +38,14 @@ type RcdHomeScreenProps =
 function RcdHomeScreen(props: RcdHomeScreenProps) {
   const initTag = props.route.params.tag; //초기 카테고리
   const songHandler = useSong({initTag});
+  const f = songHandler.filter;
+  // 고른 칩만 바꾸고 해제된 값(undefined)은 요청에서 뺀다
+  const setF = (patch: TagFilter) =>
+    songHandler.setFilter(
+      Object.fromEntries(
+        Object.entries({...f, ...patch}).filter(([, v]) => v !== undefined),
+      ) as TagFilter,
+    );
 
   useEffect(() => {
     if (!songHandler.songLst) {
@@ -88,39 +103,62 @@ function RcdHomeScreen(props: RcdHomeScreenProps) {
   return (
     <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
       <View style={tw`flex-1`}>
-        <View style={tw`flex-row px-4 py-2`}>
-          {SORTS.map(([key, label]) => {
-            const on = songHandler.sort === key;
-            return (
-              <TouchableOpacity
+        <View style={tw`px-4 pt-2`}>
+          <SegmentedControl
+            options={SORTS}
+            value={songHandler.sort}
+            onChange={songHandler.setSort}
+            testIDPrefix="tag-sort"
+          />
+        </View>
+        <View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={tw`px-4 py-3`}>
+            <FilterChip
+              testID="tag-filter-nomr"
+              label="MR 빼기"
+              on={!!f.noMr}
+              onPress={() => setF({noMr: f.noMr ? undefined : true})}
+            />
+            {GENDERS.map(([key, label]) => (
+              <FilterChip
                 key={key}
-                testID={`tag-sort-${key}`}
-                accessibilityRole="button"
-                accessibilityState={{selected: on}}
-                activeOpacity={0.8}
-                onPress={() => songHandler.setSort(key)}
-                style={tw`mr-2 px-3 py-1.5 rounded-full bg-[${
-                  on ? designatedColor.ACCENT : designatedColor.SURFACE
-                }]`}>
-                <CustomText
-                  style={tw`text-[13px] text-[${
-                    on ? designatedColor.ON_ACCENT : designatedColor.TEXT
-                  }]`}>
-                  {label}
-                </CustomText>
-              </TouchableOpacity>
-            );
-          })}
+                testID={`tag-filter-gender-${key}`}
+                label={label}
+                on={f.gender === key}
+                onPress={() =>
+                  setF({gender: f.gender === key ? undefined : key})
+                }
+              />
+            ))}
+            {DECADES.map(d => (
+              <FilterChip
+                key={d}
+                testID={`tag-filter-decade-${d}`}
+                label={d === 1990 ? '90년대' : `${d}년대`}
+                on={f.decade === d}
+                onPress={() => setF({decade: f.decade === d ? undefined : d})}
+              />
+            ))}
+          </ScrollView>
         </View>
         <View style={tw`flex-1 h-[50%]`}>
           {songHandler.songLst && songHandler.songLst.length === 0 && (
             <View style={tw`flex-1 justify-center items-center`}>
-              <EmptyState message="아직 이 장르에 등록된 곡이 없어요" />
+              <EmptyState
+                message={
+                  Object.keys(f).length > 0
+                    ? '조건에 맞는 곡이 없어요'
+                    : '아직 이 장르에 등록된 곡이 없어요'
+                }
+              />
             </View>
           )}
           {songHandler.songLst && songHandler.songLst.length > 0 && (
             <RefreshSongsList
-              key={songHandler.sort} // 정렬을 바꾸면 맨 위부터
+              key={JSON.stringify([songHandler.sort, f])} // 정렬·필터를 바꾸면 맨 위부터
               songlistData={songHandler.songLst}
               isShowKeepIcon={true}
               onSongPress={_onSongPress} //노래 눌렀을 경우 song_detail로 이동

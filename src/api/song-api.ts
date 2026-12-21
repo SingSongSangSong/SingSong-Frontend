@@ -86,16 +86,24 @@ export async function postRcdHome(tags: TagProps) {
 
 // 'popular' = 멜론 좋아요 순. 옛 서버는 sort를 무시하고 추천순으로 준다
 export type TagSort = 'recommend' | 'popular';
+// 옛 서버는 필터를 무시한다. decade 1990 = 1990~1999년
+export type TagFilter = {
+  noMr?: boolean;
+  gender?: 'male' | 'female' | 'mixed';
+  decade?: number;
+};
 
 export async function postRcdRefreshV2(
   page: number,
   tag: string,
   sort: TagSort = 'recommend',
+  filter: TagFilter = {},
 ) {
   const res = await axiosInstance.post(API_SONG.SONG_RECOMMEND_REFRESH, {
     page,
     tag,
     sort,
+    ...filter,
   });
   return res.data;
 }
