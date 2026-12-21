@@ -68,5 +68,15 @@ target 'singsongsangsong_frontend' do
         c.build_settings['OTHER_LDFLAGS'] = ['$(inherited)', '-framework NMapsGeometry']
       end
     end
+
+    # vector-icons podspec은 Fonts/*.ttf 19종을 다 넣는다: Info.plist UIAppFonts에 있는 2종만 남긴다(안드는 build.gradle)
+    keep_fonts = ['Ionicons.ttf', 'MaterialIcons.ttf']
+    installer.pods_project.targets.each do |t|
+      next unless t.name == 'RNVectorIcons'
+      t.resources_build_phase.files.dup.each do |f|
+        n = f.display_name
+        t.resources_build_phase.remove_build_file(f) if n.end_with?('.ttf') && !keep_fonts.include?(n)
+      end
+    end
   end
 end
