@@ -93,3 +93,27 @@ test('agree → profile step → back keeps state → submit sends the same valu
   expect(postMemberLoginExtra).toHaveBeenCalledWith('1998', 'FEMALE');
   expect(navigation.replace).toHaveBeenCalledWith('Main');
 });
+
+// App Store 5.1.1(v): 출생연도·성별은 선택이어야 한다.
+test('profile step can be skipped without sending birth year or gender', async () => {
+  (postMemberLoginExtra as jest.Mock).mockClear();
+  const navigation: any = {replace: jest.fn()};
+  let r!: TestRenderer.ReactTestRenderer;
+  await act(async () => {
+    r = TestRenderer.create(
+      <TermsScreen navigation={navigation} route={{name: 'Terms'} as any} />,
+    );
+  });
+  await press(
+    r.root.findAll(
+      n => n.props.accessibilityRole === 'checkbox' && n.props.onPress,
+    )[0],
+  );
+  await press(byLabel(r, '다음'));
+  expect(texts(r)).toContain('선택');
+
+  await press(byLabel(r, '건너뛰기'));
+
+  expect(postMemberLoginExtra).not.toHaveBeenCalled();
+  expect(navigation.replace).toHaveBeenCalledWith('Main');
+});
