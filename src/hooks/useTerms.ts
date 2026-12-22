@@ -7,7 +7,6 @@ import {AppStackParamList, TermItem} from '../types';
 import {RadioButtonProps} from 'react-native-radio-buttons-group';
 import {Keyboard, Platform} from 'react-native';
 import {logTrack, scheduleNotification} from '../utils';
-import {check, PERMISSIONS, RESULTS} from 'react-native-permissions';
 import {
   AuthorizationStatus,
   getMessaging,
@@ -132,45 +131,34 @@ const useTerms = ({navigation}: UseTermsProps) => {
     setIsAllChecked(allSelected);
   };
 
+  // 알림 예약 후 메인으로. 출생연도·성별은 선택이라 건너뛰어도 같은 길로 간다(App Store 5.1.1(v)).
+  const startApp = async () => {
+    setIsLoggedProcess(true);
+    try {
+      if (Platform.OS === 'ios') {
+        const authStatus = await hasPermission(getMessaging());
+        if (authStatus === AuthorizationStatus.AUTHORIZED) {
+          logTrack('local_notification_permission_granted');
+          scheduleNotification();
+        }
+      } else {
+        // 부정확 알람으로 예약하므로 정확한 알람 권한을 묻지 않는다.
+        scheduleNotification();
+      }
+    } catch {
+      // 알림 예약이 실패해도 앱은 시작한다.
+    }
+    setIsLoggedProcess(false);
+    navigation.replace(appStackNavigations.MAIN);
+  };
+
   const handleOnPressSubmission = async () => {
     if (birthYear !== '' && gender !== '' && birthYear.length === 4) {
       setIsLoggedProcess(true);
-      await postMemberLoginExtra(birthYear, gender); // accessToken 받기, 설정해야됨
-      // setSecureValue(ACCESS_TOKEN, data.data.accessToken);
-      // setSecureValue(REFRESH_TOKEN, data.data.refreshToken);
-
-      try {
-        if (Platform.OS === 'ios') {
-          const authStatus = await hasPermission(getMessaging());
-          if (authStatus === AuthorizationStatus.AUTHORIZED) {
-            logTrack('local_notification_permission_granted');
-            scheduleNotification();
-          }
-        } else {
-          // 부정확 알람으로 예약하므로 정확한 알람 권한을 묻지 않는다.
-          scheduleNotification();
-          // if (Number(Platform.Version) === 33) {
-          //   const notificationPermission = await check(
-          //     PERMISSIONS.ANDROID.POST_NOTIFICATIONS,
-          //   );
-
-          //   if (notificationPermission === RESULTS.GRANTED) {
-          //     logTrack('local_notification_permission_granted');
-          //     scheduleNotification(); // 알람 예약
-          //   }
-          // } else if (Number(Platform.Version) < 33) {
-          //   logTrack('local_notification_permission_granted');
-          //   scheduleNotification(); // 알람 예약
-          // }
-        }
-      } catch (error) {
-        setIsLoggedProcess(false); // false
-        navigation.replace(appStackNavigations.MAIN); // 메인 화면으로 이동
-      }
-      setIsLoggedProcess(false); // false
-      navigation.replace(appStackNavigations.MAIN); // 메인 화면으로 이동
+      await postMemberLoginExtra(birthYear, gender);
+      await startApp();
     } else {
-      let message = '모든 정보를 입력해주세요.';
+      let message = '모두 입력하거나 건너뛰기를 눌러 주세요.';
       if (gender !== '' && birthYear !== '' && birthYear.length !== 4) {
         message = '태어난 년도를 정확히 입력해주세요.';
       }
@@ -199,6 +187,7 @@ const useTerms = ({navigation}: UseTermsProps) => {
     handleAllChecked,
     handleCheck,
     handleOnPressSubmission,
+    handleSkip: startApp,
     // handleGenderToggle,
     handleOnPressRadioButton,
   };

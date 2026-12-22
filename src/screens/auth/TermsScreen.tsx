@@ -103,9 +103,9 @@ function TermsScreen(props: TermsScreenProps) {
       enabled={Platform.OS === 'ios'}
       style={[tw`flex-1 bg-[${designatedColor.BG}]`, {paddingTop: insets.top}]}>
       {/* 두 단계가 같은 머리줄과 진행 막대를 쓴다. */}
-      <View style={tw`h-[52px] px-3 justify-center`}>
+      <View style={tw`h-[52px] px-3 flex-row items-center justify-between`}>
         <TouchableOpacity
-          style={tw`p-2 self-start`}
+          style={tw`p-2`}
           accessibilityRole="button"
           accessibilityLabel={isNextStep ? '약관 동의로 돌아가기' : '닫기'}
           onPress={() =>
@@ -119,6 +119,18 @@ function TermsScreen(props: TermsScreenProps) {
             <DeleteIcon color={designatedColor.TEXT} />
           )}
         </TouchableOpacity>
+        {isNextStep && (
+          <TouchableOpacity
+            style={tw`p-2`}
+            accessibilityRole="button"
+            disabled={termsHandler.isLoggedProcess}
+            onPress={termsHandler.handleSkip}>
+            <CustomText
+              style={tw`text-[15px] text-[${designatedColor.TEXT_MUTED}]`}>
+              건너뛰기
+            </CustomText>
+          </TouchableOpacity>
+        )}
       </View>
       <View style={tw`flex-row px-6 gap-1.5`}>
         <View
@@ -207,7 +219,7 @@ function TermsScreen(props: TermsScreenProps) {
               </CustomText>
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] text-[14px] mt-2`}>
-                또래가 많이 부르는 노래를 골라 보여 드려요
+                선택 사항이에요. 알려 주시면 또래가 많이 부르는 노래를 골라 드려요
               </CustomText>
 
               <CustomText
