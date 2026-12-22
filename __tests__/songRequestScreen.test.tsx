@@ -30,10 +30,9 @@ jest.mock('@react-navigation/native', () => ({
     mockFocus = cb;
   },
 }));
-let mockMember: object = {nickname: '노래하는선우입니다'};
-jest.mock('../src/store/useMemberStore', () => ({
-  __esModule: true,
-  default: (pick: (s: object) => unknown) => pick({memberInfo: mockMember}),
+const mockGetMember = jest.fn();
+jest.mock('../src/api/member-api', () => ({
+  getMember: () => mockGetMember(),
 }));
 
 import React from 'react';
@@ -79,6 +78,13 @@ let r: TestRenderer.ReactTestRenderer;
 let qc: QueryClient;
 let invalidate: jest.SpyInstance;
 
+// 화면에 들어온다. 다시 읽는 타이머는 테스트가 끝나면 끈다
+let leave: void | (() => void);
+const focus = () =>
+  act(async () => {
+    leave = mockFocus();
+  });
+
 const flush = () =>
   act(async () => {
     await new Promise<void>(res => setTimeout(res, 20));
@@ -122,11 +128,15 @@ const disabled = (label: string) => Boolean(buttons(label)[0].props.disabled);
 beforeEach(() => {
   jest.clearAllMocks();
   mockGuest = false;
-  mockMember = {nickname: '노래하는선우입니다'};
+  mockGetMember
+    .mockReset()
+    .mockResolvedValue({data: {nickname: '노래하는선우입니다'}});
   Object.values(mocks).forEach(m => m.mockReset().mockResolvedValue(undefined));
   sing.mockReset().mockResolvedValue(undefined);
 });
 afterEach(() => {
+  leave?.();
+  leave = undefined;
   jest.useRealTimers();
   act(() => r.unmount());
   qc.clear();
@@ -136,6 +146,7 @@ describe('링크 만들기', () => {
   test('별명 앞 8자를 채워 두고, 비우면 막고, 만들면 목록이 나온다', async () => {
     await mount({link: null, songs: []});
     const input = () => r.root.findByType(TextInput);
+    await flush(); // 목록 다음에 회원 정보를 읽는다
     expect(input().props.value).toBe('노래하는선우입니');
     act(() => input().props.onChangeText('  '));
     expect(disabled('링크 만들기')).toBe(true);
@@ -147,6 +158,14 @@ describe('링크 만들기', () => {
       displayName: '선우',
     });
     expect(text()).toContain('링크를 보내면 여기에 신청곡이 모여요');
+  });
+
+  test('별명을 못 읽어도 직접 쓰면 만들 수 있다', async () => {
+    mockGetMember.mockRejectedValue(new Error('x'));
+    await mount({link: null, songs: []});
+    expect(r.root.findByType(TextInput).props.value).toBe('');
+    act(() => r.root.findByType(TextInput).props.onChangeText('선우'));
+    expect(disabled('링크 만들기')).toBe(false);
   });
 
   test('실패하면 알리고 화면에 남는다', async () => {
@@ -273,9 +292,7 @@ describe('목록', () => {
   test('돌아오면 다시 읽고, 못 읽으면 다시 시도할 수 있다', async () => {
     await mount({link, songs: []});
     mocks.getSongRequests.mockResolvedValue(two);
-    await act(async () => {
-      mockFocus();
-    });
+    await focus();
     await flush();
     expect(text()).toContain('받은 신청곡 3');
     act(() => r.unmount());
@@ -425,10 +442,7 @@ describe('새 신청이 바로 보인다', () => {
     await mount(zero);
     const calls = () => mocks.getSongRequests.mock.calls.length;
     jest.useFakeTimers();
-    let leave: void | (() => void);
-    await act(async () => {
-      leave = mockFocus();
-    });
+    await focus();
     let before = calls();
     await act(async () => onChange('background'));
     expect(calls()).toBe(before);
@@ -439,7 +453,7 @@ describe('새 신청이 바로 보인다', () => {
     });
     expect(calls()).toBe(before + 2);
     before = calls();
-    (leave! as () => void)();
+    leave?.();
     expect(remove).toHaveBeenCalled();
     await act(async () => {
       await jest.advanceTimersByTimeAsync(60000);
@@ -460,9 +474,7 @@ describe('새 신청이 바로 보인다', () => {
     await mount(two);
     let late: (v: unknown) => void = () => {};
     mocks.getSongRequests.mockReturnValueOnce(new Promise(res => (late = res)));
-    await act(async () => {
-      mockFocus();
-    });
+    await focus();
     const closed = {...link, isOpen: false};
     mocks.getSongRequests.mockResolvedValue({...two, link: closed});
     mocks.putSongRequestLink.mockResolvedValue(closed);

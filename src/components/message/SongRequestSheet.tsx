@@ -329,6 +329,7 @@ export const RequestSettings = ({
         </CustomText>
         <Switch
           accessibilityLabel="신청 받기"
+          style={tw`self-center`}
           value={link.isOpen}
           disabled={busy}
           onValueChange={isOpen => run(() => onToggle(isOpen))}

@@ -36,8 +36,8 @@ import {
   rotateSongRequestLink,
 } from '../../api/songRequest-api';
 import {postSing} from '../../api/explore-api';
+import {getMember} from '../../api/member-api';
 import useGuestLogin from '../../hooks/useGuestLogin';
-import useMemberStore from '../../store/useMemberStore';
 import {
   PlaygroundStackParamList,
   RequestedSong,
@@ -76,10 +76,15 @@ const CreateLink = ({
   onCreated: (link: SongRequestLink) => void;
 }) => {
   const {isGuest, goLogin} = useGuestLogin();
-  const nickname = useMemberStore(s => s.memberInfo.nickname);
+  // 회원 정보 store는 설정 화면을 열어야 채워져서 직접 읽는다
+  const member = useQuery({
+    queryKey: ['member'],
+    queryFn: getMember,
+    enabled: isGuest === false,
+  });
   const [typed, setTyped] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const name = typed ?? defaultRequestName(nickname);
+  const name = typed ?? defaultRequestName(member.data?.data?.nickname);
 
   const create = async () => {
     logButtonClick('song_request_create');
@@ -150,7 +155,7 @@ const SmallButton = ({
     disabled={disabled}
     onPress={onPress}
     style={tw`min-h-[44px] px-4 rounded-full items-center justify-center mr-2 bg-[${
-      primary ? designatedColor.ACCENT : designatedColor.SURFACE
+      primary ? designatedColor.ACCENT : designatedColor.LINE
     }] ${disabled ? 'opacity-50' : ''}`}>
     <CustomText
       style={tw`text-[14px] font-bold text-[${
