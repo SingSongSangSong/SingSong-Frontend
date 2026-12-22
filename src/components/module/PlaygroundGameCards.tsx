@@ -21,16 +21,13 @@ import {
   getWeeklyPlaylists,
 } from '../../api/game-api';
 import usePartyStore from '../../store/usePartyStore';
-import {playlistShareText} from '../../utils/game';
+import {playlistShareText, statusOf} from '../../utils/game';
 import {showToast} from '../../utils/toast';
 import {PlaygroundStackParamList, WeeklyPlaylist} from '../../types';
 
 interface Props {
   navigation: StackNavigationProp<PlaygroundStackParamList>;
 }
-
-const statusOf = (e: unknown): number | undefined =>
-  (e as {response?: {status?: number}} | null)?.response?.status;
 
 const Sep = () => <View style={tw`w-3`} />;
 const nav = playgroundStackNavigations;

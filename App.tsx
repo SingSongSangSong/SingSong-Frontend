@@ -165,6 +165,9 @@ function App(): React.JSX.Element {
                 [playgroundStackNavigations.PLAYGROUND]: {
                   path: '',
                 },
+                [playgroundStackNavigations.PLAYGROUND_SONG_REQUESTS]: {
+                  path: deepLinkNavigations.REQUESTS,
+                },
                 [playgroundStackNavigations.PLAYGROUND_POST_DETAIL]: {
                   path: deepLinkNavigations.POST,
                   parse: {

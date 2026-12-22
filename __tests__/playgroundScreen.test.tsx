@@ -24,6 +24,7 @@ jest.mock('../src/api/game-api', () => ({
   getWeeklyPlaylist: jest.fn(),
 }));
 jest.mock('../src/api/post-api', () => ({getHotPosts: jest.fn()}));
+jest.mock('../src/api/songRequest-api', () => ({getSongRequests: jest.fn()}));
 jest.mock('@react-navigation/native', () => ({useFocusEffect: jest.fn()}));
 jest.mock('react-native-popover-view', () => ({
   __esModule: true,
@@ -55,6 +56,7 @@ const mockPush = jest.fn();
 import {Image, RefreshControl, Share} from 'react-native';
 import usePartyStore from '../src/store/usePartyStore';
 import {getHotPosts} from '../src/api/post-api';
+import {getSongRequests} from '../src/api/songRequest-api';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import PlaygroundScreen from '../src/screens/playground/PlaygroundScreen';
@@ -135,6 +137,7 @@ const press = (r: TestRenderer.ReactTestRenderer, label: string) => {
 
 beforeEach(() => {
   mockPush.mockClear();
+  (getSongRequests as jest.Mock).mockResolvedValue({link: null, songs: []});
   mockGuest.current = {isGuest: false, goLogin: jest.fn()};
   (getQuizToday as jest.Mock).mockResolvedValue({
     date: '2026-12-15',
@@ -193,9 +196,7 @@ it('orders playlist banner, 8 games, members, hot posts', async () => {
     expect(at(s)).toBeGreaterThan(i ? at(order[i - 1]) : -1);
   });
   expect(getHotPosts).toHaveBeenCalledWith(3);
-  const covers = r.root
-    .findAllByType(Image)
-    .filter(i => i.props.source?.uri);
+  const covers = r.root.findAllByType(Image).filter(i => i.props.source?.uri);
   expect(covers).toHaveLength(2);
   expect(t).toContain('글3');
   expect(t).not.toContain('글4');
@@ -268,7 +269,9 @@ it('members strip: invite when empty, names when filled', async () => {
   const r = await render();
   press(r, '멤버 넣기');
   expect(mockPush).toHaveBeenCalledWith('_PlaygroundMembers', undefined);
-  act(() => {usePartyStore.setState({savedAt: Date.now(), members: ['민수', '지영']});});
+  act(() => {
+    usePartyStore.setState({savedAt: Date.now(), members: ['민수', '지영']});
+  });
   const t = texts(r);
   expect(t).toContain('민수');
   expect(t).toContain('지영');
@@ -349,4 +352,24 @@ it('names the tab 놀이터', () => {
   expect(
     require('../src/constants/navigations').mainTabNavigations.PLAYGROUND,
   ).toBe('놀이터');
+});
+
+it('신청곡 카드가 맨 위에 있고, 누르면 신청곡 화면으로 가고, 당기면 다시 읽는다', async () => {
+  mockBoard.current = board({});
+  const r = await render();
+  expect(texts(r).startsWith('💌|친구에게 신청곡 받기')).toBe(true);
+  r.root
+    .find(
+      n =>
+        /^친구에게 신청곡 받기/.test(n.props.accessibilityLabel) &&
+        n.props.onPress,
+    )
+    .props.onPress();
+  expect(mockPush).toHaveBeenCalledWith('_PlaygroundSongRequests');
+  (getSongRequests as jest.Mock).mockClear();
+  await act(async () => {
+    await r.root.findByType(RefreshControl).props.onRefresh();
+  });
+  expect(getSongRequests).toHaveBeenCalledTimes(1);
+  act(() => r.unmount());
 });

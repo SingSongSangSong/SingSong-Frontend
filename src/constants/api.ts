@@ -102,3 +102,12 @@ export const API_KONO = Object.freeze({
   DETAIL: (id: number) => `v1/konos/${id}`,
   RATING: (id: number) => `v1/konos/${id}/rating`,
 });
+
+export const API_SONG_REQUEST = Object.freeze({
+  LIST: 'v1/song-requests',
+  LINK: 'v1/song-requests/link',
+  ROTATE: 'v1/song-requests/link/rotate',
+  DONE: (songId: number) => `v1/song-requests/songs/${songId}/done`,
+  REPORT: (requestId: number) => `v1/song-requests/${requestId}/report`,
+  BLOCKS: 'v1/song-requests/blocks',
+});

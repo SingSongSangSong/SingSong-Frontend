@@ -47,3 +47,7 @@ export function playlistShareText(
     .map(s => `${s.title} – ${s.artist} (TJ ${s.songNumber})`);
   return [`🎤 ${title}`, ...lines, STORE_LINK].join('\n');
 }
+
+// axios 오류의 HTTP 상태. 옛 서버(404)를 가려낼 때 쓴다.
+export const statusOf = (e: unknown): number | undefined =>
+  (e as {response?: {status?: number}} | null)?.response?.status;

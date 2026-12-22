@@ -33,6 +33,7 @@ import MembersScreen from '../../screens/playground/MembersScreen';
 import RouletteScreen from '../../screens/playground/RouletteScreen';
 import LadderScreen from '../../screens/playground/LadderScreen';
 import DuetScreen from '../../screens/playground/DuetScreen';
+import SongRequestScreen from '../../screens/playground/SongRequestScreen';
 
 const Stack = createStackNavigator<PlaygroundStackParamList>();
 
@@ -203,6 +204,11 @@ function PlaygroundStackNavigator() {
         name={playgroundStackNavigations.PLAYGROUND_COMMUNITY}
         component={CommunityScreen}
         options={{headerTitle: '커뮤니티'}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_SONG_REQUESTS}
+        component={SongRequestScreen}
+        options={{headerTitle: '신청곡'}}
       />
     </Stack.Navigator>
   );
