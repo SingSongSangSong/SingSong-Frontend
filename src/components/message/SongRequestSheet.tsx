@@ -1,17 +1,24 @@
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 import {
+  Alert,
   KeyboardAvoidingView,
   Modal,
   Pressable,
   ScrollView,
+  Switch,
+  TextInput,
   TouchableOpacity,
+  View,
 } from 'react-native';
+import Share from 'react-native-share';
+import {captureRef} from 'react-native-view-shot';
 import tw from 'twrnc';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import {PartyButton} from '../module/PartyButton';
-import {RequestedSong} from '../../types';
+import QrCode from '../module/QrCode';
+import {RequestedSong, SongRequestLink} from '../../types';
 import {requesterText} from '../../utils/songRequest';
 
 const RETRY = '잠시 후 다시 시도해 주세요';
@@ -194,5 +201,139 @@ export const PickedRequest = ({
     <PartyButton label="좋아요" onPress={onClose} primary />
   </>
 );
+
+// 흰 카드 전체가 공유되는 그림이다.
+export const RequestQr = ({link}: {link: SongRequestLink}) => {
+  const card = useRef<React.ElementRef<typeof View>>(null);
+  const share = async () => {
+    try {
+      const url = await captureRef(card, {format: 'png', quality: 1});
+      await Share.open({url});
+    } catch (e: any) {
+      // 사용자가 공유 시트를 닫은 경우는 오류가 아니다.
+      if (!/did not share|cancel/i.test(String(e?.message))) {
+        Alert.alert('공유하지 못했어요');
+      }
+    }
+  };
+  return (
+    <>
+      <View
+        ref={card}
+        collapsable={false}
+        style={tw`self-center items-center rounded-[20px] px-6 pt-6 pb-5 bg-[${designatedColor.FIXED_WHITE}]`}>
+        <CustomText
+          style={tw`text-[${designatedColor.FIXED_BLACK}] text-[18px] font-bold text-center`}>
+          {`${link.displayName}에게 노래 신청하기`}
+        </CustomText>
+        <QrCode value={link.url} size={220} />
+        <CustomText
+          style={tw`text-[${designatedColor.FIXED_BLACK}] text-[13px]`}>
+          카메라로 찍으면 앱 없이 신청할 수 있어요
+        </CustomText>
+        <CustomText
+          style={tw`text-[${designatedColor.FIXED_BLACK}] text-[13px] font-bold mt-2`}>
+          싱송생송
+        </CustomText>
+      </View>
+      <PartyButton label="이미지로 공유하기" onPress={share} primary />
+    </>
+  );
+};
+
+export const RequestSettings = ({
+  link,
+  onRename,
+  onToggle,
+  onRotate,
+  onClear,
+  onUnblock,
+}: {
+  link: SongRequestLink;
+  onRename: (displayName: string) => Promise<void>;
+  onToggle: (isOpen: boolean) => Promise<void>;
+  onRotate: () => Promise<void>;
+  onClear: () => Promise<void>;
+  onUnblock: () => Promise<void>;
+}) => {
+  const {busy, error, run} = useSheetAction();
+  const [name, setName] = useState(link.displayName);
+  const next = name.trim();
+  const ask = (
+    title: string,
+    message: string,
+    yes: string,
+    action: () => Promise<void>,
+  ) =>
+    Alert.alert(title, message, [
+      {text: '취소', style: 'cancel'},
+      {text: yes, style: 'destructive', onPress: () => run(action)},
+    ]);
+  return (
+    <>
+      <Title>신청곡 설정</Title>
+      <SheetError text={error} />
+      <CustomText
+        style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mb-2`}>
+        친구에게 보일 이름
+      </CustomText>
+      <TextInput
+        value={name}
+        onChangeText={setName}
+        maxLength={8}
+        returnKeyType="done"
+        accessibilityLabel="친구에게 보일 이름"
+        style={tw`min-h-[48px] rounded-[14px] px-4 text-[16px] text-[${designatedColor.TEXT}] bg-[${designatedColor.SURFACE}]`}
+      />
+      <PartyButton
+        label="이름 저장"
+        disabled={busy || !next || next === link.displayName}
+        onPress={() => run(() => onRename(next))}
+      />
+      <View style={tw`min-h-[48px] mt-4 flex-row items-center justify-between`}>
+        <CustomText style={tw`text-[${designatedColor.TEXT}] text-[16px]`}>
+          신청 받기
+        </CustomText>
+        <Switch
+          accessibilityLabel="신청 받기"
+          value={link.isOpen}
+          disabled={busy}
+          onValueChange={isOpen => run(() => onToggle(isOpen))}
+          trackColor={{true: designatedColor.ACCENT}}
+        />
+      </View>
+      <Row
+        label="새 링크 만들기"
+        disabled={busy}
+        onPress={() =>
+          ask(
+            '새 링크 만들기',
+            '옛 링크는 바로 닫혀요. 새로 만들까요?',
+            '새로 만들기',
+            onRotate,
+          )
+        }
+      />
+      <Row
+        label="막은 사람 모두 풀기"
+        disabled={busy}
+        onPress={() => run(onUnblock)}
+      />
+      <Row
+        label="받은 신청 모두 지우기"
+        danger
+        disabled={busy}
+        onPress={() =>
+          ask(
+            '받은 신청 모두 지우기',
+            '받은 신청곡을 모두 지울까요?',
+            '모두 지우기',
+            onClear,
+          )
+        }
+      />
+    </>
+  );
+};
 
 export default SongRequestSheet;

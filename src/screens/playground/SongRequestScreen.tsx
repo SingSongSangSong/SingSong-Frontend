@@ -1,4 +1,4 @@
-import React, {useCallback, useRef, useState} from 'react';
+import React, {useCallback, useLayoutEffect, useRef, useState} from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -10,24 +10,35 @@ import {
 } from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {useQuery, useQueryClient} from '@tanstack/react-query';
+import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
 import CustomText from '../../components/text/CustomText';
 import {PartyButton} from '../../components/module/PartyButton';
 import SongRequestSheet, {
   PickedRequest,
   RequestMenu,
+  RequestQr,
+  RequestSettings,
 } from '../../components/message/SongRequestSheet';
-import {designatedColor} from '../../constants';
+import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {
+  clearSongRequestBlocks,
+  clearSongRequests,
   doneSongRequest,
   getSongRequests,
   putSongRequestLink,
   reportSongRequest,
+  rotateSongRequestLink,
 } from '../../api/songRequest-api';
 import {postSing} from '../../api/explore-api';
 import useGuestLogin from '../../hooks/useGuestLogin';
 import useMemberStore from '../../store/useMemberStore';
-import {RequestedSong, SongRequestLink, SongRequests} from '../../types';
+import {
+  PlaygroundStackParamList,
+  RequestedSong,
+  SongRequestLink,
+  SongRequests,
+} from '../../types';
 import {logButtonClick, showToast} from '../../utils';
 import {addKeep} from '../../utils/keepActions';
 import {
@@ -40,13 +51,24 @@ import {
 const KEY = ['songRequests'];
 const RETRY = '잠시 후 다시 시도해 주세요';
 
+type Props = StackScreenProps<
+  PlaygroundStackParamList,
+  typeof playgroundStackNavigations.PLAYGROUND_SONG_REQUESTS
+>;
+
 type Sheet =
   | {kind: 'menu'; song: RequestedSong}
   | {kind: 'pick'; song: RequestedSong}
+  | {kind: 'qr'}
+  | {kind: 'settings'}
   | null;
 
 // 링크가 아직 없을 때: 친구에게 보일 이름을 받고 만든다. 게스트는 로그인부터.
-const CreateLink = ({onCreated}: {onCreated: (link: SongRequestLink) => void}) => {
+const CreateLink = ({
+  onCreated,
+}: {
+  onCreated: (link: SongRequestLink) => void;
+}) => {
   const {isGuest, goLogin} = useGuestLogin();
   const nickname = useMemberStore(s => s.memberInfo.nickname);
   const [typed, setTyped] = useState<string | null>(null);
@@ -78,7 +100,11 @@ const CreateLink = ({onCreated}: {onCreated: (link: SongRequestLink) => void}) =
           <CustomText style={tw`text-[${designatedColor.TEXT}] mt-6`}>
             로그인하면 신청곡을 받을 수 있어요
           </CustomText>
-          <PartyButton label="로그인하고 링크 만들기" onPress={goLogin} primary />
+          <PartyButton
+            label="로그인하고 링크 만들기"
+            onPress={goLogin}
+            primary
+          />
         </>
       ) : (
         <>
@@ -139,7 +165,7 @@ const SmallButton = ({
 );
 
 // 친구가 웹 링크로 보낸 신청곡을 보고, 부르고, 담고, 정리한다.
-function SongRequestScreen() {
+function SongRequestScreen({navigation}: Props) {
   const qc = useQueryClient();
   const {data, isError, refetch} = useQuery({
     queryKey: KEY,
@@ -156,6 +182,25 @@ function SongRequestScreen() {
       refetch();
     }, [refetch]),
   );
+
+  const hasLink = Boolean(data?.link);
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () =>
+        hasLink ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="신청곡 설정"
+            hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}
+            onPress={() => setSheet({kind: 'settings'})}
+            style={tw`mr-4`}>
+            <CustomText style={tw`text-[${designatedColor.TEXT}] text-[15px]`}>
+              설정
+            </CustomText>
+          </TouchableOpacity>
+        ) : null,
+    });
+  }, [navigation, hasLink]);
 
   const setLink = (link: SongRequestLink) =>
     qc.setQueryData<SongRequests>(KEY, old => ({
@@ -313,8 +358,7 @@ function SongRequestScreen() {
               {`받은 신청곡 ${requestCount(songs)}`}
             </CustomText>
             {link.isOpen ? null : (
-              <CustomText
-                style={tw`text-[${designatedColor.TEXT_MUTED}] mb-3`}>
+              <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mb-3`}>
                 지금은 신청을 받지 않아요. 설정에서 다시 켤 수 있어요
               </CustomText>
             )}
@@ -330,7 +374,7 @@ function SongRequestScreen() {
                 label="QR"
                 text="QR"
                 disabled={!link.isOpen}
-                onPress={() => {}}
+                onPress={() => setSheet({kind: 'qr'})}
               />
               {songs.length ? (
                 <SmallButton
@@ -375,6 +419,37 @@ function SongRequestScreen() {
               songs.length > 1 ? () => pick(sheet.song.songId) : undefined
             }
             onClose={close}
+          />
+        ) : null}
+        {sheet?.kind === 'qr' ? <RequestQr link={link} /> : null}
+        {sheet?.kind === 'settings' ? (
+          <RequestSettings
+            link={link}
+            onRename={async displayName => {
+              setLink(await putSongRequestLink({displayName}));
+              close();
+              showToast('이름을 바꿨어요');
+            }}
+            onToggle={async isOpen => {
+              setLink(await putSongRequestLink({isOpen}));
+            }}
+            onRotate={async () => {
+              setLink(await rotateSongRequestLink());
+              close();
+              showToast('새 링크를 만들었어요');
+            }}
+            onClear={async () => {
+              await clearSongRequests();
+              qc.setQueryData<SongRequests>(KEY, {link, songs: []});
+              reload();
+              close();
+              showToast('모두 지웠어요');
+            }}
+            onUnblock={async () => {
+              await clearSongRequestBlocks();
+              close();
+              showToast('막은 사람을 모두 풀었어요');
+            }}
           />
         ) : null}
       </SongRequestSheet>

@@ -54,10 +54,18 @@ beforeEach(() => api.mockReset());
 afterEach(() => qc.clear());
 
 test.each([
-  ['링크 없음', {link: null, songs: []}, ['친구에게 신청곡 받기', '설치 없이 링크로 곡을 보내 줘요']],
+  [
+    '링크 없음',
+    {link: null, songs: []},
+    ['친구에게 신청곡 받기', '설치 없이 링크로 곡을 보내 줘요'],
+  ],
   ['신청 3개', {link, songs: [song(2), song(1)]}, ['받은 신청곡 3']],
   ['신청 0개', {link, songs: []}, ['신청곡', '아직 신청곡이 없어요']],
-  ['닫힘', {link: {...link, isOpen: false}, songs: []}, ['신청 받기가 꺼져 있어요']],
+  [
+    '닫힘',
+    {link: {...link, isOpen: false}, songs: []},
+    ['신청 받기가 꺼져 있어요'],
+  ],
 ])('%s', async (_, data, wants) => {
   api.mockResolvedValue(data);
   await mount();

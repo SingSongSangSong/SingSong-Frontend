@@ -196,9 +196,7 @@ it('orders playlist banner, 8 games, members, hot posts', async () => {
     expect(at(s)).toBeGreaterThan(i ? at(order[i - 1]) : -1);
   });
   expect(getHotPosts).toHaveBeenCalledWith(3);
-  const covers = r.root
-    .findAllByType(Image)
-    .filter(i => i.props.source?.uri);
+  const covers = r.root.findAllByType(Image).filter(i => i.props.source?.uri);
   expect(covers).toHaveLength(2);
   expect(t).toContain('글3');
   expect(t).not.toContain('글4');
@@ -271,7 +269,9 @@ it('members strip: invite when empty, names when filled', async () => {
   const r = await render();
   press(r, '멤버 넣기');
   expect(mockPush).toHaveBeenCalledWith('_PlaygroundMembers', undefined);
-  act(() => {usePartyStore.setState({savedAt: Date.now(), members: ['민수', '지영']});});
+  act(() => {
+    usePartyStore.setState({savedAt: Date.now(), members: ['민수', '지영']});
+  });
   const t = texts(r);
   expect(t).toContain('민수');
   expect(t).toContain('지영');
@@ -359,7 +359,11 @@ it('신청곡 카드가 맨 위에 있고, 누르면 신청곡 화면으로 가�
   const r = await render();
   expect(texts(r).startsWith('💌|친구에게 신청곡 받기')).toBe(true);
   r.root
-    .find(n => /^친구에게 신청곡 받기/.test(n.props.accessibilityLabel) && n.props.onPress)
+    .find(
+      n =>
+        /^친구에게 신청곡 받기/.test(n.props.accessibilityLabel) &&
+        n.props.onPress,
+    )
     .props.onPress();
   expect(mockPush).toHaveBeenCalledWith('_PlaygroundSongRequests');
   (getSongRequests as jest.Mock).mockClear();
