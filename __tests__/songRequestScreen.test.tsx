@@ -24,9 +24,9 @@ jest.mock('../src/hooks/useGuestLogin', () => () => ({
   isGuest: mockGuest,
   goLogin: mockGoLogin,
 }));
-let mockFocus: () => void = () => {};
+let mockFocus: () => void | (() => void) = () => {};
 jest.mock('@react-navigation/native', () => ({
-  useFocusEffect: (cb: () => void) => {
+  useFocusEffect: (cb: () => void | (() => void)) => {
     mockFocus = cb;
   },
 }));
@@ -37,7 +37,14 @@ jest.mock('../src/store/useMemberStore', () => ({
 }));
 
 import React from 'react';
-import {Alert, Share, Switch, TextInput} from 'react-native';
+import {
+  Alert,
+  AppState,
+  RefreshControl,
+  Share,
+  Switch,
+  TextInput,
+} from 'react-native';
 import ShareImage from 'react-native-share';
 import {captureRef} from 'react-native-view-shot';
 import TestRenderer, {act} from 'react-test-renderer';
@@ -63,7 +70,7 @@ const song = (songId: number, ...names: string[]) => ({
   requests: names.map((nickname, i) => ({
     requestId: songId * 10 + i,
     nickname,
-    createdAt: '',
+    createdAt: new Date(2026, 11, 22, 21, i).toISOString(),
   })),
 });
 const two = {link, songs: [song(1, '민수', '지은'), song(2, '익명')]};
@@ -120,6 +127,7 @@ beforeEach(() => {
   sing.mockReset().mockResolvedValue(undefined);
 });
 afterEach(() => {
+  jest.useRealTimers();
   act(() => r.unmount());
   qc.clear();
 });
@@ -244,7 +252,7 @@ describe('목록', () => {
     await press('곡1 더 보기');
     await press('신고하고 그만 받기');
     expect(mocks.reportSongRequest).toHaveBeenCalledTimes(1);
-    await press('지은 신고하기');
+    await press('지은 12/22 21:01 신고하기');
     expect(mocks.reportSongRequest).toHaveBeenLastCalledWith(11);
   });
 
@@ -265,7 +273,9 @@ describe('목록', () => {
   test('돌아오면 다시 읽고, 못 읽으면 다시 시도할 수 있다', async () => {
     await mount({link, songs: []});
     mocks.getSongRequests.mockResolvedValue(two);
-    await act(async () => mockFocus());
+    await act(async () => {
+      mockFocus();
+    });
     await flush();
     expect(text()).toContain('받은 신청곡 3');
     act(() => r.unmount());
@@ -345,6 +355,10 @@ describe('설정', () => {
     expect(toggle().props.value).toBe(true);
     expect(text()).toContain('잠시 후 다시 시도해 주세요');
     mocks.putSongRequestLink.mockResolvedValue({...link, isOpen: false});
+    mocks.getSongRequests.mockResolvedValue({
+      ...two,
+      link: {...link, isOpen: false},
+    });
     await act(async () => toggle().props.onValueChange(false));
     await flush();
     expect(mocks.putSongRequestLink).toHaveBeenLastCalledWith({isOpen: false});
@@ -385,4 +399,147 @@ describe('설정', () => {
     expect(mocks.clearSongRequestBlocks).toHaveBeenCalledTimes(1);
     expect(showToast).toHaveBeenCalledWith('막은 사람을 모두 풀었어요');
   });
+});
+
+describe('새 신청이 바로 보인다', () => {
+  const zero = {link, songs: []};
+
+  test('QR을 닫으면 다시 읽는다', async () => {
+    await mount(zero);
+    await press('QR');
+    mocks.getSongRequests.mockResolvedValue(two);
+    await press('닫기');
+    expect(text()).toContain('받은 신청곡 3');
+  });
+
+  test('앱으로 돌아오거나 15초가 지나면 다시 읽고, 화면을 떠나면 멈춘다', async () => {
+    let onChange: (s: string) => void = () => {};
+    const remove = jest.fn();
+    jest.spyOn(AppState, 'addEventListener').mockImplementation(((
+      _: string,
+      cb: (s: string) => void,
+    ) => {
+      onChange = cb;
+      return {remove};
+    }) as any);
+    await mount(zero);
+    const calls = () => mocks.getSongRequests.mock.calls.length;
+    jest.useFakeTimers();
+    let leave: void | (() => void);
+    await act(async () => {
+      leave = mockFocus();
+    });
+    let before = calls();
+    await act(async () => onChange('background'));
+    expect(calls()).toBe(before);
+    await act(async () => onChange('active'));
+    expect(calls()).toBe(before + 1);
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(15000);
+    });
+    expect(calls()).toBe(before + 2);
+    before = calls();
+    (leave! as () => void)();
+    expect(remove).toHaveBeenCalled();
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(60000);
+    });
+    expect(calls()).toBe(before);
+    jest.useRealTimers();
+  });
+
+  test('당겨서 새로고침', async () => {
+    await mount(zero);
+    mocks.getSongRequests.mockResolvedValue(two);
+    await act(async () => r.root.findByType(RefreshControl).props.onRefresh());
+    await flush();
+    expect(text()).toContain('받은 신청곡 3');
+  });
+
+  test('늦게 온 옛 목록이 방금 바꾼 링크를 되돌리지 않는다', async () => {
+    await mount(two);
+    let late: (v: unknown) => void = () => {};
+    mocks.getSongRequests.mockReturnValueOnce(new Promise(res => (late = res)));
+    await act(async () => {
+      mockFocus();
+    });
+    const closed = {...link, isOpen: false};
+    mocks.getSongRequests.mockResolvedValue({...two, link: closed});
+    mocks.putSongRequestLink.mockResolvedValue(closed);
+    await act(async () =>
+      setOptions.mock.calls.at(-1)[0].headerRight().props.onPress(),
+    );
+    await act(async () => r.root.findByType(Switch).props.onValueChange(false));
+    late(two);
+    await flush();
+    expect(r.root.findByType(Switch).props.value).toBe(false);
+  });
+});
+
+test('담기가 끝날 때까지 다른 시트를 열 수 없다(iOS는 Modal 둘을 못 띄운다)', async () => {
+  await mount(two);
+  let finish: (v: boolean) => void = () => {};
+  (addKeep as jest.Mock).mockReturnValue(new Promise(res => (finish = res)));
+  act(() => {
+    buttons('곡1 담기')[0].props.onPress();
+  });
+  for (const label of [
+    '곡1 담기',
+    '곡2 담기',
+    '곡2 더 보기',
+    'QR',
+    '하나 뽑기',
+  ]) {
+    expect(disabled(label)).toBe(true);
+  }
+  expect(setOptions.mock.calls.at(-1)[0].headerRight().props.disabled).toBe(
+    true,
+  );
+  await act(async () => finish(true));
+  expect(disabled('곡2 더 보기')).toBe(false);
+});
+
+test('시트에서 보내는 동안은 안 닫히고, 실패하면 시트에 알린다', async () => {
+  await mount(two);
+  await press('곡1 더 보기');
+  let fail: (e: Error) => void = () => {};
+  mocks.doneSongRequest.mockReturnValue(new Promise((_, rej) => (fail = rej)));
+  act(() => {
+    buttons('지우기')[0].props.onPress();
+  });
+  await press('닫기');
+  expect(buttons('지우기').length).toBeGreaterThan(0);
+  await act(async () => fail(new Error('x')));
+  expect(text()).toContain('잠시 후 다시 시도해 주세요');
+  await press('닫기');
+  await press('곡2 더 보기');
+  expect(text()).not.toContain('잠시 후 다시 시도해 주세요');
+});
+
+test('신고한 신청은 다시 읽기가 실패해도 사라진다', async () => {
+  await mount(two);
+  mocks.getSongRequests.mockRejectedValue(new Error('x'));
+  await press('곡2 더 보기');
+  await press('신고하고 그만 받기');
+  expect(text()).not.toContain('곡2');
+  expect(text()).toContain('곡1');
+});
+
+test('이름은 8자까지: 넘으면 알려 주고 막는다. 서버가 거절하면 다른 이름을 권한다', async () => {
+  await mount({link: null, songs: []});
+  const input = () => r.root.findByType(TextInput);
+  expect(input().props.maxLength).toBeUndefined(); // iOS에서 마지막 글자의 받침이 안 쳐진다
+  act(() => input().props.onChangeText('가나다라마바사아자'));
+  expect(text()).toContain('8자까지 쓸 수 있어요');
+  expect(disabled('링크 만들기')).toBe(true);
+  act(() => input().props.onChangeText('ㅤ'));
+  mocks.putSongRequestLink.mockRejectedValue({response: {status: 400}});
+  await press('링크 만들기');
+  expect(showToast).toHaveBeenCalledWith('다른 이름을 써 주세요');
+});
+
+test('닫힌 빈 목록은 링크를 보내라고 하지 않는다', async () => {
+  await mount({link: {...link, isOpen: false}, songs: []});
+  expect(text()).not.toContain('링크를 보내면');
+  expect(text()).toContain('받은 신청곡이 없어요');
 });

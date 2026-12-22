@@ -1,10 +1,11 @@
 import React, {useCallback, useLayoutEffect, useRef, useState} from 'react';
 import {
   ActivityIndicator,
+  AppState,
   FlatList,
   Image,
+  RefreshControl,
   Share,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -16,9 +17,13 @@ import CustomText from '../../components/text/CustomText';
 import {PartyButton} from '../../components/module/PartyButton';
 import SongRequestSheet, {
   PickedRequest,
+  requestError,
   RequestMenu,
+  RequestNameInput,
   RequestQr,
   RequestSettings,
+  useSheetAction,
+  validRequestName,
 } from '../../components/message/SongRequestSheet';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {
@@ -50,6 +55,7 @@ import {
 
 const KEY = ['songRequests'];
 const RETRY = '잠시 후 다시 시도해 주세요';
+const REFRESH_MS = 15000; // 보고 있는 동안 친구가 보낸 곡이 저절로 뜨게
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -80,8 +86,8 @@ const CreateLink = ({
     setBusy(true);
     try {
       onCreated(await putSongRequestLink({displayName: name.trim()}));
-    } catch {
-      showToast(RETRY);
+    } catch (e) {
+      showToast(requestError(e));
       setBusy(false);
     }
   };
@@ -111,20 +117,11 @@ const CreateLink = ({
           <CustomText style={tw`text-[${designatedColor.TEXT}] mt-6 mb-2`}>
             친구에게 보일 이름
           </CustomText>
-          <TextInput
-            value={name}
-            onChangeText={setTyped}
-            maxLength={8}
-            placeholder="이름 또는 별명"
-            placeholderTextColor={designatedColor.TEXT_MUTED}
-            returnKeyType="done"
-            accessibilityLabel="친구에게 보일 이름"
-            style={tw`min-h-[48px] rounded-[14px] px-4 text-[16px] text-[${designatedColor.TEXT}] bg-[${designatedColor.SURFACE}]`}
-          />
+          <RequestNameInput value={name} onChangeText={setTyped} />
           <PartyButton
             label="링크 만들기"
             onPress={create}
-            disabled={busy || isGuest === null || !name.trim()}
+            disabled={busy || isGuest === null || !validRequestName(name)}
             primary
           />
         </>
@@ -173,15 +170,46 @@ function SongRequestScreen({navigation}: Props) {
     retry: false,
   });
   const [sheet, setSheet] = useState<Sheet>(null);
+  const action = useSheetAction();
+  // 담기는 자기 Modal을 띄운다. iOS는 Modal 둘을 못 띄워서 끝날 때까지 시트를 막는다
+  const [keeping, setKeeping] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [singing, setSinging] = useState<number[]>([]);
   const busy = useRef(new Set<number>()); // 보내는 중 탭은 무시
-  const close = () => setSheet(null);
 
   useFocusEffect(
     useCallback(() => {
       refetch();
+      const timer = setInterval(refetch, REFRESH_MS);
+      const sub = AppState.addEventListener('change', state => {
+        if (state === 'active') {
+          refetch();
+        }
+      });
+      return () => {
+        clearInterval(timer);
+        sub.remove();
+      };
     }, [refetch]),
   );
+  const pull = async () => {
+    setRefreshing(true);
+    await refetch();
+    setRefreshing(false);
+  };
+
+  const close = () => setSheet(null);
+  const open = (next: Sheet) => {
+    action.clearError();
+    setSheet(next);
+  };
+  // 보내는 중에는 닫지 않는다: 닫으면 실패를 알릴 곳이 없다
+  const dismiss = () => {
+    if (!action.busy) {
+      close();
+      refetch(); // QR을 보여 주는 동안 온 신청
+    }
+  };
 
   const hasLink = Boolean(data?.link);
   useLayoutEffect(() => {
@@ -191,8 +219,9 @@ function SongRequestScreen({navigation}: Props) {
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="신청곡 설정"
+            disabled={keeping}
             hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}
-            onPress={() => setSheet({kind: 'settings'})}
+            onPress={() => open({kind: 'settings'})}
             style={tw`mr-4`}>
             <CustomText style={tw`text-[${designatedColor.TEXT}] text-[15px]`}>
               설정
@@ -200,14 +229,17 @@ function SongRequestScreen({navigation}: Props) {
           </TouchableOpacity>
         ) : null,
     });
-  }, [navigation, hasLink]);
+  }, [navigation, hasLink, keeping]);
 
-  const setLink = (link: SongRequestLink) =>
+  const reload = () => qc.invalidateQueries({queryKey: KEY});
+  // 다시 읽기까지 해야 한다: 바꾸기 전에 떠난 읽기가 늦게 와서 옛 링크로 되돌리는 것을 막는다
+  const setLink = (link: SongRequestLink) => {
     qc.setQueryData<SongRequests>(KEY, old => ({
       songs: old?.songs ?? [],
       link,
     }));
-  const reload = () => qc.invalidateQueries({queryKey: KEY});
+    reload();
+  };
 
   const takeOff = async (songId: number) => {
     await doneSongRequest(songId);
@@ -238,12 +270,15 @@ function SongRequestScreen({navigation}: Props) {
   };
 
   const keep = async (songId: number) => {
+    setKeeping(true);
     try {
       if (await addKeep(songId)) {
         showToast('보관함에 담았어요');
       }
     } catch {
       showToast(RETRY);
+    } finally {
+      setKeeping(false);
     }
   };
 
@@ -333,12 +368,14 @@ function SongRequestScreen({navigation}: Props) {
         <SmallButton
           label={`${item.songName} 담기`}
           text="담기"
+          disabled={keeping}
           onPress={() => keep(item.songId)}
         />
         <SmallButton
           label={`${item.songName} 더 보기`}
           text="⋯"
-          onPress={() => setSheet({kind: 'menu', song: item})}
+          disabled={keeping}
+          onPress={() => open({kind: 'menu', song: item})}
         />
       </View>
     </View>
@@ -351,6 +388,14 @@ function SongRequestScreen({navigation}: Props) {
         keyExtractor={s => String(s.songId)}
         renderItem={row}
         contentContainerStyle={tw`pb-32`}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={pull}
+            tintColor={designatedColor.ACCENT}
+            accessibilityLabel="새로고침"
+          />
+        }
         ListHeaderComponent={
           <View style={tw`px-4 pt-4 pb-4`}>
             <CustomText
@@ -373,13 +418,14 @@ function SongRequestScreen({navigation}: Props) {
               <SmallButton
                 label="QR"
                 text="QR"
-                disabled={!link.isOpen}
-                onPress={() => setSheet({kind: 'qr'})}
+                disabled={!link.isOpen || keeping}
+                onPress={() => open({kind: 'qr'})}
               />
               {songs.length ? (
                 <SmallButton
                   label="하나 뽑기"
                   text="하나 뽑기"
+                  disabled={keeping}
                   onPress={() => {
                     logButtonClick('song_request_pick');
                     pick();
@@ -392,20 +438,38 @@ function SongRequestScreen({navigation}: Props) {
         ListEmptyComponent={
           <CustomText
             style={tw`text-[${designatedColor.TEXT_MUTED}] text-center px-4 py-10`}>
-            링크를 보내면 여기에 신청곡이 모여요
+            {link.isOpen
+              ? '링크를 보내면 여기에 신청곡이 모여요'
+              : '받은 신청곡이 없어요'}
           </CustomText>
         }
       />
-      <SongRequestSheet visible={sheet !== null} onClose={close}>
+      <SongRequestSheet visible={sheet !== null} onClose={dismiss}>
         {sheet?.kind === 'menu' ? (
           <RequestMenu
             song={sheet.song}
+            action={action}
             onDelete={async () => {
               await takeOff(sheet.song.songId);
               close();
             }}
             onReport={async requestId => {
               await reportSongRequest(requestId);
+              qc.setQueryData<SongRequests>(
+                KEY,
+                old =>
+                  old && {
+                    ...old,
+                    songs: old.songs
+                      .map(s => ({
+                        ...s,
+                        requests: s.requests.filter(
+                          r => r.requestId !== requestId,
+                        ),
+                      }))
+                      .filter(s => s.requests.length > 0),
+                  },
+              );
               reload();
               close();
               showToast('이 사람의 신청은 더 안 받아요');
@@ -418,13 +482,14 @@ function SongRequestScreen({navigation}: Props) {
             onAgain={
               songs.length > 1 ? () => pick(sheet.song.songId) : undefined
             }
-            onClose={close}
+            onClose={dismiss}
           />
         ) : null}
         {sheet?.kind === 'qr' ? <RequestQr link={link} /> : null}
         {sheet?.kind === 'settings' ? (
           <RequestSettings
             link={link}
+            action={action}
             onRename={async displayName => {
               setLink(await putSongRequestLink({displayName}));
               close();

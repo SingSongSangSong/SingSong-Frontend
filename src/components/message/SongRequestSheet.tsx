@@ -19,9 +19,45 @@ import CustomText from '../text/CustomText';
 import {PartyButton} from '../module/PartyButton';
 import QrCode from '../module/QrCode';
 import {RequestedSong, SongRequestLink} from '../../types';
-import {requesterText} from '../../utils/songRequest';
+import {statusOf} from '../../utils/game';
+import {
+  REQUEST_NAME_MAX,
+  requesterText,
+  requestTime,
+} from '../../utils/songRequest';
 
-const RETRY = '잠시 후 다시 시도해 주세요';
+// 400은 이름이 안 되는 경우뿐이다(눈에 안 보이는 글자만 쓴 이름 등)
+export const requestError = (e: unknown) =>
+  statusOf(e) === 400 ? '다른 이름을 써 주세요' : '잠시 후 다시 시도해 주세요';
+
+// maxLength를 쓰지 않는다: iOS 한글 입력에서 마지막 글자의 받침이 안 쳐진다.
+export const RequestNameInput = ({
+  value,
+  onChangeText,
+}: {
+  value: string;
+  onChangeText: (text: string) => void;
+}) => (
+  <>
+    <TextInput
+      value={value}
+      onChangeText={onChangeText}
+      placeholder="이름 또는 별명"
+      placeholderTextColor={designatedColor.TEXT_MUTED}
+      returnKeyType="done"
+      accessibilityLabel="친구에게 보일 이름"
+      style={tw`min-h-[48px] rounded-[14px] px-4 text-[16px] text-[${designatedColor.TEXT}] bg-[${designatedColor.SURFACE}]`}
+    />
+    {tooLong(value) ? (
+      <CustomText style={tw`text-[${designatedColor.RED}] text-[13px] mt-2`}>
+        {`${REQUEST_NAME_MAX}자까지 쓸 수 있어요`}
+      </CustomText>
+    ) : null}
+  </>
+);
+const tooLong = (name: string) => [...name.trim()].length > REQUEST_NAME_MAX;
+export const validRequestName = (name: string) =>
+  name.trim() !== '' && !tooLong(name);
 
 const Title = ({children}: {children: string}) => (
   <CustomText
@@ -67,9 +103,10 @@ const SheetError = ({text}: {text: string | null}) =>
   ) : null;
 
 // 시트에서 누른 일을 한 번에 하나씩 보낸다. 실패하면 시트에 남아 알린다.
-const useSheetAction = () => {
+export const useSheetAction = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const clearError = () => setError(null);
   const run = async (action: () => Promise<void>) => {
     if (busy) {
       return;
@@ -78,14 +115,15 @@ const useSheetAction = () => {
     setError(null);
     try {
       await action();
-    } catch {
-      setError(RETRY);
+    } catch (e) {
+      setError(requestError(e));
     } finally {
       setBusy(false);
     }
   };
-  return {busy, error, run};
+  return {busy, error, run, clearError};
 };
+export type SheetAction = ReturnType<typeof useSheetAction>;
 
 const SongRequestSheet = ({
   visible,
@@ -122,14 +160,15 @@ const SongRequestSheet = ({
 // ⋯ : 지우기 / 신고하고 그만 받기. 같은 곡을 여럿이 신청했으면 누구를 신고할지 고른다.
 export const RequestMenu = ({
   song,
+  action: {busy, error, run},
   onDelete,
   onReport,
 }: {
   song: RequestedSong;
+  action: SheetAction;
   onDelete: () => Promise<void>;
   onReport: (requestId: number) => Promise<void>;
 }) => {
-  const {busy, error, run} = useSheetAction();
   const [choosing, setChoosing] = useState(false);
   const report = (requestId: number) => run(() => onReport(requestId));
   return (
@@ -140,8 +179,8 @@ export const RequestMenu = ({
         song.requests.map(r => (
           <Row
             key={r.requestId}
-            label={r.nickname}
-            hint={`${r.nickname} 신고하기`}
+            label={`${r.nickname} · ${requestTime(r.createdAt)}`}
+            hint={`${r.nickname} ${requestTime(r.createdAt)} 신고하기`}
             danger
             disabled={busy}
             onPress={() => report(r.requestId)}
@@ -243,6 +282,7 @@ export const RequestQr = ({link}: {link: SongRequestLink}) => {
 
 export const RequestSettings = ({
   link,
+  action: {busy, error, run},
   onRename,
   onToggle,
   onRotate,
@@ -250,13 +290,13 @@ export const RequestSettings = ({
   onUnblock,
 }: {
   link: SongRequestLink;
+  action: SheetAction;
   onRename: (displayName: string) => Promise<void>;
   onToggle: (isOpen: boolean) => Promise<void>;
   onRotate: () => Promise<void>;
   onClear: () => Promise<void>;
   onUnblock: () => Promise<void>;
 }) => {
-  const {busy, error, run} = useSheetAction();
   const [name, setName] = useState(link.displayName);
   const next = name.trim();
   const ask = (
@@ -277,17 +317,10 @@ export const RequestSettings = ({
         style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mb-2`}>
         친구에게 보일 이름
       </CustomText>
-      <TextInput
-        value={name}
-        onChangeText={setName}
-        maxLength={8}
-        returnKeyType="done"
-        accessibilityLabel="친구에게 보일 이름"
-        style={tw`min-h-[48px] rounded-[14px] px-4 text-[16px] text-[${designatedColor.TEXT}] bg-[${designatedColor.SURFACE}]`}
-      />
+      <RequestNameInput value={name} onChangeText={setName} />
       <PartyButton
         label="이름 저장"
-        disabled={busy || !next || next === link.displayName}
+        disabled={busy || !validRequestName(name) || next === link.displayName}
         onPress={() => run(() => onRename(next))}
       />
       <View style={tw`min-h-[48px] mt-4 flex-row items-center justify-between`}>

@@ -16,6 +16,17 @@ export function requesterText(requests: SongRequestItem[]): string {
   return sorted.slice(0, 2).join(', ') + (rest > 0 ? ` 외 ${rest}명` : '');
 }
 
+export const REQUEST_NAME_MAX = 8;
+
+// "12/22 21:05". 익명이 여럿일 때 누구인지 가리는 데 쓴다.
+export function requestTime(createdAt: string): string {
+  const d = new Date(createdAt);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(
+    d.getMinutes(),
+  )}`;
+}
+
 export const requestShareText = (url: string) =>
   `나 노래방에서 뭐 부를까? 신청곡 받아요 🎤\n${url}`;
 
@@ -23,4 +34,4 @@ export const requestShareText = (url: string) =>
 export const defaultRequestName = (nickname?: string) =>
   !nickname || nickname === 'Anonymous' || nickname === '(알수없음)'
     ? ''
-    : [...nickname].slice(0, 8).join('').trim();
+    : [...nickname].slice(0, REQUEST_NAME_MAX).join('').trim();
