@@ -1,0 +1,276 @@
+jest.mock('../src/api/songRequest-api', () => ({
+  getSongRequests: jest.fn(),
+  putSongRequestLink: jest.fn(),
+  rotateSongRequestLink: jest.fn(),
+  doneSongRequest: jest.fn(),
+  reportSongRequest: jest.fn(),
+  clearSongRequestBlocks: jest.fn(),
+  clearSongRequests: jest.fn(),
+}));
+jest.mock('../src/api/explore-api', () => ({postSing: jest.fn()}));
+jest.mock('../src/utils/keepActions', () => ({addKeep: jest.fn()}));
+jest.mock('../src/utils', () => ({
+  logButtonClick: jest.fn(),
+  showToast: jest.fn(),
+}));
+jest.mock('react-native-view-shot', () => ({captureRef: jest.fn()}));
+jest.mock('react-native-share', () => ({
+  __esModule: true,
+  default: {open: jest.fn()},
+}));
+const mockGoLogin = jest.fn();
+let mockGuest = false;
+jest.mock('../src/hooks/useGuestLogin', () => () => ({
+  isGuest: mockGuest,
+  goLogin: mockGoLogin,
+}));
+let mockFocus: () => void = () => {};
+jest.mock('@react-navigation/native', () => ({
+  useFocusEffect: (cb: () => void) => {
+    mockFocus = cb;
+  },
+}));
+let mockMember: object = {nickname: '노래하는선우입니다'};
+jest.mock('../src/store/useMemberStore', () => ({
+  __esModule: true,
+  default: (pick: (s: object) => unknown) => pick({memberInfo: mockMember}),
+}));
+
+import React from 'react';
+import {Alert, Share, TextInput} from 'react-native';
+import TestRenderer, {act} from 'react-test-renderer';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+import SongRequestScreen from '../src/screens/playground/SongRequestScreen';
+import {postSing} from '../src/api/explore-api';
+import {addKeep} from '../src/utils/keepActions';
+import {showToast} from '../src/utils';
+
+const mocks = jest.requireMock('../src/api/songRequest-api') as Record<
+  string,
+  jest.Mock
+>;
+const sing = postSing as jest.Mock;
+const link = {url: 'https://x/api/r/a', displayName: '선우', isOpen: true};
+const song = (songId: number, ...names: string[]) => ({
+  songId,
+  songNumber: 1000 + songId,
+  songName: `곡${songId}`,
+  singerName: '가수',
+  album: '',
+  requests: names.map((nickname, i) => ({
+    requestId: songId * 10 + i,
+    nickname,
+    createdAt: '',
+  })),
+});
+const two = {link, songs: [song(1, '민수', '지은'), song(2, '익명')]};
+const setOptions = jest.fn();
+let r: TestRenderer.ReactTestRenderer;
+let qc: QueryClient;
+let invalidate: jest.SpyInstance;
+
+const flush = () =>
+  act(async () => {
+    await new Promise<void>(res => setTimeout(res, 20));
+  });
+const mount = async (data: unknown) => {
+  mocks.getSongRequests.mockResolvedValue(data);
+  qc = new QueryClient({defaultOptions: {queries: {retry: false, gcTime: Infinity}}});
+  invalidate = jest.spyOn(qc, 'invalidateQueries');
+  await act(async () => {
+    r = TestRenderer.create(
+      <QueryClientProvider client={qc}>
+        <SongRequestScreen {...({navigation: {setOptions}} as any)} />
+      </QueryClientProvider>,
+    );
+  });
+  await flush();
+};
+const text = () =>
+  r.root
+    .findAll(n => (n.type as string) === 'Text')
+    .map(n => [].concat(n.props.children).join(''))
+    .join('|');
+const buttons = (label: string) =>
+  r.root.findAll(
+    n => n.props.accessibilityLabel === label && n.props.onPress !== undefined,
+  );
+const press = async (label: string) => {
+  const b = buttons(label)[0];
+  if (!b) {
+    throw new Error(`no button: ${label} in ${text()}`);
+  }
+  await act(async () => {
+    await b.props.onPress();
+  });
+  await flush();
+};
+const disabled = (label: string) => Boolean(buttons(label)[0].props.disabled);
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockGuest = false;
+  mockMember = {nickname: '노래하는선우입니다'};
+  Object.values(mocks).forEach(m => m.mockReset().mockResolvedValue(undefined));
+  sing.mockReset().mockResolvedValue(undefined);
+});
+afterEach(() => {
+  act(() => r.unmount());
+  qc.clear();
+});
+
+describe('링크 만들기', () => {
+  test('별명 앞 8자를 채워 두고, 비우면 막고, 만들면 목록이 나온다', async () => {
+    await mount({link: null, songs: []});
+    const input = () => r.root.findByType(TextInput);
+    expect(input().props.value).toBe('노래하는선우입니');
+    act(() => input().props.onChangeText('  '));
+    expect(disabled('링크 만들기')).toBe(true);
+    act(() => input().props.onChangeText(' 선우 '));
+    mocks.putSongRequestLink.mockResolvedValue(link);
+    mocks.getSongRequests.mockResolvedValue({link, songs: []});
+    await press('링크 만들기');
+    expect(mocks.putSongRequestLink).toHaveBeenCalledWith({
+      displayName: '선우',
+    });
+    expect(text()).toContain('링크를 보내면 여기에 신청곡이 모여요');
+  });
+
+  test('실패하면 알리고 화면에 남는다', async () => {
+    await mount({link: null, songs: []});
+    mocks.putSongRequestLink.mockRejectedValue(new Error('x'));
+    await press('링크 만들기');
+    expect(showToast).toHaveBeenCalledWith('잠시 후 다시 시도해 주세요');
+    expect(buttons('링크 만들기').length).toBeGreaterThan(0);
+  });
+
+  test('게스트는 로그인으로 간다', async () => {
+    mockGuest = true;
+    await mount({link: null, songs: []});
+    expect(text()).toContain('로그인하면 신청곡을 받을 수 있어요');
+    await press('로그인하고 링크 만들기');
+    expect(mockGoLogin).toHaveBeenCalled();
+    expect(mocks.putSongRequestLink).not.toHaveBeenCalled();
+  });
+});
+
+describe('목록', () => {
+  test('신청 수, 곡, 번호, 신청한 사람', async () => {
+    await mount(two);
+    for (const t of ['받은 신청곡 3', '곡1', 'TJ 1001', '민수, 지은', '익명']) {
+      expect(text()).toContain(t);
+    }
+  });
+
+  test('링크 공유', async () => {
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({} as any);
+    await mount({link, songs: []});
+    await press('링크 공유');
+    expect(share).toHaveBeenCalledWith({
+      message:
+        '나 노래방에서 뭐 부를까? 신청곡 받아요 🎤\nhttps://x/api/r/a',
+    });
+    expect(buttons('하나 뽑기')).toHaveLength(0);
+  });
+
+  test('닫힌 링크는 표시하고 공유를 막는다', async () => {
+    await mount({...two, link: {...link, isOpen: false}});
+    expect(text()).toContain('지금은 신청을 받지 않아요');
+    expect(disabled('링크 공유')).toBe(true);
+    expect(disabled('QR')).toBe(true);
+  });
+
+  test('불렀어요: 부른 기록 뒤에 목록에서 빼고, 두 번 눌러도 한 번', async () => {
+    await mount(two);
+    const order: string[] = [];
+    sing.mockImplementation(async () => {
+      order.push('sing');
+    });
+    mocks.doneSongRequest.mockImplementation(async () => {
+      order.push('done');
+    });
+    mocks.getSongRequests.mockResolvedValue({link, songs: [two.songs[1]]});
+    const b = buttons('곡1 불렀어요')[0];
+    await act(async () => {
+      b.props.onPress();
+      b.props.onPress();
+    });
+    await flush();
+    expect(order).toEqual(['sing', 'done']);
+    expect(sing).toHaveBeenCalledWith(1);
+    expect(text()).not.toContain('곡1');
+    expect(invalidate).toHaveBeenCalledWith({queryKey: ['explore']});
+  });
+
+  test('불렀어요에서 빼기가 실패하면 곡이 남고 다시 누를 수 있다', async () => {
+    await mount(two);
+    mocks.doneSongRequest.mockRejectedValueOnce(new Error('x'));
+    await press('곡1 불렀어요');
+    expect(showToast).toHaveBeenCalledWith('잠시 후 다시 시도해 주세요');
+    expect(text()).toContain('곡1');
+    mocks.getSongRequests.mockResolvedValue({link, songs: [two.songs[1]]});
+    await press('곡1 불렀어요');
+    expect(text()).not.toContain('곡1');
+  });
+
+  test('담기는 신청을 남긴다', async () => {
+    await mount(two);
+    (addKeep as jest.Mock).mockResolvedValue(true);
+    await press('곡1 담기');
+    expect(addKeep).toHaveBeenCalledWith(1);
+    expect(showToast).toHaveBeenCalledWith('보관함에 담았어요');
+    expect(text()).toContain('곡1');
+  });
+
+  test('지우기는 부른 기록을 남기지 않는다', async () => {
+    await mount(two);
+    await press('곡1 더 보기');
+    await press('지우기');
+    expect(mocks.doneSongRequest).toHaveBeenCalledWith(1);
+    expect(sing).not.toHaveBeenCalled();
+    expect(buttons('지우기')).toHaveLength(0);
+  });
+
+  test('신고: 한 명이면 바로, 여럿이면 고른 사람만', async () => {
+    await mount(two);
+    await press('곡2 더 보기');
+    await press('신고하고 그만 받기');
+    expect(mocks.reportSongRequest).toHaveBeenLastCalledWith(20);
+    expect(showToast).toHaveBeenCalledWith('이 사람의 신청은 더 안 받아요');
+    await press('곡1 더 보기');
+    await press('신고하고 그만 받기');
+    expect(mocks.reportSongRequest).toHaveBeenCalledTimes(1);
+    await press('지은 신고하기');
+    expect(mocks.reportSongRequest).toHaveBeenLastCalledWith(11);
+  });
+
+  test('하나 뽑기: 서버를 안 부르고, 다시 뽑으면 다른 곡', async () => {
+    await mount(two);
+    const calls = mocks.getSongRequests.mock.calls.length;
+    await press('하나 뽑기');
+    const picked = () =>
+      r.root.find(n => n.props.testID === 'picked-song').props.children;
+    for (let i = 0; i < 5; i++) {
+      const before = picked();
+      await press('다시 뽑기');
+      expect(picked()).not.toBe(before);
+    }
+    expect(mocks.getSongRequests.mock.calls.length).toBe(calls);
+  });
+
+  test('돌아오면 다시 읽고, 못 읽으면 다시 시도할 수 있다', async () => {
+    await mount({link, songs: []});
+    mocks.getSongRequests.mockResolvedValue(two);
+    await act(async () => mockFocus());
+    await flush();
+    expect(text()).toContain('받은 신청곡 3');
+    act(() => r.unmount());
+
+    mocks.getSongRequests.mockReset();
+    await mount(undefined);
+    expect(text()).toContain('불러오지 못했어요');
+    mocks.getSongRequests.mockResolvedValue(two);
+    await press('다시 시도');
+    expect(text()).toContain('받은 신청곡 3');
+  });
+});

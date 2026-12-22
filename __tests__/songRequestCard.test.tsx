@@ -34,7 +34,7 @@ const flush = () =>
 let r: TestRenderer.ReactTestRenderer;
 let qc: QueryClient;
 const mount = async () => {
-  qc = new QueryClient();
+  qc = new QueryClient({defaultOptions: {queries: {gcTime: Infinity}}});
   await act(async () => {
     r = TestRenderer.create(
       <QueryClientProvider client={qc}>

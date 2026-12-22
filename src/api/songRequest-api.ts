@@ -32,3 +32,8 @@ export async function reportSongRequest(requestId: number): Promise<void> {
 export async function clearSongRequestBlocks(): Promise<void> {
   await axiosInstance.delete(API_SONG_REQUEST.BLOCKS);
 }
+
+// 받은 신청을 모두 뺀다.
+export async function clearSongRequests(): Promise<void> {
+  await axiosInstance.delete(API_SONG_REQUEST.LIST);
+}

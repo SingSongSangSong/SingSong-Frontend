@@ -1,6 +1,7 @@
 import axiosInstance from '../src/api/axiosIns';
 import {
   clearSongRequestBlocks,
+  clearSongRequests,
   doneSongRequest,
   getSongRequests,
   putSongRequestLink,
@@ -48,7 +49,9 @@ test('API 경로와 메서드', async () => {
 
   http.delete.mockResolvedValue({data: {}});
   await clearSongRequestBlocks();
-  expect(http.delete).toHaveBeenCalledWith('v1/song-requests/blocks');
+  expect(http.delete).toHaveBeenLastCalledWith('v1/song-requests/blocks');
+  await clearSongRequests();
+  expect(http.delete).toHaveBeenLastCalledWith('v1/song-requests');
 });
 
 test.each([
