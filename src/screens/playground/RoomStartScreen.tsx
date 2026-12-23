@@ -1,0 +1,128 @@
+import React, {useState} from 'react';
+import {ScrollView, TextInput} from 'react-native';
+import {useQuery} from '@tanstack/react-query';
+import {StackScreenProps} from '@react-navigation/stack';
+import tw from 'twrnc';
+import CustomText from '../../components/text/CustomText';
+import {PartyButton} from '../../components/module/PartyButton';
+import {designatedColor, playgroundStackNavigations} from '../../constants';
+import {getMember} from '../../api/member-api';
+import {openRoom} from '../../api/room-api';
+import useRoomStore, {lastRoomCode} from '../../store/useRoomStore';
+import {PlaygroundStackParamList} from '../../types';
+import {logButtonClick, showToast} from '../../utils';
+import {statusOf} from '../../utils/game';
+import {
+  cleanRoomCode,
+  defaultRoomName,
+  ROOM_NAME_MAX,
+  roomNameTooLong,
+  validRoomName,
+} from '../../utils/room';
+
+type Props = StackScreenProps<
+  PlaygroundStackParamList,
+  typeof playgroundStackNavigations.PLAYGROUND_ROOM_START
+>;
+
+const Heading = ({children}: {children: string}) => (
+  <CustomText
+    style={tw`text-[${designatedColor.TEXT}] text-[18px] font-bold mt-8 mb-3`}>
+    {children}
+  </CustomText>
+);
+
+// 방을 새로 열거나, 친구가 연 방에 코드로 들어간다. 게스트도 된다.
+function RoomStartScreen({navigation}: Props) {
+  // 회원 정보 store는 설정 화면을 열어야 채워져서 직접 읽는다
+  const member = useQuery({queryKey: ['member'], queryFn: getMember});
+  const last = useRoomStore(lastRoomCode);
+  const [typed, setTyped] = useState<string | null>(null);
+  const [codeText, setCodeText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const name = typed ?? defaultRoomName(member.data?.data?.nickname);
+  const code = cleanRoomCode(codeText);
+
+  const enter = (params: {code: string; hostKey?: string}) =>
+    navigation.replace(playgroundStackNavigations.PLAYGROUND_ROOM, params);
+
+  const open = async () => {
+    logButtonClick('room_open');
+    setBusy(true);
+    try {
+      enter(await openRoom(name.trim()));
+    } catch (e) {
+      showToast(
+        statusOf(e) === 429
+          ? '오늘은 방을 더 열 수 없어요'
+          : '잠시 후 다시 시도해 주세요',
+      );
+      setBusy(false);
+    }
+  };
+
+  const input = tw`min-h-[48px] rounded-[14px] px-4 text-[16px] text-[${designatedColor.TEXT}] bg-[${designatedColor.SURFACE}]`;
+  return (
+    <ScrollView
+      style={tw`flex-1 bg-[${designatedColor.BACKGROUND}]`}
+      contentContainerStyle={tw`px-4 pb-32`}
+      keyboardShouldPersistTaps="handled">
+      <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-4`}>
+        부를 곡을 같이 골라 한 번에 예약하고, 순서 정하기와 미션도 해요. 친구는
+        앱이 없어도 QR로 들어와요.
+      </CustomText>
+
+      <Heading>방 열기</Heading>
+      <TextInput
+        value={name}
+        onChangeText={setTyped}
+        placeholder="이름 또는 별명"
+        placeholderTextColor={designatedColor.TEXT_MUTED}
+        returnKeyType="done"
+        accessibilityLabel="내 이름"
+        style={input}
+      />
+      {roomNameTooLong(name) ? (
+        <CustomText style={tw`text-[${designatedColor.RED}] text-[13px] mt-2`}>
+          {`${ROOM_NAME_MAX}자까지 쓸 수 있어요`}
+        </CustomText>
+      ) : null}
+      <PartyButton
+        label="방 열기"
+        onPress={open}
+        disabled={busy || !validRoomName(name)}
+        primary
+      />
+
+      <Heading>친구 방에 들어가기</Heading>
+      <TextInput
+        value={codeText}
+        onChangeText={setCodeText}
+        placeholder="코드 6자리나 받은 링크"
+        placeholderTextColor={designatedColor.TEXT_MUTED}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        returnKeyType="done"
+        accessibilityLabel="방 코드"
+        style={input}
+      />
+      <PartyButton
+        label="들어가기"
+        onPress={() => {
+          logButtonClick('room_join');
+          enter({code});
+        }}
+        disabled={busy || !code}
+      />
+      {last ? (
+        <PartyButton
+          label="지난 방 곡 보기"
+          onPress={() => enter({code: last})}
+          disabled={busy}
+        />
+      ) : null}
+    </ScrollView>
+  );
+}
+
+export default RoomStartScreen;

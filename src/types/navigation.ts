@@ -157,7 +157,11 @@ type PlaygroundStackParamList = {
   [playgroundStackNavigations.PLAYGROUND_LADDER]: undefined;
   [playgroundStackNavigations.PLAYGROUND_DUET]: undefined;
   [playgroundStackNavigations.PLAYGROUND_COMMUNITY]: undefined;
-  [playgroundStackNavigations.PLAYGROUND_SONG_REQUESTS]: undefined;
+  [playgroundStackNavigations.PLAYGROUND_ROOM_START]: undefined;
+  [playgroundStackNavigations.PLAYGROUND_ROOM]: {
+    code: string;
+    hostKey?: string; // 내가 연 방
+  };
   [playgroundStackNavigations.PLAYGROUND_WORLDCUP]: {theme: string};
   [playgroundStackNavigations.PLAYGROUND_WORLDCUP_RESULT]: {
     result: WorldcupFinish;

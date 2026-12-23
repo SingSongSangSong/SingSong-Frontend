@@ -79,7 +79,8 @@ const playgroundStackNavigations = {
   PLAYGROUND_LADDER: '_PlaygroundLadder',
   PLAYGROUND_DUET: '_PlaygroundDuet',
   PLAYGROUND_COMMUNITY: '_PlaygroundCommunity',
-  PLAYGROUND_SONG_REQUESTS: '_PlaygroundSongRequests',
+  PLAYGROUND_ROOM_START: '_PlaygroundRoomStart',
+  PLAYGROUND_ROOM: '_PlaygroundRoom',
 } as const;
 
 const searchStackNavigations = {
@@ -100,7 +101,6 @@ const deepLinkNavigations = {
   PLAYGROUND: 'playground',
   SONG: 'song',
   POST: 'post',
-  REQUESTS: 'requests',
 } as const;
 
 export {

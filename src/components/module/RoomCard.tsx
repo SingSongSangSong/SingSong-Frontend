@@ -1,19 +1,24 @@
 import React, {useCallback} from 'react';
 import {TouchableOpacity, View} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
+import {StackNavigationProp} from '@react-navigation/stack';
 import {useQuery} from '@tanstack/react-query';
 import tw from 'twrnc';
 import CustomText from '../text/CustomText';
-import {designatedColor} from '../../constants';
-import {getSongRequests} from '../../api/songRequest-api';
+import {designatedColor, playgroundStackNavigations} from '../../constants';
+import {getMyRoom} from '../../api/room-api';
+import {PlaygroundStackParamList} from '../../types';
 import {statusOf} from '../../utils/game';
-import {requestCount} from '../../utils/songRequest';
 
-// 놀이터 맨 위: 친구가 웹에서 보낸 신청곡 수. 누르면 신청곡 화면.
-const SongRequestCard = ({onPress}: {onPress: () => void}) => {
+// 놀이터 맨 위: 친구들과 곡을 같이 고르는 방. 열어 둔 방이 있으면 바로 들어간다.
+const RoomCard = ({
+  navigation,
+}: {
+  navigation: Pick<StackNavigationProp<PlaygroundStackParamList>, 'push'>;
+}) => {
   const {data, error, refetch} = useQuery({
-    queryKey: ['songRequests'],
-    queryFn: getSongRequests,
+    queryKey: ['myRoom'],
+    queryFn: getMyRoom,
     retry: false,
   });
   useFocusEffect(
@@ -23,35 +28,26 @@ const SongRequestCard = ({onPress}: {onPress: () => void}) => {
   );
 
   // 옛 서버(404)거나 아직 모르면 자리를 만들지 않는다
-  if (statusOf(error) === 404 || (!data && !error)) {
+  if (statusOf(error) === 404 || (data === undefined && !error)) {
     return null;
   }
-  const count = requestCount(data?.songs ?? []);
-  const title =
-    data?.link === null
-      ? '친구에게 신청곡 받기'
-      : count
-      ? `받은 신청곡 ${count}`
-      : '신청곡';
-  const sub =
-    data?.link === null
-      ? '설치 없이 링크로 곡을 보내 줘요'
-      : data?.link && !data.link.isOpen
-      ? '신청 받기가 꺼져 있어요'
-      : count
-      ? '친구들이 불러 달래요'
-      : data
-      ? '아직 신청곡이 없어요'
-      : '눌러서 다시 불러오기';
+  const title = data ? '코노 방 열려 있어요' : '코노 방';
+  const sub = data
+    ? `코드 ${data.code} · 눌러서 들어가기`
+    : '친구는 설치 없이 들어와요. 곡도 같이 고르고 게임도 해요';
 
   return (
     <TouchableOpacity
-      onPress={onPress}
+      onPress={() =>
+        data
+          ? navigation.push(playgroundStackNavigations.PLAYGROUND_ROOM, data)
+          : navigation.push(playgroundStackNavigations.PLAYGROUND_ROOM_START)
+      }
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${sub}`}
       activeOpacity={0.85}
       style={tw`mx-4 mt-3 rounded-[16px] p-4 flex-row items-center bg-[${designatedColor.SURFACE}]`}>
-      <CustomText style={tw`text-[26px] mr-3`}>💌</CustomText>
+      <CustomText style={tw`text-[26px] mr-3`}>🎤</CustomText>
       <View style={tw`flex-1`}>
         <CustomText
           style={tw`text-[${designatedColor.TEXT}] text-[15px] font-bold`}>
@@ -69,4 +65,4 @@ const SongRequestCard = ({onPress}: {onPress: () => void}) => {
   );
 };
 
-export default SongRequestCard;
+export default RoomCard;
