@@ -8,6 +8,7 @@ import TokenStore from '../store/TokenStore';
 import {isEmptyObject, showToast} from '../utils';
 import useKeepV2Store from '../store/useKeepV2Store';
 import useKeepListsStore from '../store/useKeepListsStore';
+import useRoomStore from '../store/useRoomStore';
 import {
   getMember,
   postMemberLogout,
@@ -59,6 +60,7 @@ const useSetting = () => {
     clearProvider();
     resetKeepList();
     useKeepListsStore.getState().reset();
+    useRoomStore.setState({last: null});
     queryClient.clear();
   };
 

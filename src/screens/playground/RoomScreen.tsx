@@ -1,11 +1,12 @@
-import React, {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
-import {BackHandler, Linking, Share, View} from 'react-native';
+import React, {useCallback, useLayoutEffect, useRef, useState} from 'react';
+import {
+  ActivityIndicator,
+  BackHandler,
+  Linking,
+  Share,
+  StyleSheet,
+  View,
+} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {StackScreenProps} from '@react-navigation/stack';
 import {WebView, WebViewMessageEvent} from 'react-native-webview';
@@ -41,48 +42,46 @@ const parse = (data: string) => {
 function RoomScreen({navigation, route}: Props) {
   const {code, hostKey} = route.params;
   const web = useRef<WebView<object>>(null);
-  const [canGoBack, setCanGoBack] = useState(false);
+  const [inner, setInner] = useState(false); // 방 안에 닫을 창이 떠 있다
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const remember = useRoomStore(s => s.remember);
 
-  useEffect(() => {
-    remember(code);
-  }, [remember, code]);
-
   const reopen = () => {
-    setCanGoBack(false);
+    setInner(false);
     setFailed(false);
     setAttempt(n => n + 1);
   };
 
-  // 곡 넣기 같은 방 안의 화면이 떠 있으면 그것부터 닫는다
+  const tell = (js: string) => web.current?.injectJavaScript(`${js};true;`);
+
+  // 곡 넣기나 게임처럼 방 안의 창이 떠 있으면 그것부터 닫는다
   useFocusEffect(
     useCallback(() => {
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-        if (canGoBack) {
-          web.current?.goBack();
+        if (inner) {
+          tell('window.onBack()');
         }
-        return canGoBack;
+        return inner;
       });
       return () => sub.remove();
-    }, [canGoBack]),
+    }, [inner]),
   );
   useLayoutEffect(() => {
     navigation.setOptions({
+      gestureEnabled: !inner,
       headerLeft: () => (
         <IconButton
           Icon={ArrowLeftIcon}
           size={28}
+          label="뒤로"
           onPress={() =>
-            canGoBack ? web.current?.goBack() : navigation.goBack()
+            inner ? tell('window.onBack()') : navigation.goBack()
           }
         />
       ),
     });
-  }, [navigation, canGoBack]);
-
-  const tell = (js: string) => web.current?.injectJavaScript(`${js};true;`);
+  }, [navigation, inner]);
 
   const keep = async (songId: number) => {
     logButtonClick('room_keep');
@@ -113,7 +112,11 @@ function RoomScreen({navigation, route}: Props) {
 
   const onMessage = (e: WebViewMessageEvent) => {
     const m = parse(e.nativeEvent.data);
-    if (m.type === 'keep' && Number.isInteger(m.songId)) {
+    if (m.type === 'in') {
+      remember(code);
+    } else if (m.type === 'inner') {
+      setInner(m.on === true);
+    } else if (m.type === 'keep' && Number.isInteger(m.songId)) {
       keep(m.songId);
     } else if (m.type === 'keeps') {
       sendKeeps();
@@ -149,9 +152,19 @@ function RoomScreen({navigation, route}: Props) {
         }
         return false;
       }}
-      onNavigationStateChange={s => setCanGoBack(s.canGoBack)}
       onMessage={onMessage}
       onError={() => setFailed(true)}
+      onHttpError={({nativeEvent: {statusCode}}) => {
+        if (statusCode >= 500 || statusCode === 429) {
+          setFailed(true);
+        }
+      }}
+      startInLoadingState
+      renderLoading={() => (
+        <View style={[StyleSheet.absoluteFill, tw`bg-[${PAGE}] pt-10`]}>
+          <ActivityIndicator size="large" color={designatedColor.ACCENT} />
+        </View>
+      )}
       onContentProcessDidTerminate={reopen}
       onRenderProcessGone={reopen}
       hideKeyboardAccessoryView

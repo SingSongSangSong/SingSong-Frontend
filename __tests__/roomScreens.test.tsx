@@ -19,14 +19,12 @@ jest.mock('../src/utils', () => ({
   showToast: jest.fn(),
 }));
 const mockInject = jest.fn();
-const mockGoBack = jest.fn();
 jest.mock('react-native-webview', () => {
   const mockReact = require('react');
   return {
     WebView: mockReact.forwardRef((_: object, ref: any) => {
       mockReact.useImperativeHandle(ref, () => ({
         injectJavaScript: mockInject,
-        goBack: mockGoBack,
       }));
       return null;
     }),
@@ -110,7 +108,9 @@ describe('놀이터 카드', () => {
   test('방이 없으면 시작 화면으로 간다', async () => {
     await card();
     expect(text()).toContain('코노 방');
-    r.root.find(n => n.props.accessibilityRole === 'button').props.onPress();
+    r.root
+      .findAll(n => n.props.accessibilityRole === 'button')[0]
+      .props.onPress();
     expect(nav.push).toHaveBeenCalledWith('_PlaygroundRoomStart');
   });
 
@@ -118,8 +118,13 @@ describe('놀이터 카드', () => {
     mine.mockResolvedValue(room);
     await card();
     expect(text()).toContain('ABC234');
-    r.root.find(n => n.props.accessibilityRole === 'button').props.onPress();
+    r.root
+      .findAll(n => n.props.accessibilityRole === 'button')[0]
+      .props.onPress();
     expect(nav.push).toHaveBeenCalledWith('_PlaygroundRoom', room);
+    // 내 방이 열려 있어도 친구 방에 갈 수 있다
+    button('코드로 들어가기').props.onPress();
+    expect(nav.push).toHaveBeenLastCalledWith('_PlaygroundRoomStart');
   });
 
   test('옛 서버(404)면 안 보이고 다른 오류면 남는다', async () => {
@@ -176,12 +181,22 @@ describe('시작 화면', () => {
     });
   });
 
-  test('지난 방은 7일 동안 보인다', async () => {
+  test('안 쓰는 글자가 든 코드는 이유를 알린다', async () => {
+    await start();
+    type('방 코드', 'ABC1');
+    expect(text()).not.toContain('코드를 다시 확인');
+    type('방 코드', 'ABC10O');
+    expect(text()).toContain('코드를 다시 확인');
+    type('방 코드', 'ABC234');
+    expect(text()).not.toContain('코드를 다시 확인');
+  });
+
+  test('마지막 방은 7일 동안 보인다', async () => {
     useRoomStore.setState({
       last: {code: 'QQQ222', savedAt: Date.now() - 6 * 86400000},
     });
     await start();
-    act(() => button('지난 방 곡 보기').props.onPress());
+    act(() => button('마지막에 들어간 방 열기').props.onPress());
     expect(nav.replace).toHaveBeenCalledWith('_PlaygroundRoom', {
       code: 'QQQ222',
     });
@@ -190,7 +205,7 @@ describe('시작 화면', () => {
       last: {code: 'QQQ222', savedAt: Date.now() - 8 * 86400000},
     });
     await start();
-    expect(text()).not.toContain('지난 방');
+    expect(text()).not.toContain('마지막에 들어간 방');
   });
 });
 
@@ -211,11 +226,13 @@ describe('방 화면', () => {
   };
   const injected = () => mockInject.mock.calls.map(c => c[0]).join('\n');
 
-  test('방 주소를 열고 코드를 기억한다', async () => {
+  test('방 주소를 열고, 정말 들어간 뒤에만 코드를 기억한다', async () => {
     await show();
     expect(web().source.uri).toBe(
       `https://x.org/api/room/ABC234#host=${room.hostKey}`,
     );
+    expect(useRoomStore.getState().last).toBeNull();
+    await post({type: 'in'});
     expect(useRoomStore.getState().last?.code).toBe('ABC234');
   });
 
@@ -287,7 +304,7 @@ describe('방 화면', () => {
     openURL.mockRestore();
   });
 
-  test('뒤로 가기는 방 안의 화면부터 닫는다', async () => {
+  test('뒤로 가기는 방 안의 창부터 닫는다', async () => {
     let back: Function = () => false;
     const spy = jest
       .spyOn(BackHandler, 'addEventListener')
@@ -295,22 +312,35 @@ describe('방 화면', () => {
         back = fn;
         return {remove: jest.fn()};
       });
+    const options = () => nav.setOptions.mock.calls.at(-1)[0];
     await show();
     expect(back()).toBe(false); // 화면을 나간다
-    act(() => {
-      web().onNavigationStateChange({canGoBack: true});
-    });
-    expect(back()).toBe(true);
-    expect(mockGoBack).toHaveBeenCalledTimes(1);
+    expect(options().gestureEnabled).toBe(true);
 
-    const header = () =>
-      nav.setOptions.mock.calls.at(-1)[0].headerLeft().props.onPress;
-    header()();
-    expect(mockGoBack).toHaveBeenCalledTimes(2);
-    act(() => web().onNavigationStateChange({canGoBack: false}));
-    header()();
+    await post({type: 'inner', on: true});
+    expect(back()).toBe(true);
+    expect(injected()).toContain('window.onBack()');
+    expect(options().gestureEnabled).toBe(false); // iOS 밀어서 뒤로
+    mockInject.mockClear();
+    options().headerLeft().props.onPress();
+    expect(injected()).toContain('window.onBack()');
+    expect(nav.goBack).not.toHaveBeenCalled();
+
+    await post({type: 'inner', on: false});
+    expect(back()).toBe(false);
+    options().headerLeft().props.onPress();
     expect(nav.goBack).toHaveBeenCalledTimes(1);
     spy.mockRestore();
+  });
+
+  test.each([
+    [502, true],
+    [429, true],
+    [404, false], // "없는 방이에요"는 웹 화면이 그린다
+  ])('서버가 %p를 주면 다시 시도 화면: %p', async (statusCode, retry) => {
+    await show();
+    act(() => web().onHttpError({nativeEvent: {statusCode}}));
+    expect(text().includes('연결하지 못했어요')).toBe(retry);
   });
 
   test('못 불러오면 다시 시도할 수 있다', async () => {

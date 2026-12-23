@@ -37,31 +37,46 @@ const RoomCard = ({
     : '친구는 설치 없이 들어와요. 곡도 같이 고르고 게임도 해요';
 
   return (
-    <TouchableOpacity
-      onPress={() =>
-        data
-          ? navigation.push(playgroundStackNavigations.PLAYGROUND_ROOM, data)
-          : navigation.push(playgroundStackNavigations.PLAYGROUND_ROOM_START)
-      }
-      accessibilityRole="button"
-      accessibilityLabel={`${title}, ${sub}`}
-      activeOpacity={0.85}
-      style={tw`mx-4 mt-3 rounded-[16px] p-4 flex-row items-center bg-[${designatedColor.SURFACE}]`}>
-      <CustomText style={tw`text-[26px] mr-3`}>🎤</CustomText>
-      <View style={tw`flex-1`}>
+    <>
+      <TouchableOpacity
+        onPress={() =>
+          data
+            ? navigation.push(playgroundStackNavigations.PLAYGROUND_ROOM, data)
+            : navigation.push(playgroundStackNavigations.PLAYGROUND_ROOM_START)
+        }
+        accessibilityRole="button"
+        accessibilityLabel={`${title}, ${sub}`}
+        activeOpacity={0.85}
+        style={tw`mx-4 mt-3 rounded-[16px] p-4 flex-row items-center bg-[${designatedColor.SURFACE}]`}>
+        <CustomText style={tw`text-[26px] mr-3`}>🎤</CustomText>
+        <View style={tw`flex-1`}>
+          <CustomText
+            style={tw`text-[${designatedColor.TEXT}] text-[15px] font-bold`}>
+            {title}
+          </CustomText>
+          <CustomText
+            style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] mt-1`}>
+            {sub}
+          </CustomText>
+        </View>
         <CustomText
-          style={tw`text-[${designatedColor.TEXT}] text-[15px] font-bold`}>
-          {title}
+          style={tw`text-[${designatedColor.TEXT_MUTED}] text-[18px]`}>
+          ›
         </CustomText>
+      </TouchableOpacity>
+      <TouchableOpacity
+        onPress={() =>
+          navigation.push(playgroundStackNavigations.PLAYGROUND_ROOM_START)
+        }
+        accessibilityRole="button"
+        accessibilityLabel="코드로 들어가기"
+        style={tw`mx-4 min-h-[44px] justify-center items-end`}>
         <CustomText
-          style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] mt-1`}>
-          {sub}
+          style={tw`text-[${designatedColor.TEXT_MUTED}] text-[14px]`}>
+          코드로 들어가기
         </CustomText>
-      </View>
-      <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] text-[18px]`}>
-        ›
-      </CustomText>
-    </TouchableOpacity>
+      </TouchableOpacity>
+    </>
   );
 };
 

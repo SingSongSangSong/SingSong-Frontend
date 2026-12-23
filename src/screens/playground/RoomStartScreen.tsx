@@ -42,6 +42,7 @@ function RoomStartScreen({navigation}: Props) {
   const [busy, setBusy] = useState(false);
   const name = typed ?? defaultRoomName(member.data?.data?.nickname);
   const code = cleanRoomCode(codeText);
+  const wrongCode = !code && codeText.replace(/\s/g, '').length >= 6;
 
   const enter = (params: {code: string; hostKey?: string}) =>
     navigation.replace(playgroundStackNavigations.PLAYGROUND_ROOM, params);
@@ -66,7 +67,8 @@ function RoomStartScreen({navigation}: Props) {
     <ScrollView
       style={tw`flex-1 bg-[${designatedColor.BACKGROUND}]`}
       contentContainerStyle={tw`px-4 pb-32`}
-      keyboardShouldPersistTaps="handled">
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets>
       <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-4`}>
         부를 곡을 같이 골라 한 번에 예약하고, 순서 정하기와 미션도 해요. 친구는
         앱이 없어도 QR로 들어와요.
@@ -94,7 +96,7 @@ function RoomStartScreen({navigation}: Props) {
         primary
       />
 
-      <Heading>친구 방에 들어가기</Heading>
+      <Heading>코드로 들어가기</Heading>
       <TextInput
         value={codeText}
         onChangeText={setCodeText}
@@ -106,6 +108,11 @@ function RoomStartScreen({navigation}: Props) {
         accessibilityLabel="방 코드"
         style={input}
       />
+      {wrongCode ? (
+        <CustomText style={tw`text-[${designatedColor.RED}] text-[13px] mt-2`}>
+          코드를 다시 확인해 주세요. 0, O, 1, I, L은 쓰지 않아요
+        </CustomText>
+      ) : null}
       <PartyButton
         label="들어가기"
         onPress={() => {
@@ -116,7 +123,7 @@ function RoomStartScreen({navigation}: Props) {
       />
       {last ? (
         <PartyButton
-          label="지난 방 곡 보기"
+          label="마지막에 들어간 방 열기"
           onPress={() => enter({code: last})}
           disabled={busy}
         />
