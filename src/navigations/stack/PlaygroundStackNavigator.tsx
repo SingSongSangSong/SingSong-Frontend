@@ -33,7 +33,8 @@ import MembersScreen from '../../screens/playground/MembersScreen';
 import RouletteScreen from '../../screens/playground/RouletteScreen';
 import LadderScreen from '../../screens/playground/LadderScreen';
 import DuetScreen from '../../screens/playground/DuetScreen';
-import SongRequestScreen from '../../screens/playground/SongRequestScreen';
+import RoomStartScreen from '../../screens/playground/RoomStartScreen';
+import RoomScreen from '../../screens/playground/RoomScreen';
 
 const Stack = createStackNavigator<PlaygroundStackParamList>();
 
@@ -206,9 +207,14 @@ function PlaygroundStackNavigator() {
         options={{headerTitle: '커뮤니티'}}
       />
       <Stack.Screen
-        name={playgroundStackNavigations.PLAYGROUND_SONG_REQUESTS}
-        component={SongRequestScreen}
-        options={{headerTitle: '신청곡'}}
+        name={playgroundStackNavigations.PLAYGROUND_ROOM_START}
+        component={RoomStartScreen}
+        options={{headerTitle: '코노 방'}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_ROOM}
+        component={RoomScreen}
+        options={{headerTitle: '코노 방'}}
       />
     </Stack.Navigator>
   );

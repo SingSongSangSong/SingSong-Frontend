@@ -24,7 +24,7 @@ jest.mock('../src/api/game-api', () => ({
   getWeeklyPlaylist: jest.fn(),
 }));
 jest.mock('../src/api/post-api', () => ({getHotPosts: jest.fn()}));
-jest.mock('../src/api/songRequest-api', () => ({getSongRequests: jest.fn()}));
+jest.mock('../src/api/room-api', () => ({getMyRoom: jest.fn()}));
 jest.mock('@react-navigation/native', () => ({useFocusEffect: jest.fn()}));
 jest.mock('react-native-popover-view', () => ({
   __esModule: true,
@@ -56,7 +56,7 @@ const mockPush = jest.fn();
 import {Image, RefreshControl, Share} from 'react-native';
 import usePartyStore from '../src/store/usePartyStore';
 import {getHotPosts} from '../src/api/post-api';
-import {getSongRequests} from '../src/api/songRequest-api';
+import {getMyRoom} from '../src/api/room-api';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import PlaygroundScreen from '../src/screens/playground/PlaygroundScreen';
@@ -137,7 +137,7 @@ const press = (r: TestRenderer.ReactTestRenderer, label: string) => {
 
 beforeEach(() => {
   mockPush.mockClear();
-  (getSongRequests as jest.Mock).mockResolvedValue({link: null, songs: []});
+  (getMyRoom as jest.Mock).mockResolvedValue(null);
   mockGuest.current = {isGuest: false, goLogin: jest.fn()};
   (getQuizToday as jest.Mock).mockResolvedValue({
     date: '2026-12-15',
@@ -354,22 +354,18 @@ it('names the tab 놀이터', () => {
   ).toBe('놀이터');
 });
 
-it('신청곡 카드가 맨 위에 있고, 누르면 신청곡 화면으로 가고, 당기면 다시 읽는다', async () => {
+it('코노 방 카드가 맨 위에 있고, 누르면 방 화면으로 가고, 당기면 다시 읽는다', async () => {
   mockBoard.current = board({});
   const r = await render();
-  expect(texts(r).startsWith('💌|친구에게 신청곡 받기')).toBe(true);
+  expect(texts(r).startsWith('🎤|코노 방')).toBe(true);
   r.root
-    .find(
-      n =>
-        /^친구에게 신청곡 받기/.test(n.props.accessibilityLabel) &&
-        n.props.onPress,
-    )
+    .find(n => /^코노 방/.test(n.props.accessibilityLabel) && n.props.onPress)
     .props.onPress();
-  expect(mockPush).toHaveBeenCalledWith('_PlaygroundSongRequests');
-  (getSongRequests as jest.Mock).mockClear();
+  expect(mockPush).toHaveBeenCalledWith('_PlaygroundRoomStart');
+  (getMyRoom as jest.Mock).mockClear();
   await act(async () => {
     await r.root.findByType(RefreshControl).props.onRefresh();
   });
-  expect(getSongRequests).toHaveBeenCalledTimes(1);
+  expect(getMyRoom).toHaveBeenCalledTimes(1);
   act(() => r.unmount());
 });

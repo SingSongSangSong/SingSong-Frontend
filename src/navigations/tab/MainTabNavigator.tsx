@@ -82,6 +82,7 @@ const MainTabNavigator = () => {
               playgroundStackNavigations.PLAYGROUND_COMMENT_REPORT ||
             routeName ===
               playgroundStackNavigations.PLAYGROUND_POST_SONG_ADDITION ||
+            routeName === playgroundStackNavigations.PLAYGROUND_ROOM ||
             routeName === homeStackNavigations.NEW_SONG ||
             routeName === keepStackNavigations.KEEP_AI_RECOMMENDATION ||
             routeName === searchStackNavigations.SEARCH_SONG_DETAIL ||

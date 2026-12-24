@@ -10,7 +10,7 @@ import {Post, PlaygroundStackParamList} from '../../types';
 import {getHotPosts} from '../../api/post-api';
 import CustomText from '../../components/text/CustomText';
 import {PostItem} from '../../components';
-import SongRequestCard from '../../components/module/SongRequestCard';
+import RoomCard from '../../components/module/RoomCard';
 import {InlineBanner} from '../../components/ads/InlineBanner';
 import {
   PlaygroundGameCards,
@@ -24,7 +24,7 @@ type PlaygroundScreenProps = StackScreenProps<
 
 const HOT = 3;
 
-// 놀이터: 신청곡 · 이번 주 플리 배너 · 노래방에서 바로(8개) · 오늘 멤버 · 핫게시글 3개
+// 놀이터: 코노 방 · 이번 주 플리 배너 · 노래방에서 바로(8개) · 오늘 멤버 · 핫게시글 3개
 function PlaygroundScreen(props: PlaygroundScreenProps) {
   const {handleOnPressPost} = usePlayground({navigation: props.navigation});
   const qc = useQueryClient();
@@ -52,7 +52,7 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
         refetchHot(),
         qc.invalidateQueries({queryKey: ['quizToday']}),
         qc.invalidateQueries({queryKey: ['weeklyPlaylists']}),
-        qc.invalidateQueries({queryKey: ['songRequests']}),
+        qc.invalidateQueries({queryKey: ['myRoom']}),
       ]);
     } finally {
       setRefreshing(false);
@@ -72,13 +72,7 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
           accessibilityLabel="새로고침"
         />
       }>
-      <SongRequestCard
-        onPress={() =>
-          props.navigation.push(
-            playgroundStackNavigations.PLAYGROUND_SONG_REQUESTS,
-          )
-        }
-      />
+      <RoomCard navigation={props.navigation} />
       <PlaygroundGameCards navigation={props.navigation} />
       <InlineBanner />
       <SectionTitle
