@@ -1,7 +1,7 @@
 import {KonoItem, KonoRatingBody} from '../types';
 
 export type KonoQuestion = {
-  key: KonoItem | 'machine' | 'isCoin';
+  key: KonoItem | 'machine' | 'isCoin' | 'songsPer1000';
   label: string;
   choices: {label: string; value: KonoRatingBody[keyof KonoRatingBody]}[];
 };
@@ -12,7 +12,7 @@ const FACES = [
   {label: '😆', value: 3 as const},
 ];
 
-// 순서: 마이크 → 음향 → 청결 → 최신곡 → 대기 → 기계 → (코인 모름일 때만) 코인. 에코는 잘 몰라서 뺐다
+// 순서: 마이크 → 음향 → 청결 → 최신곡 → 대기 → 기계 → (코인 모름일 때만) 코인 → (일반 노래방이 아닐 때만) 가격. 에코는 잘 몰라서 뺐다
 export const KONO_QUESTIONS: KonoQuestion[] = [
   {key: 'mic', label: '마이크 어때요?', choices: FACES},
   {key: 'sound', label: '음향 어때요?', choices: FACES},
@@ -52,15 +52,29 @@ export const KONO_QUESTIONS: KonoQuestion[] = [
       {label: '아니요', value: false},
     ],
   },
+  {
+    key: 'songsPer1000',
+    label: '천 원에 몇 곡이에요?',
+    choices: [
+      {label: '1곡', value: 1},
+      {label: '2곡', value: 2},
+      {label: '3곡', value: 3},
+      {label: '4곡 이상', value: 4},
+      {label: '시간제', value: 0},
+    ],
+  },
 ];
 
 export function nextQuestion(
   answered: Set<string>,
-  coinKnown: boolean,
+  coin: boolean | null,
 ): KonoQuestion | null {
   return (
     KONO_QUESTIONS.find(
-      q => !answered.has(q.key) && !(q.key === 'isCoin' && coinKnown),
+      q =>
+        !answered.has(q.key) &&
+        !(q.key === 'isCoin' && coin !== null) &&
+        !(q.key === 'songsPer1000' && coin === false),
     ) ?? null
   );
 }

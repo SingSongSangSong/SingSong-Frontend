@@ -3,15 +3,14 @@ import {StyleSheet, TouchableOpacity, View} from 'react-native';
 import {useQueryClient} from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {designatedColor} from '../../constants';
-import {KonoRatingBody} from '../../types';
+import {KonoPin, KonoRatingBody} from '../../types';
 import {rateKono} from '../../api/kono-api';
 import {nextQuestion, promptKey} from '../../utils/konoPrompt';
 import {showToast} from '../../utils/toast';
 import CustomText from '../text/CustomText';
 
 type KonoPromptCardProps = {
-  kono: {konoId: number; name: string};
-  coinKnown: boolean;
+  kono: Pick<KonoPin, 'konoId' | 'name' | 'coin'>;
   onClose: () => void;
 };
 
@@ -23,12 +22,13 @@ const SPOKEN: Record<string, string> = {
 };
 
 // 한 질문씩 묻고, 탭할 때마다 바로 저장한다. 중간에 닫아도 그때까지 답은 남는다.
-const KonoPromptCard = ({kono, coinKnown, onClose}: KonoPromptCardProps) => {
+const KonoPromptCard = ({kono, onClose}: KonoPromptCardProps) => {
   const qc = useQueryClient();
   const [answered, setAnswered] = useState<Set<string>>(new Set());
+  const [coin, setCoin] = useState(kono.coin);
   const toasted = useRef(false);
   const saves = useRef<Promise<boolean>[]>([]);
-  const q = nextQuestion(answered, coinKnown);
+  const q = nextQuestion(answered, coin);
   const done = q === null;
 
   useEffect(() => {
@@ -55,6 +55,9 @@ const KonoPromptCard = ({kono, coinKnown, onClose}: KonoPromptCardProps) => {
 
   const answer = (body: KonoRatingBody, key: string) => {
     setAnswered(prev => new Set(prev).add(key));
+    if (body.isCoin !== undefined) {
+      setCoin(body.isCoin);
+    }
     saves.current.push(
       rateKono(kono.konoId, body).then(
         () => true,

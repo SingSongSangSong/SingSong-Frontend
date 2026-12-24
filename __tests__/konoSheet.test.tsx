@@ -20,6 +20,7 @@ const detail = (over: Partial<KonoDetail> = {}): KonoDetail => ({
     wait: {avg: 2.1, count: 5},
   } as Record<KonoItem, {avg: number | null; count: number}>,
   machine: 'TJ',
+  songsPer1000: 3,
   phone: '02-123-4567',
   placeUrl: 'http://place.map.kakao.com/1',
   ...over,
@@ -28,6 +29,7 @@ const detail = (over: Partial<KonoDetail> = {}): KonoDetail => ({
 const render = (props: Partial<React.ComponentProps<typeof KonoSheet>>) => {
   const p = {
     kono: detail(),
+    at: {lat: 37.4979, lng: 127.0276},
     isGuest: false,
     canRate: true,
     onRate: jest.fn(),
@@ -79,7 +81,9 @@ test('no item counts means the empty message, even when raters > 0', () => {
   const ratings = Object.fromEntries(
     ['mic', 'echo', 'sound', 'clean', 'newSongs', 'wait'].map(k => [k, none]),
   ) as KonoDetail['ratings'];
-  const {texts} = render({kono: detail({ratings, raters: 2})});
+  const {texts} = render({
+    kono: detail({ratings, raters: 2, songsPer1000: null}),
+  });
   expect(texts()).toContain(
     '아직 평가가 없어요. 근처에서 앱을 켜면 평가할 수 있어요',
   );
@@ -121,7 +125,7 @@ test('renders nothing without a kono', () => {
   expect(r.toJSON()).toBeNull();
 });
 
-// 전화·카카오맵·로그인 버튼 셋이 한 줄에 서면 폭이 좁아 긴 라벨이 두 줄로 잘렸다.
+// 좁은 폭에서 긴 라벨이 두 줄로 잘렸다.
 test('button labels stay on one line and shrink to fit', () => {
   const {r} = render({isGuest: true, canRate: false});
   const label = r.root
@@ -129,4 +133,44 @@ test('button labels stay on one line and shrink to fit', () => {
     .find(t => t.props.children === '로그인하고 평가하기')!;
   expect(label.props.numberOfLines).toBe(1);
   expect(label.props.adjustsFontSizeToFit).toBe(true);
+});
+
+test.each([
+  [0, '시간제 요금'],
+  [1, '천 원에 1곡 (1곡 1,000원)'],
+  [2, '천 원에 2곡 (1곡 500원)'],
+  [3, '천 원에 3곡 (1곡 약 330원)'],
+  [4, '천 원에 4곡 이상 (1곡 250원 이하)'],
+] as const)('price %s shows as %s', (songsPer1000, text) => {
+  expect(render({kono: detail({songsPer1000})}).texts()).toContain(text);
+});
+
+test('a kono with only a price shows the price, not the empty message', () => {
+  const ratings = Object.fromEntries(
+    ['mic', 'echo', 'sound', 'clean', 'newSongs', 'wait'].map(k => [k, none]),
+  ) as KonoDetail['ratings'];
+  const {texts} = render({kono: detail({ratings, raters: 1})});
+  expect(texts()).toContain('천 원에 3곡');
+  expect(texts()).not.toContain('아직 평가가 없어요');
+});
+
+// 가격을 모르는 옛 서버는 칸을 아예 안 보낸다
+test.each([null, undefined])('no price (%s) shows no price line', v => {
+  const {texts} = render({kono: detail({songsPer1000: v as null})});
+  expect(texts()).not.toContain('천 원');
+  expect(texts()).not.toContain('시간제');
+});
+
+test('길찾기 opens KakaoMap directions to the pin, even without a Kakao place', () => {
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  const {press} = render({
+    kono: detail({name: '코인왕, 강남/1호', phone: null, placeUrl: null}),
+  });
+  press('길찾기');
+  // 이름과 좌표를 쉼표로 가르는 주소라 이름 속 쉼표는 뺀다
+  expect(open).toHaveBeenCalledWith(
+    `https://map.kakao.com/link/to/${encodeURIComponent(
+      '코인왕  강남/1호',
+    )},37.4979,127.0276`,
+  );
 });

@@ -1,11 +1,18 @@
 import React from 'react';
 import {Linking, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {designatedColor} from '../../constants';
-import {KonoDetail, KonoItem, KonoMachine} from '../../types';
+import {
+  KonoDetail,
+  KonoItem,
+  KonoMachine,
+  KonoPin,
+  KonoSongsPer1000,
+} from '../../types';
 import CustomText from '../text/CustomText';
 
 type KonoSheetProps = {
   kono: KonoDetail | null;
+  at: Pick<KonoPin, 'lat' | 'lng'> | null; // 길찾기 목적지
   isGuest: boolean;
   canRate: boolean;
   onRate: () => void;
@@ -24,6 +31,19 @@ const MACHINE: Record<KonoMachine, string> = {
   KY: '금영',
   BOTH: 'TJ·금영',
 };
+const PRICE: Record<KonoSongsPer1000, string> = {
+  0: '시간제 요금',
+  1: '천 원에 1곡 (1곡 1,000원)',
+  2: '천 원에 2곡 (1곡 500원)',
+  3: '천 원에 3곡 (1곡 약 330원)',
+  4: '천 원에 4곡 이상 (1곡 250원 이하)',
+};
+
+// 카카오맵 앱이 없어도 열리는 주소. 이름과 좌표를 쉼표로 가르니 이름 속 쉼표는 뺀다
+const routeUrl = (name: string, {lat, lng}: {lat: number; lng: number}) =>
+  `https://map.kakao.com/link/to/${encodeURIComponent(
+    name.replace(/,/g, ' '),
+  )},${lat},${lng}`;
 
 const Button = ({
   label,
@@ -60,6 +80,7 @@ const Button = ({
 // raters는 기계·코인 표만 낸 사람도 세므로 기준이 될 수 없다.
 const KonoSheet = ({
   kono,
+  at,
   isGuest,
   canRate,
   onRate,
@@ -80,6 +101,7 @@ const KonoSheet = ({
   const score = (avg: number | null, count: number) =>
     count > 0 && avg !== null ? Math.round(avg) : 0;
   const wait = score(ratings.wait.avg, ratings.wait.count);
+  const price = kono.songsPer1000 == null ? null : PRICE[kono.songsPer1000];
 
   return (
     <View
@@ -102,11 +124,12 @@ const KonoSheet = ({
         {kono.address}
       </CustomText>
 
-      {empty ? (
+      {empty && !price ? (
         <CustomText style={[styles.body, styles.gap, muted]}>
           아직 평가가 없어요. 근처에서 앱을 켜면 평가할 수 있어요
         </CustomText>
-      ) : (
+      ) : null}
+      {!empty && (
         <View style={styles.gap}>
           <View style={styles.grid}>
             {ITEMS.map(([key, label]) => {
@@ -139,8 +162,18 @@ const KonoSheet = ({
           </CustomText>
         </View>
       )}
+      {price && (
+        <CustomText style={[styles.body, styles.gap]}>{price}</CustomText>
+      )}
 
+      {/* 평가 버튼은 라벨이 길어 따로 한 줄 */}
       <View style={[styles.row, styles.gap]}>
+        {at && (
+          <Button
+            label="길찾기"
+            onPress={() => Linking.openURL(routeUrl(kono.name, at))}
+          />
+        )}
         {!!kono.phone && (
           <Button
             label="전화"
@@ -153,12 +186,16 @@ const KonoSheet = ({
             onPress={() => Linking.openURL(kono.placeUrl!)}
           />
         )}
-        {isGuest ? (
-          <Button label="로그인하고 평가하기" onPress={onLogin} primary />
-        ) : (
-          canRate && <Button label="평가하기" onPress={onRate} primary />
-        )}
       </View>
+      {(isGuest || canRate) && (
+        <View style={[styles.row, styles.rowGap]}>
+          {isGuest ? (
+            <Button label="로그인하고 평가하기" onPress={onLogin} primary />
+          ) : (
+            <Button label="평가하기" onPress={onRate} primary />
+          )}
+        </View>
+      )}
     </View>
   );
 };
@@ -179,6 +216,7 @@ const styles = StyleSheet.create({
   grid: {flexDirection: 'row', flexWrap: 'wrap', rowGap: 6},
   item: {width: '33%', flexDirection: 'row'},
   row: {flexDirection: 'row', gap: 8},
+  rowGap: {marginTop: 8},
   button: {
     flex: 1,
     height: 40,
