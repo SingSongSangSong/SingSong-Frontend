@@ -371,7 +371,6 @@ const HomeScreen = (props: HomeScreenProps) => {
           {konoPrompt.kono && (
             <KonoPromptCard
               kono={konoPrompt.kono}
-              coinKnown={konoPrompt.coinKnown}
               onClose={konoPrompt.dismiss}
             />
           )}

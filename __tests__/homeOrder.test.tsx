@@ -58,7 +58,7 @@ jest.mock('../src/components/kono/KonoPromptCard', () => {
 });
 
 const mockPrompt: {current: object} = {
-  current: {kono: null, coinKnown: false, dismiss: jest.fn()},
+  current: {kono: null, dismiss: jest.fn()},
 };
 
 import HomeScreen from '../src/screens/home/HomeScreen';
@@ -85,7 +85,6 @@ it('renders home modules in the agreed order, without the comment strip', async 
 it('puts the kono prompt card above the first module', async () => {
   mockPrompt.current = {
     kono: {konoId: 1, name: '코인왕', lat: 0, lng: 0, coin: null, rated: false},
-    coinKnown: false,
     dismiss: jest.fn(),
   };
   expect(await render()).toEqual(['KonoPromptCard', ...ORDER]);

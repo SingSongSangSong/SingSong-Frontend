@@ -277,14 +277,11 @@ function KonoMapScreen({route}: Props) {
           </Svg>
         </TouchableOpacity>
         {pin && ratingId === pin.konoId ? (
-          <KonoPromptCard
-            kono={pin}
-            coinKnown={pin.coin !== null}
-            onClose={() => setRatingId(null)}
-          />
+          <KonoPromptCard kono={pin} onClose={() => setRatingId(null)} />
         ) : (
           <KonoSheet
             kono={pin ? detail.data ?? null : null}
+            at={pin}
             isGuest={isGuest === true}
             canRate={canRate}
             onRate={() => setRatingId(pin!.konoId)}

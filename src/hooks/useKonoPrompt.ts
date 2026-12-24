@@ -79,7 +79,6 @@ const useKonoPrompt = () => {
 
   return {
     kono,
-    coinKnown: kono !== null && kono.coin !== null,
     dismiss: () => setKono(null),
   };
 };

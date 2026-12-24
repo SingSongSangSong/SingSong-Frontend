@@ -57,10 +57,8 @@ const FAR = pin({konoId: 8, name: '먼 코노', lat: ME.latitude + 0.002});
 const getPos = Geolocation.getCurrentPosition as jest.Mock;
 
 const Probe = () => {
-  const {kono, coinKnown, dismiss} = useKonoPrompt();
-  return kono ? (
-    <KonoPromptCard kono={kono} coinKnown={coinKnown} onClose={dismiss} />
-  ) : null;
+  const {kono, dismiss} = useKonoPrompt();
+  return kono ? <KonoPromptCard kono={kono} onClose={dismiss} /> : null;
 };
 
 const flush = () =>
@@ -126,19 +124,19 @@ afterEach(() => {
 });
 
 describe('nextQuestion', () => {
-  const keys = (coinKnown: boolean) => {
+  const keys = (coin: boolean | null) => {
     const done = new Set<string>();
     const out: string[] = [];
-    for (let q = nextQuestion(done, coinKnown); q; ) {
+    for (let q = nextQuestion(done, coin); q; ) {
       out.push(q.key);
       done.add(q.key);
-      q = nextQuestion(done, coinKnown);
+      q = nextQuestion(done, coin);
     }
     return out;
   };
 
-  test('asks in the spec order and ends with the coin question', () => {
-    expect(keys(false)).toEqual([
+  test('asks in the spec order and ends with coin and price', () => {
+    expect(keys(null)).toEqual([
       'mic',
       'sound',
       'clean',
@@ -146,12 +144,18 @@ describe('nextQuestion', () => {
       'wait',
       'machine',
       'isCoin',
+      'songsPer1000',
     ]);
+  });
+
+  test('a place that is not coin is not asked for its price', () => {
+    expect(keys(false)).not.toContain('isCoin');
+    expect(keys(false)).not.toContain('songsPer1000');
   });
 
   test('skips the coin question when coin is known', () => {
     expect(keys(true)).not.toContain('isCoin');
-    expect(keys(true)).toHaveLength(6);
+    expect(keys(true)).toHaveLength(7);
   });
 
   test('labels and choices', () => {
@@ -163,6 +167,7 @@ describe('nextQuestion', () => {
       '대기 있었어요?',
       '어떤 기계예요?',
       '여기 코인 노래방 맞아요?',
+      '천 원에 몇 곡이에요?',
     ]);
     expect(KONO_QUESTIONS[0].choices).toEqual([
       {label: '😣', value: 1},
@@ -188,6 +193,13 @@ describe('nextQuestion', () => {
     expect(KONO_QUESTIONS[6].choices).toEqual([
       {label: '네', value: true},
       {label: '아니요', value: false},
+    ]);
+    expect(KONO_QUESTIONS[7].choices).toEqual([
+      {label: '1곡', value: 1},
+      {label: '2곡', value: 2},
+      {label: '3곡', value: 3},
+      {label: '4곡 이상', value: 4},
+      {label: '시간제', value: 0},
     ]);
   });
 });
@@ -275,8 +287,7 @@ test('opening the card (e.g. 평가하기 on the map) marks the kono as asked to
   const r = TestRenderer.create(
     <QueryClientProvider client={new QueryClient()}>
       <KonoPromptCard
-        kono={{konoId: 9, name: '맵 코노'}}
-        coinKnown
+        kono={{konoId: 9, name: '맵 코노', coin: true}}
         onClose={() => {}}
       />
     </QueryClientProvider>,
@@ -297,20 +308,32 @@ test('a failed save toasts once and still moves on', async () => {
 
 test('after the last question it thanks and closes after 1.5s', async () => {
   const {r, texts, tap} = await mount();
-  for (const label of [
-    '좋아요',
-    '좋아요',
-    '좋아요',
-    '잘 들어와요',
-    '없음',
-  ]) {
+  for (const label of ['좋아요', '좋아요', '좋아요', '잘 들어와요', '없음']) {
     await tap(label);
   }
+  await tap('TJ'); // coin is known, so the price is next
   jest.useFakeTimers();
-  await tap('TJ'); // coin is known, so machine is last
-  expect(rateKono).toHaveBeenLastCalledWith(7, {machine: 'TJ'});
+  await tap('3곡');
+  expect(rateKono).toHaveBeenLastCalledWith(7, {songsPer1000: 3});
   expect(texts()).toContain('고마워요!');
   act(() => jest.advanceTimersByTime(1500));
   jest.useRealTimers();
   expect(r.toJSON()).toBeNull();
+});
+
+test.each([
+  ['네', '천 원에 몇 곡이에요?'],
+  ['아니요', '고마워요!'],
+])('answering coin with %s leads to %s', async (label, next) => {
+  (getKonos as jest.Mock).mockResolvedValue({
+    konos: [{...NEAR, coin: null}],
+    truncated: false,
+  });
+  const {texts, tap} = await mount();
+  for (const l of ['좋아요', '좋아요', '좋아요', '보통', '없음', 'TJ']) {
+    await tap(l);
+  }
+  expect(texts()).toContain('여기 코인 노래방 맞아요?');
+  await tap(label);
+  expect(texts()).toContain(next);
 });
