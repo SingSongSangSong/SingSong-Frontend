@@ -293,7 +293,7 @@ function SettingScreen(props: SettingScreenProps) {
                 activeOpacity={0.8}
                 onPress={() => {
                   Linking.openURL(
-                    'https://piquant-leek-b2c.notion.site/3d562645e4e74abdbd8fd470541bf0a9?pvs=4',
+                    'https://piquant-leek-b2c.notion.site/01eeabc64725442fac5c2ad91c6ab4a9?pvs=4',
                   );
                 }}>
                 <View style={tw`w-full justify-between flex-row`}>
