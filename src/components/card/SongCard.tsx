@@ -7,8 +7,10 @@ import CustomText from '../text/CustomText';
 // import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
 import WhiteLogoIcon from '../../assets/svg/whiteLogo.svg';
 import {TouchableOpacity} from 'react-native-gesture-handler';
+import useSongName from '../../hooks/useSongName';
 
 type SongCardProps = {
+  songId: number;
   songName: string;
   singerName: string;
   songNumber: number;
@@ -20,6 +22,7 @@ type SongCardProps = {
 };
 
 const SongCard = ({
+  songId,
   songName,
   singerName,
   songNumber,
@@ -29,6 +32,7 @@ const SongCard = ({
   isMr,
   isLive,
 }: SongCardProps) => {
+  const {title, sub} = useSongName(songId, songName, singerName);
   const deviceWidth = Dimensions.get('window').width;
   const cardWidth = deviceWidth * 0.3;
 
@@ -96,7 +100,7 @@ const SongCard = ({
                 numberOfLines={1} // 최대 한 줄로 표시되도록 설정
                 ellipsizeMode="tail" // 텍스트가 넘칠 경우 말줄임표(...)로 표시
               >
-                {songName}
+                {title}
               </CustomText>
               {/* <ArrowRightIcon width={16} height={16} /> */}
             </View>
@@ -109,7 +113,7 @@ const SongCard = ({
               numberOfLines={1} // 최대 한 줄로 표시되도록 설정
               ellipsizeMode="tail" // 텍스트가 넘칠 경우 말줄임표(...)로 표시
             >
-              {singerName}
+              {sub}
             </CustomText>
           </View>
         </View>

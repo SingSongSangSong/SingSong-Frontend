@@ -51,6 +51,7 @@ export const API_EXPLORE = Object.freeze({
 
 export const API_SONG = Object.freeze({
   SONG_NEW: 'v1/songs/new',
+  SONG_NAMES: 'v1/songs/names',
   SONG_REVIEW: (songNumber: string) => `v1/songs/${songNumber}/reviews`,
   SONG_CHART: 'v2/chart',
   SONG_REVIEW_OPTIONS: 'v1/song-review-options',
@@ -80,7 +81,8 @@ export const API_POST = Object.freeze({
 });
 
 export const API_SEARCH = Object.freeze({
-  SEARCH_KEYWORD: (searchKeyword: string) => `v2/search/${encodeURIComponent(searchKeyword)}`,
+  SEARCH_KEYWORD: (searchKeyword: string) =>
+    `v2/search/${encodeURIComponent(searchKeyword)}`,
   SEARCH_ARTIST: 'v2/search/artist-name',
   SEARCH_SONG_NAME: 'v2/search/song-name',
   SEARCH_SONG_NUMBER: 'v2/search/song-number',

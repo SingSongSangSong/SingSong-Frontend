@@ -14,6 +14,7 @@ interface KeepSongV2ItemProps {
 }
 
 const KeepSongV2Item = ({
+  songId,
   songNumber,
   songName,
   singerName,
@@ -23,6 +24,7 @@ const KeepSongV2Item = ({
   onSongPress,
 }: KeepSongV2ItemProps) => (
   <SongRow
+    songId={songId}
     songNumber={songNumber}
     songName={songName}
     singerName={singerName}

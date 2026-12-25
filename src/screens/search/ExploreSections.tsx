@@ -10,6 +10,7 @@ import useSing from '../../hooks/useSing';
 import useUnknown from '../../hooks/useUnknown';
 import type {ExploreResponse, ExploreSong, SeedKind} from '../../types';
 import {msg, t} from '../../i18n';
+import {SongName} from '../../hooks/useSongName';
 
 const SEED_TITLE: Record<SeedKind, string> = {
   sung: msg('이어서 부르기 좋은 곡'),
@@ -206,9 +207,9 @@ const ExploreSections = ({
           {data.sungToday.map(s => {
             const hasRow = rows.some(r => r.songId === s.songId);
             return (
+<SongName key={s.songId} song={s}>{({title}) => (
               <SungChip
-                key={s.songId}
-                label={s.songName}
+                label={title}
                 testID={`sung-tab-${s.songId}`}
                 on={tabs && tab === s.songId}
                 // 줄이 있는 칩은 탭, 길게 누르면 곡 상세. 줄이 없으면 예전처럼 곡 상세
@@ -220,19 +221,20 @@ const ExploreSections = ({
                   hasRow ? t('길게 누르면 곡 상세로 가요') : undefined
                 }
               />
+)}</SongName>
             );
           })}
         </ScrollView>
       )}
       {tabs ? (
         <>
-          <SectionHeader
-            title={
-              row && tabSong
-                ? similarTo(tabSong.songName)
-                : t(SEED_TITLE[data.seedKind])
-            }
-          />
+          {row && tabSong ? (
+            <SongName song={tabSong}>
+              {({title}) => <SectionHeader title={similarTo(title)} />}
+            </SongName>
+          ) : (
+            <SectionHeader title={t(SEED_TITLE[data.seedKind])} />
+          )}
           <KeepListRows
             key={tab}
             id={tab}

@@ -13,6 +13,7 @@ import {EmptyState} from '../../message/EmptyState';
 import CustomText from '../../text/CustomText';
 import {MyKeyButton} from '../MyKeyButton';
 import {t} from '../../../i18n';
+import {SongName} from '../../../hooks/useSongName';
 
 type Props = {onPressSong: (song: ExploreSong) => void; onAdd: () => void};
 
@@ -67,19 +68,15 @@ const SungSongs = ({onPressSong, onAdd}: Props) => {
     );
   }
 
-  const confirmRemove = (s: SungSong) =>
-    Alert.alert(
-      t('이 기록을 지울까요?'),
-      `${dayTitle(s.sungOn)} · ${s.songName}`,
-      [
-        {text: t('취소'), style: 'cancel'},
-        {
-          text: t('지우기'),
-          style: 'destructive',
-          onPress: () => remove(s.sungId),
-        },
-      ],
-    );
+  const confirmRemove = (s: SungSong, title: string) =>
+    Alert.alert(t('이 기록을 지울까요?'), `${dayTitle(s.sungOn)} · ${title}`, [
+      {text: t('취소'), style: 'cancel'},
+      {
+        text: t('지우기'),
+        style: 'destructive',
+        onPress: () => remove(s.sungId),
+      },
+    ]);
 
   return (
     <SectionList
@@ -115,53 +112,57 @@ const SungSongs = ({onPressSong, onAdd}: Props) => {
         </CustomText>
       )}
       renderItem={({item}) => (
-        <View style={tw`flex-row items-center px-4 py-3`}>
-          <TouchableOpacity
-            onPress={() => onPressSong(item)}
-            accessibilityRole="button"
-            accessibilityLabel={t('{songName} 상세 보기', {
-              songName: item.songName,
-            })}
-            activeOpacity={0.8}
-            style={tw`flex-1 flex-row items-center mr-2`}>
-            <CustomText
-              style={tw`w-14 text-[${designatedColor.ACCENT}] font-bold text-[14px]`}>
-              {item.songNumber}
-            </CustomText>
-            <View style={tw`flex-1`}>
-              <CustomText
-                numberOfLines={1}
-                style={tw`text-[${designatedColor.TEXT}] font-bold text-[14px]`}>
-                {item.songName}
-              </CustomText>
-              <CustomText
-                numberOfLines={1}
-                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px]`}>
-                {item.singerName}
-              </CustomText>
+        <SongName song={item}>
+          {({title, sub}) => (
+            <View style={tw`flex-row items-center px-4 py-3`}>
+              <TouchableOpacity
+                onPress={() => onPressSong(item)}
+                accessibilityRole="button"
+                accessibilityLabel={t('{songName} 상세 보기', {
+                  songName: title,
+                })}
+                activeOpacity={0.8}
+                style={tw`flex-1 flex-row items-center mr-2`}>
+                <CustomText
+                  style={tw`w-14 text-[${designatedColor.ACCENT}] font-bold text-[14px]`}>
+                  {item.songNumber}
+                </CustomText>
+                <View style={tw`flex-1`}>
+                  <CustomText
+                    numberOfLines={1}
+                    style={tw`text-[${designatedColor.TEXT}] font-bold text-[14px]`}>
+                    {title}
+                  </CustomText>
+                  <CustomText
+                    numberOfLines={1}
+                    style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px]`}>
+                    {sub}
+                  </CustomText>
+                </View>
+              </TouchableOpacity>
+              <MyKeyButton
+                songId={item.songId}
+                songName={title}
+                myKey={item.myKey}
+              />
+              <TouchableOpacity
+                onPress={() => confirmRemove(item, title)}
+                accessibilityRole="button"
+                accessibilityLabel={t('{songName} {day} 기록 지우기', {
+                  songName: title,
+                  day: dayTitle(item.sungOn),
+                })}
+                hitSlop={{top: 12, bottom: 12, left: 6, right: 12}}
+                style={tw`ml-3`}>
+                <DeleteIcon
+                  width={18}
+                  height={18}
+                  color={designatedColor.TEXT_MUTED}
+                />
+              </TouchableOpacity>
             </View>
-          </TouchableOpacity>
-          <MyKeyButton
-            songId={item.songId}
-            songName={item.songName}
-            myKey={item.myKey}
-          />
-          <TouchableOpacity
-            onPress={() => confirmRemove(item)}
-            accessibilityRole="button"
-            accessibilityLabel={t('{songName} {day} 기록 지우기', {
-              songName: item.songName,
-              day: dayTitle(item.sungOn),
-            })}
-            hitSlop={{top: 12, bottom: 12, left: 6, right: 12}}
-            style={tw`ml-3`}>
-            <DeleteIcon
-              width={18}
-              height={18}
-              color={designatedColor.TEXT_MUTED}
-            />
-          </TouchableOpacity>
-        </View>
+          )}
+        </SongName>
       )}
     />
   );

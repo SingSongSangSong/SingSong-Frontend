@@ -26,6 +26,7 @@ import useUnknown from '../../../hooks/useUnknown';
 import {videoPlan, youtubeSearchUrl, VideoKind} from '../../../utils/video';
 import {getLang, t} from '../../../i18n';
 import {tServer} from '../../../i18n/server';
+import useSongName from '../../../hooks/useSongName';
 
 type SongInfo2Props = {
   songId: number;
@@ -161,6 +162,7 @@ const SongInfo2 = ({
       Alert.alert(t('유튜브를 열 수 없어요')),
     );
   const isKept = !!songInfo?.isKeep;
+  const {title, sub} = useSongName(songId, songName, singerName);
   const {sung, toggle: toggleSung} = useSing(songId, !!songInfo?.isSungToday);
   const {unknown, toggle: toggleUnknown} = useUnknown(
     songId,
@@ -216,7 +218,7 @@ const SongInfo2 = ({
             style={tw`flex-1 text-[${designatedColor.TEXT}] text-[20px] font-bold`}
             numberOfLines={1}
             ellipsizeMode="tail">
-            {songName}
+            {title}
           </CustomText>
         </View>
 
@@ -232,15 +234,15 @@ const SongInfo2 = ({
           )}
           <CustomText
             style={tw`flex-shrink text-[${designatedColor.TEXT_MUTED}] text-[13px]`}
-            numberOfLines={1}
+            numberOfLines={getLang() === 'ko' ? 1 : 2}
             ellipsizeMode="tail">
-            {singerName}
+            {sub}
           </CustomText>
           {songInfo && (
             <View style={tw`ml-auto pl-2`}>
               <MyKeyButton
                 songId={songId}
-                songName={songName}
+                songName={title}
                 myKey={songInfo.myKey ?? null}
               />
             </View>

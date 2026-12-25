@@ -66,6 +66,7 @@ const SonglistEditItem = ({
 
   return (
     <SongRow
+      songId={songId}
       songNumber={songNumber}
       songName={songName}
       singerName={singerName}

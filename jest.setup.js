@@ -87,3 +87,7 @@ jest.mock('react-native-notify-kit', () => ({
   AlarmType: {SET_AND_ALLOW_WHILE_IDLE: 1},
   EventType: {PRESS: 1, ACTION_PRESS: 2, DELIVERED: 3},
 }));
+// 모든 곡 줄이 부른다. 진짜 동작은 songName.test.tsx가 본다.
+jest.mock('./src/api/songName-api', () => ({
+  postSongNames: jest.fn(() => Promise.resolve([])),
+}));

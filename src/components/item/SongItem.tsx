@@ -30,6 +30,7 @@ interface SongItemProps {
 }
 
 const SongItem = ({
+  songId,
   songNumber,
   songName,
   singerName,
@@ -78,6 +79,7 @@ const SongItem = ({
 
   return (
     <SongRow
+      songId={songId}
       songNumber={songNumber}
       songName={songName}
       singerName={singerName}

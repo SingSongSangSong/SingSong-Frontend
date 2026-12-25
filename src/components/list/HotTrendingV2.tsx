@@ -120,6 +120,7 @@ const HotTrendingV2 = ({onPressSongButton}: HotTrendingV2Props) => {
                 {pageSongs.map(item => (
                   <HotTrendingItem
                     key={item.songId}
+                    songId={item.songId}
                     artistName={item.artistName}
                     isMr={item.isMr}
                     isNew={item.isNew}

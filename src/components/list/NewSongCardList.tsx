@@ -42,6 +42,7 @@ const NewSongCardList = ({
           data.slice(0, 10).map((song, index) => (
             <NewSongCard
               key={index} // 고유한 key 생성
+              songId={song.songId}
               songNumber={song.songNumber}
               songName={song.songName}
               singerName={song.singerName}

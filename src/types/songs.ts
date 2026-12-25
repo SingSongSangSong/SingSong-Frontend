@@ -380,3 +380,11 @@ export type {
   GetRecentKeepResponse,
   GetRecentSearchResponse,
 };
+
+// 한글을 못 읽는 사람에게 보일 이름. 모르는 칸은 빈 글자.
+export type SongForeignName = {
+  songId: number;
+  nameEn: string;
+  nameRoman: string;
+  artistEn: string;
+};

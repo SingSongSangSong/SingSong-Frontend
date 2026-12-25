@@ -1,0 +1,133 @@
+import React from 'react';
+import {Text} from 'react-native';
+import TestRenderer, {act} from 'react-test-renderer';
+import axiosInstance from '../src/api/axiosIns';
+import useSongName, {resetSongNames} from '../src/hooks/useSongName';
+import {applyLang} from '../src/i18n';
+
+jest.unmock('../src/api/songName-api');jest.mock('../src/api/axiosIns', () => ({
+  __esModule: true,
+  default: {post: jest.fn()},
+}));
+const post = axiosInstance.post as jest.Mock;
+
+type Row = [number | undefined, string, string];
+const Song = ({row}: {row: Row}) => {
+  const {title, sub} = useSongName(...row);
+  return <Text>{`${title} / ${sub}`}</Text>;
+};
+
+let tree: TestRenderer.ReactTestRenderer | undefined;
+const draw = async (rows: Row[]) => {
+  await act(async () => {
+    tree = TestRenderer.create(
+      <>
+        {rows.map((row, i) => (
+          <Song key={i} row={row} />
+        ))}
+      </>,
+    );
+  });
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(100);
+  });
+  return tree!.root.findAllByType(Text).map(n => n.props.children);
+};
+const answer = (...names: object[]) =>
+  post.mockResolvedValue({data: {data: names}});
+const ids = (call: number) => post.mock.calls[call][1].songIds;
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  post.mockReset();
+  resetSongNames();
+  applyLang('en');
+});
+afterEach(() => {
+  act(() => tree?.unmount());
+  jest.useRealTimers();
+  applyLang('ko');
+});
+
+test('한국어면 묻지 않고 그대로 보인다', async () => {
+  applyLang('ko');
+  expect(await draw([[1, '봄날', '방탄소년단']])).toEqual([
+    '봄날 / 방탄소년단',
+  ]);
+  expect(post).not.toHaveBeenCalled();
+});
+
+test('영어 제목을 앞에, 원래 제목과 발음을 아래에', async () => {
+  answer({
+    songId: 1,
+    nameEn: 'Spring Day',
+    nameRoman: 'bom nal',
+    artistEn: 'BTS',
+  });
+  expect(await draw([[1, '봄날', '방탄소년단']])).toEqual([
+    'Spring Day / 봄날 (bom nal) · BTS',
+  ]);
+});
+
+test('영어 제목이 없으면 발음이 첫 줄이다', async () => {
+  answer({songId: 1, nameEn: '', nameRoman: 'bom nal', artistEn: 'BTS'});
+  expect(await draw([[1, '봄날', '방탄소년단']])).toEqual([
+    'bom nal / 봄날 · BTS',
+  ]);
+});
+
+test('원래 영어 제목이면 가수만 바꾼다', async () => {
+  answer({songId: 1, nameEn: 'Dynamite', nameRoman: '', artistEn: 'BTS'});
+  expect(await draw([[1, 'Dynamite', '방탄소년단']])).toEqual([
+    'Dynamite / BTS',
+  ]);
+});
+
+test('모르는 곡과 곡 id가 없는 줄은 그대로', async () => {
+  answer();
+  expect(
+    await draw([
+      [1, '봄날', '방탄소년단'],
+      [undefined, '봄날', '방탄소년단'],
+    ]),
+  ).toEqual(['봄날 / 방탄소년단', '봄날 / 방탄소년단']);
+  expect(ids(0)).toEqual([1]);
+});
+
+test('같이 그린 곡은 한 번에, 100곡씩 묻는다', async () => {
+  answer();
+  const rows = Array.from({length: 150}, (_, i): Row => [i + 1, '곡', '가수']);
+  await draw([...rows, [1, '곡', '가수']]);
+  expect(post).toHaveBeenCalledTimes(2);
+  expect(ids(0)).toHaveLength(100);
+  expect(ids(1)).toHaveLength(50);
+});
+
+test('받은 곡과 이름이 없는 곡은 다시 묻지 않는다', async () => {
+  answer({songId: 1, nameEn: 'Spring Day', nameRoman: '', artistEn: ''});
+  await draw([
+    [1, '봄날', '방탄소년단'],
+    [2, '곡', '가수'],
+  ]);
+  act(() => tree!.unmount());
+  expect(
+    await draw([
+      [1, '봄날', '방탄소년단'],
+      [2, '곡', '가수'],
+    ]),
+  ).toEqual(['Spring Day / 봄날 · 방탄소년단', '곡 / 가수']);
+  expect(post).toHaveBeenCalledTimes(1);
+});
+
+test('실패하면 원래 제목으로 두고 30초 쉰 뒤에만 다시 묻는다', async () => {
+  post.mockRejectedValue(new Error('404'));
+  const rows: Row[] = [[1, '봄날', '방탄소년단']];
+  expect(await draw(rows)).toEqual(['봄날 / 방탄소년단']);
+  act(() => tree!.unmount());
+  await draw(rows);
+  expect(post).toHaveBeenCalledTimes(1);
+  act(() => tree!.unmount());
+  jest.advanceTimersByTime(30_000);
+  await draw(rows);
+  expect(post).toHaveBeenCalledTimes(2);
+});

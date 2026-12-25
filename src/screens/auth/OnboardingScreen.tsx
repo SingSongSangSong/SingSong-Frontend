@@ -27,6 +27,7 @@ import type {SingGender} from '../../types/userInfo';
 import {addFirstSongs} from '../../utils/keepActions';
 import {showToast} from '../../utils/toast';
 import {msg, t} from '../../i18n';
+import {SongName} from '../../hooks/useSongName';
 
 type Props = StackScreenProps<
   AppStackParamList,
@@ -355,56 +356,59 @@ function OnboardingScreen({navigation, route}: Props) {
               songs.map(song => {
                 const selected = picked.includes(song.songId);
                 return (
-                  <TouchableOpacity
-                    key={song.songId}
-                    accessibilityRole="checkbox"
-                    accessibilityLabel={`${song.songName} ${song.singerName}`}
-                    accessibilityState={{checked: selected}}
-                    activeOpacity={0.8}
-                    onPress={() =>
-                      setPicked(cur =>
-                        cur.includes(song.songId)
-                          ? cur.filter(id => id !== song.songId)
-                          : [...cur, song.songId],
-                      )
-                    }
-                    style={tw`flex-row items-center py-2`}>
-                    {song.album ? (
-                      <Image
-                        source={{uri: song.album}}
-                        style={tw`w-[48px] h-[48px] rounded-[10px]`}
-                      />
-                    ) : (
-                      <View
-                        style={tw`w-[48px] h-[48px] rounded-[10px] bg-[${designatedColor.SURFACE}]`}
-                      />
+                  <SongName key={song.songId} song={song}>
+                    {({title, sub}) => (
+                      <TouchableOpacity
+                        accessibilityRole="checkbox"
+                        accessibilityLabel={`${title} ${sub}`}
+                        accessibilityState={{checked: selected}}
+                        activeOpacity={0.8}
+                        onPress={() =>
+                          setPicked(cur =>
+                            cur.includes(song.songId)
+                              ? cur.filter(id => id !== song.songId)
+                              : [...cur, song.songId],
+                          )
+                        }
+                        style={tw`flex-row items-center py-2`}>
+                        {song.album ? (
+                          <Image
+                            source={{uri: song.album}}
+                            style={tw`w-[48px] h-[48px] rounded-[10px]`}
+                          />
+                        ) : (
+                          <View
+                            style={tw`w-[48px] h-[48px] rounded-[10px] bg-[${designatedColor.SURFACE}]`}
+                          />
+                        )}
+                        <View style={tw`flex-1 min-w-0 mx-3`}>
+                          <CustomText
+                            numberOfLines={1}
+                            style={tw`text-[16px] font-bold text-[${designatedColor.TEXT}]`}>
+                            {title}
+                          </CustomText>
+                          <CustomText
+                            numberOfLines={1}
+                            style={tw`mt-0.5 text-[13px] text-[${designatedColor.TEXT_MUTED}]`}>
+                            {sub}
+                          </CustomText>
+                        </View>
+                        <View
+                          style={tw`w-[28px] h-[28px] rounded-full items-center justify-center ${
+                            selected
+                              ? `bg-[${designatedColor.ACCENT}]`
+                              : `border-[1.5px] border-[${designatedColor.LINE_STRONG}]`
+                          }`}>
+                          {selected && (
+                            <CustomText
+                              style={tw`text-[15px] font-bold text-[${designatedColor.ON_ACCENT}]`}>
+                              ✓
+                            </CustomText>
+                          )}
+                        </View>
+                      </TouchableOpacity>
                     )}
-                    <View style={tw`flex-1 min-w-0 mx-3`}>
-                      <CustomText
-                        numberOfLines={1}
-                        style={tw`text-[16px] font-bold text-[${designatedColor.TEXT}]`}>
-                        {song.songName}
-                      </CustomText>
-                      <CustomText
-                        numberOfLines={1}
-                        style={tw`mt-0.5 text-[13px] text-[${designatedColor.TEXT_MUTED}]`}>
-                        {song.singerName}
-                      </CustomText>
-                    </View>
-                    <View
-                      style={tw`w-[28px] h-[28px] rounded-full items-center justify-center ${
-                        selected
-                          ? `bg-[${designatedColor.ACCENT}]`
-                          : `border-[1.5px] border-[${designatedColor.LINE_STRONG}]`
-                      }`}>
-                      {selected && (
-                        <CustomText
-                          style={tw`text-[15px] font-bold text-[${designatedColor.ON_ACCENT}]`}>
-                          ✓
-                        </CustomText>
-                      )}
-                    </View>
-                  </TouchableOpacity>
+                  </SongName>
                 );
               })
             )}

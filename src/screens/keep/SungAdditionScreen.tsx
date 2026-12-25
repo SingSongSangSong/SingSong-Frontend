@@ -16,6 +16,7 @@ import {SearchInputForKeepSong} from '../../components/module/keep/SearchInputFo
 import CustomText from '../../components/text/CustomText';
 import {showToast} from '../../utils/toast';
 import {t} from '../../i18n';
+import {SongName} from '../../hooks/useSongName';
 
 type Props = StackScreenProps<
   KeepStackParamList,
@@ -138,39 +139,45 @@ function SungAdditionScreen({navigation}: Props) {
           const on = picked.includes(item.songId);
           const Icon = on ? CheckCircleIcon : PlusCircleIcon;
           return (
-            <TouchableOpacity
-              onPress={() => toggle(item.songId)}
-              accessibilityRole="checkbox"
-              accessibilityState={{checked: on}}
-              accessibilityLabel={t('{songName} 고르기', {
-                songName: item.songName,
-              })}
-              activeOpacity={0.8}
-              style={tw`flex-row items-center px-4 py-2.5`}>
-              <CustomText
-                style={tw`w-14 text-[${designatedColor.ACCENT}] font-bold text-[14px]`}>
-                {item.songNumber}
-              </CustomText>
-              <View style={tw`flex-1 mr-3`}>
-                <CustomText
-                  numberOfLines={1}
-                  style={tw`text-[${designatedColor.TEXT}] font-bold text-[14px]`}>
-                  {item.songName}
-                </CustomText>
-                <CustomText
-                  numberOfLines={1}
-                  style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px]`}>
-                  {`${item.singerName}${item.isMr ? ' · MR' : ''}${
-                    item.isLive ? ' · LIVE' : ''
-                  }`}
-                </CustomText>
-              </View>
-              <Icon
-                width={28}
-                height={28}
-                color={on ? designatedColor.ACCENT : designatedColor.TEXT_MUTED}
-              />
-            </TouchableOpacity>
+            <SongName song={item}>
+              {({title, sub}) => (
+                <TouchableOpacity
+                  onPress={() => toggle(item.songId)}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{checked: on}}
+                  accessibilityLabel={t('{songName} 고르기', {
+                    songName: title,
+                  })}
+                  activeOpacity={0.8}
+                  style={tw`flex-row items-center px-4 py-2.5`}>
+                  <CustomText
+                    style={tw`w-14 text-[${designatedColor.ACCENT}] font-bold text-[14px]`}>
+                    {item.songNumber}
+                  </CustomText>
+                  <View style={tw`flex-1 mr-3`}>
+                    <CustomText
+                      numberOfLines={1}
+                      style={tw`text-[${designatedColor.TEXT}] font-bold text-[14px]`}>
+                      {title}
+                    </CustomText>
+                    <CustomText
+                      numberOfLines={1}
+                      style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px]`}>
+                      {`${sub}${item.isMr ? ' · MR' : ''}${
+                        item.isLive ? ' · LIVE' : ''
+                      }`}
+                    </CustomText>
+                  </View>
+                  <Icon
+                    width={28}
+                    height={28}
+                    color={
+                      on ? designatedColor.ACCENT : designatedColor.TEXT_MUTED
+                    }
+                  />
+                </TouchableOpacity>
+              )}
+            </SongName>
           );
         }}
       />
