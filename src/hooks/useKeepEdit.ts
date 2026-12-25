@@ -6,6 +6,7 @@ import useKeepListsStore from '../store/useKeepListsStore';
 import {removeKeepListSongs} from '../api/keepList-api';
 import queryClient from '../api/queryClient';
 import {refreshKeepStore} from '../utils/keepActions';
+import {onKeepChanged} from '../utils/reminder';
 
 const useKeepEdit = () => {
   const [isAllSelected, setIsAllSelected] = useState(false);
@@ -59,6 +60,7 @@ const useKeepEdit = () => {
       return;
     }
     await removeKeepListSongs(selectedId, songIds);
+    onKeepChanged(false);
     await refreshKeepStore();
     queryClient.invalidateQueries({queryKey: ['keepLists']}); // 곡 수
     queryClient.invalidateQueries({

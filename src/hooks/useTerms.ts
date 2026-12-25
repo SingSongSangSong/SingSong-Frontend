@@ -5,13 +5,7 @@ import Toast from 'react-native-toast-message';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {AppStackParamList, TermItem} from '../types';
 import {RadioButtonProps} from 'react-native-radio-buttons-group';
-import {Keyboard, Platform} from 'react-native';
-import {logTrack, scheduleNotification} from '../utils';
-import {
-  AuthorizationStatus,
-  getMessaging,
-  hasPermission,
-} from '@react-native-firebase/messaging';
+import {Keyboard} from 'react-native';
 import {postMemberLoginExtra} from '../api/member-api';
 
 type UseTermsProps = {
@@ -131,23 +125,8 @@ const useTerms = ({navigation}: UseTermsProps) => {
     setIsAllChecked(allSelected);
   };
 
-  // 알림 예약 후 메인으로. 출생연도·성별은 선택이라 건너뛰어도 같은 길로 간다(App Store 5.1.1(v)).
-  const startApp = async () => {
-    setIsLoggedProcess(true);
-    try {
-      if (Platform.OS === 'ios') {
-        const authStatus = await hasPermission(getMessaging());
-        if (authStatus === AuthorizationStatus.AUTHORIZED) {
-          logTrack('local_notification_permission_granted');
-          scheduleNotification();
-        }
-      } else {
-        // 부정확 알람으로 예약하므로 정확한 알람 권한을 묻지 않는다.
-        scheduleNotification();
-      }
-    } catch {
-      // 알림 예약이 실패해도 앱은 시작한다.
-    }
+  // 출생연도·성별은 선택이라 건너뛰어도 같은 길로 간다(App Store 5.1.1(v)).
+  const startApp = () => {
     setIsLoggedProcess(false);
     navigation.replace(appStackNavigations.MAIN);
   };
@@ -156,7 +135,7 @@ const useTerms = ({navigation}: UseTermsProps) => {
     if (birthYear !== '' && gender !== '' && birthYear.length === 4) {
       setIsLoggedProcess(true);
       await postMemberLoginExtra(birthYear, gender);
-      await startApp();
+      startApp();
     } else {
       let message = '모두 입력하거나 건너뛰기를 눌러 주세요.';
       if (gender !== '' && birthYear !== '' && birthYear.length !== 4) {

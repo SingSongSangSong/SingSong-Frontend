@@ -6,6 +6,7 @@ jest.mock('../src/api/keepList-api', () => ({
   deleteKeepList: jest.fn(),
 }));
 jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
+jest.mock('../src/utils/reminder', () => ({onKeepChanged: jest.fn()}));
 const mockGuest: {current: {isGuest: boolean | null; goLogin: jest.Mock}} = {
   current: {isGuest: false, goLogin: jest.fn()},
 };
@@ -27,6 +28,7 @@ import {
   deleteKeepList,
 } from '../src/api/keepList-api';
 import {showToast} from '../src/utils/toast';
+import {onKeepChanged} from '../src/utils/reminder';
 import {playlistShareText} from '../src/utils/game';
 import {STORE_LINK} from '../src/constants';
 
@@ -115,6 +117,7 @@ it('saves the playlist as a new keep list once', async () => {
   expect(createKeepList).toHaveBeenCalledTimes(1);
   expect(createKeepList).toHaveBeenCalledWith('비 오는 날');
   expect(addKeepListSongs).toHaveBeenCalledWith(55, [1, 2]);
+  expect(onKeepChanged).toHaveBeenCalledWith(true);
   expect(texts(r)).toContain('담았어요');
   const done = r.root.findAll(
     x => x.props.accessibilityLabel === '담았어요',
@@ -138,6 +141,7 @@ it('removes the new list when adding songs fails', async () => {
   await tap(r, '내 보관함에 담기');
   expect(deleteKeepList).toHaveBeenCalledWith(55);
   expect(showToast).toHaveBeenCalledWith('담지 못했어요');
+  expect(onKeepChanged).not.toHaveBeenCalled();
   expect(texts(r)).toContain('내 보관함에 담기');
 });
 

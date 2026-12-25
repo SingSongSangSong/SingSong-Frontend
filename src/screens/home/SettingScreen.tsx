@@ -30,6 +30,7 @@ import Toast from 'react-native-toast-message';
 import usePreference from '../../hooks/usePreference';
 import {PreferenceSheet} from '../../components/message/PreferenceSheet';
 import {preferenceSummary} from '../../utils/preferenceSummary';
+import ReminderSettingRow from '../../components/module/ReminderSettingRow';
 
 type SettingScreenProps = StackScreenProps<
   HomeStackParamList,
@@ -184,12 +185,7 @@ function SettingScreen(props: SettingScreenProps) {
           </CustomText>
           <View style={tw`mt-2`}>
             <View style={tw`items-start`}>
-              {/* <View style={tw`p-2 mb-2`}>
-                <View style={tw`w-full justify-between flex-row items-center`}>
-                  <CustomText style={tw`text-[${designatedColor.TEXT}]`}>알림</CustomText>
-                  <ToggleButton toggleSwitch={() => {}} />
-                </View>
-              </View> */}
+              <ReminderSettingRow />
               {preference && (
                 <TouchableOpacity
                   style={tw`w-full py-3 px-2`}

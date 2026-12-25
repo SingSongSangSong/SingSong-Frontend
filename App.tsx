@@ -8,6 +8,7 @@ import {QueryClientProvider} from '@tanstack/react-query';
 import AppStackNavigator from './src/navigations/stack/AppStackNavigator';
 import {CustomToast} from './src/components';
 import KeepPickerSheet from './src/components/message/KeepPickerSheet';
+import {ReminderConsentSheet} from './src/components/message/ReminderConsentSheet';
 import queryClient from './src/api/queryClient';
 import {getCrashlytics, log} from '@react-native-firebase/crashlytics';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
@@ -48,6 +49,7 @@ import {
   deepLinkNavigations,
   designatedColor,
   homeStackNavigations,
+  keepStackNavigations,
   mainTabNavigations,
   palettes,
   playgroundStackNavigations,
@@ -63,10 +65,18 @@ import {
   showToast,
   trackScreen,
 } from './src/utils';
+import useReminderStore from './src/store/useReminderStore';
+import {trackReminderRoute} from './src/utils/reminder';
 
 const ANDROID_EDGES = ['top', 'bottom', 'left', 'right'] as const;
 
 const getInitialURL = initialUrlOnce();
+
+const handleRoute = () => {
+  const name = navigationRef.getCurrentRoute()?.name;
+  trackScreen(name);
+  trackReminderRoute(name);
+};
 
 function App(): React.JSX.Element {
   const mode = useThemeStore(state => state.mode);
@@ -158,6 +168,15 @@ function App(): React.JSX.Element {
                 },
               },
             },
+            [mainTabNavigations.KEEP]: {
+              path: deepLinkNavigations.KEEP,
+              initialRouteName: keepStackNavigations.KEEP,
+              screens: {
+                [keepStackNavigations.KEEP]: {
+                  path: '',
+                },
+              },
+            },
             [mainTabNavigations.PLAYGROUND]: {
               path: deepLinkNavigations.PLAYGROUND,
               initialRouteName: playgroundStackNavigations.PLAYGROUND,
@@ -208,7 +227,12 @@ function App(): React.JSX.Element {
   const isPermissionRequested = useRef(false);
 
   const requestNotificationPermissions = () => {
-    if (isPermissionRequested.current) {
+    // 안드로이드는 권한 창이 뜨면 AppState가 바뀌어 여기로 온다. 이때 또 요청하면
+    // 노래 알림 동의가 기다리는 답이 사라진다.
+    if (
+      isPermissionRequested.current ||
+      useReminderStore.getState().askingPermission
+    ) {
       return; // 이미 요청 중이면 추가 요청 방지
     }
 
@@ -381,12 +405,8 @@ function App(): React.JSX.Element {
               <QueryClientProvider client={queryClient}>
                 <NavigationContainer
                   ref={navigationRef}
-                  onReady={() =>
-                    trackScreen(navigationRef.getCurrentRoute()?.name)
-                  }
-                  onStateChange={() =>
-                    trackScreen(navigationRef.getCurrentRoute()?.name)
-                  }
+                  onReady={handleRoute}
+                  onStateChange={handleRoute}
                   linking={linking}
                   theme={{
                     ...baseTheme,
@@ -403,6 +423,7 @@ function App(): React.JSX.Element {
                   <AppStackNavigator />
                   <CustomToast />
                   <KeepPickerSheet />
+                  <ReminderConsentSheet />
                 </NavigationContainer>
               </QueryClientProvider>
             </SafeAreaProvider>

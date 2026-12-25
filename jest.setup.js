@@ -1,3 +1,4 @@
+/* eslint-env jest */
 // Native map/location modules are not available under jest.
 jest.mock('@mj-studio/react-native-naver-map', () => {
   const {View} = require('react-native');
@@ -62,3 +63,27 @@ jest.mock('react-native-config', () => ({__esModule: true, default: {}}));
 jest.mock('react-native-permissions', () =>
   require('react-native-permissions/mock'),
 );
+// 라이브러리의 jest-mock은 ESM이라 이 설정으로 못 읽는다.
+jest.mock('react-native-notify-kit', () => ({
+  __esModule: true,
+  default: {
+    createChannel: jest.fn(() => Promise.resolve('')),
+    createTriggerNotification: jest.fn(() => Promise.resolve('')),
+    displayNotification: jest.fn(() => Promise.resolve('')),
+    cancelTriggerNotifications: jest.fn(() => Promise.resolve()),
+    cancelDisplayedNotification: jest.fn(() => Promise.resolve()),
+    getTriggerNotificationIds: jest.fn(() => Promise.resolve([])),
+    getInitialNotification: jest.fn(() => Promise.resolve(null)),
+    getNotificationSettings: jest.fn(() =>
+      Promise.resolve({authorizationStatus: 1}),
+    ),
+    requestPermission: jest.fn(() => Promise.resolve({authorizationStatus: 1})),
+    setNotificationCategories: jest.fn(() => Promise.resolve()),
+    onForegroundEvent: jest.fn(),
+    onBackgroundEvent: jest.fn(),
+  },
+  TriggerType: {TIMESTAMP: 0},
+  AuthorizationStatus: {NOT_DETERMINED: -1, DENIED: 0, AUTHORIZED: 1},
+  AlarmType: {SET_AND_ALLOW_WHILE_IDLE: 1},
+  EventType: {PRESS: 1, ACTION_PRESS: 2, DELIVERED: 3},
+}));

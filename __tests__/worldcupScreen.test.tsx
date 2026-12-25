@@ -11,6 +11,7 @@ jest.mock('../src/api/keepList-api', () => ({
   getKeepLists: jest.fn(() => Promise.resolve([])),
   getKeepListSongs: jest.fn(),
 }));
+jest.mock('../src/utils/reminder', () => ({onKeepChanged: jest.fn()}));
 jest.mock('../src/utils', () => ({
   logButtonClick: jest.fn(),
   logPageView: jest.fn(),

@@ -6,6 +6,7 @@ import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
 import TokenStore from '../store/TokenStore';
 // import {useQuery} from '@tanstack/react-query';
 import {isEmptyObject, showToast} from '../utils';
+import {clearReminders} from '../utils/reminder';
 import useKeepV2Store from '../store/useKeepV2Store';
 import useKeepListsStore from '../store/useKeepListsStore';
 import useRoomStore from '../store/useRoomStore';
@@ -62,6 +63,7 @@ const useSetting = () => {
     useKeepListsStore.getState().reset();
     useRoomStore.setState({last: null});
     queryClient.clear();
+    clearReminders().catch(e => console.warn('알림 동의 지우기 실패:', e));
   };
 
   // Always ends logged out locally: a server failure must not trap the user in.

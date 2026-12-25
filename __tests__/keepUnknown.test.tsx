@@ -15,6 +15,7 @@ jest.mock('../src/utils/keepActions', () => ({
   addKeep: jest.fn(),
   removeKeep: jest.fn(),
 }));
+jest.mock('../src/utils/reminder', () => ({onKeepChanged: jest.fn()}));
 jest.mock('../src/hooks/useSing', () => ({
   __esModule: true,
   default: () => ({sung: false, toggle: jest.fn()}),
@@ -45,6 +46,7 @@ import {addKeepListSongs, getKeepListRecommend} from '../src/api/keepList-api';
 import {deleteUnknown, getUnknownSongs} from '../src/api/unknown-api';
 import queryClient from '../src/api/queryClient';
 import {refreshKeepStore} from '../src/utils/keepActions';
+import {onKeepChanged} from '../src/utils/reminder';
 
 const song = (id: number) => ({
   songId: id,
@@ -108,6 +110,7 @@ describe('+ 담기', () => {
     expect(addKeepListSongs).toHaveBeenCalledWith(7, [1]);
     expect(texts(r)).toContain('✓ 담았어요');
     expect(refreshKeepStore).toHaveBeenCalled();
+    expect(onKeepChanged).toHaveBeenCalledWith(true);
     expect(queryClient.invalidateQueries).toHaveBeenCalledWith({
       queryKey: ['keepLists'],
     });

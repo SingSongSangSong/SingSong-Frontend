@@ -24,6 +24,7 @@ import FloatingTabBar from '../../components/navigation/FloatingTabBar';
 import SearchStackNavigator from '../stack/SearchStackNavigator';
 import KonoStackNavigator from '../stack/KonoStackNavigator';
 import KonoIcon from '../../assets/svg/tabKono.svg';
+import useReminderRefresh from '../../hooks/useReminderRefresh';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -49,6 +50,7 @@ const renderTabBar = (props: BottomTabBarProps) => (
 );
 
 const MainTabNavigator = () => {
+  useReminderRefresh();
   return (
     <Tab.Navigator
       tabBar={renderTabBar}
