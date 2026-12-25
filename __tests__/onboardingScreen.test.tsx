@@ -8,6 +8,7 @@ jest.mock('../src/api/song-api', () => ({
   getSingNow: jest.fn(),
   getV2Chart: jest.fn(),
 }));
+jest.mock('../src/api/keep-api', () => ({getKeepV2: jest.fn()}));
 jest.mock('../src/api/member-api', () => ({
   getMemberPreference: jest.fn(),
   putMemberPreference: jest.fn(),
@@ -24,6 +25,7 @@ import {BackHandler} from 'react-native';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import TestRenderer, {act} from 'react-test-renderer';
+import {getKeepV2} from '../src/api/keep-api';
 import {getMemberPreference, putMemberPreference} from '../src/api/member-api';
 import {getSingNow, getV2Chart} from '../src/api/song-api';
 import OnboardingScreen from '../src/screens/auth/OnboardingScreen';
@@ -72,6 +74,7 @@ beforeEach(() => {
   (getMemberPreference as jest.Mock).mockResolvedValue({answered: false});
   (putMemberPreference as jest.Mock).mockResolvedValue({});
   (addFirstSongs as jest.Mock).mockResolvedValue(undefined);
+  (getKeepV2 as jest.Mock).mockResolvedValue({data: {songs: []}});
   recs(range(1, 8));
   chart([]);
 });
@@ -234,6 +237,29 @@ it('leaves out songs that are already kept', async () => {
   const s = await open('home');
   expect(s.find('노래1 가수1')).toBeUndefined();
   expect(s.find('노래2 가수2')).toBeTruthy();
+});
+
+it('leaves kept songs out of the chart too', async () => {
+  recs([]);
+  (getKeepV2 as jest.Mock).mockResolvedValue({data: {songs: [song(70)]}});
+  chart([
+    {...song(70), artistName: '차트가수'},
+    {...song(71), artistName: '차트가수'},
+  ]);
+  const s = await open('home');
+  expect(s.find('노래70 차트가수')).toBeUndefined();
+  expect(s.find('노래71 차트가수')).toBeTruthy();
+});
+
+it('shows the first songs again after changing the taste', async () => {
+  const s = await open();
+  await s.press('건너뛰기');
+  await s.press('다른 곡 보기');
+  recs(range(30, 3));
+  await s.press('취향 고르기로 돌아가기');
+  await s.press('발라드');
+  await s.press('다음');
+  expect(s.text()).toContain('노래30');
 });
 
 it('saves once when the button is tapped twice', async () => {
