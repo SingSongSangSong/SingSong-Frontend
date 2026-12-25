@@ -16,6 +16,7 @@ import {useFocusEffect} from '@react-navigation/native';
 import MoreVerticalIcon from '../../assets/svg/moreVertical.svg';
 import Popover from 'react-native-popover-view';
 import {EmptyState} from '../../components/message/EmptyState';
+import {t} from '../../i18n';
 
 type CommunityScreenProps = StackScreenProps<
   PlaygroundStackParamList,
@@ -29,8 +30,7 @@ function CommunityScreen(props: CommunityScreenProps) {
   const handleOnPressWrite = isGuest
     ? goLogin
     : playgroundHandler.handleOnPressWritePost;
-  const writeLabel = isGuest ? '로그인하고 글쓰기' : '글쓰기';
-
+  const writeLabel = isGuest ? t('로그인하고 글쓰기') : t('글쓰기');
 
   useFocusEffect(
     useCallback(() => {
@@ -90,7 +90,7 @@ function CommunityScreen(props: CommunityScreenProps) {
               setIsVisible(false);
             }}>
             <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-              새로고침
+              {t('새로고침')}
             </CustomText>
           </TouchableOpacity>
 
@@ -116,11 +116,11 @@ function CommunityScreen(props: CommunityScreenProps) {
             <SangSongIcon width={100} height={100} />
             <CustomText
               style={tw`text-[${designatedColor.GRAY3}] text-[18px] mt-4 font-bold items-center`}>
-              게시글을 불러오는 중 오류가 발생했어요.
+              {t('게시글을 불러오는 중 오류가 발생했어요.')}
             </CustomText>
             <CustomText
               style={tw`text-[${designatedColor.GRAY3}] text-[18px] mt-4 mb-12 font-bold items-center`}>
-              다시 시도해주세요
+              {t('다시 시도해주세요')}
             </CustomText>
           </View>
         </>
@@ -161,7 +161,7 @@ function CommunityScreen(props: CommunityScreenProps) {
         <>
           <View style={tw`items-center mt-4 mb-12`}>
             <EmptyState
-              message="아직 작성된 게시글이 없어요"
+              message={t('아직 작성된 게시글이 없어요')}
               character="sangsong"
             />
             <TouchableOpacity
@@ -188,7 +188,7 @@ function CommunityScreen(props: CommunityScreenProps) {
                 {/* <PencilIcon width={20} height={20} /> */}
                 <RefreshIcon width={12} height={12} />
                 <CustomText style={tw`text-[${designatedColor.VIOLET}] ml-1`}>
-                  새로고침
+                  {t('새로고침')}
                 </CustomText>
               </View>
             </TouchableOpacity>

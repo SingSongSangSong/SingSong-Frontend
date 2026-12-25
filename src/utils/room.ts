@@ -1,14 +1,18 @@
 import Config from 'react-native-config';
+import {getLang} from '../i18n';
 
 export const ROOM_NAME_MAX = 8;
 const CODE = '[2-9A-HJKMNP-Z]{6}'; // 서버가 쓰는 글자(0·O·1·I·L 없음)
 
 // hostKey는 # 뒤라 서버 기록에 남지 않는다.
+// lang이 없으면 서버가 폰 언어로 보인다. 앱에서는 앱에서 고른 언어여야 한다.
 export const roomUrl = (code: string, hostKey?: string) =>
-  `${Config.HOST}/room/${code}${hostKey ? `#host=${hostKey}` : ''}`;
+  `${Config.HOST}/room/${code}?lang=${getLang()}${
+    hostKey ? `#host=${hostKey}` : ''
+  }`;
 
 export const isRoomUrl = (url: string, code: string) =>
-  url.split('#')[0] === roomUrl(code);
+  url.split(/[?#]/)[0] === `${Config.HOST}/room/${code}`;
 
 // 코드만 쳐도, 받은 링크를 통째로 붙여도 된다. 아니면 ''.
 export function cleanRoomCode(typed: string): string {

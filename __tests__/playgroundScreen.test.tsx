@@ -54,6 +54,7 @@ const mockBoard: {current: object} = {current: {}};
 const mockPush = jest.fn();
 
 import {Image, RefreshControl, Share} from 'react-native';
+import {applyLang} from '../src/i18n';
 import usePartyStore from '../src/store/usePartyStore';
 import {getHotPosts} from '../src/api/post-api';
 import {getMyRoom} from '../src/api/room-api';
@@ -368,4 +369,25 @@ it('코노 방 카드가 맨 위에 있고, 누르면 방 화면으로 가고, �
   });
   expect(getMyRoom).toHaveBeenCalledTimes(1);
   act(() => r.unmount());
+});
+
+it('다른 언어에서는 한국어뿐인 퀴즈와 영어 제목이 없는 플리를 숨긴다', async () => {
+  (getWeeklyPlaylists as jest.Mock).mockResolvedValue([
+    rainy,
+    {...rainy, playlistId: 8, title: '드라이브', titleEn: 'Night drive'},
+  ]);
+  mockBoard.current = board({});
+  applyLang('en');
+  try {
+    const r = await render();
+    const t = texts(r);
+    expect(t).toContain('Night drive');
+    expect(t).not.toContain('비 오는 날');
+    expect(t).toContain('Ladder');
+    expect(t).not.toContain('quiz');
+    expect(t).not.toMatch(/[가-힣]/);
+    act(() => r.unmount());
+  } finally {
+    applyLang('ko');
+  }
 });

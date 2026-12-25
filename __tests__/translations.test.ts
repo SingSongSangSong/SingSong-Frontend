@@ -12,79 +12,6 @@ declare const __dirname: string;
 const ROOT = path.join(__dirname, '..');
 const HANGUL = /[가-힣]/;
 
-// 다음 PR에서 옮길 파일. 다 옮긴 파일이 남아 있으면 아래 테스트가 지우라고 한다.
-const LATER = [
-  'src/components/ads/AiLimitSheet.tsx',
-  'src/components/item/PostCommentItem.tsx',
-  'src/components/item/PostRecommentItem.tsx',
-  'src/components/item/PostSearchSongItem.tsx',
-  'src/components/kono/KonoPromptCard.tsx',
-  'src/components/kono/KonoSheet.tsx',
-  'src/components/list/HotTrendingV2.tsx',
-  'src/components/list/SearchAiSongsList.tsx',
-  'src/components/message/ReminderConsentSheet.tsx',
-  'src/components/module/FirstSongsCard.tsx',
-  'src/components/module/HomeSearchBar.tsx',
-  'src/components/module/HotTrendingModule.tsx',
-  'src/components/module/LlmModule.tsx',
-  'src/components/module/NewSongModule.tsx',
-  'src/components/module/PartyButton.tsx',
-  'src/components/module/PlaygroundGameCards.tsx',
-  'src/components/module/PopularSungModule.tsx',
-  'src/components/module/RoomCard.tsx',
-  'src/components/module/SingNowModule.tsx',
-  'src/components/module/ai/AiResultHeader.tsx',
-  'src/components/module/llm/RcdKeywordModule.tsx',
-  'src/components/module/llm/RecentKeywordModule.tsx',
-  'src/components/module/post/PostSongListModule.tsx',
-  'src/components/module/post/SearchInputForPostSong.tsx',
-  'src/components/module/post/SearchResultForPostSong.tsx',
-  'src/constants/keywords.ts',
-  'src/hooks/useAiLlm.ts',
-  'src/hooks/useAiLlmResult.ts',
-  'src/hooks/useAiSong.ts',
-  'src/hooks/useCommentReport.ts',
-  'src/hooks/usePostDetail.ts',
-  'src/hooks/usePostReport.ts',
-  'src/hooks/usePostWrite.ts',
-  'src/navigations/stack/PlaygroundStackNavigator.tsx',
-  'src/screens/home/HomeScreen.tsx',
-  'src/screens/kono/KonoMapScreen.tsx',
-  'src/screens/llm/AiLlmInfoScreen.tsx',
-  'src/screens/llm/AiLlmResult.screen.tsx',
-  'src/screens/llm/AiLlmScreen.tsx',
-  'src/screens/playground/CommentReportScreen.tsx',
-  'src/screens/playground/CommunityScreen.tsx',
-  'src/screens/playground/DuetScreen.tsx',
-  'src/screens/playground/LadderScreen.tsx',
-  'src/screens/playground/MembersScreen.tsx',
-  'src/screens/playground/MyCardScreen.tsx',
-  'src/screens/playground/PlaygroundScreen.tsx',
-  'src/screens/playground/PlaylistScreen.tsx',
-  'src/screens/playground/PostDetailScreen.tsx',
-  'src/screens/playground/PostReportScreen.tsx',
-  'src/screens/playground/PostSongAdditionScreen.tsx',
-  'src/screens/playground/PostWriteScreen.tsx',
-  'src/screens/playground/QuizResultScreen.tsx',
-  'src/screens/playground/QuizScreen.tsx',
-  'src/screens/playground/RoomScreen.tsx',
-  'src/screens/playground/RoomStartScreen.tsx',
-  'src/screens/playground/RouletteScreen.tsx',
-  'src/screens/playground/SongPickScreen.tsx',
-  'src/screens/playground/WorldcupResultScreen.tsx',
-  'src/screens/playground/WorldcupScreen.tsx',
-  'src/screens/playground/WorldcupThemeScreen.tsx',
-  'src/screens/recommendation/RcdHomeScreen.tsx',
-  'src/utils/aiPickMessage.ts',
-  'src/utils/game.ts',
-  'src/utils/konoPrompt.ts',
-  'src/utils/notification.ts',
-  'src/utils/party.ts',
-  'src/utils/reminder.ts',
-  'src/utils/reminderPlan.ts',
-  'src/utils/room.ts',
-];
-
 // 화면에 보이지 않는 한글: 화면 이름, 서버로 보내는 값, 견줘 보는 값
 const NOT_SHOWN: Record<string, string[]> = {
   'src/constants/navigations.ts': [
@@ -103,12 +30,24 @@ const NOT_SHOWN: Record<string, string[]> = {
     '기타',
   ],
   'src/hooks/useReport.ts': ['기타'],
+  'src/hooks/useCommentReport.ts': ['기타'],
+  'src/hooks/usePostReport.ts': ['기타'],
+  'src/utils/room.ts': ['(알수없음)'],
+  // 한국어 화면에만 두 색으로 나누어 적는 이름
+  'src/screens/home/HomeScreen.tsx': ['싱송', '생송'],
+  // 주제(번역 전)로 장르를 찾는 열쇠
+  'src/screens/playground/RouletteScreen.tsx': [
+    '신나는 댄스',
+    '고음 도전',
+    '랩 있는 곡',
+  ],
   'src/hooks/useInit.ts': [
     '~12.28(토)',
     'Remote Config에서 필요한 값이 없습니다',
   ],
   // 한국어일 때만 쓰는 날짜
   'src/utils/sung.ts': ['월 일', '년 월 일'],
+  'src/utils/reminder.ts': ['년 월 일'],
   'src/screens/auth/AuthHomeScreen.tsx': ['텍스트'],
   'src/screens/home/SettingScreen.tsx': ['언어 / Language'],
 };
@@ -127,6 +66,7 @@ const files = (dir: string): string[] =>
 type Found = {file: string; line: number; text: string};
 const bare: Found[] = [];
 const used: Found[] = [];
+const shadows: Found[] = [];
 
 for (const file of [...files('src'), 'App.tsx']) {
   if (/^src\/i18n\/(en|vi|th|id)\.ts$/.test(file)) {
@@ -140,6 +80,15 @@ for (const file of [...files('src'), 'App.tsx']) {
     file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
   const visit = (node: ts.Node) => {
+    if (
+      (ts.isVariableDeclaration(node) ||
+        ts.isParameter(node) ||
+        ts.isBindingElement(node)) &&
+      node.name.getText() === 't' &&
+      file !== 'src/i18n/index.ts'
+    ) {
+      shadows.push({file, line: lineOf(node), text: node.getText()});
+    }
     if (ts.isCallExpression(node)) {
       const name = node.expression.getText();
       if (name.startsWith('console.')) {
@@ -174,18 +123,15 @@ for (const file of [...files('src'), 'App.tsx']) {
 
 const show = (f: Found) => `${f.file}:${f.line} ${f.text}`;
 
-test('옮긴 화면에는 t()를 거치지 않은 한글이 없다', () => {
+test('화면에는 t()를 거치지 않은 한글이 없다', () => {
   expect(
-    bare
-      .filter(
-        f => !LATER.includes(f.file) && !NOT_SHOWN[f.file]?.includes(f.text),
-      )
-      .map(show),
+    bare.filter(f => !NOT_SHOWN[f.file]?.includes(f.text)).map(show),
   ).toEqual([]);
 });
 
-test('다 옮긴 파일은 LATER에서 지운다', () => {
-  expect(LATER.filter(l => !bare.some(f => f.file === l))).toEqual([]);
+// const t = … 나 map(t => …)가 있으면 그 안의 t('…')는 번역이 아니라 그 값을 부른다
+test('번역 함수 t를 다른 이름표로 가리지 않는다', () => {
+  expect(shadows.map(show)).toEqual([]);
 });
 
 // {n|song|songs}는 {n}과 같은 자리다
@@ -201,7 +147,12 @@ test.each(Object.entries({en, vi, th, id}))('%s 번역', (lang, table) => {
       ([ko, text]) => String(slots(ko)) !== String(slots(text)),
     ),
   ).toEqual([]);
-  expect(Object.values(table).filter(text => HANGUL.test(text))).toEqual([]);
+  // (광고)는 법이 정한 표시라 다른 언어에서도 그대로 둔다
+  expect(
+    Object.values(table).filter(text =>
+      HANGUL.test(text.replace(/^\(광고\) /, '')),
+    ),
+  ).toEqual([]);
   // {n|a|{n} b}처럼 겹쳐 쓰면 괄호가 화면에 남는다
   expect(
     [1, 2].flatMap(n =>

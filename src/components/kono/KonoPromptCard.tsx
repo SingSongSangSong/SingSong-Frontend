@@ -8,6 +8,7 @@ import {rateKono} from '../../api/kono-api';
 import {nextQuestion, promptKey} from '../../utils/konoPrompt';
 import {showToast} from '../../utils/toast';
 import CustomText from '../text/CustomText';
+import {msg, t} from '../../i18n';
 
 type KonoPromptCardProps = {
   kono: Pick<KonoPin, 'konoId' | 'name' | 'coin'>;
@@ -16,9 +17,9 @@ type KonoPromptCardProps = {
 
 // 화면 읽기에서 이모지 대신 읽을 말
 const SPOKEN: Record<string, string> = {
-  '😣': '별로',
-  '😐': '보통',
-  '😆': '좋아요',
+  '😣': msg('별로'),
+  '😐': msg('보통'),
+  '😆': msg('좋아요'),
 };
 
 // 한 질문씩 묻고, 탭할 때마다 바로 저장한다. 중간에 닫아도 그때까지 답은 남는다.
@@ -48,8 +49,8 @@ const KonoPromptCard = ({kono, onClose}: KonoPromptCardProps) => {
 
   useEffect(() => {
     if (done) {
-      const t = setTimeout(onClose, 1500);
-      return () => clearTimeout(t);
+      const timer = setTimeout(onClose, 1500);
+      return () => clearTimeout(timer);
     }
   }, [done]);
 
@@ -64,7 +65,7 @@ const KonoPromptCard = ({kono, onClose}: KonoPromptCardProps) => {
         () => {
           if (!toasted.current) {
             toasted.current = true;
-            showToast('평가를 저장하지 못했어요');
+            showToast(t('평가를 저장하지 못했어요'));
           }
           return false;
         },
@@ -83,11 +84,11 @@ const KonoPromptCard = ({kono, onClose}: KonoPromptCardProps) => {
       ]}>
       <View style={styles.header}>
         <CustomText style={styles.title} numberOfLines={1}>
-          🎤 지금 {kono.name}이세요?
+          {t('🎤 지금 {name}이세요?', {name: kono.name})}
         </CustomText>
         <TouchableOpacity
           accessibilityRole="button"
-          accessibilityLabel="닫기"
+          accessibilityLabel={t('닫기')}
           hitSlop={12}
           onPress={onClose}>
           <CustomText
@@ -98,12 +99,12 @@ const KonoPromptCard = ({kono, onClose}: KonoPromptCardProps) => {
       </View>
       {q ? (
         <View style={styles.row}>
-          <CustomText style={styles.question}>{q.label}</CustomText>
+          <CustomText style={styles.question}>{t(q.label)}</CustomText>
           {q.choices.map(c => (
             <TouchableOpacity
               key={c.label}
               accessibilityRole="button"
-              accessibilityLabel={SPOKEN[c.label] ?? c.label}
+              accessibilityLabel={t(SPOKEN[c.label] ?? c.label)}
               onPress={() =>
                 answer({[q.key]: c.value} as KonoRatingBody, q.key)
               }
@@ -112,14 +113,14 @@ const KonoPromptCard = ({kono, onClose}: KonoPromptCardProps) => {
                 {borderColor: designatedColor.LINE_STRONG},
               ]}>
               <CustomText style={c.label in SPOKEN ? styles.face : styles.word}>
-                {c.label}
+                {t(c.label)}
               </CustomText>
             </TouchableOpacity>
           ))}
         </View>
       ) : (
         <CustomText style={[styles.question, styles.thanks]}>
-          고마워요!
+          {t('고마워요!')}
         </CustomText>
       )}
     </View>

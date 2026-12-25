@@ -106,3 +106,12 @@ test('언어를 고르면 바로 바뀌고 저장된다', async () => {
   expect(useLangStore.getState().lang).toBe('id');
   expect(storage.setItem).toHaveBeenCalledWith(LANG, 'id');
 });
+
+test('두 번 불러도 한 번만 정한다', async () => {
+  phone = 'en-US';
+  saved({ACCESS_TOKEN: 'x'});
+  await useLangStore.getState().init();
+  saved({ACCESS_TOKEN: 'x', [LANG]: 'ko'});
+  await useLangStore.getState().init();
+  expect(useLangStore.getState().notice).toBe('en');
+});

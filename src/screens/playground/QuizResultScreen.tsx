@@ -16,6 +16,7 @@ import {getQuizRanking, getQuizToday} from '../../api/game-api';
 import {PlaygroundStackParamList, QuizRankRow} from '../../types';
 import {logButtonClick} from '../../utils';
 import {quizShareText} from '../../utils/game';
+import {t} from '../../i18n';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -28,13 +29,16 @@ const Row = ({row, me}: {row: QuizRankRow; me?: boolean}) => (
       me ? `bg-[${designatedColor.SURFACE}] rounded-[10px] px-2` : ''
     }`}>
     <CustomText style={tw`w-10 text-[${designatedColor.TEXT_MUTED}]`}>
-      {`${row.rank}위`}
+      {t('{rank}위', {rank: row.rank})}
     </CustomText>
     <CustomText style={tw`flex-1 text-[${designatedColor.TEXT}]`}>
       {row.nickname}
     </CustomText>
     <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-      {`${row.correct}/5 · ${(row.remainingMs / 1000).toFixed(1)}초`}
+      {t('{n}/5 · {sec}초', {
+        n: row.correct,
+        sec: (row.remainingMs / 1000).toFixed(1),
+      })}
     </CustomText>
   </View>
 );
@@ -71,7 +75,7 @@ function QuizResultScreen({navigation, route}: Props) {
             </CustomText>
             {today.streak > 0 ? (
               <CustomText style={tw`text-[${designatedColor.TEXT}] mt-1`}>
-                {`🔥${today.streak}일 연속`}
+                {t('🔥{streak}일 연속', {streak: today.streak})}
               </CustomText>
             ) : null}
             {marks ? (
@@ -80,7 +84,7 @@ function QuizResultScreen({navigation, route}: Props) {
                 activeOpacity={0.9}
                 style={tw`bg-[${designatedColor.VIOLET}] px-6 py-2 rounded-[10px] mt-3`}>
                 <CustomText style={tw`text-[${designatedColor.ON_ACCENT}]`}>
-                  공유
+                  {t('공유')}
                 </CustomText>
               </TouchableOpacity>
             ) : null}
@@ -89,13 +93,13 @@ function QuizResultScreen({navigation, route}: Props) {
         {ranking?.me ? (
           <View style={tw`mb-3`}>
             <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mb-1`}>
-              내 순위
+              {t('내 순위')}
             </CustomText>
             <Row row={ranking.me} me />
           </View>
         ) : null}
         <CustomText style={tw`text-[${designatedColor.TEXT}] font-bold mb-1`}>
-          오늘의 순위
+          {t('오늘의 순위')}
         </CustomText>
         {ranking?.top.map(row => (
           <Row key={row.rank} row={row} />

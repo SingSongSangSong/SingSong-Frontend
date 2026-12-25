@@ -3,6 +3,7 @@ import {TouchableOpacity} from 'react-native';
 import tw from 'twrnc';
 import CustomText from '../text/CustomText';
 import {designatedColor} from '../../constants';
+import {t} from '../../i18n';
 
 // 놀이터 게임 화면 공통 버튼. primary = ACCENT 하나, 나머지는 SURFACE.
 export const PartyButton = ({
@@ -40,8 +41,8 @@ export const NeedMembers = ({onAdd}: {onAdd: () => void}) => (
   <>
     <CustomText
       style={tw`text-[${designatedColor.TEXT_MUTED}] text-center mt-10 text-[15px]`}>
-      멤버를 2명 이상 넣어 주세요
+      {t('멤버를 2명 이상 넣어 주세요')}
     </CustomText>
-    <PartyButton label="멤버 넣기" onPress={onAdd} primary />
+    <PartyButton label={t('멤버 넣기')} onPress={onAdd} primary />
   </>
 );

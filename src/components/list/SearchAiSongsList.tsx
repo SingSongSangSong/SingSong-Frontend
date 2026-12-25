@@ -5,6 +5,7 @@ import tw from 'twrnc';
 import {KeepAdditionSongItem} from '..';
 import CustomText from '../text/CustomText';
 import {designatedColor} from '../../constants';
+import {t} from '../../i18n';
 
 interface SearchAiSongsListProps {
   songData: Song[];
@@ -15,7 +16,7 @@ const SearchAiSongsList = ({songData}: SearchAiSongsListProps) => {
     return (
       <View style={tw`w-full justify-start pl-5 p-2`}>
         <CustomText style={tw`text-[${designatedColor.VIOLET3}]`}>
-          이런 노래는 어떠신가요?
+          {t('이런 노래는 어떠신가요?')}
         </CustomText>
       </View>
     );

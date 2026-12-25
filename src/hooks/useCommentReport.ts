@@ -5,6 +5,7 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {PlaygroundStackParamList} from '../types';
 import {playgroundStackNavigations} from '../constants';
 import {postPostsCommentsReport} from '../api/post-api';
+import {t} from '../i18n';
 
 type UsePostReportProps = {
   navigation: StackNavigationProp<
@@ -24,8 +25,9 @@ const useCommentReport = ({
   const [isEditable, setIsEditable] = useState<boolean>(false);
   const [reportReason, setReportReason] = useState<string>('');
   const textInputRef = useRef<TextInputInstance>(null);
-  const [placeholder, setPlaceholder] =
-    useState<string>('기타를 선택한 후 입력해주세요');
+  const [placeholder, setPlaceholder] = useState<string>(
+    t('기타를 선택한 후 입력해주세요'),
+  );
 
   useEffect(() => {
     if (isEditable && textInputRef.current) {
@@ -49,7 +51,7 @@ const useCommentReport = ({
       if (text.trim() === '') {
         Toast.show({
           type: 'selectedToast',
-          text1: '신고 사유를 입력해주세요.',
+          text1: t('신고 사유를 입력해주세요.'),
           position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
           visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
         });
@@ -61,7 +63,7 @@ const useCommentReport = ({
       if (reportReason.trim() === '') {
         Toast.show({
           type: 'selectedToast',
-          text1: '신고 사유를 선택해주세요.',
+          text1: t('신고 사유를 선택해주세요.'),
           position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
           visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
         });
@@ -72,7 +74,7 @@ const useCommentReport = ({
     }
     Toast.show({
       type: 'selectedToast',
-      text1: '신고가 완료되었습니다.',
+      text1: t('신고가 완료되었습니다.'),
       position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
       visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
     });
@@ -84,7 +86,7 @@ const useCommentReport = ({
   };
 
   const handleOnBlur = () => {
-    setPlaceholder('기타를 선택한 후 입력해주세요');
+    setPlaceholder(t('기타를 선택한 후 입력해주세요'));
   };
 
   return {

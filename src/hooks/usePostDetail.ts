@@ -21,6 +21,7 @@ import {
   postPostsLike,
 } from '../api/post-api';
 import {postBlacklist} from '../api/member-api';
+import {t} from '../i18n';
 
 type UsePostDetailProps = {
   navigation: StackNavigationProp<
@@ -118,7 +119,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
   const {mutateAsync} = useMutation({
     mutationFn: async (content: string) => {
       if (content.trim() === '') {
-        throw new Error('내용을 입력해주세요.');
+        throw new Error(t('내용을 입력해주세요.'));
       }
       return postPostsComments(
         content,
@@ -131,7 +132,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
     onError: (error: Error) => {
       Toast.show({
         type: 'selectedToast',
-        text1: error.message || '잠시 후 다시 시도해주세요.',
+        text1: error.message || t('잠시 후 다시 시도해주세요.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -170,7 +171,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
     onError: (error: Error) => {
       Toast.show({
         type: 'selectedToast',
-        text1: error.message || '잠시 후 다시 시도해주세요.',
+        text1: error.message || t('잠시 후 다시 시도해주세요.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -180,7 +181,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
       setLikes(likes + 1);
       Toast.show({
         type: 'selectedToast',
-        text1: '좋아요가 등록되었습니다.',
+        text1: t('좋아요가 등록되었습니다.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -200,7 +201,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
     onError: (error: Error) => {
       Toast.show({
         type: 'selectedToast',
-        text1: error.message || '잠시 후 다시 시도해주세요.',
+        text1: error.message || t('잠시 후 다시 시도해주세요.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -210,7 +211,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
       // setLikes(likes + 1);
       Toast.show({
         type: 'selectedToast',
-        text1: '좋아요가 등록되었습니다.',
+        text1: t('좋아요가 등록되었습니다.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -224,7 +225,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
     onError: (error: Error) => {
       Toast.show({
         type: 'selectedToast',
-        text1: error.message || '잠시 후 다시 시도해주세요.',
+        text1: error.message || t('잠시 후 다시 시도해주세요.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -235,7 +236,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
       deletePost(route.params.postId);
       Toast.show({
         type: 'selectedToast',
-        text1: '게시물이 삭제되었습니다.',
+        text1: t('게시물이 삭제되었습니다.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -259,7 +260,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
     onError: (error: Error) => {
       Toast.show({
         type: 'selectedToast',
-        text1: error.message || '잠시 후 다시 시도해주세요.',
+        text1: error.message || t('잠시 후 다시 시도해주세요.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -285,7 +286,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
     onError: (error: Error) => {
       Toast.show({
         type: 'selectedToast',
-        text1: error.message || '잠시 후 다시 시도해주세요.',
+        text1: error.message || t('잠시 후 다시 시도해주세요.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -293,7 +294,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
     onSuccess: (data, memberId) => {
       Toast.show({
         type: 'selectedToast',
-        text1: '차단되었습니다.',
+        text1: t('차단되었습니다.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -309,7 +310,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
     onError: () => {
       Toast.show({
         type: 'selectedToast',
-        text1: '댓글 삭제에 실패했습니다. 다시 시도해주세요',
+        text1: t('댓글 삭제에 실패했습니다. 다시 시도해주세요'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -320,7 +321,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
           comment => comment.postCommentId !== postCommentId,
         ),
       );
-      showToast('댓글이 삭제되었습니다.');
+      showToast(t('댓글이 삭제되었습니다.'));
     },
   });
 
@@ -368,7 +369,7 @@ const usePostDetail = ({navigation, route}: UsePostDetailProps) => {
     if (postDetailed && postDetailed.isLiked) {
       Toast.show({
         type: 'selectedToast',
-        text1: '이미 좋아요를 누르셨습니다.',
+        text1: t('이미 좋아요를 누르셨습니다.'),
         position: 'bottom',
         visibilityTime: 2000,
       });

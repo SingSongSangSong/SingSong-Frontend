@@ -59,6 +59,23 @@ const KNOWN = new Set<string>([
   msg('남자 노래'),
   msg('여자 노래'),
   msg('보관한 곡 포함'),
+  // AI 답 (서버 airec.Recommend)
+  msg('고음 자신 있음 기준으로 골랐어요'),
+  msg('저음이 편한 기준으로 골랐어요'),
+  // 월드컵 주제
+  msg('가수'),
+  // 취향 카드의 규칙 별명 (서버 card.go ruleNicknames)
+  msg('감성 발라더'),
+  msg('분위기 메이커'),
+  msg('랩 좀 하는 사람'),
+  msg('그루브 장인'),
+  msg('샤우팅 담당'),
+  msg('숨은 명곡 수집가'),
+  msg('흥 부자'),
+  msg('제이팝 덕후'),
+  msg('팝송 장인'),
+  msg('노래방 만능캐'),
+  msg('뭐든 잘 부르는 사람'),
 ]);
 
 const NOTES: Record<string, string> = {
@@ -81,6 +98,14 @@ export const tServer = (text: string): string => {
   const similar = text.match(/^(.+)[과와] 비슷$/);
   if (similar) {
     return t('{name}과 비슷', {name: similar[1]});
+  }
+  const fan = text.match(/^(.+)[을를] 자주 부르는 사람$/);
+  if (fan) {
+    return t('{name}을 자주 부르는 사람', {name: fan[1]});
+  }
+  const cup = text.match(/^(.+) 월드컵$/);
+  if (cup) {
+    return t('{name} 월드컵', {name: tServer(cup[1])});
   }
   const decade = text.match(/^(\d{4})년대$/);
   if (decade) {

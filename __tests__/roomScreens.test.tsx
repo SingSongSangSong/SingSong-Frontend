@@ -234,7 +234,7 @@ describe('방 화면', () => {
   test('방 주소를 열고, 정말 들어간 뒤에만 코드를 기억한다', async () => {
     await show();
     expect(web().source.uri).toBe(
-      `https://x.org/api/room/ABC234#host=${room.hostKey}`,
+      `https://x.org/api/room/ABC234?lang=ko#host=${room.hostKey}`,
     );
     expect(useRoomStore.getState().last).toBeNull();
     await post({type: 'in'});
@@ -303,7 +303,10 @@ describe('방 화면', () => {
     expect(injected()).toContain('window.canShareCard=true');
     mockShareOpen.mockResolvedValue({});
     await post({type: 'card', image});
-    expect(mockShareOpen).toHaveBeenCalledWith({url: image, useInternalStorage: true});
+    expect(mockShareOpen).toHaveBeenCalledWith({
+      url: image,
+      useInternalStorage: true,
+    });
     expect(showToast).not.toHaveBeenCalled();
 
     mockShareOpen.mockRejectedValue(new Error('User did not share'));

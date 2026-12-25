@@ -4,6 +4,8 @@ import tw from 'twrnc';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
+import {t} from '../../i18n';
+import {tServer} from '../../i18n/server';
 
 type AiLimitSheetProps = {
   visible: boolean;
@@ -31,7 +33,7 @@ const AiLimitSheet = ({
         <Pressable
           testID="ai-limit-backdrop"
           accessibilityRole="button"
-          accessibilityLabel="닫기"
+          accessibilityLabel={t('닫기')}
           style={tw`absolute inset-0 bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}
           onPress={onClose}
         />
@@ -43,8 +45,8 @@ const AiLimitSheet = ({
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[18px] mb-4`}>
             {canWatchAd
-              ? message || '오늘 무료 5번을 다 썼어요'
-              : '내일 다시 써 주세요'}
+              ? tServer(message ?? '') || t('오늘 무료 5번을 다 썼어요')
+              : t('내일 다시 써 주세요')}
           </CustomText>
           {canWatchAd && (
             <TouchableOpacity
@@ -53,7 +55,7 @@ const AiLimitSheet = ({
               style={tw`items-center py-3 bg-[${designatedColor.ACCENT}]`}
               onPress={onWatch}>
               <CustomText style={tw`text-[${designatedColor.ON_ACCENT}]`}>
-                광고 보고 3번 더
+                {t('광고 보고 3번 더')}
               </CustomText>
             </TouchableOpacity>
           )}

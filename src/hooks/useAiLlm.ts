@@ -16,6 +16,7 @@ import type {TextInputInstance} from 'react-native';
 import type {VocalRange} from '../types/userInfo';
 import {createSearchFlow, saveThenResume} from './searchFlow';
 import usePreference from './usePreference';
+import {t} from '../i18n';
 
 type UseAiLlmProps = {
   navigation:
@@ -33,7 +34,6 @@ type UseAiLlmProps = {
 const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   //   const [searchResult, setSearchResult] = useState<Song[]>();
-  const [randomKeywords, setRandomKeywords] = useState<string[]>([]);
   const [sampleText, setSampleText] = useState<string>('');
   const [selectedGif, setSelectedGif] = useState<number>(0);
   const inputRef = useRef<TextInputInstance>(null);
@@ -48,7 +48,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
   const [remaining, setRemaining] = useState<number>();
   const limitedSentenceRef = useRef('');
   const runSearchRef = useRef<(text: string) => void>(() => {});
-  const flowRef = useRef(createSearchFlow(t => runSearchRef.current(t)));
+  const flowRef = useRef(createSearchFlow(text => runSearchRef.current(text)));
 
   const [isKeyboardVisible, setIsKeyboardVisible] = useState<boolean>(false);
 
@@ -82,7 +82,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
     if (sentence.trim() === '') {
       Toast.show({
         type: 'selectedToast',
-        text1: '내용을 입력해주세요.',
+        text1: t('내용을 입력해주세요.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -126,7 +126,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
       Toast.show({
         type: 'selectedToast',
         // text1: '에러가 발생했습니다.',
-        text1: error.message || '잠시 후 다시 시도해주세요.',
+        text1: error.message || t('잠시 후 다시 시도해주세요.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -179,7 +179,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
       } catch {
         Toast.show({
           type: 'selectedToast',
-          text1: '잠시 후 다시 시도해주세요.',
+          text1: t('잠시 후 다시 시도해주세요.'),
           position: 'bottom',
           visibilityTime: 2000,
         });
@@ -239,8 +239,6 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
   return {
     isLoading,
     handleOnPressSearch,
-    randomKeywords,
-    setRandomKeywords,
     sampleText,
     setSampleText,
     selectedGif,

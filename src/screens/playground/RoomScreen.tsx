@@ -23,6 +23,8 @@ import {PlaygroundStackParamList, Song} from '../../types';
 import {logButtonClick, showToast} from '../../utils';
 import {addKeep} from '../../utils/keepActions';
 import {isRoomUrl, roomUrl} from '../../utils/room';
+import {loadSongNames, shownSong} from '../../hooks/useSongName';
+import {t} from '../../i18n';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -75,7 +77,7 @@ function RoomScreen({navigation, route}: Props) {
         <IconButton
           Icon={ArrowLeftIcon}
           size={28}
-          label="뒤로"
+          label={t('뒤로')}
           onPress={() =>
             inner ? tell('window.onBack()') : navigation.goBack()
           }
@@ -90,7 +92,7 @@ function RoomScreen({navigation, route}: Props) {
     try {
       kept = Boolean(await addKeep(songId));
     } catch {
-      showToast('잠시 후 다시 시도해 주세요');
+      showToast(t('잠시 후 다시 시도해 주세요'));
     }
     tell(`window.onKept(${songId},${kept})`);
   };
@@ -103,7 +105,7 @@ function RoomScreen({navigation, route}: Props) {
     } catch (e: any) {
       // 공유 창을 닫은 것은 오류가 아니다
       if (!/did not share|cancel/i.test(String(e?.message))) {
-        showToast('공유하지 못했어요');
+        showToast(t('공유하지 못했어요'));
       }
     }
   };
@@ -113,11 +115,12 @@ function RoomScreen({navigation, route}: Props) {
     let songs: Pick<Song, 'songId' | 'songName' | 'singerName'>[] | null = null;
     try {
       const res = await getKeepV2('recent', -1, 100);
-      songs = res.data.songs.map(({songId, songName, singerName}: Song) => ({
-        songId,
-        songName,
-        singerName,
-      }));
+      const kept: Song[] = res.data.songs;
+      await loadSongNames(kept.map(s => s.songId));
+      songs = kept.map(({songId, songName, singerName}) => {
+        const {title, sub} = shownSong(songId, songName, singerName);
+        return {songId, songName: title, singerName: sub};
+      });
     } catch {
       // 못 읽었다고 화면이 알린다
     }
@@ -150,9 +153,9 @@ function RoomScreen({navigation, route}: Props) {
     return (
       <View style={tw`flex-1 px-4 pt-10 bg-[${designatedColor.BACKGROUND}]`}>
         <CustomText style={tw`text-[${designatedColor.TEXT}] text-center mb-2`}>
-          연결하지 못했어요
+          {t('연결하지 못했어요')}
         </CustomText>
-        <PartyButton label="다시 시도" onPress={reopen} />
+        <PartyButton label={t('다시 시도')} onPress={reopen} />
       </View>
     );
   }

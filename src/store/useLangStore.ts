@@ -37,11 +37,14 @@ const save = async (lang: Lang) => {
   }
 };
 
-export const useLangStore = create<LangState>(set => ({
+export const useLangStore = create<LangState>((set, get) => ({
   lang: 'ko',
   ready: false,
   notice: null,
   init: async () => {
+    if (get().ready) {
+      return;
+    }
     let lang: Lang = 'ko';
     let notice: Lang | null = null;
     try {

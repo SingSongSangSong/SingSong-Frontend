@@ -13,6 +13,8 @@ import CustomText from '../../components/text/CustomText';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {getWorldcupThemes} from '../../api/game-api';
 import {PlaygroundStackParamList} from '../../types';
+import {t} from '../../i18n';
+import {tServer} from '../../i18n/server';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -26,46 +28,45 @@ function WorldcupThemeScreen({navigation, route}: Props) {
     staleTime: 3600000, // 1시간 캐시: 목록 한 번에 서버 쿼리 21개
   });
 
-
   return (
     <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND}]`}>
       {isError ? (
         <View style={tw`flex-1 items-center justify-center`}>
           <CustomText style={tw`text-[${designatedColor.TEXT}] mb-3`}>
-            주제를 불러오지 못했어요
+            {t('주제를 불러오지 못했어요')}
           </CustomText>
           <TouchableOpacity
             onPress={() => refetch()}
             activeOpacity={0.9}
             style={tw`bg-[${designatedColor.VIOLET}] px-6 py-2 rounded-[10px]`}>
             <CustomText style={tw`text-[${designatedColor.ON_ACCENT}]`}>
-              다시 시도
+              {t('다시 시도')}
             </CustomText>
           </TouchableOpacity>
         </View>
       ) : (
         <ScrollView
           contentContainerStyle={tw`px-4 pb-6 flex-row flex-wrap justify-between`}>
-          {data?.map(t => (
+          {data?.map(theme => (
             <TouchableOpacity
-              key={t.key}
+              key={theme.key}
               onPress={() =>
                 navigation.navigate(
                   playgroundStackNavigations.PLAYGROUND_WORLDCUP,
-                  {theme: t.key},
+                  {theme: theme.key},
                 )
               }
               activeOpacity={0.8}
               style={tw`w-[48%] bg-[${designatedColor.SURFACE}] rounded-[12px] p-3 mt-3 items-center`}>
-              {t.cover ? (
+              {theme.cover ? (
                 <Image
-                  source={{uri: t.cover}}
+                  source={{uri: theme.cover}}
                   style={tw`w-full aspect-square rounded-[10px]`}
                 />
               ) : null}
               <CustomText
                 style={tw`text-[${designatedColor.TEXT}] font-bold mt-2`}>
-                {t.name}
+                {tServer(theme.name)}
               </CustomText>
             </TouchableOpacity>
           ))}

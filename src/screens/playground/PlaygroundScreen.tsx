@@ -16,6 +16,7 @@ import {
   PlaygroundGameCards,
   SectionTitle,
 } from '../../components/module/PlaygroundGameCards';
+import {t} from '../../i18n';
 
 type PlaygroundScreenProps = StackScreenProps<
   PlaygroundStackParamList,
@@ -59,7 +60,6 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
     }
   };
 
-
   return (
     <ScrollView
       style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}
@@ -69,22 +69,22 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
           refreshing={refreshing}
           onRefresh={onRefresh}
           tintColor={designatedColor.VIOLET}
-          accessibilityLabel="새로고침"
+          accessibilityLabel={t('새로고침')}
         />
       }>
       <RoomCard navigation={props.navigation} />
       <PlaygroundGameCards navigation={props.navigation} />
       <InlineBanner />
       <SectionTitle
-        title="핫게시글"
-        action="전체 보기"
+        title={t('핫게시글')}
+        action={t('전체 보기')}
         onAction={() =>
           props.navigation.push(playgroundStackNavigations.PLAYGROUND_COMMUNITY)
         }
       />
       {hotQ.isError || (hotQ.data && hot.length === 0) ? (
         <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] px-4 py-2`}>
-          {hotQ.isError ? '불러오지 못했어요' : '아직 글이 없어요'}
+          {hotQ.isError ? t('불러오지 못했어요') : t('아직 글이 없어요')}
         </CustomText>
       ) : null}
       {hot.map(p => (

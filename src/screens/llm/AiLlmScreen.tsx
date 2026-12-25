@@ -14,7 +14,6 @@ import {
 import {
   designatedColor,
   homeStackNavigations,
-  keywordList,
   searchStackNavigations,
 } from '../../constants';
 import tw from 'twrnc';
@@ -31,13 +30,13 @@ import {
 import useAiLlm from '../../hooks/useAiLlm';
 import useKeyboardHeight from '../../hooks/useKeyboardHeight';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {getRandomKeywords} from '../../utils';
 // import {ScrollView} from 'react-native-gesture-handler';
 // import InfoIcon from '../../assets/svg/Info.svg';
 import {useFocusEffect} from '@react-navigation/native';
 import AiSangsongIcon from '../../assets/svg/aiSangsong.svg';
 import AiLimitSheet from '../../components/ads/AiLimitSheet';
 import ArrowRightIcon from '../../assets/svg/arrowRightGray.svg';
+import {t} from '../../i18n';
 
 type AiLlmScreenProps =
   | StackScreenProps<HomeStackParamList, typeof homeStackNavigations.AI_LLM>
@@ -54,9 +53,7 @@ function AiLlmScreen(props: AiLlmScreenProps) {
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
 
-  // 처음 한 번만 랜덤 키워드를 생성
   useEffect(() => {
-    aiLlmHandler.setRandomKeywords(getRandomKeywords(keywordList, 5));
     const randomIndex = Math.floor(Math.random() * 2); // 0 또는 1
     // console.log('randomIndex:', randomIndex);
     aiLlmHandler.setSelectedGif(randomIndex);
@@ -110,7 +107,7 @@ function AiLlmScreen(props: AiLlmScreenProps) {
               <AiSangsongIcon />
               <CustomText
                 style={tw`text-[${designatedColor.TEXT}] text-[15px] mt-2`}>
-                안녕하세요! 저에게 부르고 싶은 노래를 물어보세요!
+                {t('안녕하세요! 저에게 부르고 싶은 노래를 물어보세요!')}
               </CustomText>
             </View>
             <RcdKeywordModule
@@ -139,7 +136,7 @@ function AiLlmScreen(props: AiLlmScreenProps) {
               onPress={aiLlmHandler.handleOnPressInfo}
               activeOpacity={1.0}>
               <CustomText style={tw`text-[${designatedColor.GRAY2}]`}>
-                더 정확한 추천을 받고 싶다면?
+                {t('더 정확한 추천을 받고 싶다면?')}
               </CustomText>
               <ArrowRightIcon
                 color={designatedColor.TEXT}
@@ -151,11 +148,11 @@ function AiLlmScreen(props: AiLlmScreenProps) {
             {aiLlmHandler.remaining !== undefined && (
               <CustomText
                 style={tw`text-[${designatedColor.GRAY2}] text-[12px] px-6 pt-2`}>
-                오늘 {aiLlmHandler.remaining}번 남음
+                {t('오늘 {n}번 남음', {n: aiLlmHandler.remaining})}
               </CustomText>
             )}
             <SearchKeyboard
-              text="문장으로 검색하고, 맞춤 노래를 추천 받으세요."
+              text={t('문장으로 검색하고, 맞춤 노래를 추천 받으세요.')}
               onSearchPress={aiLlmHandler.handleOnPressSearch}
               sampleText={aiLlmHandler.sampleText} // 선택한 텍스트 전달
               inputRef={aiLlmHandler.inputRef}
@@ -204,7 +201,7 @@ function AiLlmScreen(props: AiLlmScreenProps) {
             )}
             <CustomText
               style={tw`text-[${designatedColor.VIOLET}] text-lg mt-4 pb-10`}>
-              검색 중입니다...
+              {t('검색 중입니다...')}
             </CustomText>
           </View>
         </View>

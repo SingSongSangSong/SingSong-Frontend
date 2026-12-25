@@ -7,6 +7,7 @@ import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {OutlineButton, RadioButton} from '../../components';
 import CustomText from '../../components/text/CustomText';
 import useCommentReport from '../../hooks/useCommentReport';
+import {t} from '../../i18n';
 
 type CommentReportScreenProps = StackScreenProps<
   PlaygroundStackParamList,
@@ -22,12 +23,11 @@ function CommentReportScreen(props: CommentReportScreenProps) {
     subjectMemberId: subjectMemberId,
   });
 
-
   return (
     <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BG}] px-4`}>
       <CustomText
         style={tw`text-[${designatedColor.TEXT}] font-bold text-lg my-10`}>
-        신고 사유를 적어주세요
+        {t('신고 사유를 적어주세요')}
       </CustomText>
       <RadioButton handleOnPress={reportHandler.handleOnPressRadioButton} />
       <TextInput
@@ -46,7 +46,7 @@ function CommentReportScreen(props: CommentReportScreenProps) {
       />
       <View style={tw`m-20`}>
         <OutlineButton
-          title="신고하기"
+          title={t('신고하기')}
           onPress={reportHandler.handleOnPressSubmit}
           color={designatedColor.GRAY3}
         />

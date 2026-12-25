@@ -1,3 +1,5 @@
+import {getLang, msg} from '../i18n';
+
 // 노래방 단체 게임(룰렛·사다리·듀엣)용 순수 함수. rand는 테스트에서 바꿔 끼운다.
 type Rand = () => number;
 
@@ -80,18 +82,21 @@ export function wheelTurn(n: number, winner: number, from: number, turns = 5) {
 }
 
 export const PENALTIES = [
-  '음료수 쏘기',
-  '옆 사람 선곡 부르기',
-  '다음 곡 바로 부르기',
-  '고음 곡 도전',
-  '춤추며 1절 부르기',
-  '애교 한 번',
-  '트로트 한 곡',
-  '면제!',
+  msg('음료수 쏘기'),
+  msg('옆 사람 선곡 부르기'),
+  msg('다음 곡 바로 부르기'),
+  msg('고음 곡 도전'),
+  msg('춤추며 1절 부르기'),
+  msg('애교 한 번'),
+  msg('트로트 한 곡'),
+  msg('면제!'),
 ];
 
-// 원판 칸에 말줄임 없이 다 보이도록 입력 길이를 막는다
-export const MAX_ITEM_LEN = 12;
+// 원판 칸에 말줄임 없이 다 보이도록 입력 길이를 막는다. 한글이 아니면 글자 폭이 절반쯤이다
+export const maxItemLen = () => (getLang() === 'ko' ? 12 : 24);
+
+// 앞 글자에 붙어 그려지는 부호(태국어 모음·성조). 혼자 다음 줄로 넘어가면 깨져 보인다
+const ATTACHED = /[\u0300-\u036f\u0e31\u0e33-\u0e3a\u0e47-\u0e4e]/;
 
 // 7자 넘으면 두 줄로: 띄어쓰기 중 두 줄 길이가 가장 비슷한 곳, 없으면 가운데
 export function wheelLabel(text: string): string[] {
@@ -112,19 +117,22 @@ export function wheelLabel(text: string): string[] {
       best = pair;
     }
   }
-  const mid = Math.ceil(text.length / 2);
+  let mid = Math.ceil(text.length / 2);
+  while (ATTACHED.test(text[mid] ?? '')) {
+    mid++;
+  }
   return best ?? [text.slice(0, mid), text.slice(mid)];
 }
 
 export const TOPICS = [
-  '90년대 노래',
-  '발라드',
-  '신나는 댄스',
-  '듀엣곡',
-  '드라마 OST',
-  '고음 도전',
-  '랩 있는 곡',
-  '트로트',
+  msg('90년대 노래'),
+  msg('발라드'),
+  msg('신나는 댄스'),
+  msg('듀엣곡'),
+  msg('드라마 OST'),
+  msg('고음 도전'),
+  msg('랩 있는 곡'),
+  msg('트로트'),
 ];
 
 const KST_OFFSET = 9 * 3600 * 1000;

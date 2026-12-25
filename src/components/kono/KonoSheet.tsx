@@ -9,6 +9,7 @@ import {
   KonoSongsPer1000,
 } from '../../types';
 import CustomText from '../text/CustomText';
+import {msg, t} from '../../i18n';
 
 type KonoSheetProps = {
   kono: KonoDetail | null;
@@ -20,23 +21,23 @@ type KonoSheetProps = {
 };
 
 const ITEMS: [Exclude<KonoItem, 'wait'>, string][] = [
-  ['mic', '마이크'],
-  ['clean', '청결'],
-  ['sound', '음향'],
-  ['newSongs', '최신곡'],
+  ['mic', msg('마이크')],
+  ['clean', msg('청결')],
+  ['sound', msg('음향')],
+  ['newSongs', msg('최신곡')],
 ];
-const WAIT = ['없음', '조금', '많음']; // wait 1·2·3
+const WAIT = [msg('없음'), msg('조금'), msg('많음')]; // wait 1·2·3
 const MACHINE: Record<KonoMachine, string> = {
   TJ: 'TJ',
-  KY: '금영',
-  BOTH: 'TJ·금영',
+  KY: msg('금영'),
+  BOTH: msg('TJ·금영'),
 };
 const PRICE: Record<KonoSongsPer1000, string> = {
-  0: '시간제 요금',
-  1: '천 원에 1곡 (1곡 1,000원)',
-  2: '천 원에 2곡 (1곡 500원)',
-  3: '천 원에 3곡 (1곡 약 330원)',
-  4: '천 원에 4곡 이상 (1곡 250원 이하)',
+  0: msg('시간제 요금'),
+  1: msg('천 원에 1곡 (1곡 1,000원)'),
+  2: msg('천 원에 2곡 (1곡 500원)'),
+  3: msg('천 원에 3곡 (1곡 약 330원)'),
+  4: msg('천 원에 4곡 이상 (1곡 250원 이하)'),
 };
 
 // 카카오맵 앱이 없어도 열리는 주소. 이름과 좌표를 쉼표로 가르니 이름 속 쉼표는 뺀다
@@ -92,8 +93,8 @@ const KonoSheet = ({
   const {ratings} = kono;
   const empty = Object.values(ratings).every(r => r.count === 0);
   const meta = [
-    kono.coin === null ? null : kono.coin ? '코인' : '일반',
-    kono.machine && MACHINE[kono.machine],
+    kono.coin === null ? null : kono.coin ? t('코인') : t('일반'),
+    kono.machine && t(MACHINE[kono.machine]),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -101,7 +102,7 @@ const KonoSheet = ({
   const score = (avg: number | null, count: number) =>
     count > 0 && avg !== null ? Math.round(avg) : 0;
   const wait = score(ratings.wait.avg, ratings.wait.count);
-  const price = kono.songsPer1000 == null ? null : PRICE[kono.songsPer1000];
+  const price = kono.songsPer1000 == null ? null : t(PRICE[kono.songsPer1000]);
 
   return (
     <View
@@ -126,20 +127,23 @@ const KonoSheet = ({
 
       {empty && !price ? (
         <CustomText style={[styles.body, styles.gap, muted]}>
-          아직 평가가 없어요. 근처에서 앱을 켜면 평가할 수 있어요
+          {t('아직 평가가 없어요. 근처에서 앱을 켜면 평가할 수 있어요')}
         </CustomText>
       ) : null}
       {!empty && (
         <View style={styles.gap}>
           <View style={styles.grid}>
-            {ITEMS.map(([key, label]) => {
+            {ITEMS.map(([key, ko]) => {
+              const label = t(ko);
               const n = score(ratings[key].avg, ratings[key].count);
               return (
                 <View
                   key={key}
                   accessible
                   accessibilityLabel={
-                    n ? `${label} 3점 중 ${n}점` : `${label} 평가 없음`
+                    n
+                      ? t('{label} 3점 중 {n}점', {label, n})
+                      : t('{label} 평가 없음', {label})
                   }
                   style={styles.item}>
                   <CustomText style={[styles.body, muted]}>{label} </CustomText>
@@ -154,11 +158,11 @@ const KonoSheet = ({
               );
             })}
             <CustomText style={[styles.body, styles.item, muted]}>
-              ({kono.raters}명)
+              {t('({n}명)', {n: kono.raters})}
             </CustomText>
           </View>
           <CustomText style={[styles.body, styles.gap]}>
-            {`대기 ${wait ? WAIT[wait - 1] : '-'}`}
+            {t('대기 {wait}', {wait: wait ? t(WAIT[wait - 1]) : '-'})}
           </CustomText>
         </View>
       )}
@@ -170,19 +174,19 @@ const KonoSheet = ({
       <View style={[styles.row, styles.gap]}>
         {at && (
           <Button
-            label="길찾기"
+            label={t('길찾기')}
             onPress={() => Linking.openURL(routeUrl(kono.name, at))}
           />
         )}
         {!!kono.phone && (
           <Button
-            label="전화"
+            label={t('전화')}
             onPress={() => Linking.openURL(`tel:${kono.phone}`)}
           />
         )}
         {!!kono.placeUrl && (
           <Button
-            label="카카오맵"
+            label={t('카카오맵')}
             onPress={() => Linking.openURL(kono.placeUrl!)}
           />
         )}
@@ -190,9 +194,13 @@ const KonoSheet = ({
       {(isGuest || canRate) && (
         <View style={[styles.row, styles.rowGap]}>
           {isGuest ? (
-            <Button label="로그인하고 평가하기" onPress={onLogin} primary />
+            <Button
+              label={t('로그인하고 평가하기')}
+              onPress={onLogin}
+              primary
+            />
           ) : (
-            <Button label="평가하기" onPress={onRate} primary />
+            <Button label={t('평가하기')} onPress={onRate} primary />
           )}
         </View>
       )}

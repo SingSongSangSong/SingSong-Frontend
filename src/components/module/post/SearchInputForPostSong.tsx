@@ -7,6 +7,7 @@ import RoundDeleteIcon from '../../../assets/svg/roundDelete.svg';
 import ArrowLeftIcon from '../../../assets/svg/arrowLeft.svg';
 import SearchIcon from '../../../assets/svg/search.svg';
 import {designatedColor} from '../../../constants';
+import {t} from '../../../i18n';
 
 type SearchInputForPostSongProps = {
   inputText: string;
@@ -49,7 +50,7 @@ const SearchInputForPostSong = ({
           cursorColor={designatedColor.ACCENT}
           ref={inputRef}
           style={tw`flex-1 text-[${designatedColor.TEXT}] h-10`}
-          placeholder="노래 제목/가수 이름/노래방 번호"
+          placeholder={t('노래 제목/가수 이름/노래방 번호')}
           placeholderTextColor={designatedColor.TEXT_MUTED}
           value={inputText}
           onChangeText={setInputText}

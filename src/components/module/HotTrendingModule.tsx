@@ -24,6 +24,7 @@ import {SectionHeader} from './SectionHeader';
 import {getV2Chart} from '../../api/song-api';
 import usePreference from '../../hooks/usePreference';
 import {chartDefaults} from '../../utils/chart';
+import {t} from '../../i18n';
 interface HotTrendingModuleProps {
   onPressSongButton: (
     songId: number,
@@ -147,11 +148,11 @@ const HotTrendingModule = ({
   const showGender = (gender: string) => {
     switch (gender) {
       case 'MIXED':
-        return '전체';
+        return t('전체');
       case 'FEMALE':
-        return '여자';
+        return t('여자');
       case 'MALE':
-        return '남자';
+        return t('남자');
       default:
         return gender; // 다른 값은 그대로 반환
     }
@@ -227,7 +228,7 @@ const HotTrendingModule = ({
                 <View style={tw`flex-row justify-between items-center`}>
                   <CustomText
                     style={tw`text-[${designatedColor.TEXT}] text-lg font-bold`}>
-                    성별 변경
+                    {t('성별 변경')}
                   </CustomText>
                   {/* <TouchableOpacity onPress={() => setIsModalVisible(false)}>
                     <Text style={tw`text-[${designatedColor.TEXT}] text-lg`}>✕</Text>
@@ -280,7 +281,7 @@ const HotTrendingModule = ({
                   style={tw`py-4 mt-2 border-t-[0.4px] border-[${designatedColor.GRAY5}]`}>
                   <CustomText
                     style={tw`text-center text-[${designatedColor.TEXT}]`}>
-                    닫기
+                    {t('닫기')}
                   </CustomText>
                 </TouchableOpacity>
               </SafeAreaView>

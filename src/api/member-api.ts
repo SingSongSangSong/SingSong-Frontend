@@ -4,11 +4,8 @@ import axiosInstance from './axiosIns';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {getMessaging, getToken} from '@react-native-firebase/messaging';
 import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
-import type {
-  MemberPreference,
-  SingGender,
-  VocalRange,
-} from '../types/userInfo';
+import {getLang, type Lang} from '../i18n';
+import type {MemberPreference, SingGender, VocalRange} from '../types/userInfo';
 
 // : Promise<Tarot>
 
@@ -34,6 +31,7 @@ export async function postMemberLoginV2(
 
   if (provider !== 'Anonymous') {
     requestData.deviceToken = token;
+    requestData.lang = getLang(); // 알림과 첫 보관함 이름의 언어
     requestData.publicKeepList = true; // 새 회원의 첫 보관함. 약관 화면에서 공개라고 알린다
   }
   const res = await axiosInstance.post(API_MEMBER.LOGIN, requestData);
@@ -144,6 +142,13 @@ export async function putMemberPreference(p: {
     body.singGender = p.singGender;
   }
   await axiosInstance.put(API_MEMBER.PREFERENCE, body);
+}
+
+export async function putMemberLang(
+  deviceToken: string,
+  lang: Lang,
+): Promise<void> {
+  await axiosInstance.put(API_MEMBER.LANG, {deviceToken, lang});
 }
 
 export async function putMarketingConsent(agreed: boolean): Promise<void> {

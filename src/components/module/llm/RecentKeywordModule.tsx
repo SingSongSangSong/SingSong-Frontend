@@ -6,6 +6,7 @@ import {useEffect, useState} from 'react';
 import tw from 'twrnc';
 import {designatedColor} from '../../../constants';
 import CommentMintIcon from '../../../assets/svg/commentMint.svg';
+import {t} from '../../../i18n';
 
 type RecentKeywordModuleProps = {
   onPressRecentKeyword: (recentKeyword: string) => void;
@@ -33,7 +34,7 @@ const RecentKeywordModule = ({
   return (
     <View style={tw`flex-1 mt-4`}>
       <CustomText style={tw`text-[${designatedColor.GRAY3}] ml-2`}>
-        최근 검색
+        {t('최근 검색')}
       </CustomText>
       <View style={tw`py-2`}>
         {recentKeywords?.map((keyword, index) => (

@@ -1,3 +1,5 @@
+import {t} from '../i18n';
+
 export type ReminderKind = 'keep' | 'chart';
 
 export type Reminder = {
@@ -38,16 +40,16 @@ export const buildReminders = (
     timestamp: d.getTime(),
     ...(songs.length > 0
       ? {
-          title: `(광고) 담아 둔 〈${
-            songs[i % songs.length]
-          }〉, 오늘 불러 볼까요?`,
-          body: '(광고) 싱송생송 보관함에서 번호를 바로 볼 수 있어요',
+          title: t('(광고) 담아 둔 〈{song}〉, 오늘 불러 볼까요?', {
+            song: songs[i % songs.length] ?? '',
+          }),
+          body: t('(광고) 싱송생송 보관함에서 번호를 바로 볼 수 있어요'),
           kind: 'keep' as const,
           deepLink: 'singsongsangsong://keep',
         }
       : {
-          title: '(광고) 오늘 노래방에서 뭐 부르지?',
-          body: '(광고) 싱송생송에서 지금 인기곡을 확인해 보세요',
+          title: t('(광고) 오늘 노래방에서 뭐 부르지?'),
+          body: t('(광고) 싱송생송에서 지금 인기곡을 확인해 보세요'),
           kind: 'chart' as const,
           deepLink: 'singsongsangsong://home',
         }),

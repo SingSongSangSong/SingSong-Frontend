@@ -19,6 +19,7 @@ import {
   roomNameTooLong,
   validRoomName,
 } from '../../utils/room';
+import {t} from '../../i18n';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -55,8 +56,8 @@ function RoomStartScreen({navigation}: Props) {
     } catch (e) {
       showToast(
         statusOf(e) === 429
-          ? '오늘은 방을 더 열 수 없어요'
-          : '잠시 후 다시 시도해 주세요',
+          ? t('오늘은 방을 더 열 수 없어요')
+          : t('잠시 후 다시 시도해 주세요'),
       );
       setBusy(false);
     }
@@ -70,51 +71,52 @@ function RoomStartScreen({navigation}: Props) {
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets>
       <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-4`}>
-        부를 곡을 같이 골라 한 번에 예약하고, 순서 정하기와 미션도 해요. 친구는
-        앱이 없어도 QR로 들어와요.
+        {t(
+          '부를 곡을 같이 골라 한 번에 예약하고, 순서 정하기와 미션도 해요. 친구는 앱이 없어도 QR로 들어와요.',
+        )}
       </CustomText>
 
-      <Heading>방 열기</Heading>
+      <Heading>{t('방 열기')}</Heading>
       <TextInput
         value={name}
         onChangeText={setTyped}
-        placeholder="이름 또는 별명"
+        placeholder={t('이름 또는 별명')}
         placeholderTextColor={designatedColor.TEXT_MUTED}
         returnKeyType="done"
-        accessibilityLabel="내 이름"
+        accessibilityLabel={t('내 이름')}
         style={input}
       />
       {roomNameTooLong(name) ? (
         <CustomText style={tw`text-[${designatedColor.RED}] text-[13px] mt-2`}>
-          {`${ROOM_NAME_MAX}자까지 쓸 수 있어요`}
+          {t('{n}자까지 쓸 수 있어요', {n: ROOM_NAME_MAX})}
         </CustomText>
       ) : null}
       <PartyButton
-        label="방 열기"
+        label={t('방 열기')}
         onPress={open}
         disabled={busy || !validRoomName(name)}
         primary
       />
 
-      <Heading>코드로 들어가기</Heading>
+      <Heading>{t('코드로 들어가기')}</Heading>
       <TextInput
         value={codeText}
         onChangeText={setCodeText}
-        placeholder="코드 6자리나 받은 링크"
+        placeholder={t('코드 6자리나 받은 링크')}
         placeholderTextColor={designatedColor.TEXT_MUTED}
         autoCapitalize="characters"
         autoCorrect={false}
         returnKeyType="done"
-        accessibilityLabel="방 코드"
+        accessibilityLabel={t('방 코드')}
         style={input}
       />
       {wrongCode ? (
         <CustomText style={tw`text-[${designatedColor.RED}] text-[13px] mt-2`}>
-          코드를 다시 확인해 주세요. 0, O, 1, I, L은 쓰지 않아요
+          {t('코드를 다시 확인해 주세요. 0, O, 1, I, L은 쓰지 않아요')}
         </CustomText>
       ) : null}
       <PartyButton
-        label="들어가기"
+        label={t('들어가기')}
         onPress={() => {
           logButtonClick('room_join');
           enter({code});
@@ -123,7 +125,7 @@ function RoomStartScreen({navigation}: Props) {
       />
       {last ? (
         <PartyButton
-          label="마지막에 들어간 방 열기"
+          label={t('마지막에 들어간 방 열기')}
           onPress={() => enter({code: last})}
           disabled={busy}
         />

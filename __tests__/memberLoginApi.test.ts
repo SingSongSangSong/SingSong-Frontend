@@ -1,4 +1,7 @@
 import {getToken} from '@react-native-firebase/messaging';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {applyLang} from '../src/i18n';
+import {sendLang} from '../src/utils/appLang';
 import axiosInstance from '../src/api/axiosIns';
 import {postMemberLoginV2, postMemberLogout} from '../src/api/member-api';
 
@@ -9,7 +12,18 @@ jest.mock('@react-native-firebase/messaging', () => ({
 
 jest.mock('../src/api/axiosIns', () => ({
   __esModule: true,
-  default: {post: jest.fn().mockResolvedValue({data: {}})},
+  default: {post: jest.fn().mockResolvedValue({data: {}}), put: jest.fn()},
+}));
+
+const mockStorage = new Map<string, string>();
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: jest.fn(async (k: string) => mockStorage.get(k) ?? null),
+  setItem: jest.fn(async (k: string, v: string) => {
+    mockStorage.set(k, v);
+  }),
+  removeItem: jest.fn(async (k: string) => {
+    mockStorage.delete(k);
+  }),
 }));
 
 const sent = () => (axiosInstance.post as jest.Mock).mock.calls.pop()[1];
@@ -54,5 +68,53 @@ describe('로그아웃', () => {
     expect(sent()).not.toHaveProperty('deviceToken');
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0][0]).toContain('2초');
+  });
+});
+
+describe('앱 언어', () => {
+  const put = axiosInstance.put as jest.Mock;
+  beforeEach(async () => {
+    mockStorage.clear();
+    await AsyncStorage.setItem('ACCESS_TOKEN', 'a');
+    put.mockReset().mockResolvedValue({data: {}});
+    (getToken as jest.Mock).mockReset().mockResolvedValue('t1');
+    applyLang('vi');
+  });
+  afterEach(() => applyLang('ko'));
+
+  it('로그인할 때 같이 보낸다', async () => {
+    await postMemberLoginV2('t', 'id', 'KAKAO_KEY');
+    expect(sent()).toMatchObject({lang: 'vi'});
+  });
+
+  it('언어나 알림 토큰이 바뀌었을 때만 보낸다', async () => {
+    await sendLang();
+    await sendLang();
+    expect(put.mock.calls).toEqual([
+      ['v1/member/lang', {deviceToken: 't1', lang: 'vi'}],
+    ]);
+    applyLang('th');
+    await sendLang();
+    (getToken as jest.Mock).mockResolvedValue('t2');
+    await sendLang();
+    expect(put.mock.calls.slice(1).map(c => c[1])).toEqual([
+      {deviceToken: 't1', lang: 'th'},
+      {deviceToken: 't2', lang: 'th'},
+    ]);
+  });
+
+  it('못 보냈으면 다음에 다시 보낸다', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    put.mockRejectedValueOnce(new Error('404'));
+    await sendLang();
+    await sendLang();
+    expect(put).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+  });
+
+  it('게스트는 보내지 않는다', async () => {
+    await AsyncStorage.setItem('isGuest', 'true');
+    await sendLang();
+    expect(put).not.toHaveBeenCalled();
   });
 });

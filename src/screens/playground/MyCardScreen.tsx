@@ -22,6 +22,9 @@ import WhiteLogoIcon from '../../assets/svg/whiteLogo.svg';
 import {getMyCard} from '../../api/card-api';
 import useGuestLogin from '../../hooks/useGuestLogin';
 import {PlaygroundStackParamList} from '../../types';
+import {SongName} from '../../hooks/useSongName';
+import {getLang, t} from '../../i18n';
+import {tServer} from '../../i18n/server';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -32,8 +35,8 @@ function MyCardScreen({navigation}: Props) {
   const {isGuest, goLogin} = useGuestLogin();
   const cardRef = useRef<React.ElementRef<typeof View>>(null);
   const {data, isError, isLoading, refetch} = useQuery({
-    queryKey: ['myCard'],
-    queryFn: getMyCard,
+    queryKey: ['myCard', getLang()],
+    queryFn: () => getMyCard(getLang()),
     enabled: isGuest === false,
   });
 
@@ -44,7 +47,7 @@ function MyCardScreen({navigation}: Props) {
     } catch (e: any) {
       // 사용자가 공유 시트를 닫은 경우는 오류가 아니다.
       if (!/did not share|cancel/i.test(String(e?.message))) {
-        Alert.alert('공유하지 못했어요');
+        Alert.alert(t('공유하지 못했어요'));
       }
     }
   };
@@ -87,24 +90,26 @@ function MyCardScreen({navigation}: Props) {
   if (isGuest) {
     body = (
       <>
-        {message('로그인하면 내 노래방 카드를 만들 수 있어요')}
-        {button('로그인', goLogin, true)}
+        {message(t('로그인하면 내 노래방 카드를 만들 수 있어요'))}
+        {button(t('로그인'), goLogin, true)}
       </>
     );
   } else if (isError) {
     body = (
       <>
-        {message('카드를 불러오지 못했어요')}
-        {button('다시 시도', () => refetch())}
+        {message(t('카드를 불러오지 못했어요'))}
+        {button(t('다시 시도'), () => refetch())}
       </>
     );
   } else if (data && !data.ready) {
     body = (
       <>
         {message(
-          "보관함에 곡을 담거나 노래방에서 '불렀어요'를 누르면 카드가 만들어져요",
+          t(
+            "보관함에 곡을 담거나 노래방에서 '불렀어요'를 누르면 카드가 만들어져요",
+          ),
         )}
-        {button('탐색하러 가기', () =>
+        {button(t('탐색하러 가기'), () =>
           navigation.getParent()?.navigate(mainTabNavigations.SEARCH),
         )}
       </>
@@ -120,53 +125,58 @@ function MyCardScreen({navigation}: Props) {
             <WhiteLogoIcon width={54} height={38} />
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] font-bold ml-2`}>
-              싱송생송 · 내 노래방 카드
+              {t('싱송생송 · 내 노래방 카드')}
             </CustomText>
           </View>
           <CustomText
             style={tw`text-[${designatedColor.ACCENT}] text-[26px] font-bold`}>
-            {data.nickname}
+            {tServer(data.nickname)}
           </CustomText>
           <CustomText style={tw`text-[${designatedColor.TEXT}] mt-2`}>
-            {data.oneLine}
+            {tServer(data.oneLine)}
           </CustomText>
           {data.genres.length > 0 && (
             <>
-              {label('많이 고른 장르')}
+              {label(t('많이 고른 장르'))}
               {data.genres.map(g => (
                 <CustomText
                   key={g.name}
                   style={tw`text-[${designatedColor.TEXT}] text-[16px]`}>
-                  {`${g.name} ${Math.round(g.ratio * 100)}%`}
+                  {`${tServer(g.name)} ${Math.round(g.ratio * 100)}%`}
                 </CustomText>
               ))}
             </>
           )}
-          {label('자주 고른 가수')}
+          {label(t('자주 고른 가수'))}
           {data.artists.map(a => (
             <CustomText key={a} style={tw`text-[${designatedColor.TEXT}]`}>
               {a}
             </CustomText>
           ))}
-          {label('대표곡')}
+          {label(t('대표곡'))}
           {data.topSongs.map((s, i) => (
-            <CustomText
-              key={s.songId}
-              style={tw`text-[${designatedColor.TEXT}]`}>
-              {`${i + 1}. `}
-              {s.songName}
-              {` - ${s.singerName}`}
-            </CustomText>
+            <SongName key={s.songId} song={s}>
+              {({title, sub}) => (
+                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                  {`${i + 1}. `}
+                  {title}
+                  {` - ${sub}`}
+                </CustomText>
+              )}
+            </SongName>
           ))}
           <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-5`}>
-            {`불렀어요 ${data.sungCount}곡 · 보관함 ${data.keptCount}곡`}
+            {t('불렀어요 {sungCount}곡 · 보관함 {keptCount}곡', {
+              sungCount: data.sungCount,
+              keptCount: data.keptCount,
+            })}
           </CustomText>
           <CustomText
             style={tw`text-[${designatedColor.SECONDARY}] font-bold text-right mt-3`}>
-            싱송생송
+            {t('싱송생송')}
           </CustomText>
         </View>
-        {button('이미지로 공유하기', share, true)}
+        {button(t('이미지로 공유하기'), share, true)}
       </>
     );
   }
