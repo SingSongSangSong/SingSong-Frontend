@@ -74,6 +74,16 @@ export const syncConsent = (): Promise<void> =>
     .then(sendConsent)
     .catch(e => console.warn('알림 동의 서버 저장 실패:', e)));
 
+// 로그아웃 앞에서 쓴다: 못 보낸 답을 보내되 오래 붙잡지 않는다. 실패해도 던지지 않는다.
+export const flushConsent = async (): Promise<void> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    syncConsent(),
+    new Promise<void>(resolve => (timer = setTimeout(resolve, LOGOUT_SYNC_MS))),
+  ]);
+  clearTimeout(timer);
+};
+
 const saveConsent = async (agreed: boolean, now = new Date()) => {
   await AsyncStorage.setItem(
     CONSENT_KEY,
@@ -202,13 +212,7 @@ export const stopReminders = async (
 
 // 로그아웃·탈퇴: 다음 사람이 쓸 수 있으니 동의 기록까지 지운다.
 export const clearReminders = async (): Promise<void> => {
-  // 못 보낸 수신거부를 지우기 전에 한 번 더 보낸다. syncConsent는 실패해도 던지지 않는다.
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  await Promise.race([
-    syncConsent(),
-    new Promise<void>(resolve => (timer = setTimeout(resolve, LOGOUT_SYNC_MS))),
-  ]);
-  clearTimeout(timer);
+  await flushConsent(); // 못 보낸 수신거부를 지우기 전에 한 번 더 보낸다
   await AsyncStorage.removeItem(CONSENT_KEY);
   await AsyncStorage.removeItem(UNSYNCED_KEY);
   useReminderStore.setState({agreed: false});

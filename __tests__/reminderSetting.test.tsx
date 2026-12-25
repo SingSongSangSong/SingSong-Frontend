@@ -36,7 +36,11 @@ import TestRenderer, {act} from 'react-test-renderer';
 import notifee from 'react-native-notify-kit';
 import {openSettings} from 'react-native-permissions';
 import * as amplitude from '@amplitude/analytics-react-native';
-import {postMemberWithdraw} from '../src/api/member-api';
+import {
+  postMemberLogout,
+  postMemberWithdraw,
+  putMarketingConsent,
+} from '../src/api/member-api';
 import ReminderSettingRow from '../src/components/module/ReminderSettingRow';
 import useSetting from '../src/hooks/useSetting';
 import useReminderStore from '../src/store/useReminderStore';
@@ -156,6 +160,21 @@ describe('로그아웃과 탈퇴', () => {
       await flush();
     });
     expect(await loadConsent()).toBeNull();
+  });
+
+  // 로그아웃 요청이 토큰을 지우기 때문에 그 뒤에 보내면 401이다.
+  it('못 보낸 수신거부는 로그아웃 요청보다 먼저 보낸다', async () => {
+    save(false);
+    mockStorage.set('REMINDER_CONSENT_UNSYNCED', '1');
+    await act(async () => {
+      await setting.handleKakaoLogout();
+      await flush();
+    });
+    const put = putMarketingConsent as jest.Mock;
+    expect(put.mock.calls).toEqual([[false]]);
+    expect(put.mock.invocationCallOrder[0]).toBeLessThan(
+      (postMemberLogout as jest.Mock).mock.invocationCallOrder[0],
+    );
   });
 
   it('탈퇴하면 동의를 지우고, 탈퇴가 실패하면 그대로 둔다', async () => {
