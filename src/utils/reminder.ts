@@ -34,7 +34,7 @@ const UNSYNCED_KEY = 'REMINDER_CONSENT_UNSYNCED';
 const ID_PREFIX = 'revisit-';
 const CATEGORY_ID = 'revisit';
 const STOP = {id: 'stop', title: '무료 수신거부'};
-const LOGOUT_SYNC_MS = 3000; // 로그아웃이 서버를 기다리는 최대 시간
+const SYNC_WAIT_MS = 3000; // 로그아웃·수신거부가 서버를 기다리는 최대 시간
 const SHEET_CLOSE_MS = 600; // 창이 닫히는 애니메이션이 끝날 때까지
 const LEGACY_IDS = [0, 1, 2, 3, 4].map(i => `revisit-reminder-${i}`);
 
@@ -74,12 +74,12 @@ export const syncConsent = (): Promise<void> =>
     .then(sendConsent)
     .catch(e => console.warn('알림 동의 서버 저장 실패:', e)));
 
-// 로그아웃 앞에서 쓴다: 못 보낸 답을 보내되 오래 붙잡지 않는다. 실패해도 던지지 않는다.
+// 로그아웃·알림 수신거부에서 쓴다: 못 보낸 답을 보내되 오래 붙잡지 않는다. 실패해도 던지지 않는다.
 export const flushConsent = async (): Promise<void> => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   await Promise.race([
     syncConsent(),
-    new Promise<void>(resolve => (timer = setTimeout(resolve, LOGOUT_SYNC_MS))),
+    new Promise<void>(resolve => (timer = setTimeout(resolve, SYNC_WAIT_MS))),
   ]);
   clearTimeout(timer);
 };
@@ -208,6 +208,8 @@ export const stopReminders = async (
       pressAction: {id: 'default'},
     },
   });
+  // 안드로이드는 이 처리가 끝나면 뒤에서 돌던 일을 멈춘다: 거부가 서버에 갈 때까지 기다린다.
+  await flushConsent();
 };
 
 // 로그아웃·탈퇴: 다음 사람이 쓸 수 있으니 동의 기록까지 지운다.

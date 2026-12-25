@@ -269,6 +269,38 @@ describe('동의를 서버에 보내기', () => {
     await syncConsent();
   });
 
+  // 안드로이드는 처리가 끝나면 뒤에서 돌던 일을 멈춰, 안 기다리면 요청이 끊긴다.
+  it('알림에서 끄면 서버에 보낼 때까지 끝나지 않는다', async () => {
+    let release!: () => void;
+    put.mockReturnValueOnce(new Promise<void>(r => (release = r)));
+    const done = jest.fn();
+    const stopping = stopReminders('notification', WED).then(done);
+    await flush();
+    await flush();
+    expect(put.mock.calls).toEqual([[false]]);
+    expect(notifee.displayNotification).toHaveBeenCalled(); // 결과는 먼저 보여 준다
+    expect(done).not.toHaveBeenCalled();
+    release();
+    await stopping;
+    expect(unsynced()).toBeUndefined();
+  });
+
+  it('알림에서 끌 때 서버가 답하지 않으면 3초 뒤에 끝난다', async () => {
+    let release!: () => void;
+    put.mockReturnValueOnce(new Promise<void>(r => (release = r)));
+    jest.useFakeTimers({doNotFake: ['setImmediate', 'nextTick']});
+    const done = jest.fn();
+    const stopping = stopReminders('notification', WED).then(done);
+    await jest.advanceTimersByTimeAsync(2999);
+    expect(done).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(1);
+    jest.useRealTimers();
+    await stopping;
+    expect(unsynced()).toBe('1');
+    release(); // 다음 테스트의 줄을 막지 않는다
+    await syncConsent();
+  });
+
   it('보내는 중에 답을 바꾸면 마지막 답까지 보낸다', async () => {
     let release!: () => void;
     put.mockReturnValueOnce(new Promise<void>(r => (release = r)));
