@@ -23,7 +23,9 @@ const SearchRecentItem = ({
     <TouchableOpacity
       style={tw`w-full flex-row justify-between p-2 items-center`}
       onPress={onPress}>
-      <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+      <CustomText
+        numberOfLines={1}
+        style={tw`flex-shrink mr-2 text-[${designatedColor.TEXT}]`}>
         {recentText}
       </CustomText>
       <View style={tw`flex-row items-center`}>

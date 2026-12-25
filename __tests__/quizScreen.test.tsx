@@ -10,7 +10,7 @@ jest.mock('../src/utils', () => ({
 }));
 
 import React from 'react';
-import {Image, Share, StyleSheet} from 'react-native';
+import {Dimensions, Image, ScrollView, Share, StyleSheet} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import QuizScreen from '../src/screens/playground/QuizScreen';
@@ -104,6 +104,19 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 describe('QuizScreen', () => {
+  it('짧은 화면에서는 앨범을 줄이고, 그래도 넘치면 보기까지 스크롤된다', async () => {
+    const window = Dimensions.get('window');
+    const cover = (r: TestRenderer.ReactTestRenderer) =>
+      StyleSheet.flatten(r.root.findByType(Image).props.style).height;
+    act(() => Dimensions.set({window: {...window, width: 360, height: 640}}));
+    const {r} = await mountQuiz();
+    expect(cover(r)).toBe(96);
+    expect(texts(r.root.findByType(ScrollView))).toContain('보기4');
+    act(() => Dimensions.set({window: {...window, width: 390, height: 844}}));
+    expect(cover(r)).toBe(200);
+    act(() => Dimensions.set({window}));
+  });
+
   it('resumes from opened + 1', async () => {
     (getQuizToday as jest.Mock).mockResolvedValue(today({opened: 2}));
     await mountQuiz();
