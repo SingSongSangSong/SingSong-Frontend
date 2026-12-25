@@ -8,6 +8,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0, bottom: 20, left: 0, right: 0}),
 }));
 // MainTabNavigator 테스트는 탭 순서만 본다 — 각 탭의 스택은 비운다.
+jest.mock('../src/utils/reminder', () => ({refreshReminders: jest.fn()}));
 jest.mock('../src/navigations/stack/HomeStackNavigator', () => () => null);
 jest.mock('../src/navigations/stack/SearchStackNavigator', () => () => null);
 jest.mock('../src/navigations/stack/KonoStackNavigator', () => () => null);

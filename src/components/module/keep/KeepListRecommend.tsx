@@ -8,6 +8,7 @@ import {
 } from '../../../api/keepList-api';
 import queryClient from '../../../api/queryClient';
 import {refreshKeepStore} from '../../../utils/keepActions';
+import {onKeepChanged} from '../../../utils/reminder';
 import {showToast} from '../../../utils/toast';
 import {ExploreSong} from '../../../types';
 import {SimilarPlaylist} from '../../../types/keepList';
@@ -46,6 +47,7 @@ const KeepListRecommend = ({
       return;
     }
     setAdded(a => [...a, songId]);
+    onKeepChanged(true);
     // 담은 곡이 위쪽 보관함 목록에 바로 보이게 한다 (추천은 그대로 둬 카드가 사라지지 않는다)
     refreshKeepStore().catch(() => {});
     queryClient.invalidateQueries({queryKey: ['keepLists']});

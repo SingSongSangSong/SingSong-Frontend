@@ -10,6 +10,7 @@ import useKeepListsStore from '../store/useKeepListsStore';
 import {addKeepListSongs} from '../api/keepList-api';
 import queryClient from '../api/queryClient';
 import {refreshKeepStore} from '../utils/keepActions';
+import {onKeepChanged} from '../utils/reminder';
 import {useShallow} from 'zustand/react/shallow';
 
 type UseKeepSongAdditionProps = {
@@ -47,6 +48,7 @@ const useKeepSongAddition = ({navigation}: UseKeepSongAdditionProps) => {
       });
     },
     onSuccess: keepListId => {
+      onKeepChanged(true);
       refreshKeepStore().catch(error => {
         console.error('Error updating keep list:', error);
       });

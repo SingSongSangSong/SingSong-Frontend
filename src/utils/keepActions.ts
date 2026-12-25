@@ -4,6 +4,7 @@ import queryClient from '../api/queryClient';
 import useKeepListsStore from '../store/useKeepListsStore';
 import useKeepPickerStore from '../store/useKeepPickerStore';
 import useKeepV2Store from '../store/useKeepV2Store';
+import {onKeepChanged} from './reminder';
 
 // 고른 보관함(없으면 기본)의 1쪽으로 보관함 화면 store를 맞춘다.
 export async function refreshKeepStore() {
@@ -38,6 +39,7 @@ async function change(songId: number, mode: 'add' | 'remove') {
     result = await useKeepPickerStore.getState().open({songId, mode});
   }
   if (result !== null) {
+    onKeepChanged(result);
     await refreshKeepStore().catch(e =>
       console.error('Error updating keep list:', e),
     );

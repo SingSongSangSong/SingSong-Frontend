@@ -8,6 +8,7 @@ import {QueryClientProvider} from '@tanstack/react-query';
 import AppStackNavigator from './src/navigations/stack/AppStackNavigator';
 import {CustomToast} from './src/components';
 import KeepPickerSheet from './src/components/message/KeepPickerSheet';
+import {ReminderConsentSheet} from './src/components/message/ReminderConsentSheet';
 import queryClient from './src/api/queryClient';
 import {getCrashlytics, log} from '@react-native-firebase/crashlytics';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
@@ -63,10 +64,17 @@ import {
   showToast,
   trackScreen,
 } from './src/utils';
+import {trackReminderRoute} from './src/utils/reminder';
 
 const ANDROID_EDGES = ['top', 'bottom', 'left', 'right'] as const;
 
 const getInitialURL = initialUrlOnce();
+
+const handleRoute = () => {
+  const name = navigationRef.getCurrentRoute()?.name;
+  trackScreen(name);
+  trackReminderRoute(name);
+};
 
 function App(): React.JSX.Element {
   const mode = useThemeStore(state => state.mode);
@@ -381,12 +389,8 @@ function App(): React.JSX.Element {
               <QueryClientProvider client={queryClient}>
                 <NavigationContainer
                   ref={navigationRef}
-                  onReady={() =>
-                    trackScreen(navigationRef.getCurrentRoute()?.name)
-                  }
-                  onStateChange={() =>
-                    trackScreen(navigationRef.getCurrentRoute()?.name)
-                  }
+                  onReady={handleRoute}
+                  onStateChange={handleRoute}
                   linking={linking}
                   theme={{
                     ...baseTheme,
@@ -403,6 +407,7 @@ function App(): React.JSX.Element {
                   <AppStackNavigator />
                   <CustomToast />
                   <KeepPickerSheet />
+                  <ReminderConsentSheet />
                 </NavigationContainer>
               </QueryClientProvider>
             </SafeAreaProvider>

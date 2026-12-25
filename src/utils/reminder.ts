@@ -1,5 +1,6 @@
 import * as amplitude from '@amplitude/analytics-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {Alert} from 'react-native';
 import notifee, {
   AlarmType,
   Event,
@@ -8,10 +9,16 @@ import notifee, {
 } from 'react-native-notify-kit';
 import {
   checkNotifications,
+  openSettings,
   requestNotifications,
   RESULTS,
 } from 'react-native-permissions';
 import {getKeepV2} from '../api/keep-api';
+import {
+  homeStackNavigations,
+  keepStackNavigations,
+  searchStackNavigations,
+} from '../constants';
 import useDeeplinkStore from '../store/useDeeplinkStore';
 import useReminderStore from '../store/useReminderStore';
 import {KeepSongV2} from '../types';
@@ -162,6 +169,53 @@ export const clearReminders = async (): Promise<void> => {
   useReminderStore.setState({agreed: false});
   await cancelAll();
 };
+
+export const openReminderSheet = (): void => {
+  if (useReminderStore.getState().sheetVisible) {
+    return;
+  }
+  useReminderStore.setState({sheetVisible: true});
+  amplitude.track('reminder_consent_shown');
+};
+
+// 동의든 거부든 답한 적이 있으면 다시 묻지 않는다.
+export const askReminderOnce = async (): Promise<void> => {
+  if (!(await loadConsent()) && !(await isPhoneBlocked())) {
+    openReminderSheet();
+  }
+};
+
+// 담기·빼기가 성공한 뒤 부른다.
+export const onKeepChanged = (added: boolean): void => {
+  refreshReminders();
+  if (added) {
+    // 보관함 고르기 창이 닫히는 중이면 iOS가 새 창을 못 띄운다.
+    setTimeout(askReminderOnce, 600);
+  }
+};
+
+const SONG_DETAILS: string[] = [
+  homeStackNavigations.SONG_DETAIL,
+  keepStackNavigations.KEEP_SONG_DETAIL,
+  searchStackNavigations.SEARCH_SONG_DETAIL,
+];
+let sawSong = false;
+
+// 곡 상세를 본 뒤 홈에 오면 묻는다.
+export const trackReminderRoute = (name?: string): void => {
+  if (name && SONG_DETAILS.includes(name)) {
+    sawSong = true;
+  } else if (name === homeStackNavigations.RCD_HOME && sawSong) {
+    sawSong = false;
+    askReminderOnce();
+  }
+};
+
+export const showPhoneSettingsAlert = (): void =>
+  Alert.alert('휴대폰 설정에서 알림을 켜 주세요', undefined, [
+    {text: '닫기', style: 'cancel'},
+    {text: '설정 열기', onPress: () => openSettings('notifications')},
+  ]);
 
 let lastOpenedId: string | undefined;
 

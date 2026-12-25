@@ -15,6 +15,8 @@ jest.mock('../src/api/queryClient', () => ({
   __esModule: true,
   default: {invalidateQueries: jest.fn()},
 }));
+jest.mock('../src/utils/reminder', () => ({onKeepChanged: jest.fn()}));
+import {onKeepChanged} from '../src/utils/reminder';
 import {addKeep, removeKeep} from '../src/utils/keepActions';
 import {deleteKeep, postKeep} from '../src/api/keep-api';
 import {getKeepLists} from '../src/api/keepList-api';
@@ -34,6 +36,7 @@ it('keeps straight into the default list when there is one list', async () => {
   (getKeepLists as jest.Mock).mockResolvedValue([list(1)]);
   await expect(addKeep(5)).resolves.toBe(true);
   expect(postKeep).toHaveBeenCalledWith([5]);
+  expect(onKeepChanged).toHaveBeenCalledWith(true);
   expect(useKeepPickerStore.getState().request).toBeNull();
 });
 
@@ -41,6 +44,7 @@ it('removes straight when there is one list', async () => {
   (getKeepLists as jest.Mock).mockResolvedValue([list(1)]);
   await expect(removeKeep(5)).resolves.toBe(false);
   expect(deleteKeep).toHaveBeenCalledWith([5]);
+  expect(onKeepChanged).toHaveBeenCalledWith(false);
 });
 
 it('opens the picker with two lists and returns its result', async () => {
@@ -62,5 +66,6 @@ it('returns null when the picker is cancelled', async () => {
   await new Promise<void>(r => setImmediate(() => r()));
   useKeepPickerStore.getState().finish(null);
   await expect(p).resolves.toBeNull();
+  expect(onKeepChanged).not.toHaveBeenCalled();
   expect(postKeep).not.toHaveBeenCalled();
 });
