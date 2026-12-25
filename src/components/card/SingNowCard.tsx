@@ -4,7 +4,7 @@ import tw from 'twrnc';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import type {SingNowItem} from '../../utils/singNow';
-import {t} from '../../i18n';
+import {getLang, t} from '../../i18n';
 import {tServer} from '../../i18n/server';
 import useSongName from '../../hooks/useSongName';
 
@@ -28,7 +28,11 @@ const SingNowCard = ({
   onAdd,
   added,
 }: SingNowCardProps) => {
-  const {title, sub} = useSongName(item.songId, item.songName, item.singerName);
+  const {title, sub, lines} = useSongName(
+    item.songId,
+    item.songName,
+    item.singerName,
+  );
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -44,8 +48,11 @@ const SingNowCard = ({
         {title}
       </CustomText>
       <CustomText
-        numberOfLines={1}
-        style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px]`}>
+        numberOfLines={lines}
+        // 한 줄인 카드와 버튼 높이가 어긋나지 않게
+        style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] ${
+          getLang() === 'ko' ? '' : 'h-8'
+        }`}>
         {sub}
       </CustomText>
       <CustomText
@@ -75,7 +82,10 @@ const SingNowCard = ({
         </TouchableOpacity>
       )}
       {(onToggleSung || onUnknown) && (
-        <View testID="sing-unknown-row" style={tw`flex-row mt-2`}>
+        <View
+          testID="sing-unknown-row"
+          // 다른 언어는 글자가 길어 한 줄에 둘이 안 들어간다
+          style={tw`mt-2 ${getLang() === 'ko' ? 'flex-row' : 'gap-1'}`}>
           {onToggleSung && (
             <TouchableOpacity
               onPress={onToggleSung}
@@ -83,7 +93,9 @@ const SingNowCard = ({
               accessibilityLabel={t('불렀어요')}
               hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
               activeOpacity={0.8}
-              style={tw`flex-1 py-1 rounded-lg items-center bg-[${
+              style={tw`${
+                getLang() === 'ko' ? 'flex-1' : ''
+              } py-1 rounded-lg items-center bg-[${
                 sung ? designatedColor.ACCENT : designatedColor.BACKGROUND_BLACK
               }]`}>
               <CustomText
@@ -103,7 +115,9 @@ const SingNowCard = ({
               accessibilityLabel={t('몰라요')}
               hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
               activeOpacity={0.8}
-              style={tw`ml-2 px-1 py-1 items-center justify-center`}>
+              style={tw`${
+                getLang() === 'ko' ? 'ml-2' : ''
+              } px-1 py-1 items-center justify-center`}>
               <CustomText
                 style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
                 {t('몰라요')}

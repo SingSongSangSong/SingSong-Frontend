@@ -48,12 +48,15 @@ export const resetSongNames = () => {
 
 const NOT_LATIN = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]/;
 
-// 한국어가 아닌 화면에서 곡을 읽을 수 있게: 영어 제목(없으면 발음)이 첫 줄, 노래방 화면에서 찾을 원래 제목은 둘째 줄
+// lines: 원래 제목이 붙으면 둘째 줄이 길어져서 두 줄까지 쓴다
+type ShownSong = {title: string; sub: string; lines: 1 | 2};
+
+// 한국어가 아닌 화면에서 곡을 읽을 수 있게: 영어 제목(없으면 발음)이 첫 줄, 가수와 노래방 화면에서 찾을 원래 제목은 둘째 줄
 const useSongName = (
   songId: number | undefined,
   name: string,
   artist: string,
-): {title: string; sub: string} => {
+): ShownSong => {
   const foreign = getLang() !== 'ko';
   const found = useNames(s => (songId ? s[songId] : undefined));
   useEffect(() => {
@@ -63,16 +66,16 @@ const useSongName = (
   }, [foreign, songId]);
 
   if (!foreign || !found) {
-    return {title: name, sub: artist};
+    return {title: name, sub: artist, lines: 1};
   }
   const singer = found.artistEn || artist;
   const title = found.nameEn || found.nameRoman;
   if (!title || !NOT_LATIN.test(name)) {
-    return {title: name, sub: singer};
+    return {title: name, sub: singer, lines: 1};
   }
   const sound =
     found.nameEn && found.nameRoman ? `${name} (${found.nameRoman})` : name;
-  return {title, sub: `${sound} · ${singer}`};
+  return {title, sub: `${singer} · ${sound}`, lines: 2};
 };
 
 type Song = {songId: number; songName: string; singerName: string};
@@ -83,7 +86,7 @@ export const SongName = ({
   children,
 }: {
   song: Song;
-  children: (shown: {title: string; sub: string}) => React.ReactNode;
+  children: (shown: ShownSong) => React.ReactNode;
 }) => children(useSongName(song.songId, song.songName, song.singerName));
 
 export default useSongName;

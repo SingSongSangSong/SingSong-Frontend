@@ -1,4 +1,4 @@
-import ts from 'typescript';
+import ts from 'typescript';import {LANGS} from '../src/i18n';
 import en from '../src/i18n/en';
 import id from '../src/i18n/id';
 import th from '../src/i18n/th';
@@ -201,4 +201,18 @@ test.each(Object.entries({en, vi, th, id}))('%s 번역', (_lang, table) => {
     ),
   ).toEqual([]);
   expect(Object.values(table).filter(text => HANGUL.test(text))).toEqual([]);
+});
+
+// 여기 없는 언어의 아이폰은 앱에 en으로 알려진다. ko가 빠지면 한국어 폰도 영어로 시작한다.
+test('iOS에 앱이 쓰는 언어를 모두 적어 둔다', () => {
+  const plist = fs.readFileSync(
+    path.join(ROOT, 'ios/singsongsangsong_frontend/Info.plist'),
+    'utf8',
+  );
+  const list = plist.match(
+    /<key>CFBundleLocalizations<\/key>\s*<array>([\s\S]*?)<\/array>/,
+  )?.[1];
+  expect(list?.match(/[a-z]+(?=<\/string>)/g)?.sort()).toEqual(
+    LANGS.map(l => l.code).sort(),
+  );
 });

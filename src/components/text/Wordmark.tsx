@@ -1,22 +1,13 @@
 import React from 'react';
-import {StyleProp, ViewStyle} from 'react-native';
 import CharactersIcon from '../../assets/svg/singsongsangsong.svg';
 import {designatedColor} from '../../constants';
 import {getLang} from '../../i18n';
 import CustomText from './CustomText';
 
 // 한글 글씨 로고. 한국어가 아니면 같은 자리에 SingSong이라고 적는다.
-const Wordmark = ({
-  width,
-  height,
-  style,
-}: {
-  width: number;
-  height: number;
-  style?: StyleProp<ViewStyle>;
-}) =>
+const Wordmark = ({width, height}: {width: number; height: number}) =>
   getLang() === 'ko' ? (
-    <CharactersIcon width={width} height={height} style={style} />
+    <CharactersIcon width={width} height={height} />
   ) : (
     <CustomText
       numberOfLines={1}

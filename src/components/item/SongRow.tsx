@@ -42,7 +42,7 @@ const SongRow = ({
   onPress,
   testID,
 }: SongRowProps) => {
-  const {title, sub} = useSongName(songId, songName, singerName);
+  const {title, sub, lines} = useSongName(songId, songName, singerName);
   return (
     <TouchableOpacity
       testID={testID}
@@ -77,7 +77,7 @@ const SongRow = ({
         <View style={tw`flex-row items-center mt-0.5`}>
           <CustomText
             style={tw`flex-shrink text-xs text-[${designatedColor.TEXT_MUTED}]`}
-            numberOfLines={1}>
+            numberOfLines={lines}>
             {sub}
           </CustomText>
           {info ? (

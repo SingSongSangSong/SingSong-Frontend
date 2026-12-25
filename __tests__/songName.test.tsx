@@ -57,7 +57,7 @@ test('한국어면 묻지 않고 그대로 보인다', async () => {
   expect(post).not.toHaveBeenCalled();
 });
 
-test('영어 제목을 앞에, 원래 제목과 발음을 아래에', async () => {
+test('영어 제목을 앞에, 가수와 원래 제목과 발음을 아래에', async () => {
   answer({
     songId: 1,
     nameEn: 'Spring Day',
@@ -65,14 +65,14 @@ test('영어 제목을 앞에, 원래 제목과 발음을 아래에', async () =
     artistEn: 'BTS',
   });
   expect(await draw([[1, '봄날', '방탄소년단']])).toEqual([
-    'Spring Day / 봄날 (bom nal) · BTS',
+    'Spring Day / BTS · 봄날 (bom nal)',
   ]);
 });
 
 test('영어 제목이 없으면 발음이 첫 줄이다', async () => {
   answer({songId: 1, nameEn: '', nameRoman: 'bom nal', artistEn: 'BTS'});
   expect(await draw([[1, '봄날', '방탄소년단']])).toEqual([
-    'bom nal / 봄날 · BTS',
+    'bom nal / BTS · 봄날',
   ]);
 });
 
@@ -115,7 +115,7 @@ test('받은 곡과 이름이 없는 곡은 다시 묻지 않는다', async () =
       [1, '봄날', '방탄소년단'],
       [2, '곡', '가수'],
     ]),
-  ).toEqual(['Spring Day / 봄날 · 방탄소년단', '곡 / 가수']);
+  ).toEqual(['Spring Day / 방탄소년단 · 봄날', '곡 / 가수']);
   expect(post).toHaveBeenCalledTimes(1);
 });
 

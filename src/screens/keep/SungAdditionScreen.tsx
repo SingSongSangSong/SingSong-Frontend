@@ -140,7 +140,7 @@ function SungAdditionScreen({navigation}: Props) {
           const Icon = on ? CheckCircleIcon : PlusCircleIcon;
           return (
             <SongName song={item}>
-              {({title, sub}) => (
+              {({title, sub, lines}) => (
                 <TouchableOpacity
                   onPress={() => toggle(item.songId)}
                   accessibilityRole="checkbox"
@@ -161,7 +161,7 @@ function SungAdditionScreen({navigation}: Props) {
                       {title}
                     </CustomText>
                     <CustomText
-                      numberOfLines={1}
+                      numberOfLines={lines}
                       style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px]`}>
                       {`${sub}${item.isMr ? ' · MR' : ''}${
                         item.isLive ? ' · LIVE' : ''

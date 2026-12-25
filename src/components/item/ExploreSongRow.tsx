@@ -62,7 +62,11 @@ const ExploreSongRow = ({
   onAdd?: () => void; // 주면 ☆ 대신 "담기" 칩(어울리는 곡 행)
   added?: boolean;
 }) => {
-  const {title, sub} = useSongName(song.songId, song.songName, song.singerName);
+  const {title, sub, lines} = useSongName(
+    song.songId,
+    song.songName,
+    song.singerName,
+  );
   const [kept, setKept] = useState(song.isKeep);
   const {sung, toggle} = useSing(song.songId, song.isSungToday);
   const {unknown, toggle: toggleUnknown} = useUnknown(song.songId, false);
@@ -114,7 +118,7 @@ const ExploreSongRow = ({
           {title}
         </CustomText>
         <CustomText
-          numberOfLines={1}
+          numberOfLines={lines}
           style={tw`mt-0.5 text-[13px] text-[${designatedColor.TEXT_MUTED}]`}>
           {sub}
           {reason ? (

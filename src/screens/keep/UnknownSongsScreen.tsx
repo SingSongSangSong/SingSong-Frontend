@@ -65,7 +65,7 @@ const UnknownSongsScreen = ({navigation}: Props) => {
         }
         renderItem={({item}) => (
           <SongName song={item}>
-            {({title, sub}) => (
+            {({title, sub, lines}) => (
               <View style={tw`flex-row items-center px-4 py-3`}>
                 <TouchableOpacity
                   onPress={() => open(item)}
@@ -86,7 +86,7 @@ const UnknownSongsScreen = ({navigation}: Props) => {
                       {title}
                     </CustomText>
                     <CustomText
-                      numberOfLines={1}
+                      numberOfLines={lines}
                       style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px]`}>
                       {sub}
                     </CustomText>

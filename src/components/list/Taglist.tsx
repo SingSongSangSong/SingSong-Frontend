@@ -5,6 +5,7 @@ import CustomText from '../text/CustomText';
 import {SectionHeader} from '../module/SectionHeader';
 import {designatedColor} from '../../constants';
 import {t} from '../../i18n';
+import {tServer} from '../../i18n/server';
 
 type TaglistProps = {
   tags: string[];
@@ -37,7 +38,7 @@ const Taglist = ({tags, handleOnTagButton}: TaglistProps) => {
               <CustomText
                 style={tw`text-[${designatedColor.TEXT}] text-[12px] font-medium text-center`}
                 numberOfLines={1}>
-                {tag}
+                {tServer(tag)}
               </CustomText>
             </TouchableOpacity>
           </View>

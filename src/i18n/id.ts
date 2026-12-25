@@ -399,7 +399,7 @@ const id: Record<string, string> = {
   '곡 정보 출처: TJ미디어': 'Informasi lagu: TJ Media',
   '토큰이 만료되었습니다. 다시 로그인 해주세요.':
     'Sesi kamu sudah berakhir. Silakan masuk lagi.',
-  '{date} {hour}시 기준': 'Per {date}, {hour}.00 (waktu Korea)',
+  '{date} {hour}시 기준': '{date}, {hour}.00 (KST)',
   방금: 'Baru saja',
   '{n}분 전': '{n} menit lalu',
   '{n}시간 전': '{n} jam lalu',

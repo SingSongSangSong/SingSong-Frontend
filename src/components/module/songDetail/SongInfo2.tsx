@@ -162,7 +162,7 @@ const SongInfo2 = ({
       Alert.alert(t('유튜브를 열 수 없어요')),
     );
   const isKept = !!songInfo?.isKeep;
-  const {title, sub} = useSongName(songId, songName, singerName);
+  const {title, sub, lines} = useSongName(songId, songName, singerName);
   const {sung, toggle: toggleSung} = useSing(songId, !!songInfo?.isSungToday);
   const {unknown, toggle: toggleUnknown} = useUnknown(
     songId,
@@ -234,7 +234,7 @@ const SongInfo2 = ({
           )}
           <CustomText
             style={tw`flex-shrink text-[${designatedColor.TEXT_MUTED}] text-[13px]`}
-            numberOfLines={getLang() === 'ko' ? 1 : 2}
+            numberOfLines={lines}
             ellipsizeMode="tail">
             {sub}
           </CustomText>

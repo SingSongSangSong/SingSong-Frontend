@@ -357,7 +357,7 @@ function OnboardingScreen({navigation, route}: Props) {
                 const selected = picked.includes(song.songId);
                 return (
                   <SongName key={song.songId} song={song}>
-                    {({title, sub}) => (
+                    {({title, sub, lines}) => (
                       <TouchableOpacity
                         accessibilityRole="checkbox"
                         accessibilityLabel={`${title} ${sub}`}
@@ -388,7 +388,7 @@ function OnboardingScreen({navigation, route}: Props) {
                             {title}
                           </CustomText>
                           <CustomText
-                            numberOfLines={1}
+                            numberOfLines={lines}
                             style={tw`mt-0.5 text-[13px] text-[${designatedColor.TEXT_MUTED}]`}>
                             {sub}
                           </CustomText>

@@ -198,7 +198,7 @@ const vi: Record<string, string> = {
   '모두 입력하거나 건너뛰기를 눌러 주세요.':
     'Hãy điền cả hai hoặc nhấn Bỏ qua.',
   '태어난 년도를 정확히 입력해주세요.': 'Hãy nhập năm sinh gồm 4 chữ số.',
-  밴드송: 'Nhạc ban nhạc',
+  밴드송: 'Ban nhạc',
   힙합송: 'Hip-hop',
   'J-POP송': 'J-pop',
   뮤지컬송: 'Nhạc kịch',
@@ -400,7 +400,7 @@ const vi: Record<string, string> = {
   '곡 정보 출처: TJ미디어': 'Thông tin bài hát: TJ Media',
   '토큰이 만료되었습니다. 다시 로그인 해주세요.':
     'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.',
-  '{date} {hour}시 기준': 'Tính đến {hour}:00 ngày {date} (giờ Hàn Quốc)',
+  '{date} {hour}시 기준': '{date}, {hour}:00 (KST)',
   방금: 'Vừa xong',
   '{n}분 전': '{n} phút trước',
   '{n}시간 전': '{n} giờ trước',
