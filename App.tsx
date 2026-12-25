@@ -65,6 +65,7 @@ import {
   showToast,
   trackScreen,
 } from './src/utils';
+import useReminderStore from './src/store/useReminderStore';
 import {trackReminderRoute} from './src/utils/reminder';
 
 const ANDROID_EDGES = ['top', 'bottom', 'left', 'right'] as const;
@@ -226,7 +227,12 @@ function App(): React.JSX.Element {
   const isPermissionRequested = useRef(false);
 
   const requestNotificationPermissions = () => {
-    if (isPermissionRequested.current) {
+    // 안드로이드는 권한 창이 뜨면 AppState가 바뀌어 여기로 온다. 이때 또 요청하면
+    // 노래 알림 동의가 기다리는 답이 사라진다.
+    if (
+      isPermissionRequested.current ||
+      useReminderStore.getState().askingPermission
+    ) {
       return; // 이미 요청 중이면 추가 요청 방지
     }
 

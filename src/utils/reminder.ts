@@ -128,8 +128,11 @@ export const isPhoneBlocked = async (): Promise<boolean> =>
 export const agreeReminders = async (now = new Date()): Promise<boolean> => {
   await saveConsent(true, now);
   amplitude.track('reminder_consent_agree');
-  showToast(resultText(true, now));
-  const {authorizationStatus} = await notifee.requestPermission();
+  useReminderStore.setState({askingPermission: true});
+  const {authorizationStatus} = await notifee
+    .requestPermission()
+    .finally(() => useReminderStore.setState({askingPermission: false}));
+  showToast(resultText(true, now)); // 권한 창이 가리지 않게 닫힌 뒤에
   await refreshReminders(now);
   return authorizationStatus >= AuthorizationStatus.AUTHORIZED;
 };

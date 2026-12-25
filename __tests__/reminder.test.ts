@@ -88,6 +88,27 @@ describe('refreshReminders', () => {
     });
   });
 
+  it('권한을 묻는 동안만 묻는 중으로 표시한다', async () => {
+    // App.tsx의 기존 권한 요청이 겹치면 이쪽 답이 사라진다.
+    const ask = notifee.requestPermission as jest.Mock;
+    const seen: boolean[] = [];
+    ask.mockImplementationOnce(async () => {
+      seen.push(useReminderStore.getState().askingPermission);
+      throw new Error('no activity');
+    });
+    await expect(agreeReminders(WED)).rejects.toThrow('no activity');
+    expect(seen).toEqual([true]);
+    expect(useReminderStore.getState().askingPermission).toBe(false);
+  });
+
+  it('동의 결과는 권한 창이 닫힌 뒤에 알려 준다', async () => {
+    // 안드로이드 13+는 권한 창이 2초짜리 토스트를 가린다.
+    await agreeReminders(WED);
+    expect(order(showToast as jest.Mock)).toBeGreaterThan(
+      order(notifee.requestPermission as jest.Mock),
+    );
+  });
+
   it('곡을 못 받았고 예약이 있으면 그대로 둔다', async () => {
     await agreeReminders(WED);
     jest.clearAllMocks();
