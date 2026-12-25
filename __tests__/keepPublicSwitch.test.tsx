@@ -48,7 +48,7 @@ beforeEach(() => {
   mockGuest = false;
 });
 
-it('switch on submits isPublic true', async () => {
+it('switch off submits isPublic false', async () => {
   const onSubmit = jest.fn();
   const r = await sheet(onSubmit);
   expect(text(r)).toContain('공개하면 닉네임과 함께 다른 사람에게 보여요');
@@ -56,15 +56,17 @@ it('switch on submits isPublic true', async () => {
     r.root.findByProps({testID: 'keep-name-input'}).props.onChangeText('회식');
   });
   await act(async () => {
-    r.root.findByProps({testID: 'keep-public-switch'}).props.onValueChange(true);
+    r.root
+      .findByProps({testID: 'keep-public-switch'})
+      .props.onValueChange(false);
   });
   await act(async () => {
     r.root.findByProps({testID: 'keep-name-submit'}).props.onPress();
   });
-  expect(onSubmit).toHaveBeenCalledWith('회식', true);
+  expect(onSubmit).toHaveBeenCalledWith('회식', false);
 });
 
-it('default is private', async () => {
+it('default is public', async () => {
   const onSubmit = jest.fn();
   const r = await sheet(onSubmit);
   await act(async () => {
@@ -73,7 +75,7 @@ it('default is private', async () => {
   await act(async () => {
     r.root.findByProps({testID: 'keep-name-submit'}).props.onPress();
   });
-  expect(onSubmit).toHaveBeenCalledWith('회식', false);
+  expect(onSubmit).toHaveBeenCalledWith('회식', true);
 });
 
 afterEach(() => {
@@ -122,7 +124,22 @@ it('chip shows a 공개 badge only for public lists', async () => {
   );
   expect(
     r.root.findAll(
-      n => n.props.testID === 'keeplist-public-badge' && typeof n.type === 'string',
+      n =>
+        n.props.testID === 'keeplist-public-badge' &&
+        typeof n.type === 'string',
     ),
   ).toHaveLength(1);
+});
+
+it.each([true, null])('isGuest=%s never submits a public list', async guest => {
+  mockGuest = guest;
+  const onSubmit = jest.fn();
+  const r = await sheet(onSubmit);
+  await act(async () => {
+    r.root.findByProps({testID: 'keep-name-input'}).props.onChangeText('회식');
+  });
+  await act(async () => {
+    r.root.findByProps({testID: 'keep-name-submit'}).props.onPress();
+  });
+  expect(onSubmit).toHaveBeenCalledWith('회식', false);
 });

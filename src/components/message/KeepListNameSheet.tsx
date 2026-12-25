@@ -32,7 +32,7 @@ export const KeepListNameForm = ({
   showPublic,
 }: FormProps) => {
   const [name, setName] = useState(initialName);
-  const [isPublic, setIsPublic] = useState(false);
+  const [isPublic, setIsPublic] = useState(true);
   const {isGuest} = useGuestLogin();
   const trimmed = name.trim();
 
