@@ -27,6 +27,7 @@ import AiLlmScreen from '../../screens/llm/AiLlmScreen';
 import AiLlmResultScreen from '../../screens/llm/AiLlmResult.screen';
 import NewSongScreen from '../../screens/home/NewSongScreen';
 import AiLlmInfoScreen from '../../screens/llm/AiLlmInfoScreen';
+import {t} from '../../i18n';
 
 const Stack = createStackNavigator<HomeStackParamList>();
 
@@ -129,7 +130,7 @@ function HomeStackNavigator() {
         options={({navigation}) => ({
           animationEnabled: false,
           headerShown: true,
-          headerTitle: '댓글',
+          headerTitle: t('댓글'),
           headerStyle: {
             backgroundColor: designatedColor.BG, // 공통 헤더 배경색
           },
@@ -150,7 +151,7 @@ function HomeStackNavigator() {
         options={({navigation}) => ({
           animationEnabled: false,
           headerShown: true,
-          headerTitle: '답글',
+          headerTitle: t('답글'),
           headerStyle: {
             backgroundColor: designatedColor.BG, // 공통 헤더 배경색
           },
@@ -171,7 +172,7 @@ function HomeStackNavigator() {
         options={({navigation}) => ({
           animationEnabled: false,
           headerShown: true,
-          headerTitle: '신고',
+          headerTitle: t('신고'),
           headerStyle: {
             backgroundColor: designatedColor.BG, // 공통 헤더 배경색
           },
@@ -192,7 +193,7 @@ function HomeStackNavigator() {
         options={({navigation}) => ({
           animationEnabled: false,
           headerShown: true,
-          headerTitle: '설정',
+          headerTitle: t('설정'),
           headerLeft: () => (
             <IconButton
               onPress={() => {
@@ -210,7 +211,7 @@ function HomeStackNavigator() {
         options={({navigation}) => ({
           animationEnabled: false,
           headerShown: true,
-          headerTitle: '댓글 차단 관리',
+          headerTitle: t('댓글 차단 관리'),
           headerLeft: () => (
             <IconButton
               onPress={() => {
@@ -228,7 +229,7 @@ function HomeStackNavigator() {
         options={({navigation}) => ({
           animationEnabled: false,
           headerShown: true,
-          headerTitle: '닉네임 변경',
+          headerTitle: t('닉네임 변경'),
           headerLeft: () => (
             <IconButton
               onPress={() => {
@@ -261,7 +262,7 @@ function HomeStackNavigator() {
         component={AiLlmScreen}
         options={({navigation}) => ({
           // headerShown: false,
-          headerTitle: 'AI 검색',
+          headerTitle: t('AI 검색'),
           headerLeft: () => (
             <IconButton
               onPress={() => {
@@ -279,7 +280,7 @@ function HomeStackNavigator() {
         component={AiLlmInfoScreen}
         options={({navigation}) => ({
           // headerShown: false,
-          headerTitle: '도움말',
+          headerTitle: t('도움말'),
           headerLeft: () => (
             <IconButton
               onPress={() => {
@@ -297,7 +298,7 @@ function HomeStackNavigator() {
         component={NewSongScreen}
         options={({navigation}) => ({
           // headerShown: false,
-          headerTitle: '이달의 노래방 신곡',
+          headerTitle: t('이달의 노래방 신곡'),
           headerLeft: () => (
             <IconButton
               onPress={() => {
@@ -315,7 +316,7 @@ function HomeStackNavigator() {
         component={AiLlmResultScreen}
         options={({navigation}) => ({
           // headerShown: false,
-          headerTitle: 'AI 추천',
+          headerTitle: t('AI 추천'),
           headerLeft: () => (
             <IconButton
               onPress={() => {
@@ -332,7 +333,7 @@ function HomeStackNavigator() {
         component={TagDetailScreen}
         options={({navigation}) => ({
           headerShown: true,
-          headerTitle: '노래 목록',
+          headerTitle: t('노래 목록'),
           headerLeft: () => (
             <IconButton
               onPress={() => {

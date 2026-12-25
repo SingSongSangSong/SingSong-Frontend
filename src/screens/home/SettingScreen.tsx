@@ -32,7 +32,7 @@ import {PreferenceSheet} from '../../components/message/PreferenceSheet';
 import {preferenceSummary} from '../../utils/preferenceSummary';
 import ReminderSettingRow from '../../components/module/ReminderSettingRow';
 import {LanguageSheet} from '../../components/message/LanguageSheet';
-import {LANGS} from '../../i18n';
+import {LANGS, t} from '../../i18n';
 import {useLangStore} from '../../store/useLangStore';
 
 type SettingScreenProps = StackScreenProps<
@@ -105,7 +105,7 @@ function SettingScreen(props: SettingScreenProps) {
       <View style={tw`flex-1`}>
         <View style={tw`mx-4 py-4`}>
           <CustomText style={tw`text-[${designatedColor.DARK_GRAY}]`}>
-            내 계정
+            {t('내 계정')}
           </CustomText>
           {isGuest ? (
             <TouchableOpacity
@@ -116,7 +116,7 @@ function SettingScreen(props: SettingScreenProps) {
               </CustomText>
               <View style={tw`flex-row items-center`}>
                 <CustomText style={tw`text-[${designatedColor.GRAY3}] mr-2`}>
-                  로그인
+                  {t('로그인')}
                 </CustomText>
                 <ArrowRightIcon
                   color={designatedColor.TEXT}
@@ -154,7 +154,7 @@ function SettingScreen(props: SettingScreenProps) {
                 activeOpacity={0.8}>
                 <CustomText
                   style={tw`text-[${designatedColor.GRAY3}] text-[3]`}>
-                  로그아웃
+                  {t('로그아웃')}
                 </CustomText>
               </TouchableOpacity>
             </View>
@@ -165,14 +165,14 @@ function SettingScreen(props: SettingScreenProps) {
             onPress={handleOnPressNicknameChange}>
             <View style={tw`w-full justify-between flex-row items-center`}>
               <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                닉네임
+                {t('닉네임')}
               </CustomText>
               <View style={tw`flex-row items-center`}>
                 <CustomText style={tw`text-[${designatedColor.GRAY3}] mr-2`}>
                   {settingHandler.memberInfo?.nickname &&
                   settingHandler.memberInfo?.nickname !== 'Anonymous'
                     ? settingHandler.memberInfo.nickname
-                    : '닉네임을 설정해주세요'}
+                    : t('닉네임을 설정해주세요')}
                 </CustomText>
                 <ArrowRightIcon
                   color={designatedColor.TEXT}
@@ -186,7 +186,7 @@ function SettingScreen(props: SettingScreenProps) {
         <View
           style={tw`mx-4 py-4 border-t-[0.5px] border-[${designatedColor.LINE}]`}>
           <CustomText style={tw`text-[${designatedColor.DARK_GRAY}]`}>
-            개인 / 보안
+            {t('개인 / 보안')}
           </CustomText>
           <View style={tw`mt-2`}>
             <View style={tw`items-start`}>
@@ -199,7 +199,7 @@ function SettingScreen(props: SettingScreenProps) {
                   <View
                     style={tw`w-full justify-between flex-row items-center`}>
                     <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                      노래 취향
+                      {t('노래 취향')}
                     </CustomText>
                     <View style={tw`flex-row items-center`}>
                       <CustomText
@@ -221,7 +221,7 @@ function SettingScreen(props: SettingScreenProps) {
                 onPress={handleOnBlacklistButton}>
                 <View style={tw`w-full justify-between flex-row`}>
                   <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                    댓글 차단 관리
+                    {t('댓글 차단 관리')}
                   </CustomText>
                   <ArrowRightIcon
                     color={designatedColor.TEXT}
@@ -236,7 +236,7 @@ function SettingScreen(props: SettingScreenProps) {
                 onPress={() => setIsWithdraw(true)}>
                 <View style={tw`w-full justify-between flex-row`}>
                   <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                    회원 탈퇴
+                    {t('회원 탈퇴')}
                   </CustomText>
                   <ArrowRightIcon
                     color={designatedColor.TEXT}
@@ -251,7 +251,7 @@ function SettingScreen(props: SettingScreenProps) {
         <View
           style={tw`mx-4 py-4 border-t-[0.5px] border-[${designatedColor.LINE}]`}>
           <CustomText style={tw`text-[${designatedColor.DARK_GRAY}]`}>
-            기타
+            {t('기타')}
           </CustomText>
           <View style={tw`mt-2`}>
             <View style={tw`items-start`}>
@@ -278,7 +278,7 @@ function SettingScreen(props: SettingScreenProps) {
               <View
                 style={tw`w-full flex-row justify-between items-center py-3 px-2`}>
                 <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                  화면 모드
+                  {t('화면 모드')}
                 </CustomText>
                 <View style={tw`flex-row items-center`}>
                   {(['dark', 'light'] as const).map(m => (
@@ -294,7 +294,7 @@ function SettingScreen(props: SettingScreenProps) {
                             ? designatedColor.ACCENT
                             : designatedColor.TEXT_MUTED
                         }]`}>
-                        {m === 'dark' ? '다크' : '라이트'}
+                        {m === 'dark' ? t('다크') : t('라이트')}
                       </CustomText>
                     </TouchableOpacity>
                   ))}
@@ -303,7 +303,7 @@ function SettingScreen(props: SettingScreenProps) {
               <View
                 style={tw`w-full flex-row justify-between items-center py-3 px-2`}>
                 <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                  앱 버전 정보
+                  {t('앱 버전 정보')}
                 </CustomText>
                 <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
                   {currentVersion}
@@ -319,7 +319,7 @@ function SettingScreen(props: SettingScreenProps) {
                 }}>
                 <View style={tw`w-full justify-between flex-row`}>
                   <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                    서비스 정책
+                    {t('서비스 정책')}
                   </CustomText>
                   <ArrowRightIcon
                     color={designatedColor.TEXT}
@@ -333,11 +333,11 @@ function SettingScreen(props: SettingScreenProps) {
           <CustomModal
             visible={isWithdraw}
             onClose={() => setIsWithdraw(false)}
-            message={'정말 탈퇴할까요?\n탈퇴하면 계정을 되돌릴 수 없어요.'}
+            message={t('정말 탈퇴할까요?\n탈퇴하면 계정을 되돌릴 수 없어요.')}
             onConfirm={handleWithdrawButton}
             onCancel={() => setIsWithdraw(false)}
-            confirmText="탈퇴하기"
-            cancelText="취소"
+            confirmText={t('탈퇴하기')}
+            cancelText={t('취소')}
           />
         </View>
       </View>
@@ -348,14 +348,14 @@ function SettingScreen(props: SettingScreenProps) {
           initial={preference}
           initialTags={preference?.tags}
           showTags
-          saveLabel="저장"
+          saveLabel={t('저장')}
           onSave={async p => {
             const ok = await save(p);
             setPrefOpen(false);
             if (!ok) {
               Toast.show({
                 type: 'selectedToast',
-                text1: '저장하지 못했어요. 잠시 후 다시 시도해 주세요.',
+                text1: t('저장하지 못했어요. 잠시 후 다시 시도해 주세요.'),
                 position: 'bottom',
                 visibilityTime: 2000,
               });

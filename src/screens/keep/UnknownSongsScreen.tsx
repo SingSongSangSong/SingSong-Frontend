@@ -9,6 +9,7 @@ import {deleteUnknown, getUnknownSongs} from '../../api/unknown-api';
 import queryClient from '../../api/queryClient';
 import {showToast} from '../../utils/toast';
 import CustomText from '../../components/text/CustomText';
+import {t} from '../../i18n';
 
 type Props = StackScreenProps<
   KeepStackParamList,
@@ -26,7 +27,7 @@ const UnknownSongsScreen = ({navigation}: Props) => {
     try {
       await deleteUnknown(songId);
     } catch {
-      showToast('잠시 후 다시 시도해 주세요');
+      showToast(t('잠시 후 다시 시도해 주세요'));
       return;
     }
     qc.setQueryData<ExploreSong[]>(['unknownSongs'], old =>
@@ -58,7 +59,7 @@ const UnknownSongsScreen = ({navigation}: Props) => {
         ListEmptyComponent={
           <CustomText
             style={tw`text-center mt-10 text-[${designatedColor.TEXT_MUTED}]`}>
-            {data ? '몰라요로 표시한 곡이 없어요' : ''}
+            {data ? t('몰라요로 표시한 곡이 없어요') : ''}
           </CustomText>
         }
         renderItem={({item}) => (
@@ -66,7 +67,9 @@ const UnknownSongsScreen = ({navigation}: Props) => {
             <TouchableOpacity
               onPress={() => open(item)}
               accessibilityRole="button"
-              accessibilityLabel={`${item.songName} 상세 보기`}
+              accessibilityLabel={t('{songName} 상세 보기', {
+                songName: item.songName,
+              })}
               activeOpacity={0.8}
               style={tw`flex-1 flex-row items-center`}>
               <CustomText
@@ -89,13 +92,15 @@ const UnknownSongsScreen = ({navigation}: Props) => {
             <TouchableOpacity
               onPress={() => know(item.songId)}
               accessibilityRole="button"
-              accessibilityLabel={`${item.songName} 알아요`}
+              accessibilityLabel={t('{songName} 알아요', {
+                songName: item.songName,
+              })}
               hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
               activeOpacity={0.8}
               style={tw`ml-2 px-3 py-1.5 rounded-full bg-[${designatedColor.SURFACE}]`}>
               <CustomText
                 style={tw`text-[12px] text-[${designatedColor.TEXT}]`}>
-                알아요
+                {t('알아요')}
               </CustomText>
             </TouchableOpacity>
           </View>

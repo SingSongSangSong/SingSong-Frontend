@@ -26,6 +26,7 @@ import CheckIcon from '../../assets/svg/CheckFilled2.svg';
 import {useThemeStore} from '../../store/useThemeStore';
 import useTerms from '../../hooks/useTerms';
 import CustomText from '../../components/text/CustomText';
+import {t} from '../../i18n';
 
 // 아이콘 글꼴은 iOS에 등록돼 있지 않아 "?"로 보인다 → 글꼴 없이 그린다.
 const CheckBox = ({
@@ -107,7 +108,7 @@ function TermsScreen(props: TermsScreenProps) {
         <TouchableOpacity
           style={tw`p-2`}
           accessibilityRole="button"
-          accessibilityLabel={isNextStep ? '약관 동의로 돌아가기' : '닫기'}
+          accessibilityLabel={isNextStep ? t('약관 동의로 돌아가기') : t('닫기')}
           onPress={() =>
             isNextStep
               ? setIsNextStep(false)
@@ -127,7 +128,7 @@ function TermsScreen(props: TermsScreenProps) {
             onPress={termsHandler.handleSkip}>
             <CustomText
               style={tw`text-[15px] text-[${designatedColor.TEXT_MUTED}]`}>
-              건너뛰기
+              {t('건너뛰기')}
             </CustomText>
           </TouchableOpacity>
         )}
@@ -164,11 +165,11 @@ function TermsScreen(props: TermsScreenProps) {
               <Wordmark width={98} height={48} />
               <CustomText
                 style={tw`text-[${designatedColor.TEXT}] text-[22px] font-bold mt-4`}>
-                싱송생송에 오신 걸 환영해요
+                {t('싱송생송에 오신 걸 환영해요')}
               </CustomText>
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] text-[14px] mt-2`}>
-                시작하기 전에 약관에 동의해 주세요
+                {t('시작하기 전에 약관에 동의해 주세요')}
               </CustomText>
 
               <View
@@ -179,7 +180,7 @@ function TermsScreen(props: TermsScreenProps) {
                 />
                 <CustomText
                   style={tw`text-[15px] font-bold text-[${designatedColor.TEXT}] ml-3`}>
-                  약관 전체 동의
+                  {t('약관 전체 동의')}
                 </CustomText>
               </View>
 
@@ -202,7 +203,7 @@ function TermsScreen(props: TermsScreenProps) {
                   <TouchableOpacity
                     style={tw`p-1`}
                     accessibilityRole="link"
-                    accessibilityLabel={`${item.label} 보기`}
+                    accessibilityLabel={t('{label} 보기', {label: item.label})}
                     onPress={() => {
                       Linking.openURL(item.url);
                     }}>
@@ -214,7 +215,7 @@ function TermsScreen(props: TermsScreenProps) {
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] leading-5 px-4 mt-8`}>
                 {
-                  '보관함은 공개로 시작해요.\n3곡부터 닉네임과 함께 다른 사람에게 보여요.\n보관함 ⋯ 메뉴에서 언제든 비공개로 바꿀 수 있어요.'
+                  t('보관함은 공개로 시작해요.\n3곡부터 닉네임과 함께 다른 사람에게 보여요.\n보관함 ⋯ 메뉴에서 언제든 비공개로 바꿀 수 있어요.')
                 }
               </CustomText>
             </>
@@ -222,35 +223,35 @@ function TermsScreen(props: TermsScreenProps) {
             <>
               <CustomText
                 style={tw`text-[${designatedColor.TEXT}] text-[22px] font-bold`}>
-                출생연도와 성별을 알려주세요
+                {t('출생연도와 성별을 알려주세요')}
               </CustomText>
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] text-[14px] mt-2`}>
-                선택 사항이에요. 알려 주시면 또래가 많이 부르는 노래를 골라 드려요
+                {t('선택 사항이에요. 알려 주시면 또래가 많이 부르는 노래를 골라 드려요')}
               </CustomText>
 
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-8 mb-2`}>
-                출생연도
+                {t('출생연도')}
               </CustomText>
               <TextInput
                 style={tw`h-[52px] px-4 rounded-[12px] bg-[${designatedColor.SURFACE}] text-[${designatedColor.TEXT}] text-[17px]`}
                 placeholderTextColor={designatedColor.TEXT_MUTED}
                 cursorColor={designatedColor.ACCENT}
                 selectionColor={designatedColor.ACCENT}
-                placeholder="예) 1998"
+                placeholder={t('예) 1998')}
                 keyboardType="number-pad"
                 keyboardAppearance={mode}
                 value={termsHandler.birthYear}
                 onChangeText={termsHandler.setBirthYear}
                 maxLength={4}
                 autoFocus={true}
-                accessibilityLabel="출생연도"
+                accessibilityLabel={t('출생연도')}
               />
 
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-6 mb-2`}>
-                성별
+                {t('성별')}
               </CustomText>
               <View style={tw`flex-row gap-2`}>
                 {termsHandler.radioButtons.map(button => {
@@ -306,7 +307,7 @@ function TermsScreen(props: TermsScreenProps) {
             style={tw`text-[16px] font-bold text-[${
               ctaActive ? designatedColor.ON_ACCENT : designatedColor.TEXT_MUTED
             }]`}>
-            {isNextStep ? '시작하기' : '다음'}
+            {isNextStep ? t('시작하기') : t('다음')}
           </CustomText>
         </TouchableOpacity>
       </View>

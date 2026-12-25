@@ -9,6 +9,7 @@ import Toast from 'react-native-toast-message';
 import {SectionHeader} from '../SectionHeader';
 import {getSongsRelated} from '../../../api/song-api';
 import {addKeep, removeKeep} from '../../../utils/keepActions';
+import {t} from '../../../i18n';
 
 type SongRelatedProps = {
   songId: number;
@@ -87,7 +88,7 @@ const SongRelated = ({songId, onSongPress}: SongRelatedProps) => {
         if (result !== null) {
           Toast.show({
             type: 'selectedToast',
-            text1: '보관함에 추가되었습니다.',
+            text1: t('보관함에 추가되었습니다.'),
             position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
             visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
           });
@@ -107,7 +108,7 @@ const SongRelated = ({songId, onSongPress}: SongRelatedProps) => {
         if (result !== null) {
           Toast.show({
             type: 'selectedToast',
-            text1: '보관함에서 삭제되었습니다.',
+            text1: t('보관함에서 삭제되었습니다.'),
             position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
             visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
           });
@@ -123,7 +124,7 @@ const SongRelated = ({songId, onSongPress}: SongRelatedProps) => {
       {songRelated && songRelated.length > 0 && (
         <>
           <View style={tw`mt-4`}>
-            <SectionHeader title="다른 노래는 어떻송" />
+            <SectionHeader title={t('다른 노래는 어떻송')} />
           </View>
           <View style={tw`h-full w-full`}>
             {/* {songDetailHandler.songRelated && ( */}

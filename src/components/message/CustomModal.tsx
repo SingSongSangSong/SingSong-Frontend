@@ -3,6 +3,7 @@ import {View, Modal, TouchableOpacity} from 'react-native';
 import tw from 'twrnc';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
+import {t} from '../../i18n';
 
 type CustomModalProps = {
   visible: boolean;
@@ -20,8 +21,8 @@ const CustomModal = ({
   message,
   onConfirm,
   onCancel,
-  confirmText = '확인',
-  cancelText = '취소',
+  confirmText = t('확인'),
+  cancelText = t('취소'),
 }: CustomModalProps) => {
   return (
     <Modal

@@ -15,6 +15,7 @@ import {
   postMemberLogout,
   postMemberWithdraw,
 } from '../api/member-api';
+import {t} from '../i18n';
 // import messaging from '@react-native-firebase/messaging';
 // import NotificationStore from '../store/NotificationStore';
 
@@ -76,7 +77,7 @@ const useSetting = () => {
       removeSecureValue(REFRESH_TOKEN);
     }
     clearLocalSession();
-    showToast('로그아웃 되었습니다.');
+    showToast(t('로그아웃 되었습니다.'));
   };
 
   // Returns false (and changes nothing) when the server request fails.
@@ -85,11 +86,11 @@ const useSetting = () => {
       await postMemberWithdraw();
     } catch (err) {
       console.error('Withdraw Failed', err);
-      showToast('탈퇴에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+      showToast(t('탈퇴에 실패했습니다. 잠시 후 다시 시도해 주세요.'));
       return false;
     }
     clearLocalSession();
-    showToast('탈퇴했어요. 그동안 고마웠어요!');
+    showToast(t('탈퇴했어요. 그동안 고마웠어요!'));
     return true;
   };
 

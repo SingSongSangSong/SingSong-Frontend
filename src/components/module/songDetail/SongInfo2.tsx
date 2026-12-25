@@ -24,6 +24,8 @@ import {MyKeyButton} from '../MyKeyButton';
 import useSing from '../../../hooks/useSing';
 import useUnknown from '../../../hooks/useUnknown';
 import {videoPlan, youtubeSearchUrl, VideoKind} from '../../../utils/video';
+import {getLang, t} from '../../../i18n';
+import {tServer} from '../../../i18n/server';
 
 type SongInfo2Props = {
   songId: number;
@@ -125,8 +127,8 @@ const SongInfo2 = ({
         });
         showToast(
           prev.isKeep
-            ? '보관함에서 삭제되었습니다.'
-            : '보관함에 추가되었습니다.',
+            ? t('보관함에서 삭제되었습니다.')
+            : t('보관함에 추가되었습니다.'),
         );
       })
       .catch(error => {
@@ -143,7 +145,7 @@ const SongInfo2 = ({
       if (songInfo && songInfo.songNumber) {
         handleOnPressComment(songInfo.songNumber, songId);
       } else {
-        showToast('잠시 후 다시 시도해주세요.');
+        showToast(t('잠시 후 다시 시도해주세요.'));
       }
     } else {
       handleOnPressComment(songNumber, songId);
@@ -156,7 +158,7 @@ const SongInfo2 = ({
   const videoId = kind === 'tj' ? songInfo?.tjVideoId : lyricsId;
   const openYoutubeSearch = () =>
     Linking.openURL(youtubeSearchUrl(songName, singerName)).catch(() =>
-      Alert.alert('유튜브를 열 수 없어요'),
+      Alert.alert(t('유튜브를 열 수 없어요')),
     );
   const isKept = !!songInfo?.isKeep;
   const {sung, toggle: toggleSung} = useSing(songId, !!songInfo?.isSungToday);
@@ -164,7 +166,7 @@ const SongInfo2 = ({
     songId,
     !!songInfo?.isUnknown,
   );
-  const octave = songInfo ? songInfo.octave || '없음' : '없음';
+  const octave = songInfo ? tServer(songInfo.octave || '') || t('없음') : t('없음');
 
   return (
     <View>
@@ -248,18 +250,18 @@ const SongInfo2 = ({
         <View style={tw`flex-row items-center mt-2`}>
           <CustomText
             style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
-            ★ 보관 {songInfo ? songInfo.keepCount : 0} ·{' '}
+            {t('★ 보관 {n}', {n: songInfo ? songInfo.keepCount : 0})} ·{' '}
           </CustomText>
           <TouchableOpacity onPress={_handleOnPressComment} activeOpacity={0.8}>
             <CustomText
               style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
-              댓글 {commentCount}
+              {t('댓글 {n}', {n: commentCount})}
             </CustomText>
           </TouchableOpacity>
           <CustomText
             style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
             {' '}
-            · 최고 음역대 {octave}
+            · {t('최고 음역대 {octave}', {octave})}
           </CustomText>
         </View>
 
@@ -274,9 +276,9 @@ const SongInfo2 = ({
             accessibilityLabel={
               plan.canSwitch
                 ? kind === 'tj'
-                  ? '가사 영상'
-                  : '노래방 영상'
-                : '유튜브에서 찾기'
+                  ? t('가사 영상')
+                  : t('노래방 영상')
+                : t('유튜브에서 찾기')
             }
             activeOpacity={0.8}
             style={tw`mt-3 py-2.5 rounded-[12px] items-center bg-[${designatedColor.SURFACE}]`}>
@@ -284,9 +286,9 @@ const SongInfo2 = ({
               style={tw`text-[13px] font-bold text-[${designatedColor.TEXT}]`}>
               {plan.canSwitch
                 ? kind === 'tj'
-                  ? '가사 영상'
-                  : '노래방 영상'
-                : '유튜브에서 찾기'}
+                  ? t('가사 영상')
+                  : t('노래방 영상')
+                : t('유튜브에서 찾기')}
             </CustomText>
           </TouchableOpacity>
         )}
@@ -301,7 +303,7 @@ const SongInfo2 = ({
               style={tw`text-[13px] font-bold text-[${
                 isKept ? designatedColor.TEXT : designatedColor.ON_ACCENT
               }]`}>
-              {isKept ? '보관함에서 빼기' : '보관함에 담기'}
+              {isKept ? t('보관함에서 빼기') : t('보관함에 담기')}
             </CustomText>
           </TouchableOpacity>
         </View>
@@ -309,7 +311,7 @@ const SongInfo2 = ({
           <TouchableOpacity
             onPress={toggleSung}
             accessibilityRole="button"
-            accessibilityLabel="불렀어요"
+            accessibilityLabel={t('불렀어요')}
             activeOpacity={0.8}
             style={tw`flex-1 py-2.5 rounded-[12px] items-center bg-[${
               sung ? designatedColor.ACCENT : designatedColor.SURFACE
@@ -318,30 +320,31 @@ const SongInfo2 = ({
               style={tw`text-[13px] font-bold text-[${
                 sung ? designatedColor.ON_ACCENT : designatedColor.TEXT
               }]`}>
-              {sung ? '불렀어요 ✓' : '불렀어요'}
+              {sung ? t('불렀어요 ✓') : t('불렀어요')}
             </CustomText>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={toggleUnknown}
             accessibilityRole="button"
-            accessibilityLabel={unknown ? '알아요로 바꾸기' : '몰라요로 표시'}
+            accessibilityLabel={unknown ? t('알아요로 바꾸기') : t('몰라요로 표시')}
             hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
             activeOpacity={0.8}
             style={tw`flex-1 ml-2 py-2.5 rounded-[12px] items-center bg-[${designatedColor.SURFACE}]`}>
             <CustomText
               style={tw`text-[13px] font-bold text-[${designatedColor.TEXT_MUTED}]`}>
-              {unknown ? '알아요' : '몰라요'}
+              {unknown ? t('알아요') : t('몰라요')}
             </CustomText>
           </TouchableOpacity>
         </View>
-        {!!songInfo?.description && (
+        {/* 곡 소개는 한국어로만 있다 */}
+        {!!songInfo?.description && getLang() === 'ko' && (
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={() => setDescOpen(open => !open)}
             style={tw`mb-3 px-3 py-2.5 rounded-[12px] bg-[${designatedColor.SURFACE}]`}>
             <CustomText
               style={tw`text-[13px] font-bold text-[${designatedColor.TEXT}]`}>
-              곡 소개 {descOpen ? '▲' : '▼'}
+              {t('곡 소개')} {descOpen ? '▲' : '▼'}
             </CustomText>
             {descOpen && (
               <CustomText
@@ -358,15 +361,15 @@ const SongInfo2 = ({
           onClose={() => {
             setIsModalVisible(false);
           }}
-          message="해당 노래에 대한 가사를 볼 수 있는 외부 링크로 이동하게 됩니다. 이동하시겠습니까?"
+          message={t('해당 노래에 대한 가사를 볼 수 있는 외부 링크로 이동하게 됩니다. 이동하시겠습니까?')}
           onConfirm={() => {
             Linking.openURL(melonLink);
           }}
           onCancel={() => {
             setIsModalVisible(false);
           }}
-          confirmText="확인"
-          cancelText="취소"
+          confirmText={t('확인')}
+          cancelText={t('취소')}
         />
       )}
     </View>

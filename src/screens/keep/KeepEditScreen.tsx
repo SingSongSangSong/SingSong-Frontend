@@ -13,6 +13,7 @@ import CustomText from '../../components/text/CustomText';
 import {KeepStackParamList} from '../../types';
 import {StackScreenProps} from '@react-navigation/stack';
 import useKeepEdit from '../../hooks/useKeepEdit';
+import {t} from '../../i18n';
 
 type KeepEditScreenProps = StackScreenProps<
   KeepStackParamList,
@@ -57,7 +58,7 @@ function KeepEditScreen(props: KeepEditScreenProps) {
         ) : (
           <View style={tw`flex-1 justify-center items-center`}>
             <CustomText style={tw`text-[${designatedColor.VIOLET2}] font-bold`}>
-              보관함이 비어있어요
+              {t('보관함이 비어있어요')}
             </CustomText>
           </View>
         )}
@@ -67,7 +68,7 @@ function KeepEditScreen(props: KeepEditScreenProps) {
         <View
           style={tw`justify-center items-center py-2 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
           <RemoveButton
-            title={'삭제'}
+            title={t('삭제')}
             count={keepHandler.removedSong.length}
             onPress={() => {
               keepHandler.setIsRemoved(true);
@@ -78,11 +79,11 @@ function KeepEditScreen(props: KeepEditScreenProps) {
       <CustomModal
         visible={keepHandler.isRemoved}
         onClose={() => keepHandler.setIsRemoved(false)}
-        message={'선택한 곡을 삭제하시겠습니까?'}
+        message={t('선택한 곡을 삭제하시겠습니까?')}
         onConfirm={keepHandler.handleConfirmRemove}
         onCancel={() => keepHandler.setIsRemoved(false)}
-        confirmText="삭제"
-        cancelText="취소"
+        confirmText={t('삭제')}
+        cancelText={t('취소')}
       />
     </View>
   );

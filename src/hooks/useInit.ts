@@ -10,6 +10,7 @@ import {BackHandler, Linking, Platform} from 'react-native';
 import VersionStore from '../store/VersionStore';
 import {initAds} from '../components/ads/adsConfig';
 import {preloadInterstitial} from '../components/ads/interstitial';
+import {t} from '../i18n';
 
 const useInit = () => {
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
@@ -23,16 +24,16 @@ const useInit = () => {
   const [stopDuration, setStopDuration] = useState<string>('');
 
   const forceUpdateMessage = {
-    title: '업데이트 필요',
-    message: '앱의 최신 버전으로 업데이트가 필요합니다.',
-    buttonPositive: '업데이트',
-    buttonNegative: '종료',
+    title: t('업데이트 필요'),
+    message: t('앱의 최신 버전으로 업데이트가 필요합니다.'),
+    buttonPositive: t('업데이트'),
+    buttonNegative: t('종료'),
   };
   const optionalUpdateMessage = {
-    title: '업데이트 알림',
-    message: '새로운 기능이 추가된 버전이 있습니다. \n업데이트하시겠습니까?',
-    buttonPositive: '업데이트',
-    buttonNegative: '나중에',
+    title: t('업데이트 알림'),
+    message: t('새로운 기능이 추가된 버전이 있습니다. \n업데이트하시겠습니까?'),
+    buttonPositive: t('업데이트'),
+    buttonNegative: t('나중에'),
   };
 
   const {getIsValidToken} = TokenStore();

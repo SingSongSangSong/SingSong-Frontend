@@ -18,13 +18,14 @@ import {fullSlots} from '../../utils/keepSlots';
 import {showToast} from '../../utils/toast';
 import useGuestLogin from '../../hooks/useGuestLogin';
 import {ExploreSong, KeepListSlots, KeepStackParamList} from '../../types';
+import {msg, t} from '../../i18n';
 
 type Props = StackScreenProps<
   KeepStackParamList,
   typeof keepStackNavigations.KEEP_PUBLIC_LIST
 >;
 
-const RETRY = '잠시 후 다시 시도해 주세요';
+const RETRY = msg('잠시 후 다시 시도해 주세요');
 
 function PublicKeepListScreen({navigation, route}: Props) {
   const {keepListId} = route.params;
@@ -48,7 +49,7 @@ function PublicKeepListScreen({navigation, route}: Props) {
     if (notFound) {
       qc.invalidateQueries({queryKey: ['publicKeepLists']});
       qc.invalidateQueries({queryKey: ['keepListRecommend']});
-      showToast('볼 수 없는 보관함이에요');
+      showToast(t('볼 수 없는 보관함이에요'));
       navigation.goBack();
     }
   }, [notFound]); // eslint-disable-line react-hooks/exhaustive-deps -- 한 번만
@@ -58,7 +59,7 @@ function PublicKeepListScreen({navigation, route}: Props) {
       <View
         style={tw`flex-1 items-center justify-center bg-[${designatedColor.BACKGROUND_BLACK}]`}>
         <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
-          보관함을 불러오지 못했어요
+          {t('보관함을 불러오지 못했어요')}
         </CustomText>
         <TouchableOpacity
           testID="public-detail-retry"
@@ -66,7 +67,7 @@ function PublicKeepListScreen({navigation, route}: Props) {
           onPress={() => refetch()}
           style={tw`mt-3 p-2`}>
           <CustomText style={tw`text-[${designatedColor.ACCENT}]`}>
-            다시 시도
+            {t('다시 시도')}
           </CustomText>
         </TouchableOpacity>
       </View>
@@ -89,7 +90,7 @@ function PublicKeepListScreen({navigation, route}: Props) {
 
   const toggleLike = async () => {
     if (isGuest !== false) {
-      showToast('로그인하면 좋아요를 누를 수 있어요');
+      showToast(t('로그인하면 좋아요를 누를 수 있어요'));
       return;
     }
     if (busy.current) {
@@ -107,7 +108,7 @@ function PublicKeepListScreen({navigation, route}: Props) {
       qc.invalidateQueries({queryKey: ['publicKeepList', keepListId]});
     } catch {
       setLike(prev);
-      showToast(RETRY);
+      showToast(t(RETRY));
     } finally {
       busy.current = false;
     }
@@ -124,17 +125,17 @@ function PublicKeepListScreen({navigation, route}: Props) {
         songs.map(s => s.songId),
       );
       if (r === 'ok') {
-        showToast('보관함에 담았어요');
+        showToast(t('보관함에 담았어요'));
       } else {
         const slots = await fullSlots();
         if (slots) {
           setLimit(slots);
         } else {
-          showToast('보관함 리스트가 가득 찼어요');
+          showToast(t('보관함 리스트가 가득 찼어요'));
         }
       }
     } catch {
-      showToast(RETRY);
+      showToast(t(RETRY));
     } finally {
       busy.current = false;
     }
@@ -148,12 +149,12 @@ function PublicKeepListScreen({navigation, route}: Props) {
     try {
       await reportKeepList(keepListId, reason.trim().slice(0, 255));
     } catch {
-      showToast(RETRY);
+      showToast(t(RETRY));
       return;
     } finally {
       busy.current = false;
     }
-    leave('신고했어요');
+    leave(t('신고했어요'));
   };
 
   const hide = async () => {
@@ -164,12 +165,12 @@ function PublicKeepListScreen({navigation, route}: Props) {
     try {
       await postBlacklist(list.memberId);
     } catch {
-      showToast(RETRY);
+      showToast(t(RETRY));
       return;
     } finally {
       busy.current = false;
     }
-    leave('이 사람의 보관함을 숨겼어요');
+    leave(t('이 사람의 보관함을 숨겼어요'));
   };
 
   const onPressSong = (s: ExploreSong) =>
@@ -223,7 +224,7 @@ function PublicKeepListScreen({navigation, route}: Props) {
               <TouchableOpacity
                 testID="public-more"
                 accessibilityRole="button"
-                accessibilityLabel="더보기"
+                accessibilityLabel={t('더보기')}
                 hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
                 onPress={() => setMenu(m => (m === 'none' ? 'menu' : 'none'))}>
                 <CustomText
@@ -235,21 +236,21 @@ function PublicKeepListScreen({navigation, route}: Props) {
             {menu === 'menu' ? (
               <View>
                 {isGuest === false
-                  ? menuRow('public-report', '신고하기', () =>
+                  ? menuRow('public-report', t('신고하기'), () =>
                       setMenu('report'),
                     )
                   : null}
-                {menuRow('public-hide', '이 사람 숨기기', hide)}
+                {menuRow('public-hide', t('이 사람 숨기기'), hide)}
               </View>
             ) : null}
             {menu === 'report' ? (
               <View style={tw`mt-2`}>
                 <TextInput
                   testID="public-report-input"
-                  accessibilityLabel="신고 사유"
+                  accessibilityLabel={t('신고 사유')}
                   cursorColor={designatedColor.ACCENT}
                   style={tw`p-3 border-[0.3px] border-[${designatedColor.LINE}] text-[${designatedColor.TEXT}]`}
-                  placeholder="신고 사유 (선택)"
+                  placeholder={t('신고 사유 (선택)')}
                   placeholderTextColor={designatedColor.TEXT_MUTED}
                   maxLength={255}
                   value={reason}
@@ -262,7 +263,7 @@ function PublicKeepListScreen({navigation, route}: Props) {
                   onPress={report}>
                   <CustomText
                     style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
-                    신고하기
+                    {t('신고하기')}
                   </CustomText>
                 </TouchableOpacity>
               </View>
@@ -271,7 +272,9 @@ function PublicKeepListScreen({navigation, route}: Props) {
               <TouchableOpacity
                 testID="public-like"
                 accessibilityRole="button"
-                accessibilityLabel={shown.liked ? '좋아요 취소' : '좋아요'}
+                accessibilityLabel={
+                  shown.liked ? t('좋아요 취소') : t('좋아요')
+                }
                 accessibilityState={{selected: shown.liked}}
                 hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
                 onPress={toggleLike}>
@@ -287,12 +290,12 @@ function PublicKeepListScreen({navigation, route}: Props) {
               <TouchableOpacity
                 testID="public-import"
                 accessibilityRole="button"
-                accessibilityLabel="통째로 담기"
+                accessibilityLabel={t('통째로 담기')}
                 style={tw`flex-1 ml-4 bg-[${designatedColor.ACCENT}] py-3`}
                 onPress={importAll}>
                 <CustomText
                   style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
-                  통째로 담기
+                  {t('통째로 담기')}
                 </CustomText>
               </TouchableOpacity>
             </View>

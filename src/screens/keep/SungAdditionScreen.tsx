@@ -15,6 +15,7 @@ import PlusCircleIcon from '../../assets/svg/plusCircle.svg';
 import {SearchInputForKeepSong} from '../../components/module/keep/SearchInputForKeepSong';
 import CustomText from '../../components/text/CustomText';
 import {showToast} from '../../utils/toast';
+import {t} from '../../i18n';
 
 type Props = StackScreenProps<
   KeepStackParamList,
@@ -63,7 +64,7 @@ function SungAdditionScreen({navigation}: Props) {
     if (picked.includes(id)) {
       setPicked(picked.filter(x => x !== id));
     } else if (picked.length >= MAX) {
-      showToast(`한 번에 ${MAX}곡까지 적을 수 있어요`);
+      showToast(t('한 번에 {n}곡까지 적을 수 있어요', {n: MAX}));
     } else {
       setPicked([...picked, id]);
     }
@@ -79,24 +80,26 @@ function SungAdditionScreen({navigation}: Props) {
       ['sungSongs', 'explore'].forEach(k =>
         queryClient.invalidateQueries({queryKey: [k]}),
       );
-      showToast(added ? `${added}곡을 적었어요` : '방금 적은 곡이에요');
+      showToast(
+        added ? t('{n}곡을 적었어요', {n: added}) : t('방금 적은 곡이에요'),
+      );
       if (navigation.isFocused()) {
         navigation.goBack(); // 저장하는 사이 떠났으면 다른 화면을 닫지 않는다
       }
     } catch {
-      showToast('잠시 후 다시 시도해 주세요');
+      showToast(t('잠시 후 다시 시도해 주세요'));
     } finally {
       saving.current = false;
     }
   };
 
   const message = isError
-    ? '곡을 불러오지 못했어요. 눌러서 다시 시도해 주세요'
+    ? t('곡을 불러오지 못했어요. 눌러서 다시 시도해 주세요')
     : !data
     ? ''
     : keyword
-    ? '검색 결과가 없어요'
-    : '보관함이 비어 있어요. 위에서 부른 곡을 검색해 보세요';
+    ? t('검색 결과가 없어요')
+    : t('보관함이 비어 있어요. 위에서 부른 곡을 검색해 보세요');
 
   return (
     <View style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
@@ -120,7 +123,7 @@ function SungAdditionScreen({navigation}: Props) {
           data?.length ? (
             <CustomText
               style={tw`px-4 pt-1 pb-2 text-[13px] text-[${designatedColor.TEXT_MUTED}]`}>
-              {keyword ? '검색 결과' : '보관함에 담은 곡'}
+              {keyword ? t('검색 결과') : t('보관함에 담은 곡')}
             </CustomText>
           ) : undefined
         }
@@ -139,7 +142,9 @@ function SungAdditionScreen({navigation}: Props) {
               onPress={() => toggle(item.songId)}
               accessibilityRole="checkbox"
               accessibilityState={{checked: on}}
-              accessibilityLabel={`${item.songName} 고르기`}
+              accessibilityLabel={t('{songName} 고르기', {
+                songName: item.songName,
+              })}
               activeOpacity={0.8}
               style={tw`flex-row items-center px-4 py-2.5`}>
               <CustomText
@@ -173,7 +178,7 @@ function SungAdditionScreen({navigation}: Props) {
         <TouchableOpacity
           onPress={save}
           accessibilityRole="button"
-          accessibilityLabel={`${picked.length}곡 적기`}
+          accessibilityLabel={t('{n}곡 적기', {n: picked.length})}
           activeOpacity={0.8}
           style={[
             tw`mx-4 mt-2 py-3.5 rounded-[14px] items-center bg-[${designatedColor.ACCENT}]`,
@@ -181,7 +186,7 @@ function SungAdditionScreen({navigation}: Props) {
           ]}>
           <CustomText
             style={tw`font-bold text-[16px] text-[${designatedColor.ON_ACCENT}]`}>
-            {`${picked.length}곡 적기`}
+            {t('{n}곡 적기', {n: picked.length})}
           </CustomText>
         </TouchableOpacity>
       )}

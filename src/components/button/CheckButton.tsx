@@ -5,6 +5,7 @@ import CheckIcon from '../../assets/svg/check.svg';
 import CheckFilledIcon from '../../assets/svg/checkFilled.svg';
 import tw from 'twrnc';
 import CustomText from '../text/CustomText';
+import {t} from '../../i18n';
 
 interface CheckButtonProps {
   onPressIn: () => void;
@@ -59,7 +60,7 @@ const CheckButton = ({
             tw`text-[${designatedColor.TEXT_WHITE}] ml-2`,
             isPressed && tw`text-[${designatedColor.VIOLET}]`,
           ]}>
-          {isPressed ? '선택 해제' : '전체 선택'}
+          {isPressed ? t('선택 해제') : t('전체 선택')}
         </CustomText>
       </View>
     </TouchableOpacity>

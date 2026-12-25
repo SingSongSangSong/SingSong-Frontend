@@ -14,6 +14,7 @@ import {IconButton} from '../button/IconButton';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import useGuestLogin from '../../hooks/useGuestLogin';
+import {t} from '../../i18n';
 
 // IconButton 은 TEXT 색을 넣으므로, 보내기 아이콘만 강조색으로 덮는다.
 const AccentSendIcon = (props: any) => (
@@ -22,13 +23,13 @@ const AccentSendIcon = (props: any) => (
 
 interface CommentKeyboardProps {
   onSendPress: (content: string) => void;
-  text: string;
+  reply?: boolean;
   inputRef?: React.RefObject<TextInputInstance | null>;
 }
 
 export const CommentKeyboard: React.FC<CommentKeyboardProps> = ({
   onSendPress,
-  text,
+  reply = false,
   inputRef = null,
 }) => {
   const [comment, setComment] = useState('');
@@ -54,7 +55,7 @@ export const CommentKeyboard: React.FC<CommentKeyboardProps> = ({
           onPress={goLogin}
           style={tw`mx-2 p-3 rounded-xl items-center bg-[${designatedColor.SURFACE}]`}>
           <CustomText style={tw`text-[${designatedColor.ACCENT}] font-bold`}>
-            {`로그인하고 ${text} 남기기`}
+            {reply ? t('로그인하고 답글 남기기') : t('로그인하고 댓글 남기기')}
           </CustomText>
         </TouchableOpacity>
       </View>
@@ -76,7 +77,9 @@ export const CommentKeyboard: React.FC<CommentKeyboardProps> = ({
           ref={inputRef}
           value={comment}
           onChangeText={setComment}
-          placeholder={`${text}을 입력해주세요.`}
+          placeholder={
+            reply ? t('답글을 입력해주세요.') : t('댓글을 입력해주세요.')
+          }
           placeholderTextColor={designatedColor.TEXT_MUTED}
           multiline={true} // 멀티라인 활성화
           scrollEnabled={true} // 입력이 많아지면 스크롤 가능

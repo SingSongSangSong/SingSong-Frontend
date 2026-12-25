@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {API_KEEP, API_MEMBER, API_SEARCH, API_SONG} from '../constants/api';
 import {postMemberReissue} from './member-api';
 import {navigateToLogin} from '../navigations/rootNavigation';
+import {t} from '../i18n';
 
 const deviceModel = DeviceInfo.getModel();
 const systemVersion = DeviceInfo.getSystemVersion();
@@ -69,8 +70,14 @@ axiosInstance.interceptors.response.use(
       try {
         const reissueData = await postMemberReissue();
         if (reissueData.data.accessToken) {
-          await AsyncStorage.setItem(ACCESS_TOKEN, reissueData.data.accessToken);
-          await AsyncStorage.setItem(REFRESH_TOKEN, reissueData.data.refreshToken);
+          await AsyncStorage.setItem(
+            ACCESS_TOKEN,
+            reissueData.data.accessToken,
+          );
+          await AsyncStorage.setItem(
+            REFRESH_TOKEN,
+            reissueData.data.refreshToken,
+          );
           originalRequest.headers.Authorization = `Bearer ${reissueData.data.accessToken}`;
           return axios(originalRequest);
         }
@@ -79,7 +86,7 @@ axiosInstance.interceptors.response.use(
         if (!reissueError?.response) {
           return Promise.reject(reissueError);
         }
-        showToast('접속 권한이 만료되었습니다. 다시 로그인 해주세요.');
+        showToast(t('접속 권한이 만료되었습니다. 다시 로그인 해주세요.'));
         navigateToLogin();
       }
     }

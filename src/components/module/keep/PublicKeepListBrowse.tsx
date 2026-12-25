@@ -12,11 +12,12 @@ import {designatedColor} from '../../../constants';
 import {getPublicKeepLists} from '../../../api/keepList-api';
 import {PublicKeepListCard} from '../../card/PublicKeepListCard';
 import CustomText from '../../text/CustomText';
+import {msg, t} from '../../../i18n';
 
 type Sort = 'similar' | 'popular';
 const SORTS = [
-  ['similar', '나와 비슷한 순'],
-  ['popular', '인기순'],
+  ['similar', msg('나와 비슷한 순')],
+  ['popular', msg('인기순')],
 ] as const satisfies readonly (readonly [Sort, string])[];
 
 const PublicKeepListBrowse = ({onPress}: {onPress: (id: number) => void}) => {
@@ -40,7 +41,7 @@ const PublicKeepListBrowse = ({onPress}: {onPress: (id: number) => void}) => {
     <View style={tw`flex-1`}>
       <View style={tw`px-3 pt-3 pb-4`}>
         <SegmentedControl
-          options={SORTS}
+          options={SORTS.map(([key, label]) => [key, t(label)] as const)}
           value={sort}
           onChange={setSort}
           testIDPrefix="public-sort"
@@ -60,7 +61,7 @@ const PublicKeepListBrowse = ({onPress}: {onPress: (id: number) => void}) => {
           q.isPending ? undefined : q.isError ? (
             <View style={tw`items-center mt-20`}>
               <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
-                불러오지 못했어요
+                {t('불러오지 못했어요')}
               </CustomText>
               <TouchableOpacity
                 testID="public-retry"
@@ -68,14 +69,14 @@ const PublicKeepListBrowse = ({onPress}: {onPress: (id: number) => void}) => {
                 onPress={() => q.refetch()}
                 style={tw`mt-3 px-4 py-2 rounded-full bg-[${designatedColor.GRAY5}]`}>
                 <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                  다시 시도
+                  {t('다시 시도')}
                 </CustomText>
               </TouchableOpacity>
             </View>
           ) : (
             <CustomText
               style={tw`text-center mt-20 text-[${designatedColor.TEXT_MUTED}]`}>
-              아직 공개된 보관함이 없어요
+              {t('아직 공개된 보관함이 없어요')}
             </CustomText>
           )
         }

@@ -20,6 +20,7 @@ import {InlineBanner} from '../../components/ads/InlineBanner';
 import {logButtonClick, logTrack} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {t} from '../../i18n';
 
 type SongScreenProps =
   | StackScreenProps<
@@ -207,7 +208,7 @@ function SongScreen(props: SongScreenProps) {
             <SongRelated songId={songId} onSongPress={_onSongPress} />
             <CustomText
               style={tw`text-[${designatedColor.GRAY2}] text-[10px] text-center py-4`}>
-              곡 정보 출처: TJ미디어
+              {t('곡 정보 출처: TJ미디어')}
             </CustomText>
           </>
         }

@@ -6,6 +6,7 @@ import * as Icons from '../../assets/svg/tags';
 import useSongStore from '../../store/useSongStore';
 import {TagExploreItem} from '..';
 import {SectionHeader} from '../module/SectionHeader';
+import {t} from '../../i18n';
 
 type ExploreTagListProps = {
   handleOnTagButton: (tag: string) => void;
@@ -29,7 +30,7 @@ const ExploreTagList = ({handleOnTagButton}: ExploreTagListProps) => {
   return (
     <View style={tw`w-full`}>
       <View style={tw`mt-4`}>
-        <SectionHeader title="장르 탐색" />
+        <SectionHeader title={t('장르 탐색')} />
       </View>
 
       <View style={tw`flex-wrap flex-row justify-center`}>

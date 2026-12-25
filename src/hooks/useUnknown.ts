@@ -3,6 +3,7 @@ import queryClient from '../api/queryClient';
 import {deleteUnknown, postUnknown} from '../api/unknown-api';
 import {showToast} from '../utils/toast';
 import useGuestLogin from './useGuestLogin';
+import {t} from '../i18n';
 
 // 몰라요: useSing처럼 먼저 바꾸고 서버에 보낸다. 게스트는 로그인으로 보낸다.
 const useUnknown = (songId: number, initial: boolean) => {
@@ -29,7 +30,7 @@ const useUnknown = (songId: number, initial: boolean) => {
       );
     } catch {
       setUnknown(!next);
-      showToast('잠시 후 다시 시도해 주세요');
+      showToast(t('잠시 후 다시 시도해 주세요'));
     } finally {
       busy.current = false;
     }

@@ -27,12 +27,12 @@ jest.mock('../src/assets/svg/send.svg', () => () => null);
 
 const text = (r: TestRenderer.ReactTestRenderer) => JSON.stringify(r.toJSON());
 
-const render = async (isGuest: string, label = '댓글') => {
+const render = async (isGuest: string, reply = false) => {
   mockStorage.isGuest = isGuest;
   let r: TestRenderer.ReactTestRenderer;
   await act(async () => {
     r = TestRenderer.create(
-      <CommentKeyboard onSendPress={jest.fn()} text={label} />,
+      <CommentKeyboard onSendPress={jest.fn()} reply={reply} />,
     );
   });
   return r!;
@@ -45,7 +45,7 @@ it('guest sees a login prompt instead of the input', async () => {
 });
 
 it('guest prompt names a reply as 답글', async () => {
-  const r = await render('true', '답글');
+  const r = await render('true', true);
   expect(text(r)).toContain('로그인하고 답글 남기기');
 });
 
@@ -59,9 +59,7 @@ it('renders nothing before the guest state is read', () => {
   mockStorage.isGuest = 'false';
   let r: TestRenderer.ReactTestRenderer;
   act(() => {
-    r = TestRenderer.create(
-      <CommentKeyboard onSendPress={jest.fn()} text="댓글" />,
-    );
+    r = TestRenderer.create(<CommentKeyboard onSendPress={jest.fn()} />);
   });
   expect(r!.toJSON()).toBeNull();
 });

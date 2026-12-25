@@ -4,6 +4,8 @@ import tw from 'twrnc';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import type {SingNowItem} from '../../utils/singNow';
+import {t} from '../../i18n';
+import {tServer} from '../../i18n/server';
 
 type SingNowCardProps = {
   item: SingNowItem;
@@ -46,13 +48,15 @@ const SingNowCard = ({
     <CustomText
       numberOfLines={1}
       style={tw`text-[${designatedColor.SECONDARY}] text-[11px] mt-2`}>
-      {item.reason ?? (item.kept ? '보관한 곡' : '')}
+      {tServer(item.reason ?? '') || (item.kept ? t('보관한 곡') : '')}
     </CustomText>
     {onAdd && (
       <TouchableOpacity
         onPress={added ? undefined : onAdd}
         accessibilityRole="button"
-        accessibilityLabel={`${item.songName} 보관함에 담기`}
+        accessibilityLabel={t('{songName} 보관함에 담기', {
+          songName: item.songName,
+        })}
         accessibilityState={{disabled: !!added}}
         hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
         activeOpacity={0.8}
@@ -63,7 +67,7 @@ const SingNowCard = ({
           style={tw`text-[12px] font-bold text-[${
             added ? designatedColor.TEXT_MUTED : designatedColor.ON_ACCENT
           }]`}>
-          {added ? '✓ 담았어요' : '+ 담기'}
+          {added ? t('✓ 담았어요') : t('+ 담기')}
         </CustomText>
       </TouchableOpacity>
     )}
@@ -73,7 +77,7 @@ const SingNowCard = ({
           <TouchableOpacity
             onPress={onToggleSung}
             accessibilityRole="button"
-            accessibilityLabel="불렀어요"
+            accessibilityLabel={t('불렀어요')}
             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
             activeOpacity={0.8}
             style={tw`flex-1 py-1 rounded-lg items-center bg-[${
@@ -84,7 +88,7 @@ const SingNowCard = ({
               style={tw`text-[12px] font-bold text-[${
                 sung ? designatedColor.ON_ACCENT : designatedColor.TEXT_MUTED
               }]`}>
-              ✓ 불렀어요
+              {t('✓ 불렀어요')}
             </CustomText>
           </TouchableOpacity>
         )}
@@ -93,13 +97,13 @@ const SingNowCard = ({
             testID={`unknown-${item.songId}`}
             onPress={onUnknown}
             accessibilityRole="button"
-            accessibilityLabel="몰라요"
+            accessibilityLabel={t('몰라요')}
             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
             activeOpacity={0.8}
             style={tw`ml-2 px-1 py-1 items-center justify-center`}>
             <CustomText
               style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
-              몰라요
+              {t('몰라요')}
             </CustomText>
           </TouchableOpacity>
         )}

@@ -4,6 +4,7 @@ import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
 import {navigateToLogin} from '../navigations/rootNavigation';
 import {showToast} from '../utils';
 import {postMemberReissue} from '../api/member-api';
+import {t} from '../i18n';
 // import useMemberStore from './useMemberStore';
 // import useKeepV2Store from './useKeepV2Store';
 
@@ -80,7 +81,7 @@ const TokenStore = () => {
         // clearMemberInfo();
         // clearProvider();
         // resetKeepList();
-        showToast('토큰이 만료되었습니다. 다시 로그인 해주세요.');
+        showToast(t('토큰이 만료되었습니다. 다시 로그인 해주세요.'));
         navigateToLogin(); // 토큰 재발급 실패 시 로그인 화면으로 이동
         throw error; // 에러를 상위로 다시 던져서 호출한 쪽에서 추가 처리할 수 있도록
       }

@@ -26,6 +26,7 @@ import {AppStackParamList} from '../../types';
 import type {SingGender} from '../../types/userInfo';
 import {addFirstSongs} from '../../utils/keepActions';
 import {showToast} from '../../utils/toast';
+import {msg, t} from '../../i18n';
 
 type Props = StackScreenProps<
   AppStackParamList,
@@ -34,9 +35,9 @@ type Props = StackScreenProps<
 
 const MAX_TAGS = 3;
 const GENDERS: {key: SingGender; label: string}[] = [
-  {key: 'male', label: '남자 노래'},
-  {key: 'female', label: '여자 노래'},
-  {key: 'any', label: '상관없음'},
+  {key: 'male', label: msg('남자 노래')},
+  {key: 'female', label: msg('여자 노래')},
+  {key: 'any', label: msg('상관없음')},
 ];
 // 처음 온 사람이 바로 고를 만한 것만. 전체는 홈 "취향 바꾸기"에 있다.
 const FIRST_TAGS = [
@@ -50,42 +51,42 @@ const FIRST_TAGS = [
   'ssum',
   'pop',
   'jpop',
-].flatMap(key => TASTE_TAGS.filter(t => t.key === key));
+].flatMap(key => TASTE_TAGS.filter(tag => tag.key === key));
 
 const GOALS = [
   {
     key: 'kono',
-    label: '코노예요',
-    hint: '부를 노래 번호 보기',
+    label: msg('코노예요'),
+    hint: msg('부를 노래 번호 보기'),
     tab: mainTabNavigations.HOME,
   },
   {
     key: 'friends',
-    label: '친구랑 있어요',
-    hint: '같이 곡 고르고 게임하기',
+    label: msg('친구랑 있어요'),
+    hint: msg('같이 곡 고르고 게임하기'),
     tab: mainTabNavigations.PLAYGROUND,
   },
   {
     key: 'map',
-    label: '코노 찾는 중이에요',
-    hint: '근처 코노 지도 열기',
+    label: msg('코노 찾는 중이에요'),
+    hint: msg('근처 코노 지도 열기'),
     tab: mainTabNavigations.KONO,
   },
   {
     key: 'browse',
-    label: '그냥 둘러볼게요',
-    hint: '홈부터 보기',
+    label: msg('그냥 둘러볼게요'),
+    hint: msg('홈부터 보기'),
     tab: mainTabNavigations.HOME,
   },
 ];
 
 const TITLES: Record<number, [string, string]> = {
-  1: ['어떤 노래 자주 불러요?', '고르면 부를 노래를 골라 드려요'],
+  1: [msg('어떤 노래 자주 불러요?'), msg('고르면 부를 노래를 골라 드려요')],
   2: [
-    '부를 줄 아는 노래를 골라요',
-    '보관함에 담아 두면 코노에서 번호를 바로 볼 수 있어요',
+    msg('부를 줄 아는 노래를 골라요'),
+    msg('보관함에 담아 두면 코노에서 번호를 바로 볼 수 있어요'),
   ],
-  3: ['지금 뭐 할까요?', '고르면 바로 열어 드려요'],
+  3: [msg('지금 뭐 할까요?'), msg('고르면 바로 열어 드려요')],
 };
 
 const Chip = ({
@@ -176,15 +177,15 @@ function OnboardingScreen({navigation, route}: Props) {
           await addFirstSongs(picked);
         } catch {
           if (fromHome) {
-            showToast('담지 못했어요. 잠시 후 다시 시도해 주세요');
+            showToast(t('담지 못했어요. 잠시 후 다시 시도해 주세요'));
             return;
           }
           setPicked([]);
-          showToast('담지 못했어요. 홈에서 다시 담을 수 있어요');
+          showToast(t('담지 못했어요. 홈에서 다시 담을 수 있어요'));
           next();
           return;
         }
-        showToast(`보관함에 ${picked.length}곡 담았어요`);
+        showToast(t('보관함에 {n}곡 담았어요', {n: picked.length}));
       }
       next();
     });
@@ -225,14 +226,14 @@ function OnboardingScreen({navigation, route}: Props) {
       : picked.length === 0 && !noSongs);
   const ctaLabel =
     step === 1
-      ? '다음'
+      ? t('다음')
       : picked.length > 0
-      ? `${picked.length}곡 담기`
+      ? t('{n}곡 담기', {n: picked.length})
       : noSongs
       ? fromHome
-        ? '닫기'
-        : '다음'
-      : '노래를 골라 주세요';
+        ? t('닫기')
+        : t('다음')
+      : t('노래를 골라 주세요');
 
   return (
     <View
@@ -242,7 +243,9 @@ function OnboardingScreen({navigation, route}: Props) {
           <TouchableOpacity
             style={tw`p-2`}
             accessibilityRole="button"
-            accessibilityLabel={fromHome ? '닫기' : '취향 고르기로 돌아가기'}
+            accessibilityLabel={
+              fromHome ? t('닫기') : t('취향 고르기로 돌아가기')
+            }
             disabled={busy}
             onPress={fromHome ? skip : () => setStep(1)}>
             {fromHome ? (
@@ -258,12 +261,12 @@ function OnboardingScreen({navigation, route}: Props) {
           <TouchableOpacity
             style={tw`p-2`}
             accessibilityRole="button"
-            accessibilityLabel="건너뛰기"
+            accessibilityLabel={t('건너뛰기')}
             disabled={busy}
             onPress={skip}>
             <CustomText
               style={tw`text-[15px] text-[${designatedColor.TEXT_MUTED}]`}>
-              건너뛰기
+              {t('건너뛰기')}
             </CustomText>
           </TouchableOpacity>
         )}
@@ -272,7 +275,7 @@ function OnboardingScreen({navigation, route}: Props) {
         <View
           style={tw`flex-row px-6 gap-1.5`}
           accessible
-          accessibilityLabel={`3단계 중 ${step}단계`}>
+          accessibilityLabel={t('3단계 중 {step}단계', {step})}>
           {[1, 2, 3].map(n => (
             <View
               key={n}
@@ -291,11 +294,11 @@ function OnboardingScreen({navigation, route}: Props) {
         <CustomText
           accessibilityRole="header"
           style={tw`text-[${designatedColor.TEXT}] text-[22px] font-bold`}>
-          {title}
+          {t(title)}
         </CustomText>
         <CustomText
           style={tw`text-[${designatedColor.TEXT_MUTED}] text-[14px] mt-2`}>
-          {subtitle}
+          {t(subtitle)}
         </CustomText>
 
         {step === 1 && (
@@ -304,7 +307,7 @@ function OnboardingScreen({navigation, route}: Props) {
               {GENDERS.map(({key, label}) => (
                 <Chip
                   key={key}
-                  label={label}
+                  label={t(label)}
                   selected={gender === key}
                   onPress={() => setGender(gender === key ? undefined : key)}
                 />
@@ -312,13 +315,13 @@ function OnboardingScreen({navigation, route}: Props) {
             </View>
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-8 mb-3`}>
-              좋아하는 분위기 (3개까지)
+              {t('좋아하는 분위기 (3개까지)')}
             </CustomText>
             <View style={tw`flex-row flex-wrap gap-2`}>
               {FIRST_TAGS.map(({key, label}) => (
                 <Chip
                   key={key}
-                  label={label}
+                  label={t(label)}
                   selected={tags.includes(key)}
                   onPress={() =>
                     setTags(cur =>
@@ -346,7 +349,7 @@ function OnboardingScreen({navigation, route}: Props) {
             ) : songs.length === 0 ? (
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] text-[15px] text-center my-16`}>
-                노래를 불러오지 못했어요
+                {t('노래를 불러오지 못했어요')}
               </CustomText>
             ) : (
               songs.map(song => {
@@ -408,12 +411,12 @@ function OnboardingScreen({navigation, route}: Props) {
             {!loading && songs.length > 0 && (
               <TouchableOpacity
                 accessibilityRole="button"
-                accessibilityLabel="다른 곡 보기"
+                accessibilityLabel={t('다른 곡 보기')}
                 onPress={more}
                 style={tw`self-center min-h-[44px] px-4 mt-2 justify-center`}>
                 <CustomText
                   style={tw`text-[15px] text-[${designatedColor.ACCENT}]`}>
-                  다른 곡 보기
+                  {t('다른 곡 보기')}
                 </CustomText>
               </TouchableOpacity>
             )}
@@ -426,8 +429,8 @@ function OnboardingScreen({navigation, route}: Props) {
               <TouchableOpacity
                 key={key}
                 accessibilityRole="button"
-                accessibilityLabel={label}
-                accessibilityHint={hint}
+                accessibilityLabel={t(label)}
+                accessibilityHint={t(hint)}
                 activeOpacity={0.8}
                 onPress={() => {
                   track(key);
@@ -441,11 +444,11 @@ function OnboardingScreen({navigation, route}: Props) {
                 style={tw`px-5 py-4 rounded-[16px] bg-[${designatedColor.SURFACE}]`}>
                 <CustomText
                   style={tw`text-[17px] font-bold text-[${designatedColor.TEXT}]`}>
-                  {label}
+                  {t(label)}
                 </CustomText>
                 <CustomText
                   style={tw`mt-1 text-[13px] text-[${designatedColor.TEXT_MUTED}]`}>
-                  {hint}
+                  {t(hint)}
                 </CustomText>
               </TouchableOpacity>
             ))}

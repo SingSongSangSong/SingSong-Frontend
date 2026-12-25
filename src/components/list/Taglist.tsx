@@ -4,6 +4,7 @@ import tw from 'twrnc';
 import CustomText from '../text/CustomText';
 import {SectionHeader} from '../module/SectionHeader';
 import {designatedColor} from '../../constants';
+import {t} from '../../i18n';
 
 type TaglistProps = {
   tags: string[];
@@ -20,8 +21,10 @@ const Taglist = ({tags, handleOnTagButton}: TaglistProps) => {
   return (
     <View style={tw`w-full`}>
       <SectionHeader
-        title="장르별 노래"
-        actionLabel={canExpand ? (expanded ? '접기' : '전체 보기') : undefined}
+        title={t('장르별 노래')}
+        actionLabel={
+          canExpand ? (expanded ? t('접기') : t('전체 보기')) : undefined
+        }
         onPressAction={() => setExpanded(prev => !prev)}
       />
       <View style={tw`flex-row flex-wrap px-4 -mx-1`}>

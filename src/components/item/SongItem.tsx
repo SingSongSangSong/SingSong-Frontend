@@ -6,6 +6,7 @@ import KeepFilledIcon from '../../assets/svg/keepFilledIcon.svg';
 import KeepIcon from '../../assets/svg/keepIcon.svg';
 import {SongRow} from './SongRow';
 import {useFocusEffect} from '@react-navigation/native';
+import {t} from '../../i18n';
 
 interface SongItemProps {
   songId: number;
@@ -84,7 +85,11 @@ const SongItem = ({
       isMr={isMr}
       isLive={isLive}
       isNew={isRecentlyUpdated}
-      info={isShowInfo ? `★ ${keepCounts} · 댓글 ${commentCount}` : undefined}
+      info={
+        isShowInfo
+          ? t('★ {kept} · 댓글 {n}', {kept: keepCounts, n: commentCount})
+          : undefined
+      }
       reasons={reasons}
       onPress={handleOnPress}
       trailing={

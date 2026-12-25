@@ -5,6 +5,7 @@ import {designatedColor} from '../../constants';
 import {CommonTag} from '../tag/CommonTag';
 import CustomText from '../text/CustomText';
 import WhiteLogoIcon from '../../assets/svg/whiteLogo.svg';
+import {tServer} from '../../i18n/server';
 
 type SongRowProps = {
   songNumber: number;
@@ -92,7 +93,7 @@ const SongRow = ({
               <CustomText
                 style={tw`text-[10px] text-[${designatedColor.ACCENT}]`}
                 numberOfLines={1}>
-                {reason}
+                {tServer(reason)}
               </CustomText>
             </View>
           ))}

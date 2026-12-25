@@ -54,5 +54,13 @@ export const tIn = (lang: Lang, ko: string, vars: Vars = {}) => {
 // 열쇠는 한국어 문장이다. 번역이 없으면 영어, 영어도 없으면 한국어를 보인다.
 export const t = (ko: string, vars?: Vars) => tIn(current, ko, vars);
 
+// 한국어가 아닌 화면의 날짜. 태국어가 불기로 적지 않게 달력을 정해 둔다.
+export const localDate = (date: Date, withYear = false) =>
+  new Intl.DateTimeFormat(`${current}-u-ca-gregory`, {
+    month: 'short',
+    day: 'numeric',
+    ...(withYear && {year: 'numeric'}),
+  }).format(date);
+
 // 파일을 읽을 때 정해지는 상수에 쓴다. 그대로 돌려주므로 그릴 때 t로 감싼다.
 export const msg = <T extends string>(ko: T) => ko;
