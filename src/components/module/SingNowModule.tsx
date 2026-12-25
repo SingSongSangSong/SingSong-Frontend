@@ -8,11 +8,10 @@ import {SingNowCard} from '../card/SingNowCard';
 import {PreferenceSheet} from '../message/PreferenceSheet';
 import CustomText from '../text/CustomText';
 import {designatedColor} from '../../constants';
-import {getKeepV2} from '../../api/keep-api';
 import {getSingNow} from '../../api/song-api';
 import usePreference from '../../hooks/usePreference';
+import useRecentKeeps from '../../hooks/useRecentKeeps';
 import {mergeSingNow} from '../../utils/singNow';
-import {KeepSongV2} from '../../types';
 
 interface SingNowModuleProps {
   onPressSongButton: (
@@ -34,12 +33,7 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
   const {preference, save} = usePreference();
   const listRef = useRef<FlatList>(null);
 
-  // the viewer's own keeps, newest first (same call as the 보관함 screen); guests have a member row and token too
-  const keepQ = useQuery({
-    queryKey: ['singNowKeeps'],
-    queryFn: () => getKeepV2('recent', -1, 10),
-    select: (data: {data: {songs: KeepSongV2[]}}) => data.data.songs,
-  });
+  const keepQ = useRecentKeeps();
   const singNowQ = useQuery({
     queryKey: ['singNow'],
     queryFn: getSingNow,

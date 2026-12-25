@@ -129,6 +129,30 @@ const renderLogin = async () => {
   return {navigation, hook: () => hook!};
 };
 
+it('guest login opens the onboarding', async () => {
+  (postMemberLoginV2 as jest.Mock).mockResolvedValue({
+    data: {accessToken: 'a', refreshToken: 'r', isInfoRequired: false},
+  });
+  const {navigation, hook} = await renderLogin();
+  await act(async () => {
+    await hook().handleGuestLogin();
+  });
+  expect(navigation.replace).toHaveBeenCalledWith('Onboarding', {
+    from: 'signup',
+  });
+});
+
+it('a returning member goes straight to the app', async () => {
+  (postMemberLoginV2 as jest.Mock).mockResolvedValue({
+    data: {accessToken: 'a', refreshToken: 'r', isInfoRequired: false},
+  });
+  const {navigation, hook} = await renderLogin();
+  await act(async () => {
+    await hook().handleKakaoLogin();
+  });
+  expect(navigation.replace).toHaveBeenCalledWith('Main');
+});
+
 it('google login sends the Google id token as GOOGLE_KEY', async () => {
   mockGoogleSignIn.mockResolvedValue({
     type: 'success',

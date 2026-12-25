@@ -2,6 +2,7 @@ import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
 
 const ORDER = [
+  'FirstSongsCard',
   'HomeSearchBar',
   'SingNowModule',
   'TaglistModule',
@@ -24,6 +25,14 @@ jest.mock('../src/components', () => {
     PopularSungModule: stub('PopularSungModule'),
     NewSongModule: stub('NewSongModule'),
     RecentCommentSongModule: stub('RecentCommentSongModule'),
+  };
+});
+jest.mock('../src/components/module/FirstSongsCard', () => {
+  const {TouchableOpacity} = require('react-native');
+  return {
+    FirstSongsCard: ({onPress}: {onPress: () => void}) => (
+      <TouchableOpacity testID="FirstSongsCard" onPress={onPress} />
+    ),
   };
 });
 jest.mock('../src/constants', () => ({

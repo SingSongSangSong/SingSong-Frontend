@@ -128,7 +128,7 @@ const useTerms = ({navigation}: UseTermsProps) => {
   // 출생연도·성별은 선택이라 건너뛰어도 같은 길로 간다(App Store 5.1.1(v)).
   const startApp = () => {
     setIsLoggedProcess(false);
-    navigation.replace(appStackNavigations.MAIN);
+    navigation.replace(appStackNavigations.ONBOARDING, {from: 'signup'});
   };
 
   const handleOnPressSubmission = async () => {

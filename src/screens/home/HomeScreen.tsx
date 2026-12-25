@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {StackScreenProps} from '@react-navigation/stack';
+import {StackNavigationProp, StackScreenProps} from '@react-navigation/stack';
 import {
   ActivityIndicator,
   Modal,
@@ -23,9 +23,10 @@ import {
   SingNowModule,
   TaglistModule,
 } from '../../components';
-import {HomeStackParamList} from '../../types';
+import {AppStackParamList, HomeStackParamList} from '../../types';
 import {
   AI_ENABLED,
+  appStackNavigations,
   mainTabNavigations,
   searchStackNavigations,
   designatedColor,
@@ -44,6 +45,7 @@ import TrackingStore from '../../store/TrackingStore';
 import useKonoPrompt from '../../hooks/useKonoPrompt';
 import KonoPromptCard from '../../components/kono/KonoPromptCard';
 import {InlineBanner} from '../../components/ads/InlineBanner';
+import {FirstSongsCard} from '../../components/module/FirstSongsCard';
 // import CuImageIcon from '../../assets/svg/cuImage.svg';
 // import BannerIcon from '../../assets/svg/banner.svg';
 
@@ -293,6 +295,13 @@ const HomeScreen = (props: HomeScreenProps) => {
     });
   };
 
+  const handleOnPressFirstSongs = () => {
+    logTrack('first_songs_card_click');
+    props.navigation
+      .getParent<StackNavigationProp<AppStackParamList>>()
+      ?.navigate(appStackNavigations.ONBOARDING, {from: 'home'});
+  };
+
   const handleOnPressSetting = () => {
     props.navigation.navigate(homeStackNavigations.SETTING);
   };
@@ -326,8 +335,7 @@ const HomeScreen = (props: HomeScreenProps) => {
           paddingRight: insets.right,
         },
       ]}>
-      <View
-        onLayout={handleOnLayout}>
+      <View onLayout={handleOnLayout}>
         <View style={tw`justify-between flex-row p-3 pl-0 items-center`}>
           <View style={tw`flex-row ml-4`}>
             <CustomText
@@ -374,6 +382,7 @@ const HomeScreen = (props: HomeScreenProps) => {
               onClose={konoPrompt.dismiss}
             />
           )}
+          <FirstSongsCard onPress={handleOnPressFirstSongs} />
           <HomeSearchBar onPress={handleOnPressSearch} />
           <SingNowModule
             onPressSongButton={handleOnSingNowSongPress}

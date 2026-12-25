@@ -44,6 +44,8 @@ type AppStackParamList = {
     | undefined;
   [appStackNavigations.LOGIN]: undefined;
   [appStackNavigations.TERMS]: undefined;
+  // home: 홈 카드에서 곡 담기 단계만 연다
+  [appStackNavigations.ONBOARDING]: {from: 'signup' | 'home'};
 };
 
 type HomeStackParamList = {
