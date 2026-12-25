@@ -18,6 +18,11 @@ jest.mock('../src/utils', () => ({
   logButtonClick: jest.fn(),
   showToast: jest.fn(),
 }));
+const mockShareOpen = jest.fn();
+jest.mock('react-native-share', () => ({
+  __esModule: true,
+  default: {open: (o: object) => mockShareOpen(o)},
+}));
 const mockInject = jest.fn();
 jest.mock('react-native-webview', () => {
   const mockReact = require('react');
@@ -289,6 +294,29 @@ describe('방 화면', () => {
     expect(addKeep).not.toHaveBeenCalled();
     expect(share).toHaveBeenCalledTimes(1);
     share.mockRestore();
+  });
+
+  test('카드 이미지를 공유하고, 이미지가 아니면 무시한다', async () => {
+    const image = 'data:image/png;base64,iVBORw0KGgo=';
+    await show();
+    await post({type: 'in'});
+    expect(injected()).toContain('window.canShareCard=true');
+    mockShareOpen.mockResolvedValue({});
+    await post({type: 'card', image});
+    expect(mockShareOpen).toHaveBeenCalledWith({url: image, useInternalStorage: true});
+    expect(showToast).not.toHaveBeenCalled();
+
+    mockShareOpen.mockRejectedValue(new Error('User did not share'));
+    await post({type: 'card', image});
+    expect(showToast).not.toHaveBeenCalled(); // 공유 창을 닫은 것
+    mockShareOpen.mockRejectedValue(new Error('no space'));
+    await post({type: 'card', image});
+    expect(showToast).toHaveBeenCalledWith('공유하지 못했어요');
+
+    mockShareOpen.mockClear();
+    await post({type: 'card', image: 'file:///etc/hosts'});
+    await post({type: 'card'});
+    expect(mockShareOpen).not.toHaveBeenCalled();
   });
 
   test('다른 주소는 방 안에서 열지 않는다', async () => {
