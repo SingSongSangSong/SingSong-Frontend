@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {View} from 'react-native';
 import tw from 'twrnc';
 import {Relatedlist} from '../../list/Relatedlist';
@@ -29,6 +29,8 @@ const SongRelated = ({songId, onSongPress}: SongRelatedProps) => {
   const [songRelated, setSongRelated] = useState<Song[]>();
   const [page, setPage] = useState<number>(1);
   const [isLoading, setIsLoading] = useState(false);
+  // 로딩 표시가 목록 높이를 바꿔 onEndReached가 다시 불린다. 빈 쪽이나 실패 뒤에 멈추지 않으면 끝없이 요청한다.
+  const ended = useRef(false);
   const size = 10;
   // const setKeepList = useKeepListStore(state => state.setKeepList);
 
@@ -44,7 +46,7 @@ const SongRelated = ({songId, onSongPress}: SongRelatedProps) => {
   }, []);
 
   const handleRefreshRelatedSongs = async () => {
-    if (isLoading) {
+    if (isLoading || ended.current) {
       return;
     }
     try {
@@ -56,12 +58,14 @@ const SongRelated = ({songId, onSongPress}: SongRelatedProps) => {
         getSongsRelated(String(songId), page, size)
           .then(response => {
             const newSongRelated = response.data.songs;
+            ended.current = newSongRelated.length === 0;
             setPage(response.data.nextPage);
             setSongRelated(prev => [...(prev || []), ...newSongRelated]); //새로운 노래 리스트로 업데이트
             setIsLoading(false);
           })
           .catch(error => {
             console.error('Error refreshing data:', error);
+            ended.current = true;
             setIsLoading(false);
           });
       } else {
