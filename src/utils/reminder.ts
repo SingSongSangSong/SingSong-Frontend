@@ -24,13 +24,12 @@ import {
   NOTIFICATION_CHANNEL_ID,
   setupNotificationChannel,
 } from './notification';
+import {CONSENT_KEY, UNSYNCED_KEY} from './forgetConsent';
 import {buildReminders} from './reminderPlan';
 import {showToast} from './toast';
 
 type Consent = {agreed: boolean; at: string};
 
-const CONSENT_KEY = 'REMINDER_CONSENT';
-const UNSYNCED_KEY = 'REMINDER_CONSENT_UNSYNCED';
 const ID_PREFIX = 'revisit-';
 const CATEGORY_ID = 'revisit';
 const STOP = {id: 'stop', title: '무료 수신거부'};

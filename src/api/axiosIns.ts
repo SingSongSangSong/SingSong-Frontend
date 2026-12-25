@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {API_KEEP, API_MEMBER, API_SEARCH, API_SONG} from '../constants/api';
 import {postMemberReissue} from './member-api';
 import {navigateToLogin} from '../navigations/rootNavigation';
+import {forgetConsent} from '../utils/forgetConsent';
 
 const deviceModel = DeviceInfo.getModel();
 const systemVersion = DeviceInfo.getSystemVersion();
@@ -80,6 +81,7 @@ axiosInstance.interceptors.response.use(
           return Promise.reject(reissueError);
         }
         showToast('접속 권한이 만료되었습니다. 다시 로그인 해주세요.');
+        await forgetConsent();
         navigateToLogin();
       }
     }

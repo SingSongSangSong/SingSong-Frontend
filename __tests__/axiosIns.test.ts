@@ -126,6 +126,18 @@ test('failed reissue sends the user to login once and rejects', async () => {
   expect(adapter).toHaveBeenCalledTimes(1);
 });
 
+test('failed reissue forgets this phone\'s ad consent so the next person is asked again', async () => {
+  await AsyncStorage.setItem(ACCESS_TOKEN, 'old');
+  await AsyncStorage.setItem(REFRESH_TOKEN, 'r1');
+  await AsyncStorage.setItem('REMINDER_CONSENT', JSON.stringify({agreed: true, at: 'x'}));
+  await AsyncStorage.setItem('REMINDER_CONSENT_UNSYNCED', '1');
+  adapter.mockRejectedValue(http(401));
+  reissue.mockRejectedValue(http(401));
+  await expect(axiosInstance.get('v2/keep')).rejects.toBeDefined();
+  expect(await AsyncStorage.getItem('REMINDER_CONSENT')).toBeNull();
+  expect(await AsyncStorage.getItem('REMINDER_CONSENT_UNSYNCED')).toBeNull();
+});
+
 test('401 with no stored tokens (just logged out or withdrew) rejects quietly', async () => {
   adapter.mockRejectedValue(http(401));
   await expect(axiosInstance.get('v2/keep')).rejects.toBeDefined();
@@ -141,6 +153,16 @@ test('reissue failing without a server response (offline) does not toast or go t
   await expect(axiosInstance.get('v2/keep')).rejects.toBeDefined();
   expect(navigateToLogin).not.toHaveBeenCalled();
   expect(showToast).not.toHaveBeenCalled();
+});
+
+test('offline reissue keeps the ad consent', async () => {
+  await AsyncStorage.setItem(ACCESS_TOKEN, 'old');
+  await AsyncStorage.setItem(REFRESH_TOKEN, 'r1');
+  await AsyncStorage.setItem('REMINDER_CONSENT', JSON.stringify({agreed: true, at: 'x'}));
+  adapter.mockRejectedValue(http(401));
+  reissue.mockRejectedValue(Object.assign(new Error('Network Error'), {isAxiosError: true}));
+  await expect(axiosInstance.get('v2/keep')).rejects.toBeDefined();
+  expect(await AsyncStorage.getItem('REMINDER_CONSENT')).not.toBeNull();
 });
 
 test('User-Agent carries the real version, timeout is 10s', () => {
