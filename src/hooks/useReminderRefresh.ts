@@ -10,6 +10,7 @@ const useReminderRefresh = () => {
     refreshReminders();
     const subscription = AppState.addEventListener('change', state => {
       if (state === 'active') {
+        sendLang(); // 지난번에 못 보냈으면 다시. 같으면 안 보낸다
         refreshReminders();
       }
     });

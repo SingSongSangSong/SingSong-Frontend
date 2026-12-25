@@ -34,12 +34,12 @@ const shareText = (teams: Team[]) =>
         if (!song) {
           return team;
         }
-        const {title, sub} = shownSong(
+        const {title, singer} = shownSong(
           song.songId,
           song.songName,
           song.singerName,
         );
-        return `${team} — ${title} (${sub}) TJ ${song.songNumber}`;
+        return `${team} — ${title} (${singer}) TJ ${song.songNumber}`;
       }),
     )
     .concat(STORE_LINK)

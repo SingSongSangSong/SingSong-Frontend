@@ -124,6 +124,15 @@ export function wheelLabel(text: string): string[] {
   return best ?? [text.slice(0, mid), text.slice(mid)];
 }
 
+// 한글 한 글자를 1로 본 너비. 라틴·태국 글자는 좁고, 위아래에 붙는 부호는 자리를 안 차지한다
+export const wheelTextWidth = (text: string): number =>
+  getLang() === 'ko'
+    ? text.length
+    : [...text].reduce(
+        (sum, c) => sum + (/[가-힣]/.test(c) ? 1 : ATTACHED.test(c) ? 0 : 0.6),
+        0,
+      );
+
 export const TOPICS = [
   msg('90년대 노래'),
   msg('발라드'),

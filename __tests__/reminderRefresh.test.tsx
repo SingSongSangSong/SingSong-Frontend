@@ -27,6 +27,7 @@ it('메인에 들어올 때와 앱으로 돌아올 때 다시 예약하고, 나�
   expect(refreshReminders).toHaveBeenCalledTimes(1);
   onChange('active');
   expect(refreshReminders).toHaveBeenCalledTimes(2);
+  expect(sendLang).toHaveBeenCalledTimes(2); // 인터넷이 끊겨 못 보낸 언어를 다시 보낸다
   act(() => r.unmount());
   expect(remove).toHaveBeenCalled();
 });

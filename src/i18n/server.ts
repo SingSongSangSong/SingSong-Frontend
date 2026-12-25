@@ -55,6 +55,20 @@ const KNOWN = new Set<string>([
   msg('록/메탈'),
   msg('인디음악'),
   msg('트로트'),
+  msg('성인가요/트로트'),
+  msg('국내드라마'),
+  msg('포크/블루스'),
+  msg('애니메이션/웹툰'),
+  msg('일렉트로니카'),
+  msg('키즈'),
+  msg('국내영화'),
+  msg('국외영화'),
+  msg('월드뮤직'),
+  msg('컨트리'),
+  msg('재즈'),
+  msg('클래식'),
+  msg('창작동요'),
+  msg('국내뮤지컬'),
   msg('비슷한 보관함에 많이 담긴 곡'),
   msg('남자 노래'),
   msg('여자 노래'),
@@ -62,6 +76,7 @@ const KNOWN = new Set<string>([
   // AI 답 (서버 airec.Recommend)
   msg('고음 자신 있음 기준으로 골랐어요'),
   msg('저음이 편한 기준으로 골랐어요'),
+  msg('간단 검색 결과예요'),
   // 월드컵 주제
   msg('가수'),
   // 취향 카드의 규칙 별명 (서버 card.go ruleNicknames)

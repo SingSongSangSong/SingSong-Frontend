@@ -87,6 +87,11 @@ describe('앱 언어', () => {
     expect(sent()).toMatchObject({lang: 'vi'});
   });
 
+  it('게스트도 첫 보관함 이름의 언어를 보낸다', async () => {
+    await postMemberLoginV2('', '', 'Anonymous');
+    expect(sent()).toMatchObject({lang: 'vi'});
+  });
+
   it('언어나 알림 토큰이 바뀌었을 때만 보낸다', async () => {
     await sendLang();
     await sendLang();

@@ -27,11 +27,11 @@ export async function postMemberLoginV2(
   const requestData: any = {
     idToken: idToken,
     provider: provider,
+    lang: getLang(), // 알림과 첫 보관함 이름의 언어
   };
 
   if (provider !== 'Anonymous') {
     requestData.deviceToken = token;
-    requestData.lang = getLang(); // 알림과 첫 보관함 이름의 언어
     requestData.publicKeepList = true; // 새 회원의 첫 보관함. 약관 화면에서 공개라고 알린다
   }
   const res = await axiosInstance.post(API_MEMBER.LOGIN, requestData);
