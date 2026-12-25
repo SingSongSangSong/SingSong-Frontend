@@ -134,10 +134,14 @@ it('names a new list inside the same Modal, empty each time', async () => {
   const {press, r} = await setup();
   await press('keep-new');
   expect(r.root.findAllByType(Modal)).toHaveLength(1); // iOS: no stacked Modal
+  expect(r.root.findByProps({testID: 'keep-public-switch'}).props.value).toBe(
+    true,
+  );
   const input = () => r.root.findByProps({testID: 'keep-name-input'});
   await act(async () => input().props.onChangeText('회식'));
   await press('keep-name-submit');
-  expect(createKeepList).toHaveBeenCalledWith('회식');
+  // public by default, with the switch that says so on the same sheet
+  expect(createKeepList).toHaveBeenCalledWith('회식', true);
   expect(
     r.root.findByProps({testID: 'keep-row-3'}).props.accessibilityState,
   ).toEqual({checked: true});

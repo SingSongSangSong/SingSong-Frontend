@@ -210,6 +210,13 @@ function TermsScreen(props: TermsScreenProps) {
                   </TouchableOpacity>
                 </View>
               ))}
+
+              <CustomText
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] leading-5 px-4 mt-8`}>
+                {
+                  '보관함은 공개로 시작해요.\n3곡부터 닉네임과 함께 다른 사람에게 보여요.\n보관함 ⋯ 메뉴에서 언제든 비공개로 바꿀 수 있어요.'
+                }
+              </CustomText>
             </>
           ) : (
             <>

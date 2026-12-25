@@ -120,9 +120,9 @@ const KeepPickerSheet = () => {
     }
   };
 
-  const create = async (name: string) => {
+  const create = async (name: string, isPublic: boolean) => {
     try {
-      const created = await createKeepList(name);
+      const created = await createKeepList(name, isPublic);
       setLists([...lists, created]);
       setChecked(cur => [...cur, created.keepListId]);
       setNaming(false);
@@ -189,7 +189,7 @@ const KeepPickerSheet = () => {
             <KeepSlotLimit slots={limit} onLeave={() => finish(null)} />
           ) : naming ? (
             // 두 번째 Modal 대신 이 시트 안에서 이름을 받는다 (열 때마다 새로 마운트 = 빈 칸)
-            <KeepListNameForm title="새 보관함" onSubmit={create} />
+            <KeepListNameForm title="새 보관함" showPublic onSubmit={create} />
           ) : (
             <>
               <CustomText
