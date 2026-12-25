@@ -55,6 +55,9 @@ import {
   playgroundStackNavigations,
 } from './src/constants';
 import {useThemeStore} from './src/store/useThemeStore';
+import {useLangStore} from './src/store/useLangStore';
+import {msg, tIn} from './src/i18n';
+import * as amplitude from '@amplitude/analytics-react-native';
 import tw from 'twrnc';
 import useDeeplinkStore from './src/store/useDeeplinkStore';
 import useSongStore from './src/store/useSongStore';
@@ -76,11 +79,20 @@ const handleRoute = () => {
   const name = navigationRef.getCurrentRoute()?.name;
   trackScreen(name);
   trackReminderRoute(name);
+  const {notice} = useLangStore.getState();
+  if (notice && name === homeStackNavigations.RCD_HOME) {
+    useLangStore.setState({notice: null});
+    showToast(
+      tIn(notice, msg('이제 영어로도 쓸 수 있어요. 설정에서 언어를 바꿔 보세요')),
+    );
+  }
 };
 
 function App(): React.JSX.Element {
   const mode = useThemeStore(state => state.mode);
   const themeReady = useThemeStore(state => state.ready);
+  const lang = useLangStore(state => state.lang);
+  const langReady = useLangStore(state => state.ready);
   const setDeeplink = useDeeplinkStore(state => state.setDeeplink);
   const setIsDeepLinkReceived = useDeeplinkStore(
     state => state.setIsDeepLinkReceived,
@@ -98,7 +110,14 @@ function App(): React.JSX.Element {
 
   useEffect(() => {
     useThemeStore.getState().init();
+    useLangStore.getState().init();
   }, []);
+
+  useEffect(() => {
+    if (langReady) {
+      amplitude.identify(new amplitude.Identify().set('app_language', lang));
+    }
+  }, [lang, langReady]);
 
   useEffect(() => {
     registerDeviceForRemoteMessages(getMessaging());
@@ -381,7 +400,7 @@ function App(): React.JSX.Element {
     );
   };
 
-  if (!themeReady) {
+  if (!themeReady || !langReady) {
     return <View style={{flex: 1, backgroundColor: palettes.dark.BG}} />;
   }
 
@@ -390,7 +409,7 @@ function App(): React.JSX.Element {
       <StatusBar
         barStyle={mode === 'dark' ? 'light-content' : 'dark-content'}
       />
-      <SafeAreaProvider key={mode}>
+      <SafeAreaProvider key={`${mode}-${lang}`}>
         {/* 안드로이드 edge-to-edge: 앱 전체를 시스템 바 안쪽에 둔다.
             안쪽 Provider라서 화면들이 받는 inset은 0(예전 안드로이드와 같음). */}
         <SafeAreaView

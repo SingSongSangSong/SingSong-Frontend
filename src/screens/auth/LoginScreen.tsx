@@ -5,12 +5,16 @@ import {
   View,
   Platform,
 } from 'react-native';
-import React, {useEffect} from 'react';
+import React, {useState} from 'react';
 import {LargeButton} from '../../components';
 import KaKaoIcon from '../../assets/svg/kakao.svg';
 import LogoBlackIcon from '../../assets/svg/logoBlack.svg';
 import LogoWhiteIcon from '../../assets/svg/whiteLogo.svg';
-import CharactersIcon from '../../assets/svg/singsongsangsong.svg';
+import Wordmark from '../../components/text/Wordmark';
+import {LanguageSheet} from '../../components/message/LanguageSheet';
+import {LANGS, t} from '../../i18n';
+import {useLangStore} from '../../store/useLangStore';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useThemeStore} from '../../store/useThemeStore';
 import tw from 'twrnc';
 import {
@@ -37,16 +41,43 @@ type LoginScreenProps = StackScreenProps<
 function LoginScreen({navigation}: LoginScreenProps) {
   const mode = useThemeStore(state => state.mode);
   const loginHandler = useLogin({navigation});
+  const lang = useLangStore(state => state.lang);
+  const korean = lang === 'ko';
+  const [langOpen, setLangOpen] = useState(false);
+  const insets = useSafeAreaInsets();
 
   const deviceHeight = Dimensions.get('window').height;
 
-  useEffect(() => {
-    // setTimeout(() => {
-    //   PermissionsAndroid.request(
-    //     PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-    //   );
-    // }, 100);
-  }, []);
+  // 카카오 계정은 한국 밖에서 거의 안 쓴다
+  const kakao = (
+    <View key="kakao" style={korean ? tw`mb-4` : tw`mt-6`}>
+      <LargeButton
+        title={
+          korean && Platform.OS == 'ios'
+            ? 'Sign in with Kakao'
+            : t('카카오로 로그인')
+        }
+        onPress={loginHandler.handleKakaoLogin}
+        color={designatedColor.KAKAO_YELLOW}
+        Icon={KaKaoIcon}
+        titleStyle={tw`ml-4`}
+      />
+    </View>
+  );
+  const guest = (
+    <TouchableOpacity
+      key="guest"
+      onPress={loginHandler.handleGuestLogin}
+      activeOpacity={0.8}
+      style={tw`items-center justify-center`}>
+      <View style={tw`flex-row items-center mt-2`}>
+        <CustomText style={tw`text-[${designatedColor.TEXT}] text-lg mr-2`}>
+          {t('로그인 없이 시작하기')}
+        </CustomText>
+        <ArrowRightIcon color={designatedColor.TEXT} width={20} height={20} />
+      </View>
+    </TouchableOpacity>
+  );
 
   return (
     <View
@@ -54,8 +85,22 @@ function LoginScreen({navigation}: LoginScreenProps) {
         tw`w-full h-full bg-[${designatedColor.BG}] items-center justify-start`,
         {paddingTop: deviceHeight * 0.25},
       ]}>
+      <TouchableOpacity
+        onPress={() => setLangOpen(true)}
+        accessibilityRole="button"
+        activeOpacity={0.8}
+        hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
+        style={[
+          tw`absolute right-4 px-3 py-2 rounded-full bg-[${designatedColor.SURFACE}]`,
+          {top: insets.top + 12},
+        ]}>
+        <CustomText style={tw`text-[13px] text-[${designatedColor.TEXT}]`}>
+          {LANGS.find(l => l.code === lang)?.label} ▾
+        </CustomText>
+      </TouchableOpacity>
+      <LanguageSheet visible={langOpen} onClose={() => setLangOpen(false)} />
       <View style={tw`items-center`}>
-        <CharactersIcon width={184} height={90} />
+        <Wordmark width={184} height={90} />
         {/* whiteLogo.svg에는 그림자 여백이 있어 검정 로고보다 크게 그려야 같은 크기로 보인다 */}
         {mode === 'dark' ? (
           <LogoWhiteIcon width={300} height={157} style={tw`-my-6`} />
@@ -68,15 +113,11 @@ function LoginScreen({navigation}: LoginScreenProps) {
         {Platform.OS == 'ios' && (
           <View style={tw`mb-4`}>
             <LargeButton
-              title="Sign in with Apple"
-              onPress={
-                loginHandler.handleAppleLogin
-                // loginHandler.prValue
-                //   ? loginHandler.handleAppleLogin2
-                //   : loginHandler.handleAppleLogin
-              }
+              title={korean ? 'Sign in with Apple' : t('Apple로 로그인')}
+              onPress={loginHandler.handleAppleLogin}
               color={designatedColor.FIXED_WHITE}
               Icon={AppleBlackIcon}
+              titleStyle={tw`pr-4`}
             />
           </View>
         )}
@@ -84,45 +125,18 @@ function LoginScreen({navigation}: LoginScreenProps) {
           <View style={tw`mb-4`}>
             <LargeButton
               title={
-                Platform.OS == 'ios' ? 'Sign in with Google' : 'Google로 로그인'
+                korean && Platform.OS == 'ios'
+                  ? 'Sign in with Google'
+                  : t('Google로 로그인')
               }
               onPress={loginHandler.handleGoogleLogin}
               color={designatedColor.FIXED_WHITE}
               Icon={GoogleIcon}
+              titleStyle={tw`ml-3`}
             />
           </View>
         )}
-        <View style={tw`mb-4`}>
-          <LargeButton
-            title={
-              Platform.OS == 'ios' ? 'Sign in with Kakao' : '카카오로 로그인'
-            }
-            onPress={
-              loginHandler.handleKakaoLogin
-              // loginHandler.prValue
-              //   ? loginHandler.handleKakaoLogin2
-              //   : loginHandler.handleKakaoLogin
-            }
-            color={designatedColor.KAKAO_YELLOW}
-            Icon={KaKaoIcon}
-          />
-        </View>
-
-        <TouchableOpacity
-          onPress={loginHandler.handleGuestLogin}
-          activeOpacity={0.8}
-          style={tw`items-center justify-center`}>
-          <View style={tw`flex-row items-center mt-2`}>
-            <CustomText style={tw`text-[${designatedColor.TEXT}] text-lg mr-2`}>
-              로그인 없이 시작하기
-            </CustomText>
-            <ArrowRightIcon
-              color={designatedColor.TEXT}
-              width={20}
-              height={20}
-            />
-          </View>
-        </TouchableOpacity>
+        {korean ? [kakao, guest] : [guest, kakao]}
       </View>
       {loginHandler.isLoggedProcess && (
         <View

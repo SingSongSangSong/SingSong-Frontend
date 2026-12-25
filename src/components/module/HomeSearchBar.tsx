@@ -4,7 +4,7 @@ import tw from 'twrnc';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import SearchIcon from '../../assets/svg/search.svg';
-import CharactersIcon from '../../assets/svg/singsongsangsong.svg';
+import Wordmark from '../text/Wordmark';
 
 type HomeSearchBarProps = {onPress: () => void};
 
@@ -16,7 +16,7 @@ const HomeSearchBar = ({onPress}: HomeSearchBarProps) => (
         style={tw`text-[${designatedColor.TEXT}] font-bold text-[16px] mb-2`}>
         오늘은 뭐 부를까?
       </CustomText>
-      <CharactersIcon width={119} height={58} style={{marginBottom: -22}} />
+      <Wordmark width={119} height={58} style={{marginBottom: -22}} />
     </View>
     <View
       style={tw`flex-row items-center bg-[${designatedColor.SURFACE}] rounded-[12px] px-3.5 py-2.5`}>

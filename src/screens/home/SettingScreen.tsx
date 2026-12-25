@@ -31,6 +31,9 @@ import usePreference from '../../hooks/usePreference';
 import {PreferenceSheet} from '../../components/message/PreferenceSheet';
 import {preferenceSummary} from '../../utils/preferenceSummary';
 import ReminderSettingRow from '../../components/module/ReminderSettingRow';
+import {LanguageSheet} from '../../components/message/LanguageSheet';
+import {LANGS} from '../../i18n';
+import {useLangStore} from '../../store/useLangStore';
 
 type SettingScreenProps = StackScreenProps<
   HomeStackParamList,
@@ -47,6 +50,8 @@ function SettingScreen(props: SettingScreenProps) {
   const [isGuest, setIsGuest] = useState();
   const {preference, save} = usePreference();
   const [prefOpen, setPrefOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const lang = useLangStore(state => state.lang);
   const mode = useThemeStore(state => state.mode);
   const setMode = useThemeStore(state => state.setMode);
 
@@ -250,6 +255,26 @@ function SettingScreen(props: SettingScreenProps) {
           </CustomText>
           <View style={tw`mt-2`}>
             <View style={tw`items-start`}>
+              <TouchableOpacity
+                style={tw`w-full flex-row justify-between items-center py-3 px-2`}
+                activeOpacity={0.8}
+                onPress={() => setLangOpen(true)}>
+                {/* 못 읽는 언어로 바꿨어도 찾을 수 있게 늘 두 언어로 적는다 */}
+                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                  언어 / Language
+                </CustomText>
+                <View style={tw`flex-row items-center`}>
+                  <CustomText
+                    style={tw`text-[${designatedColor.GRAY3}] mr-2`}>
+                    {LANGS.find(l => l.code === lang)?.label}
+                  </CustomText>
+                  <ArrowRightIcon
+                    color={designatedColor.TEXT}
+                    width={20}
+                    height={20}
+                  />
+                </View>
+              </TouchableOpacity>
               <View
                 style={tw`w-full flex-row justify-between items-center py-3 px-2`}>
                 <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
@@ -316,6 +341,7 @@ function SettingScreen(props: SettingScreenProps) {
           />
         </View>
       </View>
+      <LanguageSheet visible={langOpen} onClose={() => setLangOpen(false)} />
       {prefOpen && (
         <PreferenceSheet
           visible

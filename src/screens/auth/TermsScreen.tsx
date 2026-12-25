@@ -18,7 +18,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AppStackParamList} from '../../types';
 import {appStackNavigations, designatedColor} from '../../constants';
 import tw from 'twrnc';
-import CharactersIcon from '../../assets/svg/singsongsangsong.svg';
+import Wordmark from '../../components/text/Wordmark';
 import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
 import ArrowLeftIcon from '../../assets/svg/arrowLeft.svg';
 import DeleteIcon from '../../assets/svg/delete.svg';
@@ -161,7 +161,7 @@ function TermsScreen(props: TermsScreenProps) {
           ]}>
           {!isNextStep ? (
             <>
-              <CharactersIcon width={98} height={48} />
+              <Wordmark width={98} height={48} />
               <CustomText
                 style={tw`text-[${designatedColor.TEXT}] text-[22px] font-bold mt-4`}>
                 싱송생송에 오신 걸 환영해요

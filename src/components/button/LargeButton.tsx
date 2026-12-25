@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pressable, Text, View} from 'react-native';
+import {Pressable, StyleProp, TextStyle, View} from 'react-native';
 import tw from 'twrnc';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
@@ -9,6 +9,7 @@ interface LargeButtonProps {
   onPress: () => void;
   color: string;
   Icon?: any;
+  titleStyle?: StyleProp<TextStyle>;
 }
 
 const LargeButton: React.FC<LargeButtonProps> = ({
@@ -16,6 +17,7 @@ const LargeButton: React.FC<LargeButtonProps> = ({
   onPress,
   color,
   Icon,
+  titleStyle,
 }) => {
   return (
     <Pressable
@@ -26,11 +28,7 @@ const LargeButton: React.FC<LargeButtonProps> = ({
         <CustomText
           style={[
             tw`text-[16px] text-[${designatedColor.FIXED_BLACK}]`,
-            title == 'Sign in with Kakao' && tw`ml-4`,
-            title == '카카오로 로그인' && tw`ml-4`,
-            title == 'Sign in with Apple' && tw`pr-4`,
-            (title == 'Sign in with Google' || title == 'Google로 로그인') &&
-              tw`ml-3`,
+            titleStyle,
           ]}>
           {title}
         </CustomText>
