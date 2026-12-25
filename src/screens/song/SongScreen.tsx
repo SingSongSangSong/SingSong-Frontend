@@ -202,8 +202,9 @@ function SongScreen(props: SongScreenProps) {
         renderItem={() => null} // No need to render any items
         ListFooterComponent={
           <>
-            <SongRelated songId={songId} onSongPress={_onSongPress} />
+            {/* 비슷한 노래는 100곡까지 이어진다. 그 아래에 두면 광고가 안 보인다. */}
             <InlineBanner />
+            <SongRelated songId={songId} onSongPress={_onSongPress} />
             <CustomText
               style={tw`text-[${designatedColor.GRAY2}] text-[10px] text-center py-4`}>
               곡 정보 출처: TJ미디어
