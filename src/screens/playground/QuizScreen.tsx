@@ -211,7 +211,7 @@ function QuizScreen({navigation, route}: Props) {
   };
 
   return (
-    <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND}] px-4`}>
+    <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND}]`}>
       {retry ? (
         <View style={tw`flex-1 items-center justify-center`}>
           <CustomText style={tw`text-[${designatedColor.TEXT}] mb-3`}>
@@ -227,7 +227,7 @@ function QuizScreen({navigation, route}: Props) {
           </TouchableOpacity>
         </View>
       ) : q ? (
-        <View style={tw`flex-1`}>
+        <View style={tw`flex-1 px-4`}>
           <View style={tw`flex-row justify-between items-center mt-2`}>
             <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
               {`${q.no} / ${TOTAL}`}

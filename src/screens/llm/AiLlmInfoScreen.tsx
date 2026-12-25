@@ -27,16 +27,16 @@ type AiLlmInfoScreenProps =
 function AiLlmResultScreen(props: AiLlmInfoScreenProps) {
   return (
     <SafeAreaView
-      style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}] justify-start px-3`}>
+      style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}] justify-start`}>
       <CustomText
-        style={tw`text-[${designatedColor.TEXT_WHITE}] font-bold text-[22px] py-4`}>
+        style={tw`text-[${designatedColor.TEXT_WHITE}] font-bold text-[22px] px-3 py-4`}>
         {t('더 정확한 추천을 받고 싶다면?')}
       </CustomText>
       <CustomText
-        style={tw`text-[${designatedColor.VIOLET3}] font-bold text-[20px] pb-4`}>
+        style={tw`text-[${designatedColor.VIOLET3}] font-bold text-[20px] px-3 pb-4`}>
         {t('아래의 키워드를 사용해보세요.')}
       </CustomText>
-      <ScrollView style={tw`py-4`}>
+      <ScrollView style={tw`px-3 py-4`}>
         {mainTitleList.map((mainTitle, index) => (
           <View key={index} style={tw`my-4 mx-3`}>
             <CustomText
