@@ -16,6 +16,7 @@ import {
   searchStackNavigations,
 } from '../constants';
 import useDeeplinkStore from '../store/useDeeplinkStore';
+import useKeepPickerStore from '../store/useKeepPickerStore';
 import useReminderStore from '../store/useReminderStore';
 import {KeepSongV2} from '../types';
 import {
@@ -31,6 +32,7 @@ const CONSENT_KEY = 'REMINDER_CONSENT';
 const ID_PREFIX = 'revisit-';
 const CATEGORY_ID = 'revisit';
 const STOP = {id: 'stop', title: '무료 수신거부'};
+const SHEET_CLOSE_MS = 600; // 창이 닫히는 애니메이션이 끝날 때까지
 const LEGACY_IDS = [0, 1, 2, 3, 4].map(i => `revisit-reminder-${i}`);
 
 export const loadConsent = async (): Promise<Consent | null> => {
@@ -182,17 +184,36 @@ export const openReminderSheet = (): void => {
 
 // 동의든 거부든 답한 적이 있으면 다시 묻지 않는다.
 export const askReminderOnce = async (): Promise<void> => {
-  if (!(await loadConsent()) && !(await isPhoneBlocked())) {
+  if ((await loadConsent()) || (await isPhoneBlocked())) {
+    return;
+  }
+  // iOS는 창 위에 창을 못 띄운다. 고르기 창이 떠 있으면 다음에 묻는다.
+  if (!useKeepPickerStore.getState().request) {
     openReminderSheet();
   }
 };
+
+// 다른 창을 띄우기 전에 부른다: 동의 창이 떠 있으면 다 닫힐 때까지 기다린다.
+export const reminderSheetClosed = (): Promise<void> =>
+  new Promise(resolve => {
+    if (!useReminderStore.getState().sheetVisible) {
+      resolve();
+      return;
+    }
+    const unsubscribe = useReminderStore.subscribe(({sheetVisible}) => {
+      if (!sheetVisible) {
+        unsubscribe();
+        setTimeout(resolve, SHEET_CLOSE_MS);
+      }
+    });
+  });
 
 // 담기·빼기가 성공한 뒤 부른다.
 export const onKeepChanged = (added: boolean): void => {
   refreshReminders();
   if (added) {
     // 보관함 고르기 창이 닫히는 중이면 iOS가 새 창을 못 띄운다.
-    setTimeout(askReminderOnce, 600);
+    setTimeout(askReminderOnce, SHEET_CLOSE_MS);
   }
 };
 

@@ -23,6 +23,7 @@ import * as amplitude from '@amplitude/analytics-react-native';
 import {openSettings} from 'react-native-permissions';
 import {getKeepV2} from '../src/api/keep-api';
 import {ReminderConsentSheet} from '../src/components/message/ReminderConsentSheet';
+import useKeepPickerStore from '../src/store/useKeepPickerStore';
 import useReminderStore from '../src/store/useReminderStore';
 import {
   askReminderOnce,
@@ -30,6 +31,7 @@ import {
   loadConsent,
   onKeepChanged,
   openReminderSheet,
+  reminderSheetClosed,
   trackReminderRoute,
 } from '../src/utils/reminder';
 
@@ -66,6 +68,36 @@ describe('언제 묻는가', () => {
     await askReminderOnce();
     expect(visible()).toBe(false);
     expect(await loadConsent()).toBeNull();
+  });
+
+  // iOS는 창 위에 창을 못 띄우고, 못 뜬 창은 앱을 다시 켤 때까지 열린 줄 안다.
+  it('보관함 고르기 창이 떠 있으면 묻지 않고, 다음에 묻는다', async () => {
+    useKeepPickerStore.getState().open({songId: 1, mode: 'add'});
+    await askReminderOnce();
+    expect(visible()).toBe(false);
+    expect(shown()).toBe(0);
+    useKeepPickerStore.getState().finish(null);
+    await askReminderOnce();
+    expect(visible()).toBe(true);
+  });
+
+  it('동의 창이 떠 있으면 닫히고 0.6초 뒤에 끝난다', async () => {
+    await reminderSheetClosed(); // 안 떠 있으면 바로
+    jest.useFakeTimers({doNotFake: ['setImmediate', 'nextTick']});
+    openReminderSheet();
+    const done = jest.fn();
+    reminderSheetClosed().then(done);
+    jest.advanceTimersByTime(5000);
+    await flush();
+    expect(done).not.toHaveBeenCalled();
+    useReminderStore.setState({sheetVisible: false});
+    jest.advanceTimersByTime(599);
+    await flush();
+    expect(done).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    jest.useRealTimers();
+    await flush();
+    expect(done).toHaveBeenCalledTimes(1);
   });
 
   it('곡 상세를 보고 홈에 와야 묻는다', async () => {

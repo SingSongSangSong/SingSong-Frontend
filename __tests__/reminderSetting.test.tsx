@@ -33,6 +33,7 @@ import React from 'react';
 import {Alert} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import notifee from 'react-native-notify-kit';
+import {openSettings} from 'react-native-permissions';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {postMemberWithdraw} from '../src/api/member-api';
 import ReminderSettingRow from '../src/components/module/ReminderSettingRow';
@@ -97,19 +98,40 @@ describe('노래 알림 스위치', () => {
     });
   });
 
-  it('휴대폰에서 막혀 있으면 꺼진 것으로 보이고, 켜면 설정으로 안내한다', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    (notifee.getNotificationSettings as jest.Mock).mockResolvedValue({
-      authorizationStatus: 0,
+  describe('휴대폰에서 막혀 있으면', () => {
+    const status = (authorizationStatus: number) =>
+      (notifee.getNotificationSettings as jest.Mock).mockResolvedValue({
+        authorizationStatus,
+      });
+    let alert: jest.SpyInstance;
+    beforeEach(() => {
+      status(0);
+      alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     });
-    save(true);
-    await render();
-    expect(row().value).toBe(false);
-    await toggle(true);
-    expect(alert.mock.calls[0][0]).toBe('휴대폰 설정에서 알림을 켜 주세요');
-    expect(visible()).toBe(false);
-    (notifee.getNotificationSettings as jest.Mock).mockResolvedValue({
-      authorizationStatus: 1,
+    afterEach(() => status(1));
+    const hint = () => r.root.findAllByProps({testID: 'reminder-blocked'});
+
+    it('동의 전에는 켜도 창 대신 설정으로 안내한다', async () => {
+      await render();
+      expect(row().value).toBe(false);
+      expect(hint()).toHaveLength(0);
+      await toggle(true);
+      expect(alert.mock.calls[0][0]).toBe('휴대폰 설정에서 알림을 켜 주세요');
+      expect(visible()).toBe(false);
+    });
+
+    // 꺼짐으로 보이면 동의가 남은 걸 모르고, 휴대폰 알림을 켰을 때 광고가 온다.
+    it('동의가 남아 있으면 켜짐과 안내를 함께 보이고, 끄면 거부된다', async () => {
+      save(true);
+      await render();
+      expect(row().value).toBe(true);
+      act(() => {
+        hint()[0].props.onPress();
+      });
+      expect(openSettings).toHaveBeenCalledWith('notifications');
+      await toggle(false);
+      expect(await loadConsent()).toMatchObject({agreed: false});
+      expect(hint()).toHaveLength(0);
     });
   });
 });
