@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {StackScreenProps} from '@react-navigation/stack';
+import ShareFile from 'react-native-share';
 import {WebView, WebViewMessageEvent} from 'react-native-webview';
 import tw from 'twrnc';
 import ArrowLeftIcon from '../../assets/svg/arrowLeft.svg';
@@ -94,6 +95,19 @@ function RoomScreen({navigation, route}: Props) {
     tell(`window.onKept(${songId},${kept})`);
   };
 
+  const shareCard = async (image: string) => {
+    logButtonClick('room_card_share');
+    try {
+      // 안드로이드: 기본 저장 위치는 라이브러리의 FileProvider가 열어 주지 않아 항상 실패한다
+      await ShareFile.open({url: image, useInternalStorage: true});
+    } catch (e: any) {
+      // 공유 창을 닫은 것은 오류가 아니다
+      if (!/did not share|cancel/i.test(String(e?.message))) {
+        showToast('공유하지 못했어요');
+      }
+    }
+  };
+
   // shortcut: 기본 보관함의 최근 100곡만, 보관함을 여러 개 쓰는 사람이 찾으면 고르기를 넣는다
   const sendKeeps = async () => {
     let songs: Pick<Song, 'songId' | 'songName' | 'singerName'>[] | null = null;
@@ -114,6 +128,7 @@ function RoomScreen({navigation, route}: Props) {
     const m = parse(e.nativeEvent.data);
     if (m.type === 'in') {
       remember(code);
+      tell('window.canShareCard=true'); // 이 앱은 카드 이미지를 공유할 수 있다
     } else if (m.type === 'inner') {
       setInner(m.on === true);
     } else if (m.type === 'keep' && Number.isInteger(m.songId)) {
@@ -123,6 +138,11 @@ function RoomScreen({navigation, route}: Props) {
     } else if (m.type === 'share' && typeof m.text === 'string') {
       logButtonClick('room_share');
       Share.share({message: m.text}).catch(() => {});
+    } else if (
+      m.type === 'card' &&
+      String(m.image).startsWith('data:image/png;base64,')
+    ) {
+      shareCard(m.image);
     }
   };
 
