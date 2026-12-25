@@ -35,6 +35,7 @@ import LadderScreen from '../../screens/playground/LadderScreen';
 import DuetScreen from '../../screens/playground/DuetScreen';
 import RoomStartScreen from '../../screens/playground/RoomStartScreen';
 import RoomScreen from '../../screens/playground/RoomScreen';
+import {t} from '../../i18n';
 
 const Stack = createStackNavigator<PlaygroundStackParamList>();
 
@@ -102,21 +103,21 @@ function PlaygroundStackNavigator() {
         name={playgroundStackNavigations.PLAYGROUND_POST_WRITE}
         component={PostWriteScreen}
         options={() => ({
-          headerTitle: '글쓰기', // 헤더 제목을 비움
+          headerTitle: t('글쓰기'), // 헤더 제목을 비움
         })}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_POST_REPORT}
         component={PostReportScreen}
         options={() => ({
-          headerTitle: '신고', // 헤더 제목을 비움
+          headerTitle: t('신고'), // 헤더 제목을 비움
         })}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_COMMENT_REPORT}
         component={CommentReportScreen}
         options={() => ({
-          headerTitle: '신고', // 헤더 제목을 비움
+          headerTitle: t('신고'), // 헤더 제목을 비움
         })}
       />
       <Stack.Screen
@@ -137,54 +138,54 @@ function PlaygroundStackNavigator() {
         name={playgroundStackNavigations.PLAYGROUND_POST_SONG_ADDITION}
         component={PostSongAdditionScreen}
         options={({navigation}) => ({
-          headerTitle: '곡 추가', // 헤더 제목을 비움
+          headerTitle: t('곡 추가'), // 헤더 제목을 비움
           // headerLeft: ()null,
         })}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_QUIZ}
         component={QuizScreen}
-        options={{headerTitle: '오늘의 퀴즈'}}
+        options={{headerTitle: t('오늘의 퀴즈')}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_QUIZ_RESULT}
         component={QuizResultScreen}
-        options={{headerTitle: '오늘의 퀴즈'}}
+        options={{headerTitle: t('오늘의 퀴즈')}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_WORLDCUP_THEMES}
         component={WorldcupThemeScreen}
-        options={{headerTitle: '최애 월드컵'}}
+        options={{headerTitle: t('최애 월드컵')}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_WORLDCUP}
         component={WorldcupScreen}
-        options={{headerTitle: '최애 월드컵'}}
+        options={{headerTitle: t('최애 월드컵')}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_WORLDCUP_RESULT}
         component={WorldcupResultScreen}
-        options={{headerTitle: '최애 월드컵'}}
+        options={{headerTitle: t('최애 월드컵')}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_SONG_PICK}
         component={SongPickScreen}
-        options={{headerTitle: '노래 뽑기'}}
+        options={{headerTitle: t('노래 뽑기')}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_MY_CARD}
         component={MyCardScreen}
-        options={{headerTitle: '내 노래방 카드'}}
+        options={{headerTitle: t('내 노래방 카드')}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_PLAYLIST}
         component={PlaylistScreen}
-        options={{headerTitle: '이번 주 플리'}}
+        options={{headerTitle: t('이번 주 플리')}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_MEMBERS}
         component={MembersScreen}
-        options={{headerTitle: '오늘 멤버'}}
+        options={{headerTitle: t('오늘 멤버')}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_ROULETTE}
@@ -194,27 +195,27 @@ function PlaygroundStackNavigator() {
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_LADDER}
         component={LadderScreen}
-        options={{headerTitle: '사다리'}}
+        options={{headerTitle: t('사다리')}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_DUET}
         component={DuetScreen}
-        options={{headerTitle: '듀엣 짝꿍'}}
+        options={{headerTitle: t('듀엣 짝꿍')}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_COMMUNITY}
         component={CommunityScreen}
-        options={{headerTitle: '커뮤니티'}}
+        options={{headerTitle: t('커뮤니티')}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_ROOM_START}
         component={RoomStartScreen}
-        options={{headerTitle: '코노 방'}}
+        options={{headerTitle: t('코노 방')}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_ROOM}
         component={RoomScreen}
-        options={{headerTitle: '코노 방'}}
+        options={{headerTitle: t('코노 방')}}
       />
     </Stack.Navigator>
   );

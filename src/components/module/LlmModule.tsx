@@ -6,6 +6,7 @@ import {designatedColor} from '../../constants';
 import ArrowRightGrayIcon from '../../assets/svg/arrowRightGray.svg';
 import {KeywordModule} from './KeywordModule';
 import AiSangsongIcon from '../../assets/svg/aiSangsong.svg';
+import {t} from '../../i18n';
 
 interface LlmModuleProps {
   onPressSearch: () => void;
@@ -22,11 +23,11 @@ const LlmModule = ({onPressSearch, refreshing}: LlmModuleProps) => {
           <View style={tw`ml-3`}>
             <CustomText
               style={tw`text-[${designatedColor.TEXT}] font-bold text-lg mr-2`}>
-              AI에게 물어봐
+              {t('AI에게 물어봐')}
             </CustomText>
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] pt-1`}>
-              나에게 딱 맞는 맞춤 노래를 추천받아 보세요!
+              {t('나에게 딱 맞는 맞춤 노래를 추천받아 보세요!')}
             </CustomText>
           </View>
         </View>
@@ -48,7 +49,7 @@ const LlmModule = ({onPressSearch, refreshing}: LlmModuleProps) => {
             style={tw`flex-row justify-between items-center bg-[${designatedColor.SURFACE}] py-1 rounded-[14px] my-2 w-[90%] px-3`}>
             {/* 여기서 w-full로 전체 너비를 설정하고, mx로 수평 마진을 추가 */}
             <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
-              문장으로 검색하고, 맞춤 노래를 추천 받으세요.
+              {t('문장으로 검색하고, 맞춤 노래를 추천 받으세요.')}
             </CustomText>
             <ArrowRightGrayIcon />
           </View>

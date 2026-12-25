@@ -84,7 +84,10 @@ const handleRoute = () => {
   if (notice && name === homeStackNavigations.RCD_HOME) {
     useLangStore.setState({notice: null});
     showToast(
-      tIn(notice, msg('이제 영어로도 쓸 수 있어요. 설정에서 언어를 바꿔 보세요')),
+      tIn(
+        notice,
+        msg('이제 영어로도 쓸 수 있어요. 설정에서 언어를 바꿔 보세요'),
+      ),
     );
   }
 };
@@ -117,6 +120,7 @@ function App(): React.JSX.Element {
   useEffect(() => {
     if (langReady) {
       amplitude.identify(new amplitude.Identify().set('app_language', lang));
+      setupNotificationChannel().catch(() => {}); // 채널 이름을 고른 언어로
     }
   }, [lang, langReady]);
 

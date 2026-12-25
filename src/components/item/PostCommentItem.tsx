@@ -13,6 +13,7 @@ import {CustomModal, PostRecommentItem} from '..';
 import Popover from 'react-native-popover-view';
 import {useMutation} from '@tanstack/react-query';
 import {deletePostComment} from '../../api/post-api';
+import {t} from '../../i18n';
 // import {TouchableOpacity} from 'react-native-gesture-handler';
 // import postBlacklist from '../../api/comment/postBlacklist';
 
@@ -111,7 +112,7 @@ PostCommentItemProps) => {
       return deletePostComment(childCommentId);
     },
     onError: () => {
-      showToast('답글 삭제에 실패했습니다. 다시 시도해주세요');
+      showToast(t('답글 삭제에 실패했습니다. 다시 시도해주세요'));
     },
     onSuccess: (data, childCommentId) => {
       setCommentRecomments(prevComments => ({
@@ -121,7 +122,7 @@ PostCommentItemProps) => {
         ),
       }));
 
-      showToast('답글이 삭제되었습니다.');
+      showToast(t('답글이 삭제되었습니다.'));
     },
   });
 
@@ -220,7 +221,7 @@ PostCommentItemProps) => {
                   setIsVisible(false);
                 }}>
                 <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                  삭제
+                  {t('삭제')}
                 </CustomText>
               </TouchableOpacity>
             )}
@@ -233,7 +234,7 @@ PostCommentItemProps) => {
                 setIsVisible(false);
               }}>
               <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                신고
+                {t('신고')}
               </CustomText>
             </TouchableOpacity>
             <TouchableOpacity
@@ -246,7 +247,7 @@ PostCommentItemProps) => {
                 handleOnPressBlacklist();
               }}>
               <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                차단
+                {t('차단')}
               </CustomText>
             </TouchableOpacity>
             {/* {postDetailHandler.postDetailed?.isWriter && (
@@ -310,12 +311,12 @@ PostCommentItemProps) => {
                 <>
                   {isPressedRecomment ? (
                     <CustomText style={tw`text-[${designatedColor.VIOLET3}]`}>
-                      답글 닫기
+                      {t('답글 닫기')}
                     </CustomText>
                   ) : (
                     <CustomText
                       style={tw`text-[${designatedColor.VIOLET3}] text-[14px]`}>
-                      답글 {recommentCount}개 모두 보기
+                      {t('답글 {n}개 모두 보기', {n: recommentCount})}
                     </CustomText>
                   )}
                 </>
@@ -329,7 +330,7 @@ PostCommentItemProps) => {
             >
               <CustomText
                 style={tw`text-[${designatedColor.GRAY2}] text-[10px]`}>
-                답글 쓰기
+                {t('답글 쓰기')}
               </CustomText>
             </TouchableOpacity>
           </View>
@@ -430,16 +431,16 @@ PostCommentItemProps) => {
       <CustomModal
         visible={isShowBlacklistModal}
         onClose={() => setIsShowBlacklistModal(false)}
-        message={
-          '사용자를 차단하면 이 사용자의 댓글과 활동이 숨겨집니다.\n차단하시겠습니까?'
-        }
+        message={t(
+          '사용자를 차단하면 이 사용자의 댓글과 활동이 숨겨집니다.\n차단하시겠습니까?',
+        )}
         onConfirm={() => {
           setIsShowBlacklistModal(false);
           onPressCommentBlacklist(memberId);
         }}
         onCancel={() => setIsShowBlacklistModal(false)}
-        confirmText="차단"
-        cancelText="취소"
+        confirmText={t('차단')}
+        cancelText={t('취소')}
       />
     </>
   );

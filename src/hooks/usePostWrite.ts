@@ -9,6 +9,7 @@ import {useMutation} from '@tanstack/react-query';
 import {Keyboard} from 'react-native';
 import usePostSongStore from '../store/usePostSongStore';
 import {postPosts} from '../api/post-api';
+import {t} from '../i18n';
 
 type UsePostWriteProps = {
   navigation: StackNavigationProp<
@@ -27,7 +28,7 @@ const usePostWrite = ({navigation}: UsePostWriteProps) => {
   const {mutateAsync} = useMutation({
     mutationFn: async () => {
       if (!title || !contents || title == '' || contents == '') {
-        throw new Error('제목과 내용을 입력해주세요.'); // 오류 발생 시 예외 처리
+        throw new Error(t('제목과 내용을 입력해주세요.')); // 오류 발생 시 예외 처리
       }
       const songIds = getPostSongId();
       return postPosts(contents, songIds, title);
@@ -36,7 +37,7 @@ const usePostWrite = ({navigation}: UsePostWriteProps) => {
       Toast.show({
         type: 'selectedToast',
         // text1: '에러가 발생했습니다.',
-        text1: error.message || '잠시 후 다시 시도해주세요.',
+        text1: error.message || t('잠시 후 다시 시도해주세요.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -46,7 +47,7 @@ const usePostWrite = ({navigation}: UsePostWriteProps) => {
       removeAllPostSong();
       Toast.show({
         type: 'selectedToast',
-        text1: '성공적으로 등록되었습니다.',
+        text1: t('성공적으로 등록되었습니다.'),
         position: 'bottom',
         visibilityTime: 2000,
       });

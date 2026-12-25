@@ -15,6 +15,7 @@ import {
   getSearchSongName,
   getSearchSongNumber,
 } from '../../../api/search-api';
+import {msg, t} from '../../../i18n';
 
 type SearchResultForPostSongProps = {
   inputText: string;
@@ -23,10 +24,10 @@ type SearchResultForPostSongProps = {
 };
 
 const categories = [
-  {title: '전체', value: 'all'},
-  {title: '노래제목', value: 'songName'},
-  {title: '가수이름', value: 'artistName'},
-  {title: '노래방번호', value: 'songNumber'},
+  {title: msg('전체'), value: 'all'},
+  {title: msg('노래제목'), value: 'songName'},
+  {title: msg('가수이름'), value: 'artistName'},
+  {title: msg('노래방번호'), value: 'songNumber'},
 ];
 
 const SearchResultForPostSong = ({
@@ -77,7 +78,7 @@ const SearchResultForPostSong = ({
         .map(categoryItem => (
           <View key={categoryItem.value} style={tw`mx-[0.5px]`}>
             <OutlineButton
-              title={categoryItem.title}
+              title={t(categoryItem.title)}
               onPress={() => {
                 // setCategory(categoryItem.value);
                 onTotalPress(categoryItem.value);
@@ -136,7 +137,7 @@ const SearchResultForPostSong = ({
         {category === 'all' && (
           <View style={tw`flex-row justify-between items-center my-2 px-2`}>
             <CustomText style={tw`text-[${designatedColor.TEXT}] font-bold`}>
-              {title}
+              {t(title ?? '')}
             </CustomText>
             <TouchableOpacity
               onPress={() => {
@@ -144,7 +145,7 @@ const SearchResultForPostSong = ({
               }}>
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] text-3 px-2 py-2`}>
-                전체보기
+                {t('전체보기')}
               </CustomText>
             </TouchableOpacity>
           </View>

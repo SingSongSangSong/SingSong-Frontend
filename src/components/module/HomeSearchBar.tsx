@@ -5,7 +5,7 @@ import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import SearchIcon from '../../assets/svg/search.svg';
 import CharactersIcon from '../../assets/svg/singsongsangsong.svg';
-import {getLang} from '../../i18n';
+import {getLang, t} from '../../i18n';
 
 type HomeSearchBarProps = {onPress: () => void};
 
@@ -15,7 +15,7 @@ const HomeSearchBar = ({onPress}: HomeSearchBarProps) => (
     <View style={[tw`flex-row justify-between items-end`, {height: 38}]}>
       <CustomText
         style={tw`text-[${designatedColor.TEXT}] font-bold text-[16px] mb-2`}>
-        오늘은 뭐 부를까?
+        {t('오늘은 뭐 부를까?')}
       </CustomText>
       {/* 한글로 그린 그림이라 다른 언어에서는 뺀다 */}
       {getLang() === 'ko' && (
@@ -31,7 +31,7 @@ const HomeSearchBar = ({onPress}: HomeSearchBarProps) => (
         style={tw`mr-2`}
       />
       <CustomText style={tw`flex-1 text-[${designatedColor.TEXT_MUTED}]`}>
-        노래 제목 / 가수 / 노래방 번호
+        {t('노래 제목 / 가수 / 노래방 번호')}
       </CustomText>
     </View>
   </TouchableOpacity>

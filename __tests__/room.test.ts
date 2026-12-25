@@ -1,3 +1,4 @@
+import {applyLang} from '../src/i18n';
 import axiosInstance from '../src/api/axiosIns';
 import {getMyRoom, openRoom} from '../src/api/room-api';
 import {
@@ -26,10 +27,13 @@ test('API 경로와 메서드', async () => {
 });
 
 test('방 주소: 주인 값은 서버로 가지 않는 # 뒤에만 붙는다', () => {
-  expect(roomUrl('ABC234')).toBe('https://x.org/api/room/ABC234');
+  expect(roomUrl('ABC234')).toBe('https://x.org/api/room/ABC234?lang=ko');
   expect(roomUrl('ABC234', room.hostKey)).toBe(
-    `https://x.org/api/room/ABC234#host=${room.hostKey}`,
+    `https://x.org/api/room/ABC234?lang=ko#host=${room.hostKey}`,
   );
+  applyLang('th');
+  expect(roomUrl('ABC234')).toBe('https://x.org/api/room/ABC234?lang=th');
+  applyLang('ko');
 });
 
 test.each([
@@ -51,6 +55,7 @@ test('방 화면 안에서는 그 방 주소만 연다', () => {
   expect(isRoomUrl('https://x.org/api/room/ABC234#host=1', 'ABC234')).toBe(
     true,
   );
+  expect(isRoomUrl(roomUrl('ABC234', 'f'), 'ABC234')).toBe(true);
   for (const url of [
     'https://x.org/api/room/ABC234/app',
     'https://x.org/api/room/ABC2345',

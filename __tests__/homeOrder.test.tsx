@@ -70,6 +70,8 @@ const mockPrompt: {current: object} = {
   current: {kono: null, dismiss: jest.fn()},
 };
 
+import {Linking} from 'react-native';
+import {applyLang} from '../src/i18n';
 import HomeScreen from '../src/screens/home/HomeScreen';
 
 const render = async () => {
@@ -97,4 +99,27 @@ it('puts the kono prompt card above the first module', async () => {
     dismiss: jest.fn(),
   };
   expect(await render()).toEqual(['KonoPromptCard', ...ORDER]);
+});
+
+it('한국어가 아니면 고른 언어의 이용법 웹을 연다', async () => {
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  mockPrompt.current = {kono: null, dismiss: jest.fn()};
+  applyLang('vi');
+  try {
+    let r!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      r = TestRenderer.create(
+        <HomeScreen
+          {...({
+            navigation: {navigate: jest.fn()},
+            route: {name: 'home'},
+          } as any)}
+        />,
+      );
+    });
+    act(() => r.root.findAllByProps({testID: 'how-to'})[0].props.onPress());
+    expect(open.mock.calls[0][0]).toMatch(/\/sing\?lang=vi$/);
+  } finally {
+    applyLang('ko');
+  }
 });

@@ -23,6 +23,7 @@ import {
 import Toast from 'react-native-toast-message';
 import {getSearch} from '../../api/search-api';
 import {EmptyState} from '../../components/message/EmptyState';
+import {t} from '../../i18n';
 
 // const screenHeight = Dimensions.get('window').height;
 
@@ -37,7 +38,6 @@ function PostSongAdditionScreen(props: PostSongAdditionScreenProps) {
   });
   // 네비게이션 옵션 설정
 
-
   useLayoutEffect(() => {
     props.navigation.setOptions({
       headerLeft: () => {
@@ -45,7 +45,7 @@ function PostSongAdditionScreen(props: PostSongAdditionScreenProps) {
           <TouchableOpacity
             onPress={postSongAdditionHandler.handleOnPressCancel}>
             <CustomText style={tw`text-[${designatedColor.GRAY1}] ml-4`}>
-              취소
+              {t('취소')}
             </CustomText>
           </TouchableOpacity>
         );
@@ -80,7 +80,7 @@ function PostSongAdditionScreen(props: PostSongAdditionScreenProps) {
                   ? tw`text-[${designatedColor.GRAY1}]` // 비활성화 상태일 때 색상
                   : tw`text-[${designatedColor.WHITE}]`, // 활성화 상태일 때 색상
               ]}>
-              완료
+              {t('완료')}
             </CustomText>
           </View>
         </TouchableOpacity>
@@ -93,7 +93,6 @@ function PostSongAdditionScreen(props: PostSongAdditionScreenProps) {
   const [showSearchResult, setShowSearchResult] = useState<boolean>(true); // 상태 추가
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const addSearchRecent = useSearchRecentStore(state => state.addSearchRecent);
-
 
   const inputRef = useRef<TextInputInstance>(null);
 
@@ -115,7 +114,7 @@ function PostSongAdditionScreen(props: PostSongAdditionScreenProps) {
     if (inputText.trim() == '') {
       Toast.show({
         type: 'selectedToast',
-        text1: '검색어를 입력해주세요.',
+        text1: t('검색어를 입력해주세요.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -168,7 +167,7 @@ function PostSongAdditionScreen(props: PostSongAdditionScreenProps) {
         (isAllKeysEmpty(searchData) ? ( // isEmptyObject 대신 isAllKeysEmpty 사용
           <View style={tw`flex-1 justify-center items-center`}>
             <View style={tw`justify-center items-center pb-20`}>
-              <EmptyState message="검색 결과가 없습니다." />
+              <EmptyState message={t('검색 결과가 없습니다.')} />
               {/* <Text style={tw`text-[${designatedColor.GRAY2}] mt-2 mb-6`}>
                 원하는 노래가 없으신가요?
               </Text>

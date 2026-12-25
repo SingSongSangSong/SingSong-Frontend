@@ -2,7 +2,11 @@ import React from 'react';
 import {Text} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import axiosInstance from '../src/api/axiosIns';
-import useSongName, {resetSongNames} from '../src/hooks/useSongName';
+import useSongName, {
+  loadSongNames,
+  resetSongNames,
+  shownSong,
+} from '../src/hooks/useSongName';
 import {applyLang} from '../src/i18n';
 
 jest.unmock('../src/api/songName-api');
@@ -159,4 +163,27 @@ test('서버에 이 기능이 없으면 세 번만 더 묻고 그만둔다', asy
   await draw([[1, '봄날', '방탄소년단']]);
   await wait(600_000);
   expect(post).toHaveBeenCalledTimes(4);
+});
+
+test('공유할 글처럼 화면 밖에서 쓸 이름은 미리 받아 둔다', async () => {
+  answer({songId: 1, nameEn: 'Spring Day', nameRoman: '', artistEn: 'BTS'});
+  await loadSongNames([1, 2]);
+  expect(shownSong(1, '봄날', '방탄소년단')).toMatchObject({
+    title: 'Spring Day',
+    singer: 'BTS',
+  });
+  await loadSongNames([1, 2]);
+  expect(post).toHaveBeenCalledTimes(1);
+});
+
+test('이름을 못 받아도 멈추지 않는다', async () => {
+  post.mockRejectedValue(new Error('404'));
+  await loadSongNames([1]);
+  expect(shownSong(1, '봄날', '방탄소년단').title).toBe('봄날');
+});
+
+test('한국어면 미리 받지 않는다', async () => {
+  applyLang('ko');
+  await loadSongNames([1]);
+  expect(post).not.toHaveBeenCalled();
 });

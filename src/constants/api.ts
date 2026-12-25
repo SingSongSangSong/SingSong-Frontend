@@ -9,6 +9,7 @@ export const API_MEMBER = Object.freeze({
   BLACKLIST: 'v1/blacklist',
   PREFERENCE: '/v1/member/preference',
   MARKETING_CONSENT: 'v1/member/marketing-consent',
+  LANG: 'v1/member/lang',
 });
 
 export const API_COMMENT = Object.freeze({

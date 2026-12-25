@@ -7,28 +7,34 @@ import tw from 'twrnc';
 import InfoIcon from '../../assets/svg/Info.svg';
 import {useQuery} from '@tanstack/react-query';
 import {getRcdRecommendationSearchLog} from '../../api/song-api';
+import {exampleTitleList} from '../../constants/keywords';
+import {getLang, t} from '../../i18n';
 
 interface KeywordModuleProps {
   refreshing: boolean;
 }
 
 const KeywordModule = ({refreshing}: KeywordModuleProps) => {
-  const [sampleKeywords, setSampleKeywords] = useState<string[]>([]);
+  const [sampleKeywords, setSampleKeywords] = useState<string[]>(() =>
+    getLang() === 'ko' ? [] : exampleTitleList.map(ko => t(ko)),
+  );
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  const korean = getLang() === 'ko';
   const {data: tempSearchLogs, refetch} = useQuery({
     queryKey: ['searchLogs'],
     queryFn: getRcdRecommendationSearchLog,
     staleTime: 3600000,
+    enabled: korean, // 다른 사람의 질문은 거의 한국어라 다른 언어에서는 예시를 보인다
     select: data => data.data.searchTexts,
   });
 
   useEffect(() => {
-    if (refreshing) {
+    if (refreshing && korean) {
       refetch();
     }
-  }, [refreshing, refetch]);
+  }, [refreshing, refetch, korean]);
 
   useEffect(() => {
     if (tempSearchLogs) {

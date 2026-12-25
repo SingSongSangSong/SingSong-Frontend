@@ -17,6 +17,8 @@ import {getPick} from '../../api/pick-api';
 import {pairUp, shuffle} from '../../utils/party';
 import {logButtonClick} from '../../utils';
 import {PickSong, PlaygroundStackParamList} from '../../types';
+import {SongName, shownSong} from '../../hooks/useSongName';
+import {t} from '../../i18n';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -25,15 +27,20 @@ type Props = StackScreenProps<
 type Team = {who: string[]; song?: PickSong};
 
 const shareText = (teams: Team[]) =>
-  ['오늘의 듀엣 짝꿍 (싱송생송)']
+  [t('오늘의 듀엣 짝꿍 (싱송생송)')]
     .concat(
-      teams.map(
-        (t, i) =>
-          `${i + 1}팀 ${t.who.join(' & ')}` +
-          (t.song
-            ? ` — ${t.song.songName} (${t.song.singerName}) TJ ${t.song.songNumber}`
-            : ''),
-      ),
+      teams.map(({who, song}, i) => {
+        const team = `${t('{n}팀', {n: i + 1})} ${who.join(' & ')}`;
+        if (!song) {
+          return team;
+        }
+        const {title, singer} = shownSong(
+          song.songId,
+          song.songName,
+          song.singerName,
+        );
+        return `${team} — ${title} (${singer}) TJ ${song.songNumber}`;
+      }),
     )
     .concat(STORE_LINK)
     .join('\n');
@@ -56,7 +63,6 @@ function DuetScreen({navigation, route}: Props) {
   });
   const songs = data ?? [];
 
-
   const draw = () => {
     logButtonClick('duet_pair');
     const s = shuffle(songs, Math.random);
@@ -71,7 +77,7 @@ function DuetScreen({navigation, route}: Props) {
   // 다른 팀과 안 겹치는 곡으로; 곡이 모자라면 지금 곡만 피함
   const swap = (i: number) =>
     setTeams(ts => {
-      const used = new Set(ts.map(t => t.song?.songId));
+      const used = new Set(ts.map(({song}) => song?.songId));
       const free = songs.filter(s => !used.has(s.songId));
       const pool = free.length
         ? free
@@ -80,7 +86,7 @@ function DuetScreen({navigation, route}: Props) {
         return ts;
       }
       const next = pool[Math.floor(Math.random() * pool.length)];
-      return ts.map((t, j) => (j === i ? {...t, song: next} : t));
+      return ts.map((team, j) => (j === i ? {...team, song: next} : team));
     });
 
   const share = () => Share.share({message: shareText(teams)}).catch(() => {});
@@ -94,10 +100,10 @@ function DuetScreen({navigation, route}: Props) {
       contentContainerStyle={tw`px-4 pb-12`}>
       <CustomText
         style={tw`text-[${designatedColor.TEXT}] text-[24px] font-bold mt-4`}>
-        듀엣 짝꿍
+        {t('듀엣 짝꿍')}
       </CustomText>
       <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1`}>
-        짝 정하고, 같이 부를 곡까지 한 번에
+        {t('짝 정하고, 같이 부를 곡까지 한 번에')}
       </CustomText>
       {members.length < 2 ? (
         <NeedMembers
@@ -122,11 +128,11 @@ function DuetScreen({navigation, route}: Props) {
             />
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] text-[14px] mt-3`}>
-              버튼을 누르면 짝이 섞여요
+              {t('버튼을 누르면 짝이 섞여요')}
             </CustomText>
           </View>
           <PartyButton
-            label="짝 정하기"
+            label={t('짝 정하기')}
             onPress={draw}
             primary
             disabled={isLoading}
@@ -138,7 +144,7 @@ function DuetScreen({navigation, route}: Props) {
             <View key={who.join()} style={tw`mt-5`}>
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mb-2`}>
-                {`${i + 1}팀`}
+                {t('{n}팀', {n: i + 1})}
               </CustomText>
               <View
                 style={tw`rounded-[20px] p-4 bg-[${designatedColor.SURFACE}]`}>
@@ -157,13 +163,13 @@ function DuetScreen({navigation, route}: Props) {
                     <TouchableOpacity
                       onPress={() => swap(i)}
                       accessibilityRole="button"
-                      accessibilityLabel={`${i + 1}팀 곡 바꾸기`}
+                      accessibilityLabel={t('{n}팀 곡 바꾸기', {n: i + 1})}
                       hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                       style={tw`ml-auto flex-row items-center`}>
                       <RefreshIcon width={14} height={14} />
                       <CustomText
                         style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] ml-1`}>
-                        곡 바꾸기
+                        {t('곡 바꾸기')}
                       </CustomText>
                     </TouchableOpacity>
                   ) : null}
@@ -177,16 +183,22 @@ function DuetScreen({navigation, route}: Props) {
                       />
                     ) : null}
                     <View style={tw`flex-1 mr-2`}>
-                      <CustomText
-                        numberOfLines={1}
-                        style={tw`text-[${designatedColor.TEXT}] text-[16px] font-bold`}>
-                        {song.songName}
-                      </CustomText>
-                      <CustomText
-                        numberOfLines={1}
-                        style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-0.5`}>
-                        {song.singerName}
-                      </CustomText>
+                      <SongName song={song}>
+                        {({title, sub, lines}) => (
+                          <>
+                            <CustomText
+                              numberOfLines={1}
+                              style={tw`text-[${designatedColor.TEXT}] text-[16px] font-bold`}>
+                              {title}
+                            </CustomText>
+                            <CustomText
+                              numberOfLines={lines}
+                              style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-0.5`}>
+                              {sub}
+                            </CustomText>
+                          </>
+                        )}
+                      </SongName>
                     </View>
                     <View
                       style={tw`px-3 py-1 rounded-full bg-[${designatedColor.BACKGROUND}]`}>
@@ -199,7 +211,7 @@ function DuetScreen({navigation, route}: Props) {
                 ) : isError ? (
                   <CustomText
                     style={tw`text-[${designatedColor.TEXT_MUTED}] mt-3`}>
-                    듀엣곡을 불러오지 못했어요
+                    {t('듀엣곡을 불러오지 못했어요')}
                   </CustomText>
                 ) : null}
               </View>
@@ -207,10 +219,10 @@ function DuetScreen({navigation, route}: Props) {
           ))}
           <View style={tw`flex-row mt-2`}>
             <View style={tw`flex-1 mr-2`}>
-              <PartyButton label="다시 섞기" onPress={draw} primary />
+              <PartyButton label={t('다시 섞기')} onPress={draw} primary />
             </View>
             <View style={tw`flex-1`}>
-              <PartyButton label="결과 공유" onPress={share} />
+              <PartyButton label={t('결과 공유')} onPress={share} />
             </View>
           </View>
         </>

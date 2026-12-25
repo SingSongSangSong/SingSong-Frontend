@@ -21,9 +21,11 @@ import {
   getWeeklyPlaylists,
 } from '../../api/game-api';
 import usePartyStore from '../../store/usePartyStore';
-import {playlistShareText, statusOf} from '../../utils/game';
+import {playlistShareText, playlistTitle, statusOf} from '../../utils/game';
 import {showToast} from '../../utils/toast';
 import {PlaygroundStackParamList, WeeklyPlaylist} from '../../types';
+import {loadSongNames} from '../../hooks/useSongName';
+import {getLang, msg, t} from '../../i18n';
 
 interface Props {
   navigation: StackNavigationProp<PlaygroundStackParamList>;
@@ -61,6 +63,7 @@ export const SectionTitle = ({
   </View>
 );
 
+const QUIZ = msg('노래 퀴즈');
 // 3D 아이콘: Microsoft Fluent Emoji (MIT, assets/png/party/LICENSE)
 const GAMES: {
   label: string;
@@ -70,46 +73,46 @@ const GAMES: {
   server?: boolean; // 옛 서버(퀴즈 404)면 숨김
 }[] = [
   {
-    label: '누가 먼저',
+    label: msg('누가 먼저'),
     icon: require('../../assets/png/party/order.png'),
     screen: nav.PLAYGROUND_ROULETTE,
     params: {mode: 'order'},
   },
   {
-    label: '노래 뽑기',
+    label: msg('노래 뽑기'),
     icon: require('../../assets/png/party/pick.png'),
     screen: nav.PLAYGROUND_SONG_PICK,
   },
   {
-    label: '벌칙 룰렛',
+    label: msg('벌칙 룰렛'),
     icon: require('../../assets/png/party/penalty.png'),
     screen: nav.PLAYGROUND_ROULETTE,
     params: {mode: 'penalty'},
   },
   {
-    label: '사다리',
+    label: msg('사다리'),
     icon: require('../../assets/png/party/ladder.png'),
     screen: nav.PLAYGROUND_LADDER,
   },
   {
-    label: '다음 곡 주제',
+    label: msg('다음 곡 주제'),
     icon: require('../../assets/png/party/topic.png'),
     screen: nav.PLAYGROUND_ROULETTE,
     params: {mode: 'topic'},
   },
   {
-    label: '듀엣 짝꿍',
+    label: msg('듀엣 짝꿍'),
     icon: require('../../assets/png/party/duet.png'),
     screen: nav.PLAYGROUND_DUET,
   },
   {
-    label: '최애 월드컵',
+    label: msg('최애 월드컵'),
     icon: require('../../assets/png/party/worldcup.png'),
     screen: nav.PLAYGROUND_WORLDCUP_THEMES,
     server: true,
   },
   {
-    label: '노래 퀴즈',
+    label: QUIZ,
     icon: require('../../assets/png/party/quiz.png'),
     screen: '',
     server: true,
@@ -139,7 +142,11 @@ const PlaygroundGameCards = ({navigation}: Props) => {
   const go = (name: string, params?: object) =>
     (navigation.push as (n: string, p?: object) => void)(name, params);
 
-  const playlists = (listsQ.data ?? []).filter(p => p.songCount > 0);
+  const korean = getLang() === 'ko';
+  // 영어 제목이 없는 플리는 한국어 화면에만 보인다
+  const playlists = (listsQ.data ?? []).filter(
+    p => p.songCount > 0 && (korean || p.titleEn),
+  );
   const oldServer = statusOf(quizQ.error) === 404;
   const quiz = quizQ.data;
   const quizDown = statusOf(quizQ.error) === 503;
@@ -152,11 +159,11 @@ const PlaygroundGameCards = ({navigation}: Props) => {
     ? () => quizQ.refetch()
     : goQuiz;
   const quizSub = quizQ.isError
-    ? '잠시 후 다시'
+    ? t('잠시 후 다시')
     : quiz?.finished
-    ? '순위 보기'
+    ? t('순위 보기')
     : quiz
-    ? `오늘 ${quiz.correct}/5`
+    ? t('오늘 {correct}/5', {correct: quiz.correct})
     : '';
 
   const share = async (p: WeeklyPlaylist) => {
@@ -165,9 +172,12 @@ const PlaygroundGameCards = ({navigation}: Props) => {
         queryKey: ['weeklyPlaylist', p.playlistId],
         queryFn: () => getWeeklyPlaylist(p.playlistId),
       });
-      await Share.share({message: playlistShareText(d.title, d.songs)});
+      await loadSongNames(d.songs.map(s => s.songId));
+      await Share.share({
+        message: playlistShareText(playlistTitle(d), d.songs),
+      });
     } catch {
-      showToast('잠시 후 다시 시도해 주세요');
+      showToast(t('잠시 후 다시 시도해 주세요'));
     }
   };
 
@@ -176,7 +186,7 @@ const PlaygroundGameCards = ({navigation}: Props) => {
     <TouchableOpacity
       onPress={() => go(nav.PLAYGROUND_PLAYLIST, {playlistId: item.playlistId})}
       accessibilityRole="button"
-      accessibilityLabel={`${item.title} 플리 보기`}
+      accessibilityLabel={t('{title} 플리 보기', {title: playlistTitle(item)})}
       activeOpacity={0.9}
       style={[
         tw`rounded-[24px] p-4 flex-row items-center bg-[${designatedColor.ACCENT}]`,
@@ -185,33 +195,36 @@ const PlaygroundGameCards = ({navigation}: Props) => {
       <PlaylistCover covers={item.covers} size={104} />
       <View style={tw`flex-1 ml-4`}>
         <CustomText style={tw`text-[${designatedColor.ON_ACCENT}] text-[12px]`}>
-          이번 주 플리
+          {t('이번 주 플리')}
         </CustomText>
         <CustomText
           numberOfLines={2}
           style={tw`text-[${designatedColor.ON_ACCENT}] text-[20px] font-bold mt-1`}>
-          {item.title}
+          {playlistTitle(item)}
         </CustomText>
         <CustomText
           style={tw`text-[${designatedColor.ON_ACCENT}] text-[13px] mt-1`}>
-          {`${item.songCount}곡`}
+          {t('{n}곡', {n: item.songCount})}
         </CustomText>
       </View>
       <TouchableOpacity
         onPress={() => share(item)}
         accessibilityRole="button"
-        accessibilityLabel={`${item.title} 공유`}
+        accessibilityLabel={t('{title} 공유', {title: playlistTitle(item)})}
         hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
         style={tw`self-start min-h-[36px] px-3 rounded-full justify-center bg-[${designatedColor.ON_ACCENT}]`}>
         <CustomText
           style={tw`text-[${designatedColor.ACCENT}] text-[13px] font-bold`}>
-          공유
+          {t('공유')}
         </CustomText>
       </TouchableOpacity>
     </TouchableOpacity>
   );
 
-  const games = GAMES.filter(g => !(g.server && oldServer));
+  // 퀴즈 문제는 한국어로만 나온다
+  const games = GAMES.filter(
+    g => !(g.server && oldServer) && (korean || g.label !== QUIZ),
+  );
 
   return (
     <View>
@@ -229,10 +242,10 @@ const PlaygroundGameCards = ({navigation}: Props) => {
         />
       ) : null}
 
-      <SectionTitle title="노래방에서 바로" />
+      <SectionTitle title={t('노래방에서 바로')} />
       <View style={tw`flex-row flex-wrap px-2`}>
         {games.map(g => {
-          const isQuiz = g.label === '노래 퀴즈';
+          const isQuiz = g.label === QUIZ;
           const onPress = isQuiz ? onQuiz : () => go(g.screen, g.params);
           return (
             <TouchableOpacity
@@ -243,7 +256,7 @@ const PlaygroundGameCards = ({navigation}: Props) => {
                 isQuiz && quizDown ? {disabled: true} : undefined
               }
               accessibilityRole="button"
-              accessibilityLabel={g.label}
+              accessibilityLabel={t(g.label)}
               activeOpacity={0.8}
               style={tw`w-1/4 items-center mb-4`}>
               <View
@@ -253,7 +266,7 @@ const PlaygroundGameCards = ({navigation}: Props) => {
               <CustomText
                 numberOfLines={1}
                 style={tw`text-[${designatedColor.TEXT}] text-[13px] mt-2`}>
-                {g.label}
+                {t(g.label)}
               </CustomText>
               {isQuiz && quizSub ? (
                 <CustomText
@@ -267,8 +280,8 @@ const PlaygroundGameCards = ({navigation}: Props) => {
       </View>
 
       <SectionTitle
-        title="오늘 멤버"
-        action={members.length ? '편집' : undefined}
+        title={t('오늘 멤버')}
+        action={members.length ? t('편집') : undefined}
         onAction={() => go(nav.PLAYGROUND_MEMBERS)}
       />
       {members.length ? (
@@ -286,7 +299,7 @@ const PlaygroundGameCards = ({navigation}: Props) => {
           <TouchableOpacity
             onPress={() => go(nav.PLAYGROUND_MEMBERS)}
             accessibilityRole="button"
-            accessibilityLabel="멤버 넣기"
+            accessibilityLabel={t('멤버 넣기')}
             style={tw`min-h-[36px] px-4 rounded-full justify-center mb-2 border border-[${designatedColor.TEXT_MUTED}]`}>
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] text-[14px]`}>
@@ -298,18 +311,18 @@ const PlaygroundGameCards = ({navigation}: Props) => {
         <TouchableOpacity
           onPress={() => go(nav.PLAYGROUND_MEMBERS)}
           accessibilityRole="button"
-          accessibilityLabel="멤버 넣기"
+          accessibilityLabel={t('멤버 넣기')}
           activeOpacity={0.85}
           style={tw`mx-4 rounded-[16px] p-4 flex-row items-center bg-[${designatedColor.SURFACE}]`}>
           <CustomText style={tw`text-[26px] mr-3`}>🙌</CustomText>
           <View style={tw`flex-1`}>
             <CustomText
               style={tw`text-[${designatedColor.TEXT}] text-[15px] font-bold`}>
-              같이 온 사람 넣기
+              {t('같이 온 사람 넣기')}
             </CustomText>
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] mt-1`}>
-              한 번 넣으면 룰렛·사다리·듀엣이 바로 돌아가요
+              {t('한 번 넣으면 룰렛·사다리·듀엣이 바로 돌아가요')}
             </CustomText>
           </View>
           <CustomText

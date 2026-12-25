@@ -4,6 +4,7 @@ import {
   ActivityIndicator,
   Modal,
   ScrollView,
+  TouchableOpacity,
   View,
   LayoutChangeEvent,
   Platform,
@@ -12,6 +13,7 @@ import {
   Linking,
   PermissionsAndroid,
 } from 'react-native';
+import Config from 'react-native-config';
 import tw from 'twrnc';
 import {
   HotTrendingModule,
@@ -46,6 +48,7 @@ import useKonoPrompt from '../../hooks/useKonoPrompt';
 import KonoPromptCard from '../../components/kono/KonoPromptCard';
 import {InlineBanner} from '../../components/ads/InlineBanner';
 import {FirstSongsCard} from '../../components/module/FirstSongsCard';
+import {getLang, t} from '../../i18n';
 // import CuImageIcon from '../../assets/svg/cuImage.svg';
 // import BannerIcon from '../../assets/svg/banner.svg';
 
@@ -340,12 +343,14 @@ const HomeScreen = (props: HomeScreenProps) => {
           <View style={tw`flex-row ml-4`}>
             <CustomText
               style={tw`text-[${designatedColor.ACCENT}] font-bold text-[20px]`}>
-              싱송
+              {getLang() === 'ko' ? '싱송' : 'SingSong'}
             </CustomText>
-            <CustomText
-              style={tw`text-[${designatedColor.SECONDARY}] font-bold text-[20px]`}>
-              생송
-            </CustomText>
+            {getLang() === 'ko' && (
+              <CustomText
+                style={tw`text-[${designatedColor.SECONDARY}] font-bold text-[20px]`}>
+                생송
+              </CustomText>
+            )}
           </View>
           <View style={tw`flex-row`}>
             {/* <View style={tw`mr-2`}>
@@ -384,6 +389,23 @@ const HomeScreen = (props: HomeScreenProps) => {
           )}
           <FirstSongsCard onPress={handleOnPressFirstSongs} />
           <HomeSearchBar onPress={handleOnPressSearch} />
+          {getLang() !== 'ko' && (
+            <TouchableOpacity
+              testID="how-to"
+              accessibilityRole="link"
+              onPress={() => {
+                logTrack('how_to_karaoke_click');
+                Linking.openURL(`${Config.HOST}/sing?lang=${getLang()}`);
+              }}
+              style={tw`mx-4 mt-3 min-h-[44px] flex-row items-center justify-between`}>
+              <CustomText style={tw`flex-1 text-[${designatedColor.TEXT}]`}>
+                {t('코노가 처음이세요? 이용법 보기')}
+              </CustomText>
+              <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
+                ›
+              </CustomText>
+            </TouchableOpacity>
+          )}
           <SingNowModule
             onPressSongButton={handleOnSingNowSongPress}
             refreshing={refreshing}
@@ -455,7 +477,7 @@ const HomeScreen = (props: HomeScreenProps) => {
                 />
                 <CustomText
                   style={tw`text-[${designatedColor.TEXT}] font-bold ml-2`}>
-                  잠시만 기다려주세요
+                  {t('잠시만 기다려주세요')}
                 </CustomText>
               </View>
             </View>

@@ -12,6 +12,9 @@ import {
 } from '../../types';
 import {logButtonClick} from '../../utils';
 import {bracketState} from '../../utils/game';
+import {SongName} from '../../hooks/useSongName';
+import {t} from '../../i18n';
+import {tServer} from '../../i18n/server';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -117,18 +120,25 @@ function WorldcupScreen({navigation, route}: Props) {
             style={tw`w-full aspect-square rounded-[10px]`}
           />
         ) : null}
-        <CustomText
-          numberOfLines={2}
-          style={tw`text-[${designatedColor.TEXT}] font-bold ${
-            isArtist ? 'text-[18px]' : ''
-          } mt-2 text-center`}>
-          {isArtist ? e.artist : e.title}
-        </CustomText>
-        <CustomText
-          numberOfLines={1}
-          style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] text-center`}>
-          {isArtist ? e.title : e.artist}
-        </CustomText>
+        <SongName
+          song={{songId: e.songId, songName: e.title, singerName: e.artist}}>
+          {({title, sub, singer, lines}) => (
+            <>
+              <CustomText
+                numberOfLines={2}
+                style={tw`text-[${designatedColor.TEXT}] font-bold ${
+                  isArtist ? 'text-[18px]' : ''
+                } mt-2 text-center`}>
+                {isArtist ? singer : title}
+              </CustomText>
+              <CustomText
+                numberOfLines={isArtist ? 1 : lines}
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] text-center`}>
+                {isArtist ? title : sub}
+              </CustomText>
+            </>
+          )}
+        </SongName>
       </TouchableOpacity>
     );
   };
@@ -138,14 +148,14 @@ function WorldcupScreen({navigation, route}: Props) {
       {retry ? (
         <View style={tw`flex-1 items-center justify-center`}>
           <CustomText style={tw`text-[${designatedColor.TEXT}] mb-3`}>
-            연결에 문제가 있어요
+            {t('연결에 문제가 있어요')}
           </CustomText>
           <TouchableOpacity
             onPress={retry}
             activeOpacity={0.9}
             style={tw`bg-[${designatedColor.VIOLET}] px-6 py-2 rounded-[10px]`}>
             <CustomText style={tw`text-[${designatedColor.ON_ACCENT}]`}>
-              다시 시도
+              {t('다시 시도')}
             </CustomText>
           </TouchableOpacity>
         </View>
@@ -153,7 +163,9 @@ function WorldcupScreen({navigation, route}: Props) {
         <View style={tw`flex-1`}>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] font-bold text-center mt-3`}>
-            {`${play.name} · ${state.round} ${state.match}/${state.matches}`}
+            {`${tServer(play.name)} · ${state.round} ${state.match}/${
+              state.matches
+            }`}
           </CustomText>
           <View style={tw`flex-row items-center mt-6`}>
             {card(state.pair[0], 'worldcup-left')}

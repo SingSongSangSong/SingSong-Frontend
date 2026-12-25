@@ -27,6 +27,8 @@ import {
   PlaygroundStackParamList,
 } from '../../types';
 import {logButtonClick, showToast} from '../../utils';
+import {SongName} from '../../hooks/useSongName';
+import {msg, t} from '../../i18n';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -34,22 +36,22 @@ type Props = StackScreenProps<
 >;
 
 const GENRES: [string, PickGenre][] = [
-  ['전체', 'all'],
-  ['듀엣', 'duet'],
-  ['고음', 'high'],
-  ['발라드', 'ballad'],
-  ['댄스', 'dance'],
-  ['힙합', 'hiphop'],
+  [msg('전체'), 'all'],
+  [msg('듀엣'), 'duet'],
+  [msg('고음'), 'high'],
+  [msg('발라드'), 'ballad'],
+  [msg('댄스'), 'dance'],
+  [msg('힙합'), 'hiphop'],
   ['R&B', 'rnb'],
-  ['록/인디', 'rock'],
-  ['트로트', 'trot'],
-  ['팝', 'pop'],
+  [msg('록/인디'), 'rock'],
+  [msg('트로트'), 'trot'],
+  [msg('팝'), 'pop'],
   ['J-POP', 'jpop'],
 ];
 const GENDERS: [string, PickGender][] = [
-  ['남자', 'male'],
-  ['여자', 'female'],
-  ['상관없음', 'any'],
+  [msg('남자'), 'male'],
+  [msg('여자'), 'female'],
+  [msg('상관없음'), 'any'],
 ];
 const SPIN_MS = 1200;
 // 돔 안 캡슐 [left, top, 윗칸 색]
@@ -116,7 +118,7 @@ function SongPickScreen({route}: Props) {
   }, [current]);
 
   const stopTimers = () => {
-    timers.current.forEach(t => clearInterval(t));
+    timers.current.forEach(timer => clearInterval(timer));
     timers.current = [];
   };
 
@@ -182,7 +184,7 @@ function SongPickScreen({route}: Props) {
         'singNow',
       ].forEach(k => queryClient.invalidateQueries({queryKey: [k]}));
     } catch {
-      showToast('잠시 후 다시 시도해 주세요');
+      showToast(t('잠시 후 다시 시도해 주세요'));
       return;
     } finally {
       busyRef.current = false;
@@ -218,7 +220,7 @@ function SongPickScreen({route}: Props) {
         queryClient.invalidateQueries({queryKey: [k]}),
       );
     } catch {
-      showToast('잠시 후 다시 시도해 주세요');
+      showToast(t('잠시 후 다시 시도해 주세요'));
     } finally {
       singing.current = false;
     }
@@ -235,10 +237,10 @@ function SongPickScreen({route}: Props) {
     logButtonClick('song_pick_keep');
     try {
       if (await addKeep(current.songId)) {
-        showToast('보관함에 담았어요');
+        showToast(t('보관함에 담았어요'));
       }
     } catch {
-      showToast('잠시 후 다시 시도해 주세요');
+      showToast(t('잠시 후 다시 시도해 주세요'));
     }
   };
 
@@ -330,7 +332,7 @@ function SongPickScreen({route}: Props) {
             {spinning
               ? shuffleTitle
               : current
-              ? `${current.rank}위 당첨!`
+              ? t('{rank}위 당첨!', {rank: current.rank})
               : '?'}
           </CustomText>
         </View>
@@ -352,29 +354,29 @@ function SongPickScreen({route}: Props) {
       <ScrollView contentContainerStyle={tw`px-4 pb-10`}>
         <CustomText
           style={tw`text-[${designatedColor.TEXT}] text-[24px] font-bold mt-2`}>
-          나온 곡은 무조건 부르기!
+          {t('나온 곡은 무조건 부르기!')}
         </CustomText>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           style={tw`mt-4`}>
-          {GENRES.map(([l, k]) => chip(l, k, genre, setGenre))}
+          {GENRES.map(([l, k]) => chip(t(l), k, genre, setGenre))}
         </ScrollView>
         <View style={tw`flex-row mt-2`}>
-          {GENDERS.map(([l, k]) => chip(l, k, gender, setGender))}
+          {GENDERS.map(([l, k]) => chip(t(l), k, gender, setGender))}
         </View>
 
         {isError ? (
           <View style={tw`items-center mt-10`}>
             <CustomText style={tw`text-[${designatedColor.TEXT}] mb-3`}>
-              곡을 불러오지 못했어요
+              {t('곡을 불러오지 못했어요')}
             </CustomText>
-            {button('다시 시도', () => refetch())}
+            {button(t('다시 시도'), () => refetch())}
           </View>
         ) : isLoading ? null : pool.length === 0 ? (
           <CustomText
             style={tw`text-[${designatedColor.TEXT_MUTED}] text-center mt-10`}>
-            조건에 맞는 곡이 없어요
+            {t('조건에 맞는 곡이 없어요')}
           </CustomText>
         ) : (
           <>
@@ -392,14 +394,20 @@ function SongPickScreen({route}: Props) {
                 ) : (
                   <CustomText style={tw`text-[64px]`}>🎤</CustomText>
                 )}
-                <CustomText
-                  style={tw`text-[${designatedColor.TEXT}] text-[22px] font-bold mt-4 text-center`}>
-                  {current.songName}
-                </CustomText>
-                <CustomText
-                  style={tw`text-[${designatedColor.TEXT_MUTED}] text-[15px] mt-1`}>
-                  {current.singerName}
-                </CustomText>
+                <SongName song={current}>
+                  {({title, sub}) => (
+                    <>
+                      <CustomText
+                        style={tw`text-[${designatedColor.TEXT}] text-[22px] font-bold mt-4 text-center`}>
+                        {title}
+                      </CustomText>
+                      <CustomText
+                        style={tw`text-[${designatedColor.TEXT_MUTED}] text-[15px] mt-1 text-center`}>
+                        {sub}
+                      </CustomText>
+                    </>
+                  )}
+                </SongName>
                 <View
                   style={tw`mt-4 px-5 py-2 rounded-full flex-row items-baseline bg-[${designatedColor.ACCENT}]`}>
                   <CustomText
@@ -417,24 +425,26 @@ function SongPickScreen({route}: Props) {
             )}
             {current && !spinning ? (
               <>
-                {button('다시 뽑기', () => spin(), true)}
+                {button(t('다시 뽑기'), () => spin(), true)}
                 <View testID="sing-unknown-row" style={tw`flex-row`}>
                   <View style={tw`flex-1`}>
                     {button(
-                      sungIds.has(current.songId) ? '불렀어요 ✓' : '불렀어요',
+                      sungIds.has(current.songId)
+                        ? t('불렀어요 ✓')
+                        : t('불렀어요'),
                       sing,
                       false,
                       sungIds.has(current.songId),
                     )}
                   </View>
                   <View style={tw`flex-1 ml-2`}>
-                    {button('몰라요', unknown)}
+                    {button(t('몰라요'), unknown)}
                   </View>
                 </View>
-                {button('보관함에 담기', keep)}
+                {button(t('보관함에 담기'), keep)}
               </>
             ) : (
-              button('뽑기 돌리기', () => spin(), true)
+              button(t('뽑기 돌리기'), () => spin(), true)
             )}
           </>
         )}

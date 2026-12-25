@@ -48,7 +48,7 @@ describe('share text', () => {
     ).toContain('1/5  0/5');
   });
   it('worldcup', () => {
-    const w = {title: '제목', artist: '가수'};
+    const w = {songId: 1, title: '제목', artist: '가수'};
     expect(worldcupShareText('발라드 월드컵', w, false)).toBe(
       `🏆 내 발라드 월드컵 우승: 제목 - 가수\n${STORE}`,
     );
@@ -135,9 +135,7 @@ describe('PlaygroundGameCards', () => {
     )[0];
     return StyleSheet.flatten(n.props.style).color as string;
   };
-  const cards = () => (
-    <PlaygroundGameCards navigation={nav} />
-  );
+  const cards = () => <PlaygroundGameCards navigation={nav} />;
   it.each(['light', 'dark'] as const)(
     'keeps text readable in %s mode',
     async mode => {

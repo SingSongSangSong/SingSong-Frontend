@@ -16,6 +16,23 @@ const RETRIES = 3;
 const missed = new Set<number>();
 let fails = 0;
 
+const store = (names: SongForeignName[]) =>
+  useNames.setState(Object.fromEntries(names.map(n => [n.songId, n])));
+
+// 화면에 그리지 않고 바로 쓸 때(공유 글, 알림, 방 화면) 먼저 부른다. 못 받으면 원래 제목으로 나간다.
+export const loadSongNames = async (songIds: number[]): Promise<void> => {
+  const ids = songIds.filter(id => !asked.has(id)).slice(0, MAX);
+  if (getLang() === 'ko' || ids.length === 0) {
+    return;
+  }
+  try {
+    store(await postSongNames(ids));
+    ids.forEach(id => asked.add(id));
+  } catch (e) {
+    console.warn('곡 이름 받기 실패:', e);
+  }
+};
+
 const flush = () => {
   const ids = queue;
   queue = [];
@@ -24,7 +41,7 @@ const flush = () => {
     postSongNames(part)
       .then(names => {
         fails = 0;
-        useNames.setState(Object.fromEntries(names.map(n => [n.songId, n])));
+        store(names);
       })
       .catch(() => {
         part.forEach(id => {
@@ -76,7 +93,29 @@ export const resetSongNames = () => {
 const NOT_LATIN = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]/;
 
 // lines: 원래 제목이 붙으면 둘째 줄이 길어져서 두 줄까지 쓴다
-type ShownSong = {title: string; sub: string; lines: 1 | 2};
+type ShownSong = {title: string; singer: string; sub: string; lines: 1 | 2};
+
+const shown = (
+  found: SongForeignName | undefined,
+  name: string,
+  artist: string,
+): ShownSong => {
+  if (getLang() === 'ko' || !found) {
+    return {title: name, singer: artist, sub: artist, lines: 1};
+  }
+  const singer = found.artistEn || artist;
+  const title = found.nameEn || found.nameRoman;
+  if (!title || !NOT_LATIN.test(name)) {
+    return {title: name, singer, sub: singer, lines: 1};
+  }
+  const sound =
+    found.nameEn && found.nameRoman ? `${name} (${found.nameRoman})` : name;
+  return {title, singer, sub: `${singer} · ${sound}`, lines: 2};
+};
+
+// 이미 받아 둔 이름으로 바로 답한다. 없으면 원래 제목.
+export const shownSong = (songId: number, name: string, artist: string) =>
+  shown(useNames.getState()[songId], name, artist);
 
 // 한국어가 아닌 화면에서 곡을 읽을 수 있게: 영어 제목(없으면 발음)이 첫 줄, 가수와 노래방 화면에서 찾을 원래 제목은 둘째 줄
 const useSongName = (
@@ -92,17 +131,7 @@ const useSongName = (
     }
   }, [foreign, songId]);
 
-  if (!foreign || !found) {
-    return {title: name, sub: artist, lines: 1};
-  }
-  const singer = found.artistEn || artist;
-  const title = found.nameEn || found.nameRoman;
-  if (!title || !NOT_LATIN.test(name)) {
-    return {title: name, sub: singer, lines: 1};
-  }
-  const sound =
-    found.nameEn && found.nameRoman ? `${name} (${found.nameRoman})` : name;
-  return {title, sub: `${singer} · ${sound}`, lines: 2};
+  return shown(found, name, artist);
 };
 
 type Song = {songId: number; songName: string; singerName: string};

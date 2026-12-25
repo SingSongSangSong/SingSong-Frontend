@@ -76,6 +76,8 @@ export interface WeeklyPlaylist {
   playlistId: number;
   title: string;
   description: string;
+  titleEn?: string; // 옛 서버는 안 준다
+  descriptionEn?: string;
   publishOn: string;
   songCount: number;
   covers: string[];
@@ -93,6 +95,8 @@ export interface WeeklyPlaylistDetail {
   playlistId: number;
   title: string;
   description: string;
+  titleEn?: string; // 옛 서버는 안 준다
+  descriptionEn?: string;
   publishOn: string;
   songs: WeeklyPlaylistSong[];
 }

@@ -16,6 +16,7 @@ import usePostWrite from '../../hooks/usePostWrite';
 import {IconButton, PostSongListModule} from '../../components';
 import DeleteIcon from '../../assets/svg/delete.svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {t} from '../../i18n';
 
 const screenHeight = Dimensions.get('window').height;
 
@@ -27,7 +28,6 @@ type PostWriteScreenProps = StackScreenProps<
 function PostWriteScreen(props: PostWriteScreenProps) {
   const postWriteHandler = usePostWrite({navigation: props.navigation});
   // 네비게이션 옵션 설정
-
 
   useLayoutEffect(() => {
     props.navigation.setOptions({
@@ -41,7 +41,7 @@ function PostWriteScreen(props: PostWriteScreenProps) {
       headerRight: () => (
         <TouchableOpacity onPress={postWriteHandler.handleOnPressComplete}>
           <CustomText style={tw`text-[${designatedColor.TEXT}] mr-4`}>
-            완료
+            {t('완료')}
           </CustomText>
         </TouchableOpacity>
       ),
@@ -69,7 +69,7 @@ function PostWriteScreen(props: PostWriteScreenProps) {
         <TextInput
           cursorColor={designatedColor.ACCENT}
           style={tw`text-[${designatedColor.TEXT}] border-b border-[${designatedColor.GRAY5}] pb-2 mb-4 text-[16px]`}
-          placeholder="제목"
+          placeholder={t('제목')}
           placeholderTextColor={designatedColor.TEXT_MUTED}
           value={postWriteHandler.title}
           onChangeText={postWriteHandler.setTitle}
@@ -79,7 +79,7 @@ function PostWriteScreen(props: PostWriteScreenProps) {
           onPress={postWriteHandler.handleOnPressSongAddition}>
           <MusicIcon width={20} height={20} />
           <CustomText style={tw`text-[${designatedColor.GRAY1}] ml-2 mb-1`}>
-            플레이리스트 추가하기
+            {t('플레이리스트 추가하기')}
           </CustomText>
         </TouchableOpacity>
         <TextInput
@@ -88,7 +88,7 @@ function PostWriteScreen(props: PostWriteScreenProps) {
             tw`text-[${designatedColor.TEXT}] pb-2 mb-10 text-[14px]`,
             {minHeight: 150, textAlignVertical: 'top'},
           ]}
-          placeholder="내용을 입력해보세요."
+          placeholder={t('내용을 입력해보세요.')}
           placeholderTextColor={designatedColor.TEXT_MUTED}
           value={postWriteHandler.contents}
           onChangeText={postWriteHandler.setContents}

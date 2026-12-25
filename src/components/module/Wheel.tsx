@@ -3,7 +3,8 @@ import {Animated, View} from 'react-native';
 import Svg, {Circle, G, Path, Text as SvgText} from 'react-native-svg';
 import tw from 'twrnc';
 import {designatedColor} from '../../constants';
-import {wheelLabel} from '../../utils/party';
+import {wheelLabel, wheelTextWidth} from '../../utils/party';
+import {getLang} from '../../i18n';
 
 // 밝은 조각 + 진한 글자: 라이트·다크 어디서나 같은 대비
 export const SLICES = [
@@ -66,12 +67,12 @@ export const Wheel = ({
             const mid = i * seg + seg / 2;
             const [x, y] = point(57, mid);
             const lines = wheelLabel(it);
-            const longest = Math.max(...lines.map(l => l.length));
+            const longest = Math.max(...lines.map(wheelTextWidth));
             // 반지름 방향 길이(약 70)와 칸 너비(현) 둘 다에 들어가는 크기
             const chord =
               2 * 57 * Math.sin((Math.min(seg, 180) * Math.PI) / 360);
             const fs = Math.min(
-              13,
+              getLang() === 'ko' ? 13 : 10.5, // 줄이 길면 칸이 좁은 안쪽에서 선에 걸린다
               70 / longest,
               chord / (lines.length * 1.25),
             );

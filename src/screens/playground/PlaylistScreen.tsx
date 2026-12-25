@@ -9,9 +9,11 @@ import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {getWeeklyPlaylist} from '../../api/game-api';
 import useGuestLogin from '../../hooks/useGuestLogin';
 import {showToast} from '../../utils/toast';
-import {playlistShareText} from '../../utils/game';
+import {playlistShareText, playlistTitle} from '../../utils/game';
 import {importPlaylist} from '../../utils/playlist';
 import {PlaygroundStackParamList, WeeklyPlaylistSong} from '../../types';
+import {SongName} from '../../hooks/useSongName';
+import {getLang, t} from '../../i18n';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -40,17 +42,17 @@ function PlaylistScreen({route}: Props) {
     busy.current = true;
     try {
       const r = await importPlaylist(
-        data.title,
+        playlistTitle(data),
         data.songs.map(s => s.songId),
       );
       if (r === 'full') {
-        showToast('보관함 리스트가 가득 찼어요');
+        showToast(t('보관함 리스트가 가득 찼어요'));
       } else {
         setSaved(true);
-        showToast('보관함에 담았어요');
+        showToast(t('보관함에 담았어요'));
       }
     } catch {
-      showToast('담지 못했어요');
+      showToast(t('담지 못했어요'));
     } finally {
       busy.current = false;
     }
@@ -59,7 +61,7 @@ function PlaylistScreen({route}: Props) {
   const share = async () => {
     if (data) {
       await Share.share({
-        message: playlistShareText(data.title, data.songs),
+        message: playlistShareText(playlistTitle(data), data.songs),
       }).catch(() => {});
     }
   };
@@ -69,7 +71,7 @@ function PlaylistScreen({route}: Props) {
       <View
         style={tw`flex-1 items-center justify-center bg-[${designatedColor.BACKGROUND_BLACK}]`}>
         <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
-          플리를 불러오지 못했어요
+          {t('플리를 불러오지 못했어요')}
         </CustomText>
       </View>
     );
@@ -78,6 +80,8 @@ function PlaylistScreen({route}: Props) {
     return <View style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`} />;
   }
 
+  const description =
+    getLang() === 'ko' ? data.description : data.descriptionEn;
   const covers = data.songs
     .map(s => s.album)
     .filter(a => a.startsWith('http'))
@@ -96,16 +100,27 @@ function PlaylistScreen({route}: Props) {
         />
       )}
       <View style={tw`flex-1 ml-3`}>
-        <CustomText
-          numberOfLines={1}
-          style={tw`text-[${designatedColor.TEXT}] text-[15px] font-bold`}>
-          {item.title}
-        </CustomText>
-        <CustomText
-          numberOfLines={1}
-          style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
-          {item.artist}
-        </CustomText>
+        <SongName
+          song={{
+            songId: item.songId,
+            songName: item.title,
+            singerName: item.artist,
+          }}>
+          {({title, sub, lines}) => (
+            <>
+              <CustomText
+                numberOfLines={1}
+                style={tw`text-[${designatedColor.TEXT}] text-[15px] font-bold`}>
+                {title}
+              </CustomText>
+              <CustomText
+                numberOfLines={lines}
+                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
+                {sub}
+              </CustomText>
+            </>
+          )}
+        </SongName>
       </View>
       <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
         {`TJ ${item.songNumber}`}
@@ -125,17 +140,17 @@ function PlaylistScreen({route}: Props) {
             <PlaylistCover covers={covers} size={180} />
             <CustomText
               style={tw`text-[${designatedColor.TEXT}] text-[20px] font-bold mt-4`}>
-              {data.title}
+              {playlistTitle(data)}
             </CustomText>
-            {data.description ? (
+            {description ? (
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1 text-center`}>
-                {data.description}
+                {description}
               </CustomText>
             ) : null}
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-1`}>
-              {`${data.songs.length}곡`}
+              {t('{n}곡', {n: data.songs.length})}
             </CustomText>
           </View>
         }
@@ -146,24 +161,24 @@ function PlaylistScreen({route}: Props) {
           onPress={save}
           disabled={saved}
           accessibilityRole="button"
-          accessibilityLabel={saved ? '담았어요' : '내 보관함에 담기'}
+          accessibilityLabel={saved ? t('담았어요') : t('내 보관함에 담기')}
           accessibilityState={{disabled: saved}}
           activeOpacity={0.85}
           style={tw`flex-1 min-h-[48px] rounded-[14px] items-center justify-center bg-[${designatedColor.ACCENT}]`}>
           <CustomText
             style={tw`text-[${designatedColor.ON_ACCENT}] text-[16px] font-bold`}>
-            {saved ? '담았어요' : '내 보관함에 담기'}
+            {saved ? t('담았어요') : t('내 보관함에 담기')}
           </CustomText>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={share}
           accessibilityRole="button"
-          accessibilityLabel="공유"
+          accessibilityLabel={t('공유')}
           activeOpacity={0.85}
           style={tw`ml-2 min-h-[48px] px-5 rounded-[14px] items-center justify-center bg-[${designatedColor.SURFACE}]`}>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[16px] font-bold`}>
-            공유
+            {t('공유')}
           </CustomText>
         </TouchableOpacity>
       </View>

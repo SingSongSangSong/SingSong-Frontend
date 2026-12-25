@@ -12,6 +12,7 @@ import CustomText from '../text/CustomText';
 import CornerDownIcon from '../../assets/svg/cornerDown.svg';
 import Popover from 'react-native-popover-view';
 import {CustomModal} from '../message/CustomModal';
+import {t} from '../../i18n';
 
 interface PostRecommentItemProps {
   postId: number;
@@ -187,7 +188,7 @@ PostRecommentItemProps) => {
                 handleOnPressRecommentDelete(postCommentId);
               }}>
               <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                삭제
+                {t('삭제')}
               </CustomText>
             </TouchableOpacity>
           )}
@@ -199,7 +200,7 @@ PostRecommentItemProps) => {
               setIsVisible(false);
             }}>
             <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-              신고
+              {t('신고')}
             </CustomText>
           </TouchableOpacity>
           <TouchableOpacity
@@ -211,7 +212,7 @@ PostRecommentItemProps) => {
               setIsShowBlacklistModal(true);
             }}>
             <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-              차단
+              {t('차단')}
             </CustomText>
           </TouchableOpacity>
           {/* {postDetailHandler.postDetailed?.isWriter && (
@@ -229,16 +230,16 @@ PostRecommentItemProps) => {
       <CustomModal
         visible={isShowBlacklistModal}
         onClose={() => setIsShowBlacklistModal(false)}
-        message={
-          '사용자를 차단하면 이 사용자의 댓글과 활동이 숨겨집니다.\n차단하시겠습니까?'
-        }
+        message={t(
+          '사용자를 차단하면 이 사용자의 댓글과 활동이 숨겨집니다.\n차단하시겠습니까?',
+        )}
         onConfirm={() => {
           setIsShowBlacklistModal(false);
           onPressRecommentBlacklist();
         }}
         onCancel={() => setIsShowBlacklistModal(false)}
-        confirmText="차단"
-        cancelText="취소"
+        confirmText={t('차단')}
+        cancelText={t('취소')}
       />
     </View>
   );

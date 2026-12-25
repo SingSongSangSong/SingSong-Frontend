@@ -6,6 +6,7 @@ import CustomText from '../../components/text/CustomText';
 import {PartyButton} from '../../components/module/PartyButton';
 import {designatedColor} from '../../constants';
 import usePartyStore, {MAX_MEMBERS} from '../../store/usePartyStore';
+import {t} from '../../i18n';
 
 function MembersScreen({navigation}: {navigation: {goBack: () => void}}) {
   const {members, add, remove, expireIfStale} = usePartyStore();
@@ -25,10 +26,12 @@ function MembersScreen({navigation}: {navigation: {goBack: () => void}}) {
       keyboardShouldPersistTaps="handled">
       <CustomText
         style={tw`text-[${designatedColor.TEXT}] text-[22px] font-bold mt-4`}>
-        오늘 같이 온 사람
+        {t('오늘 같이 온 사람')}
       </CustomText>
       <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1`}>
-        룰렛·사다리·듀엣이 이 이름으로 돌아가요 (최대 {MAX_MEMBERS}명)
+        {t('룰렛·사다리·듀엣이 이 이름으로 돌아가요 (최대 {n}명)', {
+          n: MAX_MEMBERS,
+        })}
       </CustomText>
       <View style={tw`flex-row items-center mt-5`}>
         <TextInput
@@ -37,21 +40,21 @@ function MembersScreen({navigation}: {navigation: {goBack: () => void}}) {
           blurOnSubmit={false}
           onChangeText={setName}
           onSubmitEditing={submit}
-          placeholder="이름 또는 별명"
+          placeholder={t('이름 또는 별명')}
           placeholderTextColor={designatedColor.TEXT_MUTED}
           maxLength={8}
           returnKeyType="done"
-          accessibilityLabel="이름"
+          accessibilityLabel={t('이름')}
           style={tw`flex-1 min-h-[48px] rounded-[14px] px-4 text-[16px] text-[${designatedColor.TEXT}] bg-[${designatedColor.SURFACE}]`}
         />
         <TouchableOpacity
           onPress={submit}
           accessibilityRole="button"
-          accessibilityLabel="추가"
+          accessibilityLabel={t('추가')}
           style={tw`ml-2 min-h-[48px] px-5 rounded-[14px] items-center justify-center bg-[${designatedColor.ACCENT}]`}>
           <CustomText
             style={tw`text-[${designatedColor.ON_ACCENT}] font-bold text-[16px]`}>
-            추가
+            {t('추가')}
           </CustomText>
         </TouchableOpacity>
       </View>
@@ -61,7 +64,7 @@ function MembersScreen({navigation}: {navigation: {goBack: () => void}}) {
             key={m}
             onPress={() => remove(m)}
             accessibilityRole="button"
-            accessibilityLabel={`${m} 빼기`}
+            accessibilityLabel={t('{name} 빼기', {name: m})}
             style={tw`flex-row items-center min-h-[40px] px-4 rounded-full mr-2 mb-2 bg-[${designatedColor.SURFACE}]`}>
             <CustomText style={tw`text-[${designatedColor.TEXT}] text-[15px]`}>
               {m}
@@ -73,7 +76,11 @@ function MembersScreen({navigation}: {navigation: {goBack: () => void}}) {
         ))}
       </View>
       {members.length >= 2 ? (
-        <PartyButton label="완료" onPress={() => navigation.goBack()} primary />
+        <PartyButton
+          label={t('완료')}
+          onPress={() => navigation.goBack()}
+          primary
+        />
       ) : null}
     </ScrollView>
   );

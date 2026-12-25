@@ -12,6 +12,7 @@ import {getSingNow} from '../../api/song-api';
 import usePreference from '../../hooks/usePreference';
 import useRecentKeeps from '../../hooks/useRecentKeeps';
 import {mergeSingNow} from '../../utils/singNow';
+import {t} from '../../i18n';
 
 interface SingNowModuleProps {
   onPressSongButton: (
@@ -66,9 +67,9 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
   return (
     <View style={tw`w-full pt-6 pb-2`}>
       <SectionHeader
-        title="지금 부를 노래"
+        title={t('지금 부를 노래')}
         // only once the saved preference is loaded, or saving would wipe stored tags and range
-        actionLabel={preference ? '취향 바꾸기' : undefined}
+        actionLabel={preference ? t('취향 바꾸기') : undefined}
         onPressAction={() => setOpen(true)}
       />
       {hasRecs && (
@@ -80,7 +81,7 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
               onPress={() => setOpen(true)}>
               <CustomText
                 style={tw`text-[${designatedColor.ACCENT}] text-[13px]`}>
-                남자/여자 노래 고르기
+                {t('남자/여자 노래 고르기')}
               </CustomText>
             </TouchableOpacity>
           ) : (
@@ -100,7 +101,7 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
             }}>
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
-              {singNowQ.isFetching ? '고르는 중…' : '다른 곡 보기'}
+              {singNowQ.isFetching ? t('고르는 중…') : t('다른 곡 보기')}
             </CustomText>
           </TouchableOpacity>
         </View>
@@ -130,11 +131,11 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
                 style={tw`w-36 mr-2 p-3 rounded-xl justify-center bg-[${designatedColor.ACCENT_SOFT}]`}>
                 <CustomText
                   style={tw`text-[${designatedColor.TEXT}] font-bold text-[16px]`}>
-                  취향 고르기
+                  {t('취향 고르기')}
                 </CustomText>
                 <CustomText
                   style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] mt-1`}>
-                  고르면 부를 노래를 골라 드려요
+                  {t('고르면 부를 노래를 골라 드려요')}
                 </CustomText>
               </TouchableOpacity>
             ) : undefined
@@ -166,14 +167,14 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
           initial={preference}
           initialTags={preference?.tags}
           showTags
-          saveLabel="저장"
+          saveLabel={t('저장')}
           onSave={async p => {
             const ok = await save(p);
             close();
             if (!ok) {
               Toast.show({
                 type: 'selectedToast',
-                text1: '저장하지 못했어요. 잠시 후 다시 시도해 주세요.',
+                text1: t('저장하지 못했어요. 잠시 후 다시 시도해 주세요.'),
                 position: 'bottom',
                 visibilityTime: 2000,
               });

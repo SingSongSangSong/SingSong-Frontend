@@ -15,6 +15,7 @@ import CustomText from '../../components/text/CustomText';
 import ArrowRightIcon from '../../assets/svg/arrowRightGray.svg';
 import {EmptyState} from '../../components/message/EmptyState';
 import {AiResultHeader} from '../../components/module/ai/AiResultHeader';
+import {t} from '../../i18n';
 
 type AiLlmResultScreenProps =
   | StackScreenProps<
@@ -94,20 +95,20 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
     <View style={tw`py-8`}>
       <CustomText
         style={tw`text-[${designatedColor.TEXT}] text-base text-center font-bold`}>
-        앗! 추천 노래는 여기까지에요
+        {t('앗! 추천 노래는 여기까지에요')}
       </CustomText>
       <CustomText
         style={tw`text-[${designatedColor.TEXT}] text-base text-center py-2 font-bold`}>
-        다시 추천을 받는 화면으로 이동할까요?
+        {t('다시 추천을 받는 화면으로 이동할까요?')}
       </CustomText>
       <View style={tw`flex-row justify-center items-center py-4`}>
         <OutlineButton
-          title="네, 다시 추천 받을래요"
+          title={t('네, 다시 추천 받을래요')}
           color={designatedColor.VIOLET2}
           onPress={handleOnNavigateYes}
         />
         <OutlineButton
-          title="아니요, 홈으로 이동할래요"
+          title={t('아니요, 홈으로 이동할래요')}
           color={designatedColor.GRAY1}
           onPress={handleOnNavigateNo}
         />
@@ -117,18 +118,18 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
 
   const renderEmptyComponent = () => (
     <View style={tw`flex-1 justify-center py-8`}>
-      <EmptyState message="추천 노래가 없어요" character="sangsong" />
+      <EmptyState message={t('추천 노래가 없어요')} character="sangsong" />
 
       <View style={tw`w-full py-6 px-4`}>
         <CustomText
           style={tw`text-[${designatedColor.VIOLET2}] text-[16px] py-2`}>
-          다음 키워드를 참고해보세요
+          {t('다음 키워드를 참고해보세요')}
         </CustomText>
         {mainTitleList.map((title, index) => (
           <CustomText
             key={index}
             style={tw`text-[${designatedColor.GRAY1}] py-1 px-2 text-[15px]`}>
-            {index + 1}. {title}
+            {index + 1}. {t(title)}
           </CustomText>
         ))}
         <TouchableOpacity
@@ -136,7 +137,7 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
           onPress={aiLlmResultHandler.handleOnPressInfo}
           activeOpacity={1.0}>
           <CustomText style={tw`text-[${designatedColor.GRAY2}]`}>
-            더 정확한 추천을 받고 싶다면?
+            {t('더 정확한 추천을 받고 싶다면?')}
           </CustomText>
           <ArrowRightIcon color={designatedColor.TEXT} width={24} height={24} />
         </TouchableOpacity>
@@ -145,10 +146,7 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
   );
 
   return (
-    <View
-      style={[
-        tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`,
-      ]}>
+    <View style={[tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`]}>
       {/* <View style={tw`justify-center items-center py-12`}>
         <CustomText style={tw`text-lg text-[${designatedColor.TEXT}] font-bold`}>
           싱송이와 생송이가 추천하는 노래에요

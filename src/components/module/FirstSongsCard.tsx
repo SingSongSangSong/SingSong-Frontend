@@ -4,6 +4,7 @@ import tw from 'twrnc';
 import {designatedColor} from '../../constants';
 import useRecentKeeps from '../../hooks/useRecentKeeps';
 import CustomText from '../text/CustomText';
+import {t} from '../../i18n';
 
 const GOAL = 3;
 
@@ -16,18 +17,18 @@ export const FirstSongsCard = ({onPress}: {onPress: () => void}) => {
   return (
     <TouchableOpacity
       accessibilityRole="button"
-      accessibilityLabel={`부를 노래 3곡 담기, ${count}곡 담음`}
+      accessibilityLabel={t('부를 노래 3곡 담기, {count}곡 담음', {count})}
       activeOpacity={0.85}
       onPress={onPress}
       style={tw`flex-row items-center mx-3 mb-3 px-4 py-4 rounded-[16px] bg-[${designatedColor.ACCENT_SOFT}]`}>
       <View style={tw`flex-1 min-w-0 mr-3`}>
         <CustomText
           style={tw`text-[16px] font-bold text-[${designatedColor.TEXT}]`}>
-          부를 노래 3곡 담기
+          {t('부를 노래 3곡 담기')}
         </CustomText>
         <CustomText
           style={tw`mt-1 text-[13px] text-[${designatedColor.TEXT_MUTED}]`}>
-          담아 두면 코노에서 번호를 바로 볼 수 있어요
+          {t('담아 두면 코노에서 번호를 바로 볼 수 있어요')}
         </CustomText>
       </View>
       <CustomText

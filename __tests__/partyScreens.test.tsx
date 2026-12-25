@@ -36,6 +36,7 @@ jest.setTimeout(30000);
 import {Share, TextInput} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+import {applyLang} from '../src/i18n';
 import usePartyStore from '../src/store/usePartyStore';
 import MembersScreen from '../src/screens/playground/MembersScreen';
 import RouletteScreen from '../src/screens/playground/RouletteScreen';
@@ -125,7 +126,10 @@ describe('RouletteScreen', () => {
   });
 
   it('builds the singing order, removing each winner', async () => {
-    usePartyStore.setState({savedAt: Date.now(), members: ['민수', '지영', '현우']});
+    usePartyStore.setState({
+      savedAt: Date.now(),
+      members: ['민수', '지영', '현우'],
+    });
     const r = await render(<RouletteScreen {...nav('r', {mode: 'order'})} />);
     await press(r, '돌리기');
     await settle();
@@ -139,12 +143,17 @@ describe('RouletteScreen', () => {
   });
 
   it('keeps the order usable when members change mid-game', async () => {
-    usePartyStore.setState({savedAt: Date.now(), members: ['민수', '지영', '현우', '수진']});
+    usePartyStore.setState({
+      savedAt: Date.now(),
+      members: ['민수', '지영', '현우', '수진'],
+    });
     const r = await render(<RouletteScreen {...nav('r', {mode: 'order'})} />);
     await press(r, '돌리기');
     await settle(); // 1번 민수
     // 민수 leaves, 지영 too: one person left -> placed last, can restart
-    await act(async () => {usePartyStore.setState({savedAt: Date.now(), members: ['현우', '수진']});});
+    await act(async () => {
+      usePartyStore.setState({savedAt: Date.now(), members: ['현우', '수진']});
+    });
     await press(r, '돌리기');
     await settle(); // 현우 picked
     let t = texts(r);
@@ -155,7 +164,10 @@ describe('RouletteScreen', () => {
     // a latecomer joins after the order is done: they and the auto-placed last
     // one get spun again instead of the game getting stuck
     await act(async () => {
-      usePartyStore.setState({savedAt: Date.now(), members: ['현우', '수진', '늦은']});
+      usePartyStore.setState({
+        savedAt: Date.now(),
+        members: ['현우', '수진', '늦은'],
+      });
     });
     await press(r, '돌리기');
     await settle();
@@ -199,6 +211,24 @@ describe('RouletteScreen', () => {
     await press(r, '이 주제로 노래 뽑기');
     expect(push).toHaveBeenCalledWith('_PlaygroundSongPick', {genre: 'ballad'});
   });
+
+  it('다른 언어로 보이는 주제도 같은 장르로 이어진다', async () => {
+    (Math.random as jest.Mock).mockReturnValue(0.15);
+    applyLang('en');
+    try {
+      const r = await render(<RouletteScreen {...nav('r', {mode: 'topic'})} />);
+      await press(r, 'Spin');
+      await settle();
+      expect(texts(r)).not.toMatch(/[가-힣]/);
+      push.mockClear();
+      await press(r, 'Draw a song for this theme');
+      expect(push).toHaveBeenCalledWith('_PlaygroundSongPick', {
+        genre: 'ballad',
+      });
+    } finally {
+      applyLang('ko');
+    }
+  });
 });
 
 describe('LadderScreen', () => {
@@ -226,7 +256,10 @@ describe('DuetScreen', () => {
   }));
 
   it('pairs members into teams, each with a duet song', async () => {
-    usePartyStore.setState({savedAt: Date.now(), members: ['a', 'b', 'c', 'd']});
+    usePartyStore.setState({
+      savedAt: Date.now(),
+      members: ['a', 'b', 'c', 'd'],
+    });
     (getPick as jest.Mock).mockResolvedValue(duets);
     const r = await render(<DuetScreen {...nav('d')} />);
     await press(r, '짝 정하기');
@@ -238,7 +271,10 @@ describe('DuetScreen', () => {
   });
 
   it('swaps one team song for one nobody else has', async () => {
-    usePartyStore.setState({savedAt: Date.now(), members: ['a', 'b', 'c', 'd']});
+    usePartyStore.setState({
+      savedAt: Date.now(),
+      members: ['a', 'b', 'c', 'd'],
+    });
     (getPick as jest.Mock).mockResolvedValue(duets);
     const r = await render(<DuetScreen {...nav('d')} />);
     await press(r, '짝 정하기');

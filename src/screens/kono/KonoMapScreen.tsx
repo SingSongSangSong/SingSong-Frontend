@@ -39,6 +39,7 @@ import useGuestLogin from '../../hooks/useGuestLogin';
 import CustomText from '../../components/text/CustomText';
 import KonoSheet from '../../components/kono/KonoSheet';
 import KonoPromptCard from '../../components/kono/KonoPromptCard';
+import {getLang, msg, t} from '../../i18n';
 
 type Props = StackScreenProps<
   KonoStackParamList,
@@ -51,11 +52,11 @@ const LOCATION =
     ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
     : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
 const ASKED = 'konoLocationAsked';
-const LOCATION_NOTICE = '위치를 켜면 내 주변 코노를 보고 평가할 수 있어요';
+const LOCATION_NOTICE = msg('위치를 켜면 내 주변 코노를 보고 평가할 수 있어요');
 const PIN_IMAGE = {symbol: 'black'} as const; // 핀 500개에 매 렌더 새 객체를 넘기지 않게
 const CHIPS: [string, boolean][] = [
-  ['전체', false],
-  ['코노만', true],
+  [msg('전체'), false],
+  [msg('코노만'), true],
 ];
 
 const pinColor = (k: KonoPin) =>
@@ -120,7 +121,7 @@ function KonoMapScreen({route}: Props) {
       () => {
         setLocated(true);
         setNoLocation(true);
-        fromButton && showToast('내 위치를 찾지 못했어요');
+        fromButton && showToast(t('내 위치를 찾지 못했어요'));
       },
       {timeout: 10000, maximumAge: 60000},
     );
@@ -144,7 +145,7 @@ function KonoMapScreen({route}: Props) {
 
   useEffect(() => {
     if (detail.isError) {
-      showToast('코노 정보를 불러오지 못했어요');
+      showToast(t('코노 정보를 불러오지 못했어요'));
       setPin(null);
     }
   }, [detail.isError]);
@@ -154,9 +155,9 @@ function KonoMapScreen({route}: Props) {
     pin !== null &&
     distanceM(me.latitude, me.longitude, pin.lat, pin.lng) <= KONO_RATE_M;
   const banner = list.isError
-    ? '코노를 불러오지 못했어요'
+    ? t('코노를 불러오지 못했어요')
     : list.data?.truncated
-    ? '지도를 더 확대해 주세요'
+    ? t('지도를 더 확대해 주세요')
     : null;
 
   return (
@@ -169,6 +170,7 @@ function KonoMapScreen({route}: Props) {
           longitude: GANGNAM.lng,
           zoom: 15,
         }}
+        locale={getLang() === 'ko' ? undefined : 'en'}
         isShowZoomControls={false}
         isShowScaleBar={false}
         logoAlign="TopRight" // 아래 카드가 네이버 로고를 가리지 않게
@@ -220,7 +222,7 @@ function KonoMapScreen({route}: Props) {
                     styles.chipText,
                     on && {color: designatedColor.ON_ACCENT},
                   ]}>
-                  {label}
+                  {t(label)}
                 </CustomText>
               </TouchableOpacity>
             );
@@ -235,17 +237,19 @@ function KonoMapScreen({route}: Props) {
         {noLocation && (
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityLabel={LOCATION_NOTICE}
+            accessibilityLabel={t(LOCATION_NOTICE)}
             onPress={() => locate(true)}
             style={[
               styles.banner,
               styles.row,
               {backgroundColor: designatedColor.SURFACE},
             ]}>
-            <CustomText style={styles.chipText}>{LOCATION_NOTICE}</CustomText>
+            <CustomText style={styles.chipText}>
+              {t(LOCATION_NOTICE)}
+            </CustomText>
             <CustomText
               style={[styles.chipText, {color: designatedColor.ACCENT}]}>
-              켜기
+              {t('켜기')}
             </CustomText>
           </TouchableOpacity>
         )}
@@ -254,7 +258,7 @@ function KonoMapScreen({route}: Props) {
       <View pointerEvents="box-none" style={styles.bottom}>
         <TouchableOpacity
           accessibilityRole="button"
-          accessibilityLabel="내 위치"
+          accessibilityLabel={t('내 위치')}
           onPress={() => locate(true)}
           style={[
             styles.locate,

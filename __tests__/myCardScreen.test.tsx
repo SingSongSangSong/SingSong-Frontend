@@ -25,6 +25,7 @@ import {captureRef} from 'react-native-view-shot';
 import Share from 'react-native-share';
 import MyCardScreen from '../src/screens/playground/MyCardScreen';
 import {getMyCard} from '../src/api/card-api';
+import {applyLang} from '../src/i18n';
 
 const texts = (r: TestRenderer.ReactTestRenderer) =>
   r.root
@@ -96,6 +97,18 @@ describe('MyCardScreen', () => {
     expect(getMyCard).not.toHaveBeenCalled();
     await press(r, '로그인');
     expect(mockGoLogin).toHaveBeenCalled();
+  });
+
+  it('고른 언어로 카드를 받고 서버의 한국어 장르도 옮긴다', async () => {
+    (getMyCard as jest.Mock).mockResolvedValue(card);
+    applyLang('en');
+    try {
+      const r = await mount();
+      expect(getMyCard).toHaveBeenCalledWith('en');
+      expect(texts(r)).toContain('Ballads');
+    } finally {
+      applyLang('ko');
+    }
   });
 
   it('not ready shows guidance and goes to explore tab', async () => {
