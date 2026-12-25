@@ -51,11 +51,12 @@ const ReminderConsentSheet = () => {
           ]}>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[18px] mb-2`}>
-            이번 주말, 부를 노래 알려드릴까요?
+            좋아하는 가수 신곡, 알려드릴까요?
           </CustomText>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[15px] mb-5`}>
-            담아 둔 노래와 인기곡을 금·토 저녁에 앱 알림으로 보내요.
+            좋아하는 가수 신곡, 내 또래 차트, 주말에 부를 노래를 앱 알림으로
+            보내요. 주 4개를 넘지 않아요.
           </CustomText>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[13px] font-bold mb-1`}>

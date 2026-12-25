@@ -121,3 +121,7 @@ export async function putMemberPreference(p: {
   }
   await axiosInstance.put(API_MEMBER.PREFERENCE, body);
 }
+
+export async function putMarketingConsent(agreed: boolean): Promise<void> {
+  await axiosInstance.put(API_MEMBER.MARKETING_CONSENT, {agreed});
+}

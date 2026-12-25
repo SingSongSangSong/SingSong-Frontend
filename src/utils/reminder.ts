@@ -10,6 +10,7 @@ import notifee, {
 } from 'react-native-notify-kit';
 import {openSettings} from 'react-native-permissions';
 import {getKeepV2} from '../api/keep-api';
+import {putMarketingConsent} from '../api/member-api';
 import {
   homeStackNavigations,
   keepStackNavigations,
@@ -29,6 +30,7 @@ import {showToast} from './toast';
 type Consent = {agreed: boolean; at: string};
 
 const CONSENT_KEY = 'REMINDER_CONSENT';
+const UNSYNCED_KEY = 'REMINDER_CONSENT_UNSYNCED';
 const ID_PREFIX = 'revisit-';
 const CATEGORY_ID = 'revisit';
 const STOP = {id: 'stop', title: '무료 수신거부'};
@@ -48,12 +50,41 @@ export const loadConsent = async (): Promise<Consent | null> => {
 
 const hasAgreed = async () => (await loadConsent())?.agreed === true;
 
+const sendConsent = async () => {
+  if (!(await AsyncStorage.getItem(UNSYNCED_KEY))) {
+    return;
+  }
+  const sent = await AsyncStorage.getItem(CONSENT_KEY);
+  const consent = await loadConsent();
+  if (consent) {
+    await putMarketingConsent(consent.agreed);
+  }
+  // 보내는 사이에 답이 바뀌었으면 표시를 남겨 새 답도 보낸다.
+  if ((await AsyncStorage.getItem(CONSENT_KEY)) === sent) {
+    await AsyncStorage.removeItem(UNSYNCED_KEY);
+  }
+};
+
+let syncing = Promise.resolve();
+
+// 서버에 못 보낸 답을 보낸다. 한 줄로 세워 늦게 간 옛 답이 새 답을 덮지 않게 한다.
+export const syncConsent = (): Promise<void> =>
+  (syncing = syncing
+    .then(sendConsent)
+    .catch(e => console.warn('알림 동의 서버 저장 실패:', e)));
+
 const saveConsent = async (agreed: boolean, now = new Date()) => {
   await AsyncStorage.setItem(
     CONSENT_KEY,
     JSON.stringify({agreed, at: now.toISOString()}),
   );
   useReminderStore.setState({agreed});
+  // 표시를 먼저 남기면 보내다 앱이 꺼져도 다음에 다시 보낸다.
+  await AsyncStorage.setItem(UNSYNCED_KEY, '1').catch(e =>
+    console.warn('알림 동의 표시 실패:', e),
+  );
+  // 기다리지 않는다: 느린 서버가 권한 창이나 수신거부를 붙잡으면 안 된다.
+  syncConsent();
 };
 
 const resultText = (agreed: boolean, now: Date) =>
@@ -70,6 +101,7 @@ const cancelAll = () => notifee.cancelTriggerNotifications();
 // 곡을 받거나 예약을 넣는 사이에 꺼질 수 있어 동의를 세 번 본다. 잠금은 쓰지 않는다:
 // 수신거부 버튼 처리가 네트워크를 기다리면 iOS가 앱을 끊는다.
 export const refreshReminders = async (now = new Date()): Promise<void> => {
+  syncConsent(); // 아래에서 일찍 끝나도 다시 보낸다
   try {
     if (!(await hasAgreed())) {
       return await cancelAll();
@@ -170,6 +202,7 @@ export const stopReminders = async (
 // 로그아웃·탈퇴: 다음 사람이 쓸 수 있으니 동의 기록까지 지운다.
 export const clearReminders = async (): Promise<void> => {
   await AsyncStorage.removeItem(CONSENT_KEY);
+  await AsyncStorage.removeItem(UNSYNCED_KEY);
   useReminderStore.setState({agreed: false});
   await cancelAll();
 };

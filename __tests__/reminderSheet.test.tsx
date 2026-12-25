@@ -9,6 +9,9 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 jest.mock('../src/api/keep-api', () => ({
   getKeepV2: jest.fn(() => Promise.resolve({data: {songs: []}})),
 }));
+jest.mock('../src/api/member-api', () => ({
+  putMarketingConsent: jest.fn(() => Promise.resolve()),
+}));
 jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
 jest.mock('@amplitude/analytics-react-native', () => ({track: jest.fn()}));
 jest.mock('react-native-safe-area-context', () => ({
@@ -176,8 +179,8 @@ describe('동의 창', () => {
   it('정해진 문구가 있다', () => {
     const json = JSON.stringify(open().toJSON());
     for (const text of [
-      '이번 주말, 부를 노래 알려드릴까요?',
-      '담아 둔 노래와 인기곡을 금·토 저녁에 앱 알림으로 보내요.',
+      '좋아하는 가수 신곡, 알려드릴까요?',
+      '좋아하는 가수 신곡, 내 또래 차트, 주말에 부를 노래를 앱 알림으로 보내요. 주 4개를 넘지 않아요.',
       '(선택) 광고성 정보 수신 동의',
       '설정이나 알림에서 언제든 무료로 끌 수 있어요.',
       '동의하고 받기',
