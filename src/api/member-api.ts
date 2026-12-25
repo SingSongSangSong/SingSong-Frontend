@@ -50,13 +50,21 @@ export async function postMemberLoginExtra(birthYear: string, gender: string) {
 
 // 일부 기기·에뮬레이터는 getToken이 안 끝난다. 2초 넘으면 토큰 없이 로그아웃한다.
 async function getDeviceTokenForLogout(): Promise<string | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
       getToken(getMessaging()),
-      new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), 2000)),
+      new Promise<undefined>(resolve => {
+        timer = setTimeout(() => {
+          console.warn('FCM 토큰이 2초 안에 안 와 토큰 없이 로그아웃');
+          resolve(undefined);
+        }, 2000);
+      }),
     ]);
   } catch (e) {
     console.warn('FCM 토큰 없이 로그아웃:', e);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
