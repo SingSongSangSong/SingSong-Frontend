@@ -299,12 +299,45 @@ describe('동의를 서버에 보내기', () => {
     offline();
     await agreeReminders(WED);
     await flush();
-    put.mockClear();
     await clearReminders();
     expect(unsynced()).toBeUndefined();
+    put.mockClear();
     await refreshReminders(WED);
     await flush();
     expect(put).not.toHaveBeenCalled();
+  });
+
+  it('못 보낸 거부는 로그아웃 때 지우기 전에 다시 보낸다', async () => {
+    offline();
+    await declineReminders();
+    await flush();
+    expect(unsynced()).toBe('1');
+    const atSend: unknown[][] = [];
+    put.mockReset().mockImplementation(async (agreed: boolean) => {
+      atSend.push([agreed, unsynced(), mockStorage.has('REMINDER_CONSENT')]);
+    });
+    await clearReminders();
+    expect(atSend).toEqual([[false, '1', true]]);
+    expect(unsynced()).toBeUndefined();
+    expect(await loadConsent()).toBeNull();
+  });
+
+  it('서버가 답하지 않아도 로그아웃은 3초만 기다린다', async () => {
+    let release!: () => void;
+    put.mockReturnValueOnce(new Promise<void>(r => (release = r)));
+    await declineReminders();
+    jest.useFakeTimers({doNotFake: ['setImmediate', 'nextTick']});
+    const done = jest.fn();
+    const clearing = clearReminders().then(done);
+    await jest.advanceTimersByTimeAsync(2999);
+    expect(done).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(1);
+    jest.useRealTimers();
+    await clearing;
+    expect(await loadConsent()).toBeNull();
+    expect(unsynced()).toBeUndefined();
+    release(); // 다음 테스트의 줄을 막지 않는다
+    await syncConsent();
   });
 });
 

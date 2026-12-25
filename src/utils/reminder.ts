@@ -34,6 +34,7 @@ const UNSYNCED_KEY = 'REMINDER_CONSENT_UNSYNCED';
 const ID_PREFIX = 'revisit-';
 const CATEGORY_ID = 'revisit';
 const STOP = {id: 'stop', title: '무료 수신거부'};
+const LOGOUT_SYNC_MS = 3000; // 로그아웃이 서버를 기다리는 최대 시간
 const SHEET_CLOSE_MS = 600; // 창이 닫히는 애니메이션이 끝날 때까지
 const LEGACY_IDS = [0, 1, 2, 3, 4].map(i => `revisit-reminder-${i}`);
 
@@ -201,6 +202,13 @@ export const stopReminders = async (
 
 // 로그아웃·탈퇴: 다음 사람이 쓸 수 있으니 동의 기록까지 지운다.
 export const clearReminders = async (): Promise<void> => {
+  // 못 보낸 수신거부를 지우기 전에 한 번 더 보낸다. syncConsent는 실패해도 던지지 않는다.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    syncConsent(),
+    new Promise<void>(resolve => (timer = setTimeout(resolve, LOGOUT_SYNC_MS))),
+  ]);
+  clearTimeout(timer);
   await AsyncStorage.removeItem(CONSENT_KEY);
   await AsyncStorage.removeItem(UNSYNCED_KEY);
   useReminderStore.setState({agreed: false});
