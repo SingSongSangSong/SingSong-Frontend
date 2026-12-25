@@ -6,6 +6,7 @@ import CustomText from '../text/CustomText';
 import {KeepListSlots} from '../../types';
 import {slotLimitMessage} from '../../utils/keepSlots';
 import {navigateToKonoMap} from '../../navigations/rootNavigation';
+import {t} from '../../i18n';
 
 type Props = {
   slots: KeepListSlots;
@@ -17,7 +18,7 @@ type Props = {
 const KeepSlotLimit = ({slots, onLeave}: Props) => (
   <>
     <CustomText style={tw`text-[${designatedColor.TEXT}] text-[18px] mb-2`}>
-      보관함을 더 만들려면
+      {t('보관함을 더 만들려면')}
     </CustomText>
     <CustomText
       testID="keep-slot-limit"
@@ -33,7 +34,7 @@ const KeepSlotLimit = ({slots, onLeave}: Props) => (
         navigateToKonoMap();
       }}>
       <CustomText style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
-        코노 지도 보기
+        {t('코노 지도 보기')}
       </CustomText>
     </TouchableOpacity>
   </>

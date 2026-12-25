@@ -34,6 +34,7 @@ import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
 import {logTrack} from '../../utils';
 import {EmptyState} from '../../components/message/EmptyState';
+import {t} from '../../i18n';
 
 type CommentScreenProps =
   | StackScreenProps<
@@ -159,7 +160,7 @@ function CommentScreen(props: CommentScreenProps) {
             ListEmptyComponent={
               <View style={tw`w-full h-full justify-center items-center`}>
                 <View style={tw`flex-1 justify-center items-center`}>
-                  <EmptyState message="댓글이 없어요" />
+                  <EmptyState message={t('댓글이 없어요')} />
                 </View>
               </View>
             }
@@ -175,7 +176,6 @@ function CommentScreen(props: CommentScreenProps) {
         {commentHandler.isKeyboardVisible && (
           <CommentKeyboard
             onSendPress={commentHandler.handleOnPressSendButton}
-            text="댓글"
           />
         )}
       </View>
@@ -272,14 +272,14 @@ function CommentScreen(props: CommentScreenProps) {
                 style={tw`bg-[${designatedColor.BG}] rounded-t-xl overflow-hidden`}>
                 <CustomText
                   style={tw`text-[${designatedColor.TEXT}] font-bold text-xl my-4 px-4`}>
-                  댓글
+                  {t('댓글')}
                 </CustomText>
                 <View
                   style={tw`items-start border-b border-[${designatedColor.GRAY4}] py-4`}>
                   {commentHandler.isWriter && (
                     <View style={tw`mb-3`}>
                       <TextButton
-                        title="삭제하기"
+                        title={t('삭제하기')}
                         onPress={commentHandler.handleOnPressDeleteComment}
                         color={designatedColor.TEXT}
                         size={4}
@@ -288,7 +288,7 @@ function CommentScreen(props: CommentScreenProps) {
                   )}
                   <View style={tw`my-3`}>
                     <TextButton
-                      title="신고하기"
+                      title={t('신고하기')}
                       onPress={handleOnPressReport}
                       color={designatedColor.TEXT}
                       size={4}
@@ -296,7 +296,7 @@ function CommentScreen(props: CommentScreenProps) {
                   </View>
                   <View style={tw`mt-3`}>
                     <TextButton
-                      title="차단하기"
+                      title={t('차단하기')}
                       onPress={() => {
                         commentHandler.handleOnPressBlacklistForIOS();
                         // commentHandler.setIsModalVisible(false);
@@ -313,7 +313,7 @@ function CommentScreen(props: CommentScreenProps) {
                 </View>
                 <View style={tw`py-4`}>
                   <TextButton
-                    title="닫기"
+                    title={t('닫기')}
                     onPress={() => {
                       commentHandler.setIsKeyboardVisible(true);
                       commentHandler.setIsModalVisible(false);
@@ -331,13 +331,13 @@ function CommentScreen(props: CommentScreenProps) {
       <CustomModal
         visible={commentHandler.isBlacklist}
         onClose={() => commentHandler.setIsBlacklist(false)}
-        message={
-          '사용자를 차단하면 이 사용자의 댓글과 활동이 숨겨집니다.\n차단하시겠습니까?'
-        }
+        message={t(
+          '사용자를 차단하면 이 사용자의 댓글과 활동이 숨겨집니다.\n차단하시겠습니까?',
+        )}
         onConfirm={commentHandler.handleOnPressBlacklist}
         onCancel={() => commentHandler.setIsBlacklist(false)}
-        confirmText="차단"
-        cancelText="취소"
+        confirmText={t('차단')}
+        cancelText={t('취소')}
       />
     </View>
   );

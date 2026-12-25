@@ -5,6 +5,7 @@ import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import SearchIcon from '../../assets/svg/search.svg';
 import CharactersIcon from '../../assets/svg/singsongsangsong.svg';
+import {getLang} from '../../i18n';
 
 type HomeSearchBarProps = {onPress: () => void};
 
@@ -16,7 +17,10 @@ const HomeSearchBar = ({onPress}: HomeSearchBarProps) => (
         style={tw`text-[${designatedColor.TEXT}] font-bold text-[16px] mb-2`}>
         오늘은 뭐 부를까?
       </CustomText>
-      <CharactersIcon width={119} height={58} style={{marginBottom: -22}} />
+      {/* 한글로 그린 그림이라 다른 언어에서는 뺀다 */}
+      {getLang() === 'ko' && (
+        <CharactersIcon width={119} height={58} style={{marginBottom: -22}} />
+      )}
     </View>
     <View
       style={tw`flex-row items-center bg-[${designatedColor.SURFACE}] rounded-[12px] px-3.5 py-2.5`}>

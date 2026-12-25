@@ -13,6 +13,7 @@ import {
   postCommentLike,
 } from '../api/comment-api';
 import {postBlacklist} from '../api/member-api';
+import {t} from '../i18n';
 
 const useComment = (songNumber: number, songId: number) => {
   // const [comments, setComments] = useState<Comment[]>();
@@ -67,14 +68,14 @@ const useComment = (songNumber: number, songId: number) => {
     onError: () => {
       Toast.show({
         type: 'selectedToast',
-        text1: '댓글 삭제에 실패했습니다. 다시 시도해주세요',
+        text1: t('댓글 삭제에 실패했습니다. 다시 시도해주세요'),
         position: 'bottom',
         visibilityTime: 2000,
       });
     },
     onSuccess: () => {
       deleteComments(reportCommentId);
-      showToast('댓글이 삭제되었습니다.');
+      showToast(t('댓글이 삭제되었습니다.'));
       setIsModalVisible(false);
       setIsWriter(false);
     },
@@ -94,7 +95,7 @@ const useComment = (songNumber: number, songId: number) => {
     if (content.trim() === '') {
       Toast.show({
         type: 'selectedToast',
-        text1: '댓글을 입력해주세요.',
+        text1: t('댓글을 입력해주세요.'),
         position: 'bottom',
       });
     } else {
@@ -124,7 +125,7 @@ const useComment = (songNumber: number, songId: number) => {
     // setIsBlacklist(false);
     Toast.show({
       type: 'selectedToast',
-      text1: '차단되었습니다.',
+      text1: t('차단되었습니다.'),
       position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
       visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
     });
@@ -137,7 +138,7 @@ const useComment = (songNumber: number, songId: number) => {
     setIsBlacklist(false);
     Toast.show({
       type: 'selectedToast',
-      text1: '차단되었습니다.',
+      text1: t('차단되었습니다.'),
       position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
       visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
     });

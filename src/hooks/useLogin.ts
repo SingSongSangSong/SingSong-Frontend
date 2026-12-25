@@ -25,6 +25,7 @@ import {
   getToken as getFcmToken,
 } from '@react-native-firebase/messaging';
 import {postMemberLoginV2} from '../api/member-api';
+import {t} from '../i18n';
 import {resendConsentAfterLogin} from '../utils/reminder';
 
 type UseLoginProps = {
@@ -95,8 +96,9 @@ const useLogin = ({navigation}: UseLoginProps) => {
       setIsLoggedProcess(false);
       Toast.show({
         type: 'selectedToast',
-        text1:
+        text1: t(
           '카카오톡이 계정에 연결되어 있지 않습니다. \n연결 후 다시 시도해주세요.',
+        ),
         position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
         visibilityTime: 10000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
       });
@@ -191,8 +193,9 @@ const useLogin = ({navigation}: UseLoginProps) => {
       // console.log('isLoggedProcess', isLoggedProcess);
       Toast.show({
         type: 'selectedToast',
-        text1:
+        text1: t(
           'Apple이 계정에 연결되어 있지 않습니다. \n연결 후 다시 시도해주세요.',
+        ),
         position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
         visibilityTime: 10000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
       });
@@ -238,7 +241,7 @@ const useLogin = ({navigation}: UseLoginProps) => {
       setIsLoggedProcess(false);
       Toast.show({
         type: 'selectedToast',
-        text1: 'Google 로그인에 실패했습니다. \n잠시 후 다시 시도해주세요.',
+        text1: t('Google 로그인에 실패했습니다. \n잠시 후 다시 시도해주세요.'),
         position: 'bottom',
         visibilityTime: 10000,
       });
@@ -294,7 +297,7 @@ const useLogin = ({navigation}: UseLoginProps) => {
       setIsLoggedProcess(false);
       Toast.show({
         type: 'selectedToast',
-        text1: '로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+        text1: t('로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.'),
         position: 'bottom',
       });
     }

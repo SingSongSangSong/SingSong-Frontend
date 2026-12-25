@@ -5,6 +5,7 @@ import {designatedColor} from '../../../constants';
 import {KeepListItem} from '../../../types';
 import CustomText from '../../text/CustomText';
 import {UnknownChip} from './UnknownChip';
+import {t} from '../../../i18n';
 
 type Props = {
   lists: KeepListItem[];
@@ -52,7 +53,8 @@ const KeepListChips = ({
                 style={tw`text-[10px] text-[${
                   on ? designatedColor.ON_ACCENT : designatedColor.TEXT_MUTED
                 }]`}>
-                {' 공개'}
+                {' '}
+                {t('공개')}
               </CustomText>
             ) : null}
           </CustomText>
@@ -61,7 +63,7 @@ const KeepListChips = ({
     })}
     <TouchableOpacity
       testID="keeplist-more"
-      accessibilityLabel="보관함 메뉴"
+      accessibilityLabel={t('보관함 메뉴')}
       accessibilityRole="button"
       hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
       activeOpacity={0.8}
@@ -81,7 +83,7 @@ const KeepListChips = ({
       onPress={onCreate}
       style={tw`px-3 py-2 rounded-full border border-[${designatedColor.GRAY5}]`}>
       <CustomText style={tw`text-[13px] text-[${designatedColor.TEXT_MUTED}]`}>
-        + 새 보관함
+        {t('+ 새 보관함')}
       </CustomText>
     </TouchableOpacity>
     <UnknownChip onPress={onUnknown} />

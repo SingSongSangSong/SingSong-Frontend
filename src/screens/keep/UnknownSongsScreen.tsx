@@ -9,6 +9,8 @@ import {deleteUnknown, getUnknownSongs} from '../../api/unknown-api';
 import queryClient from '../../api/queryClient';
 import {showToast} from '../../utils/toast';
 import CustomText from '../../components/text/CustomText';
+import {t} from '../../i18n';
+import {SongName} from '../../hooks/useSongName';
 
 type Props = StackScreenProps<
   KeepStackParamList,
@@ -26,7 +28,7 @@ const UnknownSongsScreen = ({navigation}: Props) => {
     try {
       await deleteUnknown(songId);
     } catch {
-      showToast('잠시 후 다시 시도해 주세요');
+      showToast(t('잠시 후 다시 시도해 주세요'));
       return;
     }
     qc.setQueryData<ExploreSong[]>(['unknownSongs'], old =>
@@ -58,47 +60,55 @@ const UnknownSongsScreen = ({navigation}: Props) => {
         ListEmptyComponent={
           <CustomText
             style={tw`text-center mt-10 text-[${designatedColor.TEXT_MUTED}]`}>
-            {data ? '몰라요로 표시한 곡이 없어요' : ''}
+            {data ? t('몰라요로 표시한 곡이 없어요') : ''}
           </CustomText>
         }
         renderItem={({item}) => (
-          <View style={tw`flex-row items-center px-4 py-3`}>
-            <TouchableOpacity
-              onPress={() => open(item)}
-              accessibilityRole="button"
-              accessibilityLabel={`${item.songName} 상세 보기`}
-              activeOpacity={0.8}
-              style={tw`flex-1 flex-row items-center`}>
-              <CustomText
-                style={tw`w-16 text-[${designatedColor.ACCENT}] font-bold text-[14px]`}>
-                {item.songNumber}
-              </CustomText>
-              <View style={tw`flex-1`}>
-                <CustomText
-                  numberOfLines={1}
-                  style={tw`text-[${designatedColor.TEXT}] font-bold text-[14px]`}>
-                  {item.songName}
-                </CustomText>
-                <CustomText
-                  numberOfLines={1}
-                  style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px]`}>
-                  {item.singerName}
-                </CustomText>
+          <SongName song={item}>
+            {({title, sub, lines}) => (
+              <View style={tw`flex-row items-center px-4 py-3`}>
+                <TouchableOpacity
+                  onPress={() => open(item)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('{songName} 상세 보기', {
+                    songName: title,
+                  })}
+                  activeOpacity={0.8}
+                  style={tw`flex-1 flex-row items-center`}>
+                  <CustomText
+                    style={tw`w-16 text-[${designatedColor.ACCENT}] font-bold text-[14px]`}>
+                    {item.songNumber}
+                  </CustomText>
+                  <View style={tw`flex-1`}>
+                    <CustomText
+                      numberOfLines={1}
+                      style={tw`text-[${designatedColor.TEXT}] font-bold text-[14px]`}>
+                      {title}
+                    </CustomText>
+                    <CustomText
+                      numberOfLines={lines}
+                      style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px]`}>
+                      {sub}
+                    </CustomText>
+                  </View>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => know(item.songId)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('{songName} 알아요', {
+                    songName: title,
+                  })}
+                  hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
+                  activeOpacity={0.8}
+                  style={tw`ml-2 px-3 py-1.5 rounded-full bg-[${designatedColor.SURFACE}]`}>
+                  <CustomText
+                    style={tw`text-[12px] text-[${designatedColor.TEXT}]`}>
+                    {t('알아요')}
+                  </CustomText>
+                </TouchableOpacity>
               </View>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => know(item.songId)}
-              accessibilityRole="button"
-              accessibilityLabel={`${item.songName} 알아요`}
-              hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-              activeOpacity={0.8}
-              style={tw`ml-2 px-3 py-1.5 rounded-full bg-[${designatedColor.SURFACE}]`}>
-              <CustomText
-                style={tw`text-[12px] text-[${designatedColor.TEXT}]`}>
-                알아요
-              </CustomText>
-            </TouchableOpacity>
-          </View>
+            )}
+          </SongName>
         )}
       />
     </View>

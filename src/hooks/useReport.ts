@@ -2,14 +2,16 @@ import {useEffect, useRef, useState} from 'react';
 import type {TextInputInstance} from 'react-native';
 import Toast from 'react-native-toast-message';
 import {postCommentReport} from '../api/comment-api';
+import {t} from '../i18n';
 
 const useReport = (commentId: number, subjectMemberId: number) => {
   const [text, setText] = useState<string>('');
   const [isEditable, setIsEditable] = useState<boolean>(false);
   const [reportReason, setReportReason] = useState<string>('');
   const textInputRef = useRef<TextInputInstance>(null);
-  const [placeholder, setPlaceholder] =
-    useState<string>('기타를 선택한 후 입력해주세요');
+  const [placeholder, setPlaceholder] = useState<string>(
+    t('기타를 선택한 후 입력해주세요'),
+  );
 
   useEffect(() => {
     if (isEditable && textInputRef.current) {
@@ -36,7 +38,7 @@ const useReport = (commentId: number, subjectMemberId: number) => {
     }
     Toast.show({
       type: 'selectedToast',
-      text1: '신고가 완료되었습니다.',
+      text1: t('신고가 완료되었습니다.'),
       position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
       visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
     });
@@ -47,7 +49,7 @@ const useReport = (commentId: number, subjectMemberId: number) => {
   };
 
   const handleOnBlur = () => {
-    setPlaceholder('기타를 선택한 후 입력해주세요');
+    setPlaceholder(t('기타를 선택한 후 입력해주세요'));
   };
 
   return {

@@ -4,6 +4,7 @@ import tw from 'twrnc';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import WarningIcon from '../../assets/svg/warning.svg';
+import {t} from '../../i18n';
 
 type InfoModalProps = {
   visible: boolean;
@@ -26,18 +27,20 @@ const InfoModal = ({visible, onClose, message, isIos}: InfoModalProps) => {
           <WarningIcon width={48} height={48} />
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[17px] font-bold mt-4 mb-2 text-center`}>
-            서버 점검 중이에요
+            {t('서버 점검 중이에요')}
           </CustomText>
           <CustomText
             style={[
               tw`text-[${designatedColor.TEXT_MUTED}] text-[15px] text-center`,
               {lineHeight: 22},
             ]}>
-            더 나은 서비스를 위해 점검하고 있어요.{'\n'}끝나는 대로 바로 열게요.
+            {t(
+              '더 나은 서비스를 위해 점검하고 있어요.\n끝나는 대로 바로 열게요.',
+            )}
           </CustomText>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[14px] mt-4 text-center`}>
-            점검 기간: {message}
+            {t('점검 기간: {message}', {message})}
           </CustomText>
           {!isIos && (
             <TouchableOpacity
@@ -46,7 +49,7 @@ const InfoModal = ({visible, onClose, message, isIos}: InfoModalProps) => {
               onPress={onClose}>
               <CustomText
                 style={tw`text-[${designatedColor.ON_ACCENT}] text-center font-bold`}>
-                확인
+                {t('확인')}
               </CustomText>
             </TouchableOpacity>
           )}

@@ -41,7 +41,6 @@ function PostDetailScreen(props: PostDetailScreenProps) {
 
   const flatListRef = useRef<FlatList<PostComments>>(null);
 
-
   const [isVisible, setIsVisible] = useState(false);
   // any: react-native-popover-view types still expect a class-component ref
   const iconRef = useRef<any>(null); // MoreVerticalIcon의 위치를 참조할 ref 생성
@@ -433,7 +432,7 @@ function PostDetailScreen(props: PostDetailScreenProps) {
         {inputVisible && (
           <CommentKeyboard
             onSendPress={postDetailHandler.handleOnPressSendButton}
-            text={postDetailHandler.isRecomment ? '답글' : '댓글'}
+            reply={postDetailHandler.isRecomment}
             inputRef={postDetailHandler.inputRef}
           />
         )}

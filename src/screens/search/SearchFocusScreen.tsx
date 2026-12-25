@@ -14,6 +14,7 @@ import Toast from 'react-native-toast-message';
 import {getSearch} from '../../api/search-api';
 import {addKeep, removeKeep} from '../../utils/keepActions';
 import {EmptyState} from '../../components/message/EmptyState';
+import {t} from '../../i18n';
 // import {useFocusEffect} from '@react-navigation/native';
 
 type SearchFocusScreenProps = StackScreenProps<
@@ -89,7 +90,7 @@ function SearchFocusScreen(props: SearchFocusScreenProps) {
     if (inputText.trim() == '') {
       Toast.show({
         type: 'selectedToast',
-        text1: '검색어를 입력해주세요.',
+        text1: t('검색어를 입력해주세요.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -129,7 +130,7 @@ function SearchFocusScreen(props: SearchFocusScreenProps) {
         if (result !== null) {
           Toast.show({
             type: 'selectedToast',
-            text1: '보관함에 추가되었습니다.',
+            text1: t('보관함에 추가되었습니다.'),
             position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
             visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
           });
@@ -149,7 +150,7 @@ function SearchFocusScreen(props: SearchFocusScreenProps) {
         if (result !== null) {
           Toast.show({
             type: 'selectedToast',
-            text1: '보관함에서 삭제되었습니다.',
+            text1: t('보관함에서 삭제되었습니다.'),
             position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
             visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
           });
@@ -191,7 +192,7 @@ function SearchFocusScreen(props: SearchFocusScreenProps) {
         (isAllKeysEmpty(searchData) ? ( // isEmptyObject 대신 isAllKeysEmpty 사용
           <View style={tw`flex-1 justify-center items-center`}>
             <View style={tw`justify-center items-center pb-20`}>
-              <EmptyState message="검색 결과가 없습니다." />
+              <EmptyState message={t('검색 결과가 없습니다.')} />
               {/* <Text style={tw`text-[${designatedColor.GRAY2}] mt-2 mb-6`}>
                 원하는 노래가 없으신가요?
               </Text>

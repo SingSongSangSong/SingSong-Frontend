@@ -2,6 +2,7 @@ import React from 'react';
 import {SongRow} from './SongRow';
 
 type HotTrendingItemProps = {
+  songId: number;
   artistName: string;
   isMr: boolean;
   isNew: boolean;
@@ -16,6 +17,7 @@ type HotTrendingItemProps = {
 };
 
 const HotTrendingItem = ({
+  songId,
   artistName,
   isMr,
   isNew,
@@ -29,6 +31,7 @@ const HotTrendingItem = ({
   onPress,
 }: HotTrendingItemProps) => (
   <SongRow
+    songId={songId}
     rank={ranking}
     isNew={isNew}
     isMr={isMr}

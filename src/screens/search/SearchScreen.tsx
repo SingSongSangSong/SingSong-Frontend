@@ -17,6 +17,7 @@ import SearchIcon from '../../assets/svg/search.svg';
 import {ExploreTagList} from '../../components/list/TagExploreList';
 import {getExplore} from '../../api/explore-api';
 import ExploreSections from './ExploreSections';
+import {t} from '../../i18n';
 
 type SearchScreenProps = StackScreenProps<
   SearchStackParamList,
@@ -63,7 +64,7 @@ function SearchScreen({navigation, route}: SearchScreenProps) {
         <View style={tw`flex-row items-center justify-between px-4 py-3`}>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] font-bold text-[22px]`}>
-            탐색
+            {t('탐색')}
           </CustomText>
           <TouchableOpacity
             onPress={() =>

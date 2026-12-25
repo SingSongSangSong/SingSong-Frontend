@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import queryClient from '../api/queryClient';
 import {deleteSing, postSing} from '../api/explore-api';
 import {showToast} from '../utils/toast';
+import {t} from '../i18n';
 
 // 불렀어요: 먼저 바꾸고 서버에 보낸다. 실패하면 되돌린다.
 const useSing = (songId: number, initial: boolean) => {
@@ -23,7 +24,7 @@ const useSing = (songId: number, initial: boolean) => {
       );
     } catch {
       setSung(!next);
-      showToast('잠시 후 다시 시도해 주세요');
+      showToast(t('잠시 후 다시 시도해 주세요'));
     } finally {
       busy.current = false;
     }

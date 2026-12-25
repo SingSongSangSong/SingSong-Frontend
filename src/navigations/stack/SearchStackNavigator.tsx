@@ -22,6 +22,7 @@ import AiLlmResultScreen from '../../screens/llm/AiLlmResult.screen';
 import AiLlmScreen from '../../screens/llm/AiLlmScreen';
 import RcdHomeScreen from '../../screens/recommendation/RcdHomeScreen';
 import AiLlmInfoScreen from '../../screens/llm/AiLlmInfoScreen';
+import {t} from '../../i18n';
 
 const Stack = createStackNavigator<SearchStackParamList>();
 
@@ -82,21 +83,21 @@ function SearchStackNavigator() {
         name={searchStackNavigations.SEARCH_AI_LLM}
         component={AiLlmScreen}
         options={() => ({
-          headerTitle: 'AI 검색',
+          headerTitle: t('AI 검색'),
         })}
       />
       <Stack.Screen
         name={searchStackNavigations.SEARCH_AI_LLM_INFO}
         component={AiLlmInfoScreen}
         options={() => ({
-          headerTitle: '도움말',
+          headerTitle: t('도움말'),
         })}
       />
       <Stack.Screen
         name={searchStackNavigations.SEARCH_AI_LLM_RESULT}
         component={AiLlmResultScreen}
         options={() => ({
-          headerTitle: 'AI 추천',
+          headerTitle: t('AI 추천'),
         })}
       />
       {/* <Stack.Screen
@@ -145,7 +146,7 @@ function SearchStackNavigator() {
         component={CommentScreen}
         options={({navigation}) => ({
           animationEnabled: false,
-          headerTitle: '댓글', // 헤더 제목을 비움
+          headerTitle: t('댓글'), // 헤더 제목을 비움
           headerStyle: {
             backgroundColor: designatedColor.BG, // 헤더 배경색을 검정색으로 설정
           },
@@ -164,7 +165,7 @@ function SearchStackNavigator() {
         component={RecommentScreen}
         options={({navigation}) => ({
           animationEnabled: false,
-          headerTitle: '답글', // 헤더 제목을 비움
+          headerTitle: t('답글'), // 헤더 제목을 비움
           headerTitleAlign: 'center', // 헤더 제목을 중간으로 정렬
           headerTitleStyle: {
             fontSize: 18, // 헤더 글씨 크기를 줄임
@@ -187,7 +188,7 @@ function SearchStackNavigator() {
         component={ReportScreen}
         options={({navigation}) => ({
           animationEnabled: false,
-          headerTitle: '신고', // 헤더 제목을 비움
+          headerTitle: t('신고'), // 헤더 제목을 비움
           headerLeft: () => null,
           headerRight: () => (
             <IconButton

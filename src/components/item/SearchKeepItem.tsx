@@ -8,6 +8,7 @@ import PlusCircleIcon from '../../assets/svg/plusCircle.svg';
 import usePostSongStore from '../../store/usePostSongStore';
 import {Song} from '../../types';
 import {logTrack, showToast} from '../../utils';
+import {t} from '../../i18n';
 
 interface SearchKeepItemProps {
   song: Song;
@@ -57,7 +58,7 @@ SearchKeepItemProps) => {
       _handleOnPressKeepRemove();
     } else {
       if (postSong.length >= 10) {
-        showToast('곡은 최대 10곡까지 추가할 수 있어요.');
+        showToast(t('곡은 최대 10곡까지 추가할 수 있어요.'));
         return;
       }
       setIsPressed(!isPressed);
@@ -73,6 +74,7 @@ SearchKeepItemProps) => {
 
   return (
     <SongRow
+      songId={songId}
       songNumber={songNumber}
       songName={songName}
       singerName={singerName}

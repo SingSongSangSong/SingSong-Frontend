@@ -7,6 +7,7 @@ import {SafeAreaView, View} from 'react-native';
 import useBlacklist from '../../hooks/useBlacklist';
 import {BlacklistList} from '../../components';
 import {EmptyState} from '../../components/message/EmptyState';
+import {t} from '../../i18n';
 
 type BlacklistScreenProps = StackScreenProps<
   HomeStackParamList,
@@ -34,7 +35,7 @@ function BlacklistScreen(props: BlacklistScreenProps) {
           ) : (
             <View style={tw`flex-1 justify-center items-center`}>
               <View style={tw`flex-1 items-center justify-center`}>
-                <EmptyState message="차단한 유저가 없어요" />
+                <EmptyState message={t('차단한 유저가 없어요')} />
               </View>
             </View>
           ))}

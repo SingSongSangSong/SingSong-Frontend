@@ -5,6 +5,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {designatedColor, TASTE_TAGS} from '../../constants';
 import CustomText from '../text/CustomText';
 import type {SingGender, VocalRange} from '../../types/userInfo';
+import {msg, t} from '../../i18n';
 
 type Picked = {
   vocalRange: VocalRange | null;
@@ -31,15 +32,15 @@ type PreferenceSheetProps = {
 };
 
 const RANGES: {value: VocalRange; label: string}[] = [
-  {value: 'high', label: '고음 자신 있어요'},
-  {value: 'mid', label: '보통이에요'},
-  {value: 'low', label: '저음이 편해요'},
+  {value: 'high', label: msg('고음 자신 있어요')},
+  {value: 'mid', label: msg('보통이에요')},
+  {value: 'low', label: msg('저음이 편해요')},
 ];
 
 const SING_GENDERS: {value: SingGender; label: string}[] = [
-  {value: 'male', label: '남자 노래'},
-  {value: 'female', label: '여자 노래'},
-  {value: 'any', label: '상관없음'},
+  {value: 'male', label: msg('남자 노래')},
+  {value: 'female', label: msg('여자 노래')},
+  {value: 'any', label: msg('상관없음')},
 ];
 
 const Chip = ({
@@ -76,7 +77,7 @@ const PreferenceSheet = ({
   onSave,
   onSkip,
   onClose,
-  saveLabel = '저장하고 검색',
+  saveLabel = t('저장하고 검색'),
   initialTags,
   showTags = false,
 }: PreferenceSheetProps) => {
@@ -109,7 +110,7 @@ const PreferenceSheet = ({
         <Pressable
           testID="pref-backdrop"
           accessibilityRole="button"
-          accessibilityLabel="닫기"
+          accessibilityLabel={t('닫기')}
           style={tw`absolute inset-0 bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}
           onPress={onClose}
         />
@@ -120,18 +121,18 @@ const PreferenceSheet = ({
           ]}>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[18px] mb-4`}>
-            노래 취향을 알려주세요
+            {t('노래 취향을 알려주세요')}
           </CustomText>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[15px] mb-2`}>
-            주로 부르는 노래
+            {t('주로 부르는 노래')}
           </CustomText>
           <View style={tw`flex-row gap-2 mb-5`}>
             {SING_GENDERS.map(({value, label}) => (
               <Chip
                 key={value}
                 testID={`pref-sing-${value}`}
-                label={label}
+                label={t(label)}
                 selected={singGender === value}
                 onPress={() => setSingGender(value)}
               />
@@ -139,7 +140,7 @@ const PreferenceSheet = ({
           </View>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[15px] mb-2`}>
-            음역
+            {t('음역')}
           </CustomText>
           <View style={tw`flex-row gap-2`}>
             {RANGES.map(({value, label}) => {
@@ -148,7 +149,7 @@ const PreferenceSheet = ({
                 <Chip
                   key={value}
                   testID={`pref-${value}`}
-                  label={label}
+                  label={t(label)}
                   selected={selected}
                   onPress={() => setVocalRange(selected ? null : value)}
                 />
@@ -157,11 +158,11 @@ const PreferenceSheet = ({
           </View>
           <View style={tw`flex-row justify-between items-center mt-5`}>
             <CustomText style={tw`text-[${designatedColor.TEXT}] text-[15px]`}>
-              쉬운 곡이 좋아요
+              {t('쉬운 곡이 좋아요')}
             </CustomText>
             <Switch
               testID="pref-easy"
-              accessibilityLabel="쉬운 곡이 좋아요"
+              accessibilityLabel={t('쉬운 곡이 좋아요')}
               value={preferEasy}
               onValueChange={setPreferEasy}
               trackColor={{
@@ -174,7 +175,7 @@ const PreferenceSheet = ({
             <View style={tw`mt-5`}>
               <CustomText
                 style={tw`text-[${designatedColor.TEXT}] text-[15px] mb-2`}>
-                좋아하는 분위기 (최대 3개)
+                {t('좋아하는 분위기 (최대 3개)')}
               </CustomText>
               <View style={tw`flex-row flex-wrap gap-2`}>
                 {TASTE_TAGS.map(({key, label}) => {
@@ -199,7 +200,7 @@ const PreferenceSheet = ({
                             ? designatedColor.ACCENT
                             : designatedColor.TEXT
                         }] text-[13px]${selected ? ' font-bold' : ''}`}>
-                        {label}
+                        {t(label)}
                       </CustomText>
                     </TouchableOpacity>
                   );
@@ -231,7 +232,7 @@ const PreferenceSheet = ({
             onPress={onSkip}>
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] text-center`}>
-              건너뛰기
+              {t('건너뛰기')}
             </CustomText>
           </TouchableOpacity>
         </View>

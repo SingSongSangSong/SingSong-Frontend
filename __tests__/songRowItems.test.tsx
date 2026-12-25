@@ -124,6 +124,7 @@ it('SongItem passes isRecentlyUpdated as isNew', () => {
 it('HotTrendingItem passes ranking as rank', () => {
   const root = render(
     <HotTrendingItem
+      songId={1}
       artistName="버즈"
       isMr={false}
       isNew
@@ -181,6 +182,7 @@ describe('HotTrendingItem press', () => {
   const hot = (extra: object) =>
     render(
       <HotTrendingItem
+        songId={1}
         artistName="버즈"
         isMr={false}
         isNew={false}
