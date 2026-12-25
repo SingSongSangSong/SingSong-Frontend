@@ -8,6 +8,7 @@ export const API_MEMBER = Object.freeze({
   WITHDRAW: 'v1/member/withdraw',
   BLACKLIST: 'v1/blacklist',
   PREFERENCE: '/v1/member/preference',
+  MARKETING_CONSENT: 'v1/member/marketing-consent',
 });
 
 export const API_COMMENT = Object.freeze({

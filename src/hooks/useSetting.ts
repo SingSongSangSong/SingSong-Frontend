@@ -6,7 +6,7 @@ import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
 import TokenStore from '../store/TokenStore';
 // import {useQuery} from '@tanstack/react-query';
 import {isEmptyObject, showToast} from '../utils';
-import {clearReminders} from '../utils/reminder';
+import {clearReminders, flushConsent} from '../utils/reminder';
 import useKeepV2Store from '../store/useKeepV2Store';
 import useKeepListsStore from '../store/useKeepListsStore';
 import useRoomStore from '../store/useRoomStore';
@@ -68,6 +68,7 @@ const useSetting = () => {
 
   // Always ends logged out locally: a server failure must not trap the user in.
   const handleKakaoLogout = async () => {
+    await flushConsent(); // 토큰이 있을 때 보낸다
     try {
       await postMemberLogout();
     } catch (err) {

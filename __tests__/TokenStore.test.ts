@@ -70,3 +70,46 @@ describe('reissue rejected by the server', () => {
     expect(navigateToLogin).toHaveBeenCalled();
   });
 });
+
+describe('session ended: forget this phone\'s ad consent (the next login may be someone else)', () => {
+  const consent = JSON.stringify({agreed: true, at: 'x'});
+  const rejected = () =>
+    Object.assign(new Error('401'), {response: {status: 401}});
+  const consentLeft = async () =>
+    [await AsyncStorage.getItem('REMINDER_CONSENT'), await AsyncStorage.getItem('REMINDER_CONSENT_UNSYNCED')];
+
+  beforeEach(async () => {
+    await AsyncStorage.setItem('REMINDER_CONSENT', consent);
+    await AsyncStorage.setItem('REMINDER_CONSENT_UNSYNCED', '1');
+  });
+
+  it('getIsValidToken with a rejected reissue', async () => {
+    reissue.mockRejectedValue(rejected());
+    expect(await TokenStore().getIsValidToken()).toBe(false);
+    expect(await consentLeft()).toEqual([null, null]);
+  });
+
+  it('getIsValidToken with an expired refresh token', async () => {
+    await AsyncStorage.setItem(REFRESH_TOKEN, jwt(now - 10));
+    expect(await TokenStore().getIsValidToken()).toBe(false);
+    expect(await consentLeft()).toEqual([null, null]);
+  });
+
+  it('getAccessToken with a rejected reissue', async () => {
+    reissue.mockRejectedValue(rejected());
+    await expect(TokenStore().getAccessToken()).rejects.toThrow('401');
+    expect(await consentLeft()).toEqual([null, null]);
+  });
+
+  it('getAccessToken with an expired refresh token', async () => {
+    await AsyncStorage.setItem(REFRESH_TOKEN, jwt(now - 10));
+    await expect(TokenStore().getAccessToken()).rejects.toThrow();
+    expect(await consentLeft()).toEqual([null, null]);
+  });
+
+  it('keeps it when the reissue fails offline', async () => {
+    reissue.mockRejectedValue(new Error('Network Error'));
+    expect(await TokenStore().getIsValidToken()).toBe(true);
+    expect(await consentLeft()).toEqual([consent, '1']);
+  });
+});

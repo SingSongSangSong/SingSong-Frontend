@@ -15,6 +15,7 @@ import {
   removeKeepListSongs,
 } from '../src/api/keepList-api';
 
+jest.mock('../src/api/member-api', () => ({putMarketingConsent: jest.fn()}));
 jest.mock('../src/api/keep-api', () => ({
   getKeepV2: jest.fn(),
   deleteKeep: jest.fn(),
