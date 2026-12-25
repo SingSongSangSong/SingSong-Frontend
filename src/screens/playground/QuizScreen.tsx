@@ -1,5 +1,12 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {Image, SafeAreaView, TouchableOpacity, View} from 'react-native';
+import {
+  Image,
+  SafeAreaView,
+  ScrollView,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import {StackScreenProps} from '@react-navigation/stack';
 import {useQueryClient} from '@tanstack/react-query';
 import tw from 'twrnc';
@@ -35,6 +42,8 @@ const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 
 function QuizScreen({navigation, route}: Props) {
   const queryClient = useQueryClient();
+  // 5초 안에 골라야 하니 짧은 화면에서는 앨범을 줄여 보기 네 개가 한눈에 들어오게 한다
+  const cover = useWindowDimensions().height < 700 ? 96 : 200;
   const [q, setQ] = useState<QuizQuestion | null>(null);
   const [started, setStarted] = useState(false); // timer runs only after the question is viewable
   const [left, setLeft] = useState(LIMIT_MS);
@@ -236,59 +245,62 @@ function QuizScreen({navigation, route}: Props) {
               ]}
             />
           </View>
-          <View style={tw`items-center mt-5`}>
-            {q.album ? (
-              <Image
-                source={{uri: q.album}}
-                style={tw`w-[200px] h-[200px] rounded-[12px]`}
-                onLoad={() => setStarted(true)}
-                onError={() => setStarted(true)}
-              />
-            ) : null}
-            <CustomText
-              style={tw`text-[${designatedColor.TEXT}] font-bold text-[18px] mt-4`}>
-              {PROMPT[q.kind]}
-            </CustomText>
-            {q.kind === 'year' ? (
-              <CustomText style={tw`text-[${designatedColor.TEXT}] mt-1`}>
-                {`${q.title} - ${q.artist}`}
-              </CustomText>
-            ) : null}
-            {q.kind === 'desc' ? (
+          {/* 설명·보기가 길면 넘친다. 다음 문제는 맨 위에서 시작한다 */}
+          <ScrollView key={q.no}>
+            <View style={tw`items-center mt-5`}>
+              {q.album ? (
+                <Image
+                  source={{uri: q.album}}
+                  style={tw`w-[${cover}px] h-[${cover}px] rounded-[12px]`}
+                  onLoad={() => setStarted(true)}
+                  onError={() => setStarted(true)}
+                />
+              ) : null}
               <CustomText
-                style={tw`text-[${designatedColor.TEXT_MUTED}] mt-2 text-center`}>
-                {q.description}
+                style={tw`text-[${designatedColor.TEXT}] font-bold text-[18px] mt-4`}>
+                {PROMPT[q.kind]}
+              </CustomText>
+              {q.kind === 'year' ? (
+                <CustomText style={tw`text-[${designatedColor.TEXT}] mt-1`}>
+                  {`${q.title} - ${q.artist}`}
+                </CustomText>
+              ) : null}
+              {q.kind === 'desc' ? (
+                <CustomText
+                  style={tw`text-[${designatedColor.TEXT_MUTED}] mt-2 text-center`}>
+                  {q.description}
+                </CustomText>
+              ) : null}
+            </View>
+            <View style={tw`mt-5`}>
+              {q.options.map((opt, i) => (
+                <TouchableOpacity
+                  key={i}
+                  disabled={!started || picked !== null}
+                  onPress={() => submit(q.no, i)}
+                  activeOpacity={0.8}
+                  style={tw`bg-[${optionColor(
+                    i,
+                  )}] rounded-[12px] px-4 py-3 mb-2`}>
+                  <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
+                    {opt}
+                  </CustomText>
+                </TouchableOpacity>
+              ))}
+            </View>
+            {answer ? (
+              <CustomText
+                style={tw`text-center text-[${designatedColor.TEXT}] font-bold mt-2`}>
+                {failed
+                  ? '연결 오류'
+                  : picked === -1
+                  ? '시간 초과'
+                  : answer.correct
+                  ? '정답!'
+                  : '오답'}
               </CustomText>
             ) : null}
-          </View>
-          <View style={tw`mt-5`}>
-            {q.options.map((opt, i) => (
-              <TouchableOpacity
-                key={i}
-                disabled={!started || picked !== null}
-                onPress={() => submit(q.no, i)}
-                activeOpacity={0.8}
-                style={tw`bg-[${optionColor(
-                  i,
-                )}] rounded-[12px] px-4 py-3 mb-2`}>
-                <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                  {opt}
-                </CustomText>
-              </TouchableOpacity>
-            ))}
-          </View>
-          {answer ? (
-            <CustomText
-              style={tw`text-center text-[${designatedColor.TEXT}] font-bold mt-2`}>
-              {failed
-                ? '연결 오류'
-                : picked === -1
-                ? '시간 초과'
-                : answer.correct
-                ? '정답!'
-                : '오답'}
-            </CustomText>
-          ) : null}
+          </ScrollView>
         </View>
       ) : null}
     </SafeAreaView>
