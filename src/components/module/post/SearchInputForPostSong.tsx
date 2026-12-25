@@ -49,7 +49,7 @@ const SearchInputForPostSong = ({
         <TextInput
           cursorColor={designatedColor.ACCENT}
           ref={inputRef}
-          style={tw`flex-1 text-[${designatedColor.TEXT}] h-10`}
+          style={tw`flex-1 text-[${designatedColor.TEXT}] min-h-[40px]`}
           placeholder={t('노래 제목/가수 이름/노래방 번호')}
           placeholderTextColor={designatedColor.TEXT_MUTED}
           value={inputText}

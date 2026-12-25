@@ -20,7 +20,7 @@ const SearchRecent = ({onPressRecent}: SearchRecentProps) => {
   );
 
   return (
-    <View style={tw`flex-1 justify-center items-center`}>
+    <View style={tw`flex-1`}>
       {orderedSearchRecents.length != 0 ? (
         <>
           <SearchRecentList
