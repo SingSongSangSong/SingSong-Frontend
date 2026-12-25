@@ -90,7 +90,9 @@ test('agree → profile step → back keeps state → submit sends the same valu
   await press(byLabel(r, '시작하기'));
 
   expect(postMemberLoginExtra).toHaveBeenCalledWith('1998', 'FEMALE');
-  expect(navigation.replace).toHaveBeenCalledWith('Main');
+  expect(navigation.replace).toHaveBeenCalledWith('Onboarding', {
+    from: 'signup',
+  });
 });
 
 // App Store 5.1.1(v): 출생연도·성별은 선택이어야 한다.
@@ -114,5 +116,7 @@ test('profile step can be skipped without sending birth year or gender', async (
   await press(byLabel(r, '건너뛰기'));
 
   expect(postMemberLoginExtra).not.toHaveBeenCalled();
-  expect(navigation.replace).toHaveBeenCalledWith('Main');
+  expect(navigation.replace).toHaveBeenCalledWith('Onboarding', {
+    from: 'signup',
+  });
 });

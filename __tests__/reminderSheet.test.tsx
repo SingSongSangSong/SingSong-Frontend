@@ -129,6 +129,21 @@ describe('언제 묻는가', () => {
     expect(visible()).toBe(true);
   });
 
+  it('온보딩에서 담으면 그 자리에서 묻지 않고 홈에서 묻는다', async () => {
+    jest.useFakeTimers({doNotFake: ['setImmediate', 'nextTick']});
+    onKeepChanged(true, true);
+    jest.advanceTimersByTime(1000);
+    jest.useRealTimers();
+    await flush();
+    expect(visible()).toBe(false);
+    trackReminderRoute('_Playground');
+    await flush();
+    expect(visible()).toBe(false);
+    trackReminderRoute('_Home');
+    await flush();
+    expect(visible()).toBe(true);
+  });
+
   it('빼면 다시 예약만 하고 묻지 않는다', async () => {
     jest.useFakeTimers({doNotFake: ['setImmediate', 'nextTick']});
     mockStorage.set('REMINDER_CONSENT', '{"agreed":true}');

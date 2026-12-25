@@ -6,6 +6,7 @@ import MainTabNavigator from '../tab/MainTabNavigator';
 import {AppStackParamList} from '../../types';
 import LoginScreen from '../../screens/auth/LoginScreen';
 import TermsScreen from '../../screens/auth/TermsScreen';
+import OnboardingScreen from '../../screens/auth/OnboardingScreen';
 
 const Stack = createStackNavigator<AppStackParamList>();
 
@@ -27,6 +28,10 @@ function AppStackNavigator() {
       />
       {/* 머리줄과 닫기·뒤로는 TermsScreen이 단계에 맞춰 그린다. */}
       <Stack.Screen name={appStackNavigations.TERMS} component={TermsScreen} />
+      <Stack.Screen
+        name={appStackNavigations.ONBOARDING}
+        component={OnboardingScreen}
+      />
       <Stack.Screen name={appStackNavigations.LOGIN} component={LoginScreen} />
     </Stack.Navigator>
   );

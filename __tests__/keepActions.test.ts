@@ -20,9 +20,10 @@ jest.mock('../src/utils/reminder', () => ({
   reminderSheetClosed: jest.fn(() => Promise.resolve()),
 }));
 import {onKeepChanged, reminderSheetClosed} from '../src/utils/reminder';
-import {addKeep, removeKeep} from '../src/utils/keepActions';
+import {addFirstSongs, addKeep, removeKeep} from '../src/utils/keepActions';
 import {deleteKeep, postKeep} from '../src/api/keep-api';
 import {getKeepLists} from '../src/api/keepList-api';
+import queryClient from '../src/api/queryClient';
 import useKeepPickerStore from '../src/store/useKeepPickerStore';
 
 const list = (id: number) => ({
@@ -88,4 +89,20 @@ it('returns null when the picker is cancelled', async () => {
   await expect(p).resolves.toBeNull();
   expect(onKeepChanged).not.toHaveBeenCalled();
   expect(postKeep).not.toHaveBeenCalled();
+});
+
+it('saves the first songs at once and leaves the reminder question for home', async () => {
+  await addFirstSongs([1, 2]);
+  expect(postKeep).toHaveBeenCalledTimes(1);
+  expect(postKeep).toHaveBeenCalledWith([1, 2]);
+  expect(onKeepChanged).toHaveBeenCalledWith(true, true);
+  expect(queryClient.invalidateQueries).toHaveBeenCalledWith({
+    queryKey: ['keepLists'],
+  });
+});
+
+it('passes a failed first save on to the caller', async () => {
+  (postKeep as jest.Mock).mockRejectedValueOnce(new Error('500'));
+  await expect(addFirstSongs([1])).rejects.toThrow('500');
+  expect(onKeepChanged).not.toHaveBeenCalled();
 });

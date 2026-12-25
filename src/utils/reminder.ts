@@ -208,10 +208,12 @@ export const reminderSheetClosed = (): Promise<void> =>
     });
   });
 
-// 담기·빼기가 성공한 뒤 부른다.
-export const onKeepChanged = (added: boolean): void => {
+// 담기·빼기가 성공한 뒤 부른다. atHome이면 지금 묻지 않고 홈에 왔을 때 묻는다(온보딩).
+export const onKeepChanged = (added: boolean, atHome = false): void => {
   refreshReminders();
-  if (added) {
+  if (atHome) {
+    askAtHome = true;
+  } else if (added) {
     // 보관함 고르기 창이 닫히는 중이면 iOS가 새 창을 못 띄운다.
     setTimeout(askReminderOnce, SHEET_CLOSE_MS);
   }
@@ -222,14 +224,14 @@ const SONG_DETAILS: string[] = [
   keepStackNavigations.KEEP_SONG_DETAIL,
   searchStackNavigations.SEARCH_SONG_DETAIL,
 ];
-let sawSong = false;
+let askAtHome = false;
 
-// 곡 상세를 본 뒤 홈에 오면 묻는다.
+// 곡 상세를 보거나 첫 곡을 담은 뒤 홈에 오면 묻는다.
 export const trackReminderRoute = (name?: string): void => {
   if (name && SONG_DETAILS.includes(name)) {
-    sawSong = true;
-  } else if (name === homeStackNavigations.RCD_HOME && sawSong) {
-    sawSong = false;
+    askAtHome = true;
+  } else if (name === homeStackNavigations.RCD_HOME && askAtHome) {
+    askAtHome = false;
     askReminderOnce();
   }
 };

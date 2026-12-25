@@ -283,7 +283,7 @@ const useLogin = ({navigation}: UseLoginProps) => {
       setSecureValue(REFRESH_TOKEN, data.data.refreshToken);
       setIsLoggedProcess(false);
       logTrack('guest_login_button_click');
-      navigation.replace(appStackNavigations.MAIN);
+      navigation.replace(appStackNavigations.ONBOARDING, {from: 'signup'});
     } catch (err) {
       console.error('Guest login failed', err);
       setIsLoggedProcess(false);

@@ -25,6 +25,7 @@ const appStackNavigations = {
   SPLASH: 'Splash',
   LOGIN: 'Login',
   TERMS: 'Terms',
+  ONBOARDING: 'Onboarding',
 } as const;
 
 const homeStackNavigations = {

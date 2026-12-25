@@ -50,5 +50,16 @@ async function change(songId: number, mode: 'add' | 'remove') {
   return result;
 }
 
+// 첫 곡 담기: 여러 곡을 기본 보관함에 한 번에. 실패는 부른 쪽이 처리한다.
+export async function addFirstSongs(songIds: number[]) {
+  await postKeep(songIds);
+  onKeepChanged(true, true);
+  await refreshKeepStore().catch(e =>
+    console.error('Error updating keep list:', e),
+  );
+  queryClient.invalidateQueries({queryKey: ['explore']});
+  queryClient.invalidateQueries({queryKey: ['keepLists']});
+}
+
 export const addKeep = (songId: number) => change(songId, 'add');
 export const removeKeep = (songId: number) => change(songId, 'remove');
