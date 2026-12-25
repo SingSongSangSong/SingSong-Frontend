@@ -18,7 +18,7 @@ const en: Record<string, string> = {
   '✓ 불렀어요': '✓ Sang it',
   몰라요: "Don't know",
   '답글 달기': 'Reply',
-  '답글 {n}개 모두 보기': 'See {n|the reply|all {n} replies}',
+  '답글 {n}개 모두 보기': 'See {n} {n|reply|replies}',
   '로그인하고 답글 남기기': 'Sign in to reply',
   '로그인하고 댓글 남기기': 'Sign in to comment',
   '답글을 입력해주세요.': 'Write a reply',

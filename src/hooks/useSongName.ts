@@ -11,6 +11,10 @@ const useNames = create<Record<number, SongForeignName>>(() => ({}));
 const asked = new Set<number>();
 let queue: number[] = [];
 let restUntil = 0;
+// 못 받은 곡은 쉬고 나서 알아서 다시 묻는다. 서버가 계속 안 되면 그만둔다.
+const RETRIES = 3;
+const missed = new Set<number>();
+let fails = 0;
 
 const flush = () => {
   const ids = queue;
@@ -18,18 +22,32 @@ const flush = () => {
   for (let i = 0; i < ids.length; i += MAX) {
     const part = ids.slice(i, i + MAX);
     postSongNames(part)
-      .then(names =>
-        useNames.setState(Object.fromEntries(names.map(n => [n.songId, n]))),
-      )
+      .then(names => {
+        fails = 0;
+        useNames.setState(Object.fromEntries(names.map(n => [n.songId, n])));
+      })
       .catch(() => {
+        part.forEach(id => {
+          asked.delete(id);
+          missed.add(id);
+        });
+        if (Date.now() < restUntil) {
+          return; // 같이 보낸 다른 묶음이 이미 실패했다
+        }
         restUntil = Date.now() + REST_MS;
-        part.forEach(id => asked.delete(id));
+        if (fails++ < RETRIES) {
+          setTimeout(askMissed, REST_MS);
+        }
       });
   }
 };
 
 const ask = (songId: number) => {
-  if (asked.has(songId) || Date.now() < restUntil) {
+  if (asked.has(songId)) {
+    return;
+  }
+  if (Date.now() < restUntil) {
+    missed.add(songId);
     return;
   }
   asked.add(songId);
@@ -38,12 +56,21 @@ const ask = (songId: number) => {
   }
 };
 
+const askMissed = () => {
+  restUntil = 0;
+  const ids = [...missed];
+  missed.clear();
+  ids.forEach(ask);
+};
+
 // 테스트용
 export const resetSongNames = () => {
   useNames.setState({}, true);
   asked.clear();
   queue = [];
   restUntil = 0;
+  missed.clear();
+  fails = 0;
 };
 
 const NOT_LATIN = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]/;

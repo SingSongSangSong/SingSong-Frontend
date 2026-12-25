@@ -1,4 +1,5 @@
-import ts from 'typescript';import {LANGS} from '../src/i18n';
+import ts from 'typescript';
+import {LANGS, tIn, type Lang} from '../src/i18n';
 import en from '../src/i18n/en';
 import id from '../src/i18n/id';
 import th from '../src/i18n/th';
@@ -191,7 +192,7 @@ test('다 옮긴 파일은 LATER에서 지운다', () => {
 const slots = (s: string) =>
   [...new Set([...s.matchAll(/\{(\w+)/g)].map(m => m[1]))].sort();
 
-test.each(Object.entries({en, vi, th, id}))('%s 번역', (_lang, table) => {
+test.each(Object.entries({en, vi, th, id}))('%s 번역', (lang, table) => {
   const keys = new Set(used.map(f => f.text));
   expect(used.filter(f => !table[f.text]?.trim()).map(show)).toEqual([]);
   expect(Object.keys(table).filter(k => !keys.has(k))).toEqual([]);
@@ -201,6 +202,20 @@ test.each(Object.entries({en, vi, th, id}))('%s 번역', (_lang, table) => {
     ),
   ).toEqual([]);
   expect(Object.values(table).filter(text => HANGUL.test(text))).toEqual([]);
+  // {n|a|{n} b}처럼 겹쳐 쓰면 괄호가 화면에 남는다
+  expect(
+    [1, 2].flatMap(n =>
+      Object.keys(table)
+        .map(ko =>
+          tIn(
+            lang as Lang,
+            ko,
+            Object.fromEntries(slots(ko).map(slot => [slot, n])),
+          ),
+        )
+        .filter(text => /[{}]/.test(text)),
+    ),
+  ).toEqual([]);
 });
 
 // 여기 없는 언어의 아이폰은 앱에 en으로 알려진다. ko가 빠지면 한국어 폰도 영어로 시작한다.
