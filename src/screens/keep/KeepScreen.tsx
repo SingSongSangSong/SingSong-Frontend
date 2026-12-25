@@ -365,8 +365,9 @@ function KeepScreen(props: KeepScreenProps) {
                       곡 추가하기
                     </CustomText>
                   </TouchableOpacity>
-                  {recommend}
                 </View>
+                {/* 가운데 정렬 칸 안에 두면 좁아져 글자가 겹친다 */}
+                {recommend}
               </ScrollView>
             ) : (
               <View />
