@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "싱송생송";
+"CFBundleName" = "싱송생송";
+"NSPhotoLibraryUsageDescription" = "내 노래방 카드 이미지를 공유하거나 저장할 때 써요";
+"NSPhotoLibraryAddUsageDescription" = "내 노래방 카드 이미지를 사진에 저장해요";
+"NSLocationWhenInUseUsageDescription" = "가까운 코노를 찾고 코노 평가를 묻는 데 써요";
