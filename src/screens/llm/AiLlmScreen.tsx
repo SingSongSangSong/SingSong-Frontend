@@ -36,7 +36,7 @@ import {useFocusEffect} from '@react-navigation/native';
 import AiSangsongIcon from '../../assets/svg/aiSangsong.svg';
 import AiLimitSheet from '../../components/ads/AiLimitSheet';
 import ArrowRightIcon from '../../assets/svg/arrowRightGray.svg';
-import {t} from '../../i18n';
+import {getLang, t} from '../../i18n';
 
 type AiLlmScreenProps =
   | StackScreenProps<HomeStackParamList, typeof homeStackNavigations.AI_LLM>
@@ -113,9 +113,12 @@ function AiLlmScreen(props: AiLlmScreenProps) {
             <RcdKeywordModule
               onPressRcdKeyword={aiLlmHandler.handleOnPressRcdKeyword}
             />
-            <RecentKeywordModule
-              onPressRecentKeyword={aiLlmHandler.handleOnPressRecentKeyword}
-            />
+            {/* 다른 사람의 질문이라 거의 한국어다 */}
+            {getLang() === 'ko' && (
+              <RecentKeywordModule
+                onPressRecentKeyword={aiLlmHandler.handleOnPressRecentKeyword}
+              />
+            )}
           </ScrollView>
         </TouchableWithoutFeedback>
       </View>
