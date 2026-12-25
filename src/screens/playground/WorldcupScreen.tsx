@@ -134,7 +134,7 @@ function WorldcupScreen({navigation, route}: Props) {
   };
 
   return (
-    <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND}] px-4`}>
+    <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND}]`}>
       {retry ? (
         <View style={tw`flex-1 items-center justify-center`}>
           <CustomText style={tw`text-[${designatedColor.TEXT}] mb-3`}>
@@ -150,7 +150,7 @@ function WorldcupScreen({navigation, route}: Props) {
           </TouchableOpacity>
         </View>
       ) : play && state?.pair ? (
-        <View style={tw`flex-1`}>
+        <View style={tw`flex-1 px-4`}>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] font-bold text-center mt-3`}>
             {`${play.name} · ${state.round} ${state.match}/${state.matches}`}
