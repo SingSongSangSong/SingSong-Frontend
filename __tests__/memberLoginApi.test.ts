@@ -1,5 +1,11 @@
+import {getToken} from '@react-native-firebase/messaging';
 import axiosInstance from '../src/api/axiosIns';
-import {postMemberLoginV2} from '../src/api/member-api';
+import {postMemberLoginV2, postMemberLogout} from '../src/api/member-api';
+
+jest.mock('@react-native-firebase/messaging', () => ({
+  getMessaging: jest.fn(),
+  getToken: jest.fn(),
+}));
 
 jest.mock('../src/api/axiosIns', () => ({
   __esModule: true,
@@ -16,4 +22,28 @@ it('회원 가입은 첫 보관함을 공개로 부탁한다', async () => {
 it('게스트는 부탁하지 않는다', async () => {
   await postMemberLoginV2('', '', 'Anonymous');
   expect(sent()).not.toHaveProperty('publicKeepList');
+});
+
+describe('로그아웃', () => {
+  it('이 폰의 알림 토큰을 함께 보낸다', async () => {
+    (getToken as jest.Mock).mockResolvedValueOnce('t1');
+    await postMemberLogout();
+    expect(sent()).toMatchObject({deviceToken: 't1'});
+  });
+
+  it('토큰을 못 얻어도 로그아웃한다', async () => {
+    (getToken as jest.Mock).mockRejectedValueOnce(new Error('no apns'));
+    await postMemberLogout();
+    expect(sent()).not.toHaveProperty('deviceToken');
+  });
+
+  it('토큰 요청이 안 끝나면 2초 뒤 토큰 없이 보낸다', async () => {
+    jest.useFakeTimers();
+    (getToken as jest.Mock).mockReturnValueOnce(new Promise(() => {}));
+    const done = postMemberLogout();
+    await jest.advanceTimersByTimeAsync(2000);
+    await done;
+    expect(sent()).not.toHaveProperty('deviceToken');
+    jest.useRealTimers();
+  });
 });

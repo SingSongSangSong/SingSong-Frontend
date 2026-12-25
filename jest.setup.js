@@ -87,3 +87,8 @@ jest.mock('react-native-notify-kit', () => ({
   AlarmType: {SET_AND_ALLOW_WHILE_IDLE: 1},
   EventType: {PRESS: 1, ACTION_PRESS: 2, DELIVERED: 3},
 }));
+// member-api가 import한다(로그아웃 토큰). ESM이라 jest가 못 읽는다.
+jest.mock('@react-native-firebase/messaging', () => ({
+  getMessaging: jest.fn(),
+  getToken: jest.fn(() => Promise.resolve('')),
+}));

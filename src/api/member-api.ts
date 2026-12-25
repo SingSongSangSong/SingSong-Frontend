@@ -2,6 +2,7 @@ import {request} from 'react-native-permissions';
 import {API_MEMBER} from '../constants/api';
 import axiosInstance from './axiosIns';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {getMessaging, getToken} from '@react-native-firebase/messaging';
 import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
 import type {
   MemberPreference,
@@ -47,10 +48,25 @@ export async function postMemberLoginExtra(birthYear: string, gender: string) {
   return res.data;
 }
 
+// 일부 기기·에뮬레이터는 getToken이 안 끝난다. 2초 넘으면 토큰 없이 로그아웃한다.
+async function getDeviceTokenForLogout(): Promise<string | undefined> {
+  try {
+    return await Promise.race([
+      getToken(getMessaging()),
+      new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), 2000)),
+    ]);
+  } catch (e) {
+    console.warn('FCM 토큰 없이 로그아웃:', e);
+  }
+}
+
 export async function postMemberLogout() {
+  // 서버가 이 토큰을 꺼서, 로그아웃한 회원의 알림이 이 폰에 오지 않는다
+  const deviceToken = await getDeviceTokenForLogout();
   const refreshToken = await AsyncStorage.getItem(REFRESH_TOKEN);
   const res = await axiosInstance.post(API_MEMBER.LOGOUT, {
     refreshToken,
+    ...(deviceToken && {deviceToken}),
   });
   AsyncStorage.removeItem(ACCESS_TOKEN);
   AsyncStorage.removeItem(REFRESH_TOKEN);
