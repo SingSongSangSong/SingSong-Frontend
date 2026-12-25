@@ -182,6 +182,28 @@ it.each([
   expect(s.navigation.replace).toHaveBeenCalledWith('Main', {screen});
 });
 
+it('at the kono: opens the keep list with the numbers just kept', async () => {
+  const s = await open();
+  await s.press('건너뛰기');
+  await s.press('노래1 가수1');
+  await s.press('1곡 담기');
+  await s.press('코노예요');
+  expect(s.navigation.replace).toHaveBeenCalledWith('Main', {
+    screen: '보관함',
+  });
+});
+
+it('at the kono: opens home when the chosen songs were skipped, not kept', async () => {
+  const s = await open();
+  await s.press('건너뛰기');
+  await s.press('노래1 가수1');
+  await s.press('건너뛰기');
+  await s.press('코노예요');
+  expect(s.navigation.replace).toHaveBeenCalledWith('Main', {
+    screen: '홈',
+  });
+});
+
 it('goes on when the taste or the songs cannot be saved', async () => {
   (putMemberPreference as jest.Mock).mockRejectedValue(new Error('500'));
   (addFirstSongs as jest.Mock).mockRejectedValue(new Error('500'));

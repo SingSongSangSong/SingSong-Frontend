@@ -137,8 +137,9 @@ function OnboardingScreen({navigation, route}: Props) {
 
   const next = () => (fromHome ? navigation.goBack() : setStep(step + 1));
 
-  const openMain = (screen: (typeof GOALS)[number]['tab']) =>
-    navigation.replace(appStackNavigations.MAIN, {screen});
+  const openMain = (
+    screen: (typeof mainTabNavigations)[keyof typeof mainTabNavigations],
+  ) => navigation.replace(appStackNavigations.MAIN, {screen});
 
   const once = async (work: () => Promise<void>) => {
     if (saving.current) {
@@ -191,6 +192,9 @@ function OnboardingScreen({navigation, route}: Props) {
   const skip = () => {
     if (!saving.current) {
       track('skip');
+      if (step === 2) {
+        setPicked([]); // 고르기만 하고 안 담은 곡
+      }
       next();
     }
   };
@@ -427,7 +431,12 @@ function OnboardingScreen({navigation, route}: Props) {
                 activeOpacity={0.8}
                 onPress={() => {
                   track(key);
-                  openMain(tab);
+                  // 방금 담은 곡 번호가 바로 보이게
+                  openMain(
+                    key === 'kono' && picked.length > 0
+                      ? mainTabNavigations.KEEP
+                      : tab,
+                  );
                 }}
                 style={tw`px-5 py-4 rounded-[16px] bg-[${designatedColor.SURFACE}]`}>
                 <CustomText

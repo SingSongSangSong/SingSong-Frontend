@@ -114,7 +114,7 @@ function LoginScreen({navigation}: LoginScreenProps) {
           style={tw`items-center justify-center`}>
           <View style={tw`flex-row items-center mt-2`}>
             <CustomText style={tw`text-[${designatedColor.TEXT}] text-lg mr-2`}>
-              Guest
+              로그인 없이 시작하기
             </CustomText>
             <ArrowRightIcon
               color={designatedColor.TEXT}
