@@ -101,6 +101,7 @@ const deepLinkNavigations = {
   PLAYGROUND: 'playground',
   SONG: 'song',
   POST: 'post',
+  KEEP: 'keep',
 } as const;
 
 export {

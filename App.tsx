@@ -49,6 +49,7 @@ import {
   deepLinkNavigations,
   designatedColor,
   homeStackNavigations,
+  keepStackNavigations,
   mainTabNavigations,
   palettes,
   playgroundStackNavigations,
@@ -163,6 +164,15 @@ function App(): React.JSX.Element {
                     isMr: (isMr: string) => isMr === 'true',
                     isLive: (isLive: string) => isLive === 'true',
                   },
+                },
+              },
+            },
+            [mainTabNavigations.KEEP]: {
+              path: deepLinkNavigations.KEEP,
+              initialRouteName: keepStackNavigations.KEEP,
+              screens: {
+                [keepStackNavigations.KEEP]: {
+                  path: '',
                 },
               },
             },
