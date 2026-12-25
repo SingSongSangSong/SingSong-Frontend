@@ -9,14 +9,17 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   }),
 }));
 jest.mock('../src/api/keep-api', () => ({getKeepV2: jest.fn()}));
-jest.mock('../src/api/member-api', () => ({putMarketingConsent: jest.fn()}));
+jest.mock('../src/api/member-api', () => ({
+  putMarketingConsent: jest.fn(),
+  getMarketingConsent: jest.fn(),
+}));
 jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
 jest.mock('@amplitude/analytics-react-native', () => ({track: jest.fn()}));
 
 import * as amplitude from '@amplitude/analytics-react-native';
 import notifee, {AlarmType, EventType} from 'react-native-notify-kit';
 import {getKeepV2} from '../src/api/keep-api';
-import {putMarketingConsent} from '../src/api/member-api';
+import {getMarketingConsent, putMarketingConsent} from '../src/api/member-api';
 import useDeeplinkStore from '../src/store/useDeeplinkStore';
 import useReminderStore from '../src/store/useReminderStore';
 import {showToast} from '../src/utils/toast';
@@ -28,6 +31,7 @@ import {
   isPhoneBlocked,
   loadConsent,
   refreshReminders,
+  resendConsentAfterLogin,
   stopReminders,
   syncConsent,
 } from '../src/utils/reminder';
@@ -38,6 +42,7 @@ const cancel = notifee.cancelTriggerNotifications as jest.Mock;
 const pendingIds = notifee.getTriggerNotificationIds as jest.Mock;
 const keep = getKeepV2 as jest.Mock;
 const put = putMarketingConsent as jest.Mock;
+const serverConsent = getMarketingConsent as jest.Mock;
 const track = amplitude.track as jest.Mock;
 const songs = (...names: string[]) => ({
   data: {songs: names.map(songName => ({songName}))},
@@ -53,6 +58,7 @@ beforeEach(async () => {
   useDeeplinkStore.setState({deeplink: '', isDeepLinkReceived: false});
   jest.clearAllMocks();
   put.mockReset().mockResolvedValue(undefined);
+  serverConsent.mockReset().mockResolvedValue(false);
 });
 
 describe('refreshReminders', () => {
@@ -370,6 +376,71 @@ describe('동의를 서버에 보내기', () => {
     expect(unsynced()).toBeUndefined();
     release(); // 다음 테스트의 줄을 막지 않는다
     await syncConsent();
+  });
+});
+
+describe('서버 동의 맞추기', () => {
+  const unsynced = () => mockStorage.get('REMINDER_CONSENT_UNSYNCED');
+
+  it('기록이 없고 서버가 동의면 폰에만 동의로 적고 예약한다', async () => {
+    serverConsent.mockResolvedValueOnce(true);
+    await refreshReminders(WED);
+    await flush();
+    expect(await loadConsent()).toMatchObject({agreed: true});
+    expect(useReminderStore.getState().agreed).toBe(true);
+    expect(create).toHaveBeenCalledTimes(4);
+    expect(put).not.toHaveBeenCalled();
+    expect(unsynced()).toBeUndefined();
+    expect(showToast).not.toHaveBeenCalled();
+    expect(notifee.requestPermission).not.toHaveBeenCalled();
+  });
+
+  it('서버가 거부거나 실패면 기록 없이 둬 나중에 물을 수 있다', async () => {
+    await refreshReminders(WED);
+    serverConsent.mockRejectedValueOnce(new Error('offline'));
+    await refreshReminders(WED);
+    expect(serverConsent).toHaveBeenCalledTimes(2);
+    expect(await loadConsent()).toBeNull();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('폰에 기록이 있으면 서버에 묻지 않는다', async () => {
+    await declineReminders();
+    await refreshReminders(WED);
+    expect(serverConsent).not.toHaveBeenCalled();
+  });
+
+  it('서버를 기다리는 사이에 답하거나 로그아웃하면 서버 값으로 덮지 않는다', async () => {
+    let answer!: (v: boolean) => void;
+    serverConsent.mockReturnValueOnce(new Promise(r => (answer = r)));
+    const refreshing = refreshReminders(WED);
+    await flush();
+    await declineReminders();
+    answer(true);
+    await refreshing;
+    expect(await loadConsent()).toMatchObject({agreed: false});
+
+    mockStorage.clear();
+    serverConsent.mockReturnValueOnce(new Promise(r => (answer = r)));
+    const again = refreshReminders(WED);
+    await flush();
+    await clearReminders();
+    answer(true);
+    await again;
+    expect(await loadConsent()).toBeNull();
+  });
+
+  it('로그인 전에 한 답은 로그인한 회원 것으로 다시 보낸다', async () => {
+    await resendConsentAfterLogin();
+    expect(unsynced()).toBeUndefined();
+    await declineReminders();
+    await flush();
+    mockStorage.delete('REMINDER_CONSENT_UNSYNCED');
+    put.mockClear();
+    await resendConsentAfterLogin();
+    expect(unsynced()).toBe('1');
+    await syncConsent();
+    expect(put).toHaveBeenCalledWith(false);
   });
 });
 

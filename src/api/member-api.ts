@@ -141,3 +141,9 @@ export async function putMemberPreference(p: {
 export async function putMarketingConsent(agreed: boolean): Promise<void> {
   await axiosInstance.put(API_MEMBER.MARKETING_CONSENT, {agreed});
 }
+
+// 서버에 저장된 이 회원의 광고 동의. 저장한 적이 없으면 false.
+export async function getMarketingConsent(): Promise<boolean> {
+  const res = await axiosInstance.get(API_MEMBER.MARKETING_CONSENT);
+  return res.data.data?.agreed === true;
+}

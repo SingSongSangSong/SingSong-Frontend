@@ -10,7 +10,7 @@ import notifee, {
 } from 'react-native-notify-kit';
 import {openSettings} from 'react-native-permissions';
 import {getKeepV2} from '../api/keep-api';
-import {putMarketingConsent} from '../api/member-api';
+import {getMarketingConsent, putMarketingConsent} from '../api/member-api';
 import {
   homeStackNavigations,
   keepStackNavigations,
@@ -98,6 +98,39 @@ const saveConsent = async (agreed: boolean, now = new Date()) => {
   syncConsent();
 };
 
+let clears = 0; // 로그아웃 횟수: 서버를 기다리는 사이 로그아웃했는지 본다
+
+// 폰에 기록이 없으면(다시 로그인·다른 폰) 서버 동의를 폰에만 적는다. 서버에 다시 보내지 않고, 거부·실패면 그대로 둬 나중에 묻는다.
+const restoreConsent = async (now: Date) => {
+  if (await loadConsent()) {
+    return;
+  }
+  const clearsBefore = clears;
+  const agreed = await getMarketingConsent().catch(() => false);
+  // 기다리는 사이에 답했거나 로그아웃했으면 그쪽이 우선이다.
+  if (
+    agreed &&
+    clears === clearsBefore &&
+    !(await AsyncStorage.getItem(CONSENT_KEY))
+  ) {
+    await AsyncStorage.setItem(
+      CONSENT_KEY,
+      JSON.stringify({agreed: true, at: now.toISOString()}),
+    );
+  }
+};
+
+// 로그인한 뒤 부른다: 로그인 전에 한 답을 새 회원 것으로 다음에 보낸다.
+export const resendConsentAfterLogin = async (): Promise<void> => {
+  try {
+    if (await AsyncStorage.getItem(CONSENT_KEY)) {
+      await AsyncStorage.setItem(UNSYNCED_KEY, '1');
+    }
+  } catch (e) {
+    console.warn('알림 동의 표시 실패:', e);
+  }
+};
+
 const resultText = (agreed: boolean, now: Date) =>
   `싱송생송 · ${now.getFullYear()}년 ${
     now.getMonth() + 1
@@ -114,6 +147,7 @@ const cancelAll = () => notifee.cancelTriggerNotifications();
 export const refreshReminders = async (now = new Date()): Promise<void> => {
   syncConsent(); // 아래에서 일찍 끝나도 다시 보낸다
   try {
+    await restoreConsent(now);
     if (!(await hasAgreed())) {
       return await cancelAll();
     }
@@ -215,6 +249,7 @@ export const stopReminders = async (
 // 로그아웃·탈퇴: 다음 사람이 쓸 수 있으니 동의 기록까지 지운다.
 export const clearReminders = async (): Promise<void> => {
   await flushConsent(); // 못 보낸 수신거부를 지우기 전에 한 번 더 보낸다
+  clears++;
   await AsyncStorage.removeItem(CONSENT_KEY);
   await AsyncStorage.removeItem(UNSYNCED_KEY);
   useReminderStore.setState({agreed: false});

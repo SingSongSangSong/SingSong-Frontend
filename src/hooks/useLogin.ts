@@ -25,6 +25,7 @@ import {
   getToken as getFcmToken,
 } from '@react-native-firebase/messaging';
 import {postMemberLoginV2} from '../api/member-api';
+import {resendConsentAfterLogin} from '../utils/reminder';
 
 type UseLoginProps = {
   navigation: StackNavigationProp<
@@ -80,6 +81,7 @@ const useLogin = ({navigation}: UseLoginProps) => {
       setSecureValue(ACCESS_TOKEN, tempData.data.accessToken);
       setSecureValue(REFRESH_TOKEN, tempData.data.refreshToken);
       await setGuestState(false); // 게스트였다가 정식 로그인하면 게스트 표시를 지운다
+      await resendConsentAfterLogin();
       setIsLoggedProcess(false);
       if (tempData.data.isInfoRequired) {
         navigation.replace(appStackNavigations.TERMS);
@@ -170,6 +172,7 @@ const useLogin = ({navigation}: UseLoginProps) => {
       setSecureValue(ACCESS_TOKEN, tempData.data.accessToken);
       setSecureValue(REFRESH_TOKEN, tempData.data.refreshToken);
       await setGuestState(false); // 게스트였다가 정식 로그인하면 게스트 표시를 지운다
+      await resendConsentAfterLogin();
       setIsLoggedProcess(false);
       if (tempData.data.isInfoRequired) {
         navigation.replace(appStackNavigations.TERMS);
@@ -222,6 +225,7 @@ const useLogin = ({navigation}: UseLoginProps) => {
       setSecureValue(ACCESS_TOKEN, tempData.data.accessToken);
       setSecureValue(REFRESH_TOKEN, tempData.data.refreshToken);
       await setGuestState(false); // 게스트였다가 정식 로그인하면 게스트 표시를 지운다
+      await resendConsentAfterLogin();
       setIsLoggedProcess(false);
       logTrack('google_login_button_click');
       navigation.replace(
@@ -281,6 +285,7 @@ const useLogin = ({navigation}: UseLoginProps) => {
       const data = await postMemberLoginV2('', '', 'Anonymous');
       setSecureValue(ACCESS_TOKEN, data.data.accessToken);
       setSecureValue(REFRESH_TOKEN, data.data.refreshToken);
+      await resendConsentAfterLogin();
       setIsLoggedProcess(false);
       logTrack('guest_login_button_click');
       navigation.replace(appStackNavigations.ONBOARDING, {from: 'signup'});
