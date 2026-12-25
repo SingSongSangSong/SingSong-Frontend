@@ -29,6 +29,9 @@ jest.mock('../src/utils/keepSlots', () => ({
 jest.mock('../src/components/module/keep/KeepListChips', () => ({
   KeepListChips: () => null,
 }));
+jest.mock('../src/components/module/keep/SungSongs', () => ({
+  SungSongs: 'SungSongs',
+}));
 jest.mock('../src/components/module/keep/KeepListRecommend', () => ({
   KeepListRecommend: () => null,
 }));
@@ -194,5 +197,33 @@ describe('KeepScreen tabs', () => {
         .props.onPress(),
     );
     expect(push).toHaveBeenCalledWith('_KeepPublicList', {keepListId: 7});
+  });
+
+  it('부른 노래 탭은 편집을 숨기고, 적기 버튼은 고르는 화면으로 간다', async () => {
+    const KeepScreen = require('../src/screens/keep/KeepScreen').default;
+    const push = jest.fn();
+    const setParams = jest.fn();
+    let r!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      r = TestRenderer.create(
+        <QueryClientProvider client={newClient()}>
+          <KeepScreen navigation={{push, navigate: jest.fn(), setParams}} />
+        </QueryClientProvider>,
+      );
+    });
+    renderers.push(r);
+    expect(setParams).toHaveBeenLastCalledWith({hideEdit: false});
+    await act(async () =>
+      r.root.findByProps({testID: 'keep-tab-sung'}).props.onPress(),
+    );
+    expect(setParams).toHaveBeenLastCalledWith({hideEdit: true});
+    const sung = r.root.findByType('SungSongs' as any).props;
+    sung.onAdd();
+    expect(push).toHaveBeenLastCalledWith('_KeepSungAddition');
+    sung.onPressSong({songId: 5, songNumber: 9, songName: 'S', singerName: 'A'});
+    expect(push).toHaveBeenLastCalledWith(
+      '_KeepSongDetail',
+      expect.objectContaining({songId: 5}),
+    );
   });
 });

@@ -42,6 +42,7 @@ import KeepListNameSheet, {
 } from '../../components/message/KeepListNameSheet';
 import {KeepListChips} from '../../components/module/keep/KeepListChips';
 import {PublicKeepListBrowse} from '../../components/module/keep/PublicKeepListBrowse';
+import {SungSongs} from '../../components/module/keep/SungSongs';
 import {KeepListRecommend} from '../../components/module/keep/KeepListRecommend';
 import {InlineBanner} from '../../components/ads/InlineBanner';
 
@@ -53,10 +54,10 @@ type KeepScreenProps = StackScreenProps<
 function KeepScreen(props: KeepScreenProps) {
   const keepHandler = useKeep();
   const {isGuest} = useGuestLogin();
-  const [tab, setTab] = useState<'mine' | 'browse'>('mine');
+  const [tab, setTab] = useState<'mine' | 'sung' | 'browse'>('mine');
   const {setParams} = props.navigation;
   useEffect(() => {
-    setParams({browse: tab === 'browse'});
+    setParams({hideEdit: tab !== 'mine'});
   }, [tab, setParams]);
   const [creating, setCreating] = useState(false);
   const [limit, setLimit] = useState<KeepListSlots | null>(null);
@@ -209,6 +210,7 @@ function KeepScreen(props: KeepScreenProps) {
         {(
           [
             ['mine', '내 보관함'],
+            ['sung', '부른 노래'],
             ['browse', '둘러보기'],
           ] as const
         ).map(([key, label]) => (
@@ -231,7 +233,14 @@ function KeepScreen(props: KeepScreenProps) {
           </TouchableOpacity>
         ))}
       </View>
-      {tab === 'browse' ? (
+      {tab === 'sung' ? (
+        <SungSongs
+          onPressSong={onRecommendPress}
+          onAdd={() =>
+            props.navigation.push(keepStackNavigations.KEEP_SUNG_ADDITION)
+          }
+        />
+      ) : tab === 'browse' ? (
         <PublicKeepListBrowse
           onPress={keepListId =>
             props.navigation.push(keepStackNavigations.KEEP_PUBLIC_LIST, {

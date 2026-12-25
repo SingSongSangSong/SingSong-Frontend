@@ -19,6 +19,7 @@ import ReportScreen from '../../screens/song/ReportScreen';
 import {Platform} from 'react-native';
 import RcdRecommendationScreen from '../../screens/recommendation/RcdRecommendationScreen';
 import UnknownSongsScreen from '../../screens/keep/UnknownSongsScreen';
+import SungAdditionScreen from '../../screens/keep/SungAdditionScreen';
 import PublicKeepListScreen from '../../screens/keep/PublicKeepListScreen';
 import KeepSongAdditionScreen from '../../screens/keep/KeepAdditionScreen';
 
@@ -68,8 +69,8 @@ function KeepStackNavigator() {
         component={KeepScreen}
         options={({navigation, route}) => ({
           headerTitle: '보관함', // 헤더 제목을 비움
-          // 둘러보기 탭에서는 내 보관함 편집을 숨긴다
-          headerRight: route.params?.browse
+          // 내 보관함 탭에서만 편집을 보여준다
+          headerRight: route.params?.hideEdit
             ? () => null
             : () => (
                 <NavButton
@@ -127,6 +128,11 @@ function KeepStackNavigator() {
         name={keepStackNavigations.KEEP_UNKNOWN}
         component={UnknownSongsScreen}
         options={{headerTitle: '몰라요'}}
+      />
+      <Stack.Screen
+        name={keepStackNavigations.KEEP_SUNG_ADDITION}
+        component={SungAdditionScreen}
+        options={{headerTitle: '부른 곡 적기'}}
       />
       <Stack.Screen
         name={keepStackNavigations.KEEP_RECOMMENT}

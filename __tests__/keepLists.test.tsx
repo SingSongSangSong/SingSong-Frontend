@@ -48,6 +48,9 @@ jest.mock('../src/hooks/useGuestLogin', () => ({
   __esModule: true,
   default: () => ({isGuest: mockGuest, goLogin: jest.fn()}),
 }));
+jest.mock('../src/components/module/keep/SungSongs', () => ({
+  SungSongs: 'SungSongs',
+}));
 jest.mock('../src/components/module/keep/KeepListRecommend', () => ({
   KeepListRecommend: () => null,
 }));

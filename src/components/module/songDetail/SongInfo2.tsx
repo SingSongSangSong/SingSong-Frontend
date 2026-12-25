@@ -20,6 +20,7 @@ import {logButtonClick, logTrack, showToast} from '../../../utils';
 import YoutubePlayer from 'react-native-youtube-iframe';
 import {addKeep, removeKeep} from '../../../utils/keepActions';
 import {getSongs} from '../../../api/song-api';
+import {MyKeyButton} from '../MyKeyButton';
 import useSing from '../../../hooks/useSing';
 import useUnknown from '../../../hooks/useUnknown';
 import {videoPlan, youtubeSearchUrl, VideoKind} from '../../../utils/video';
@@ -233,6 +234,15 @@ const SongInfo2 = ({
             ellipsizeMode="tail">
             {singerName}
           </CustomText>
+          {songInfo && (
+            <View style={tw`ml-auto pl-2`}>
+              <MyKeyButton
+                songId={songId}
+                songName={songName}
+                myKey={songInfo.myKey ?? null}
+              />
+            </View>
+          )}
         </View>
 
         <View style={tw`flex-row items-center mt-2`}>

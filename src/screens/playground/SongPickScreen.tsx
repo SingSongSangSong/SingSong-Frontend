@@ -214,7 +214,9 @@ function SongPickScreen({route}: Props) {
     try {
       await postSing(id);
       setSungIds(prev => new Set(prev).add(id));
-      queryClient.invalidateQueries({queryKey: ['explore']});
+      ['explore', 'sungSongs'].forEach(k =>
+        queryClient.invalidateQueries({queryKey: [k]}),
+      );
     } catch {
       showToast('잠시 후 다시 시도해 주세요');
     } finally {

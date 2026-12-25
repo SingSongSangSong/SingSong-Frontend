@@ -21,6 +21,11 @@ jest.mock('../src/utils', () => ({
   showToast: jest.fn(),
 }));
 jest.mock('../src/components', () => ({CustomModal: 'CustomModal'}));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
+}));
+jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
+jest.mock('../src/api/sung-api', () => ({putMyKey: jest.fn()}));
 
 import React from 'react';
 import {StyleSheet} from 'react-native';
@@ -114,4 +119,11 @@ it('offers YouTube search when no video, alerts when it cannot open', async () =
       encodeURIComponent('제목 가수'),
   );
   expect(alert).toHaveBeenCalledWith('유튜브를 열 수 없어요');
+});
+
+it('shows my key once the song info is loaded, also from an old server without it', async () => {
+  const saved = await mount({myKey: -2});
+  expect(byLabel(saved, '제목 내 키 -2').length).toBeGreaterThan(0);
+  const old = await mount({});
+  expect(byLabel(old, '제목 내 키 적기').length).toBeGreaterThan(0);
 });
