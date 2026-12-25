@@ -32,8 +32,8 @@ jest.mock('@tanstack/react-query', () => ({
 import React from 'react';
 import {Alert} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
+import notifee from 'react-native-notify-kit';
 import * as amplitude from '@amplitude/analytics-react-native';
-import {checkNotifications} from 'react-native-permissions';
 import {postMemberWithdraw} from '../src/api/member-api';
 import ReminderSettingRow from '../src/components/module/ReminderSettingRow';
 import useSetting from '../src/hooks/useSetting';
@@ -99,14 +99,18 @@ describe('노래 알림 스위치', () => {
 
   it('휴대폰에서 막혀 있으면 꺼진 것으로 보이고, 켜면 설정으로 안내한다', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    (checkNotifications as jest.Mock).mockResolvedValue({status: 'blocked'});
+    (notifee.getNotificationSettings as jest.Mock).mockResolvedValue({
+      authorizationStatus: 0,
+    });
     save(true);
     await render();
     expect(row().value).toBe(false);
     await toggle(true);
     expect(alert.mock.calls[0][0]).toBe('휴대폰 설정에서 알림을 켜 주세요');
     expect(visible()).toBe(false);
-    (checkNotifications as jest.Mock).mockResolvedValue({status: 'granted'});
+    (notifee.getNotificationSettings as jest.Mock).mockResolvedValue({
+      authorizationStatus: 1,
+    });
   });
 });
 

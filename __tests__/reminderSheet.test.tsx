@@ -18,12 +18,9 @@ jest.mock('react-native-safe-area-context', () => ({
 import React from 'react';
 import {Alert, Modal} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
+import notifee from 'react-native-notify-kit';
 import * as amplitude from '@amplitude/analytics-react-native';
-import {
-  checkNotifications,
-  openSettings,
-  requestNotifications,
-} from 'react-native-permissions';
+import {openSettings} from 'react-native-permissions';
 import {getKeepV2} from '../src/api/keep-api';
 import {ReminderConsentSheet} from '../src/components/message/ReminderConsentSheet';
 import useReminderStore from '../src/store/useReminderStore';
@@ -63,8 +60,8 @@ describe('언제 묻는가', () => {
   });
 
   it('휴대폰에서 막았으면 묻지 않고 기록도 남기지 않는다', async () => {
-    (checkNotifications as jest.Mock).mockResolvedValueOnce({
-      status: 'blocked',
+    (notifee.getNotificationSettings as jest.Mock).mockResolvedValueOnce({
+      authorizationStatus: 0,
     });
     await askReminderOnce();
     expect(visible()).toBe(false);
@@ -153,8 +150,8 @@ describe('동의 창', () => {
 
   it('휴대폰 허용이 안 되면 설정으로 안내한다', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    (requestNotifications as jest.Mock).mockResolvedValueOnce({
-      status: 'blocked',
+    (notifee.requestPermission as jest.Mock).mockResolvedValueOnce({
+      authorizationStatus: 0,
     });
     await press(open(), 'reminder-agree');
     expect(alert.mock.calls[0][0]).toBe('휴대폰 설정에서 알림을 켜 주세요');

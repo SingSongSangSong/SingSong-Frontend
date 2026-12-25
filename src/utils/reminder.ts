@@ -3,16 +3,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Alert} from 'react-native';
 import notifee, {
   AlarmType,
+  AuthorizationStatus,
   Event,
   EventType,
   TriggerType,
 } from 'react-native-notify-kit';
-import {
-  checkNotifications,
-  openSettings,
-  requestNotifications,
-  RESULTS,
-} from 'react-native-permissions';
+import {openSettings} from 'react-native-permissions';
 import {getKeepV2} from '../api/keep-api';
 import {
   homeStackNavigations,
@@ -123,17 +119,19 @@ export const refreshReminders = async (now = new Date()): Promise<void> => {
   }
 };
 
+// react-native-permissions의 알림 함수는 iOS에서 항상 실패한다(Podfile에서 뺐다).
 export const isPhoneBlocked = async (): Promise<boolean> =>
-  (await checkNotifications()).status === RESULTS.BLOCKED;
+  (await notifee.getNotificationSettings()).authorizationStatus ===
+  AuthorizationStatus.DENIED;
 
 // 휴대폰 알림까지 허용됐으면 true.
 export const agreeReminders = async (now = new Date()): Promise<boolean> => {
   await saveConsent(true, now);
   amplitude.track('reminder_consent_agree');
   showToast(resultText(true, now));
-  const {status} = await requestNotifications(['alert', 'sound', 'badge']);
+  const {authorizationStatus} = await notifee.requestPermission();
   await refreshReminders(now);
-  return status === RESULTS.GRANTED;
+  return authorizationStatus >= AuthorizationStatus.AUTHORIZED;
 };
 
 export const declineReminders = async (): Promise<void> => {

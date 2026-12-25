@@ -14,10 +14,6 @@ jest.mock('@amplitude/analytics-react-native', () => ({track: jest.fn()}));
 
 import * as amplitude from '@amplitude/analytics-react-native';
 import notifee, {AlarmType, EventType} from 'react-native-notify-kit';
-import {
-  checkNotifications,
-  requestNotifications,
-} from 'react-native-permissions';
 import {getKeepV2} from '../src/api/keep-api';
 import useDeeplinkStore from '../src/store/useDeeplinkStore';
 import useReminderStore from '../src/store/useReminderStore';
@@ -146,8 +142,8 @@ describe('동의 바꾸기', () => {
   });
 
   it('휴대폰 허용이 거절되면 false지만 동의는 남는다', async () => {
-    (requestNotifications as jest.Mock).mockResolvedValueOnce({
-      status: 'blocked',
+    (notifee.requestPermission as jest.Mock).mockResolvedValueOnce({
+      authorizationStatus: 0,
     });
     await expect(agreeReminders(WED)).resolves.toBe(false);
     expect(await loadConsent()).toMatchObject({agreed: true});
@@ -185,8 +181,8 @@ describe('동의 바꾸기', () => {
 
   it('휴대폰 알림이 막혔는지 본다', async () => {
     expect(await isPhoneBlocked()).toBe(false);
-    (checkNotifications as jest.Mock).mockResolvedValueOnce({
-      status: 'blocked',
+    (notifee.getNotificationSettings as jest.Mock).mockResolvedValueOnce({
+      authorizationStatus: 0,
     });
     expect(await isPhoneBlocked()).toBe(true);
   });
