@@ -18,6 +18,7 @@ jest.mock('react-native-permissions', () => ({
 }));
 jest.mock('../src/api/kono-api', () => ({
   getKonos: jest.fn(),
+  getMyKonoRating: jest.fn(),
   rateKono: jest.fn(),
 }));
 jest.mock('../src/store/GuestStore', () => () => ({
@@ -34,7 +35,7 @@ import {AppState, Text} from 'react-native';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import Geolocation from '@react-native-community/geolocation';
 import {check, request} from 'react-native-permissions';
-import {getKonos, rateKono} from '../src/api/kono-api';
+import {getKonos, getMyKonoRating, rateKono} from '../src/api/kono-api';
 import {showToast} from '../src/utils/toast';
 import useKonoPrompt from '../src/hooks/useKonoPrompt';
 import KonoPromptCard from '../src/components/kono/KonoPromptCard';
@@ -117,6 +118,7 @@ beforeEach(() => {
     truncated: false,
   });
   (rateKono as jest.Mock).mockResolvedValue(undefined);
+  (getMyKonoRating as jest.Mock).mockResolvedValue(false);
 });
 
 afterEach(() => {
@@ -223,6 +225,20 @@ test('a member with permission 49m from a kono gets the card, and the key is sav
     false,
   );
   expect(mockStore.get(promptKey(7, new Date()))).toBeTruthy();
+});
+
+test('a kono I already rated is never asked again on home', async () => {
+  (getMyKonoRating as jest.Mock).mockResolvedValue(true);
+  const {r} = await mount();
+  expect(getMyKonoRating).toHaveBeenCalledWith(7);
+  expect(r.toJSON()).toBeNull();
+});
+
+test('if the rated check fails, no card (asked again next foreground)', async () => {
+  (getMyKonoRating as jest.Mock).mockRejectedValue(new Error('500'));
+  const {r} = await mount();
+  expect(r.toJSON()).toBeNull();
+  expect(mockStore.get(promptKey(7, new Date()))).toBeUndefined();
 });
 
 test('a guest gets no card and the location is never read', async () => {
