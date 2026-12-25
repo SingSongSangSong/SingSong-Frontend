@@ -115,10 +115,8 @@ const useInit = () => {
       // 강제 업데이트 체크
       if (isVersionLower(currentVersion, forceUpdateVersion)) {
         setIsForced(true);
-        setIsModalVisible(true);
         return false;
       } else if (isVersionLower(currentVersion, latestVersion)) {
-        setIsModalVisible(true);
         return false;
       }
 

@@ -16,88 +16,39 @@ type SplashScreenProps = StackScreenProps<
 export default function SplashScreen({navigation}: SplashScreenProps) {
   const initHandler = useInit();
   const logoOpacity = useRef(new Animated.Value(0)).current;
-  const firstTextOpacity = useRef(new Animated.Value(0)).current;
-  const secondTextOpacity = useRef(new Animated.Value(0)).current;
-  const textFadeOutOpacity = useRef(new Animated.Value(1)).current;
   const [isValidToken, setIsValidToken] = useState(false);
 
   useEffect(() => {
-    const runAnimations = async () => {
+    // 처음 켠 사람을 오래 세워 두지 않게 로고·토큰·버전 확인을 한꺼번에 한다
+    const start = async () => {
       try {
-        const tempIsValidToken = await initHandler.getIsValidToken();
-        setIsValidToken(tempIsValidToken);
-        if (tempIsValidToken) {
-          Animated.timing(logoOpacity, {
-            toValue: 1,
-            duration: 700,
-            useNativeDriver: true,
-          }).start(async () => {
-            // 버전 체크 실행
-            const shouldProceed = await initHandler.versionCheck();
-            if (!shouldProceed) {
-              // 업데이트가 필요한 경우, 모달을 표시하여 사용자가 업데이트를 진행하도록 유도
-              initHandler.setIsModalVisible(true);
-              return; // 업데이트가 필요하면 더 이상 진행하지 않음
-            }
-            // const shouldStop = await initHandler.stopCheck();
-            // if (shouldStop) {
-            //   initHandler.setIsCheckModalVisible(true);
-            //   return;
-            // }
-            // 버전 체크 통과 시 메인 화면으로 이동
-            setTimeout(() => {
-              navigation.replace(appStackNavigations.MAIN);
-            }, 500);
-          });
-        } else {
-          // 텍스트 애니메이션을 먼저 실행
-          Animated.timing(firstTextOpacity, {
-            toValue: 1,
-            duration: 500,
-            useNativeDriver: true,
-          }).start(() => {
-            setTimeout(() => {
-              Animated.timing(secondTextOpacity, {
-                toValue: 1,
-                duration: 500,
-                useNativeDriver: true,
-              }).start(() => {
-                setTimeout(() => {
-                  Animated.timing(textFadeOutOpacity, {
-                    toValue: 0,
-                    duration: 500,
-                    useNativeDriver: true,
-                  }).start(() => {
-                    // setShowLogo(true);
-                    Animated.timing(logoOpacity, {
-                      toValue: 1,
-                      duration: 1000,
-                      useNativeDriver: true,
-                    }).start(async () => {
-                      // 버전 체크 실행
-                      const shouldProceed = await initHandler.versionCheck();
-                      if (!shouldProceed) {
-                        // 업데이트가 필요한 경우, 모달을 표시하여 사용자가 업데이트를 진행하도록 유도
-                        initHandler.setIsModalVisible(true);
-                        return; // 업데이트가 필요하면 더 이상 진행하지 않음
-                      }
-                      navigation.replace(appStackNavigations.LOGIN);
-                    });
-                  });
-                }, 500);
-              });
-            }, 500);
-          });
+        const [valid, upToDate] = await Promise.all([
+          initHandler.getIsValidToken(),
+          initHandler.versionCheck(),
+          new Promise<void>(resolve =>
+            Animated.timing(logoOpacity, {
+              toValue: 1,
+              duration: 700,
+              useNativeDriver: true,
+            }).start(() => resolve()),
+          ),
+        ]);
+        setIsValidToken(valid);
+        if (!upToDate) {
+          initHandler.setIsModalVisible(true); // 업데이트 창에서 이어 간다
+          return;
         }
+        navigation.replace(
+          valid ? appStackNavigations.MAIN : appStackNavigations.LOGIN,
+        );
       } catch {
         navigation.replace(appStackNavigations.LOGIN);
       }
     };
-    runAnimations();
-  }, []);
+    start();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 켤 때 한 번만
 
   const deviceHeight = Dimensions.get('window').height;
-  // console.log('deviceHeight', deviceHeight);
 
   return (
     <View
@@ -144,30 +95,6 @@ export default function SplashScreen({navigation}: SplashScreenProps) {
             initHandler.handleOnCancelButton();
           }}
         />
-        <Animated.View
-          style={{flex: 1, position: 'relative', alignItems: 'center'}}>
-          {/* 싱숭생숭한 기분을 텍스트 */}
-          <Animated.View style={{opacity: firstTextOpacity}}>
-            <Animated.Text
-              style={[
-                tw`text-[${designatedColor.TEXT}] font-bold text-3xl`,
-                {opacity: textFadeOutOpacity},
-              ]}>
-              싱숭생숭한 기분을
-            </Animated.Text>
-          </Animated.View>
-
-          {/* 싱송생송하게 텍스트 */}
-          <Animated.View style={{opacity: secondTextOpacity, marginTop: 8}}>
-            <Animated.Text
-              style={[
-                tw`text-[${designatedColor.VIOLET}] font-bold text-3xl`,
-                {opacity: textFadeOutOpacity},
-              ]}>
-              싱송생송하게
-            </Animated.Text>
-          </Animated.View>
-        </Animated.View>
         <Animated.View
           style={{
             opacity: logoOpacity,
