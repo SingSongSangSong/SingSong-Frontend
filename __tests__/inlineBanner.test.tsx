@@ -1,4 +1,5 @@
 import React from 'react';
+import {Dimensions} from 'react-native';
 import {act, create} from 'react-test-renderer';
 import {getString} from '@react-native-firebase/remote-config';
 import {BannerAd} from 'react-native-google-mobile-ads';
@@ -30,6 +31,8 @@ describe('InlineBanner', () => {
     const r = render();
     const ad = r.root.find(n => n.type === BannerAd && !!n.props.unitId);
     expect(ad.props.unitId).toBe('test-banner');
+    // as wide as the cards around it (px-4 on both sides), not the whole screen
+    expect(ad.props.width).toBe(Dimensions.get('window').width - 32);
     act(() => ad.props.onAdFailedToLoad(new Error('no fill')));
     expect(r.toJSON()).toBeNull();
   });
