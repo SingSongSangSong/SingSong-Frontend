@@ -212,7 +212,10 @@ describe('initReminders', () => {
       [0, 1, 2, 3, 4].map(i => `revisit-reminder-${i}`),
     );
     expect(notifee.setNotificationCategories).toHaveBeenCalledWith([
-      {id: 'revisit', actions: [{id: 'stop', title: '무료 수신거부'}]},
+      {
+        id: 'revisit',
+        actions: [{id: 'stop', title: '무료 수신거부', foreground: true}],
+      },
     ]);
   });
 
@@ -251,10 +254,21 @@ describe('initReminders', () => {
     });
     const shown = (notifee.displayNotification as jest.Mock).mock.calls[0][0];
     expect(shown.id).toBe('reminder-result');
-    expect(shown.title).toMatch(
+    expect(shown.title).toBe('노래 알림을 껐어요'); // 제목은 한 줄만 보여 짧게
+    expect(shown.body).toMatch(
       /^싱송생송 · \d{4}년 \d{1,2}월 \d{1,2}일 광고성 정보 수신을 거부했어요$/,
     );
     expect(showToast).not.toHaveBeenCalled();
+    expect(useDeeplinkStore.getState().isDeepLinkReceived).toBe(false);
+  });
+
+  it('수신거부로 켜진 앱은 연 것으로 세지 않고 보관함으로 보내지도 않는다', async () => {
+    start({
+      notification: notification('revisit-2027-01-08'),
+      pressAction: {id: 'stop'},
+    });
+    await flush();
+    expect(tracked('reminder_open')).toEqual([]);
     expect(useDeeplinkStore.getState().isDeepLinkReceived).toBe(false);
   });
 

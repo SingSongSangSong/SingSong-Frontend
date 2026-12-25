@@ -153,7 +153,8 @@ export const stopReminders = async (
   // 알림에서 끄면 앱 화면이 없어 토스트 대신 알림으로 결과를 보여 준다.
   await notifee.displayNotification({
     id: 'reminder-result',
-    title: resultText(false, now),
+    title: '노래 알림을 껐어요', // 제목은 한 줄이라 길면 결과가 잘린다
+    body: resultText(false, now),
     android: {
       channelId: NOTIFICATION_CHANNEL_ID,
       pressAction: {id: 'default'},
@@ -238,8 +239,10 @@ const handleEvent = async ({type, detail}: Event): Promise<void> => {
   }
   const deepLink = notification?.data?.deepLink;
   // 꺼진 앱을 열면 같은 누름이 이벤트와 getInitialNotification으로 두 번 온다.
+  // iOS는 수신거부 버튼을 누른 것도 getInitialNotification으로 준다.
   if (
     type !== EventType.PRESS ||
+    pressAction?.id === STOP.id ||
     typeof deepLink !== 'string' ||
     id === lastOpenedId
   ) {
@@ -257,7 +260,10 @@ export const initReminders = (): void => {
   notifee.onBackgroundEvent(handleEvent);
   notifee.cancelTriggerNotifications(LEGACY_IDS).catch(warn);
   notifee
-    .setNotificationCategories([{id: CATEGORY_ID, actions: [STOP]}])
+    .setNotificationCategories([
+      // 앱을 열어서 끈다: 뒤에서 켜진 앱은 iOS가 몇 초 만에 멈춰 거부가 미뤄질 수 있다.
+      {id: CATEGORY_ID, actions: [{...STOP, foreground: true}]},
+    ])
     .catch(warn);
   notifee
     .getInitialNotification()
