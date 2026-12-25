@@ -33,6 +33,7 @@ export async function postMemberLoginV2(
 
   if (provider !== 'Anonymous') {
     requestData.deviceToken = token;
+    requestData.publicKeepList = true; // 새 회원의 첫 보관함. 약관 화면에서 공개라고 알린다
   }
   const res = await axiosInstance.post(API_MEMBER.LOGIN, requestData);
   return res.data;

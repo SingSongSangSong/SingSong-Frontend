@@ -63,6 +63,9 @@ test('agree → profile step → back keeps state → submit sends the same valu
     );
   });
 
+  // 첫 보관함이 공개로 만들어지는 걸 건너뛸 수 없는 첫 단계에서 알린다.
+  expect(texts(r)).toContain('보관함은 공개로 시작해요');
+
   // 필수 약관 전에는 다음 버튼이 막혀 있다.
   expect(byLabel(r, '다음').props.disabled).toBe(true);
   const allAgree = r.root.findAll(
