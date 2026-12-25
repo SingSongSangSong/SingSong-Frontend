@@ -44,6 +44,13 @@ export type ExploreSong = Song & {
   isKeep: boolean;
 };
 
+// 불렀어요 기록 하나. sungOn은 한국 날짜(새벽 6시에 바뀜), myKey 0은 원키
+export type SungSong = ExploreSong & {
+  sungId: number;
+  sungOn: string;
+  myKey: number | null;
+};
+
 export type SeedKind = 'sung' | 'recent' | 'taste' | 'popular';
 
 export interface ExploreResponse {

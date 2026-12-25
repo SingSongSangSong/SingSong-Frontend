@@ -157,6 +157,7 @@ interface SongInfo {
   isKeep: boolean;
   isSungToday?: boolean;
   isUnknown?: boolean;
+  myKey?: number | null; // 옛 서버는 없음
   octave: string;
   singerName: string;
   songId: number;

@@ -18,7 +18,9 @@ const useSing = (songId: number, initial: boolean) => {
     setSung(next);
     try {
       await (next ? postSing(songId) : deleteSing(songId));
-      queryClient.invalidateQueries({queryKey: ['explore']});
+      ['explore', 'sungSongs'].forEach(k =>
+        queryClient.invalidateQueries({queryKey: [k]}),
+      );
     } catch {
       setSung(!next);
       showToast('잠시 후 다시 시도해 주세요');
