@@ -70,6 +70,7 @@ import {
 } from './src/utils';
 import useReminderStore from './src/store/useReminderStore';
 import {trackReminderRoute} from './src/utils/reminder';
+import {trackPushOpen} from './src/utils/pushOpen';
 
 const ANDROID_EDGES = ['top', 'bottom', 'left', 'right'] as const;
 
@@ -364,13 +365,19 @@ function App(): React.JSX.Element {
 
     // 앱이 종료된 상태에서 알림을 클릭했을 때
     getInitialNotification(getMessaging())
-      .then(remoteMessage => handleOpenDeepLink(remoteMessage?.data?.deepLink))
+      .then(remoteMessage => {
+        trackPushOpen(remoteMessage);
+        handleOpenDeepLink(remoteMessage?.data?.deepLink);
+      })
       .catch(() => {});
 
     // 백그라운드에서 알림을 클릭했을 때
     const unsubscribeOpened = onNotificationOpenedApp(
       getMessaging(),
-      remoteMessage => handleOpenDeepLink(remoteMessage?.data?.deepLink),
+      remoteMessage => {
+        trackPushOpen(remoteMessage);
+        handleOpenDeepLink(remoteMessage?.data?.deepLink);
+      },
     );
 
     // 앱이 켜져 있을 때 받은 메시지는 토스트로 보여 준다.

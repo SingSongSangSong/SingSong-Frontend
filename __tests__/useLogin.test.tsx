@@ -45,6 +45,9 @@ jest.mock('../src/store/useKeepV2Store', () => ({
   default: (sel: any) => sel({setIsInitialized: jest.fn()}),
 }));
 jest.mock('../src/utils', () => ({logTrack: jest.fn()}));
+jest.mock('../src/utils/reminder', () => ({
+  resendConsentAfterLogin: jest.fn(),
+}));
 
 it('guest login failure shows a toast and clears the loading state', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -187,4 +190,32 @@ it('cancelling the Google account picker stays on the login screen quietly', asy
   expect(Toast.show).not.toHaveBeenCalled();
   expect(navigation.replace).not.toHaveBeenCalled();
   expect(hook().isLoggedProcess).toBe(false);
+});
+
+it('a successful login resends the consent answered before login', async () => {
+  const {resendConsentAfterLogin} = require('../src/utils/reminder');
+  const resend = resendConsentAfterLogin as jest.Mock;
+  mockGoogleSignIn.mockResolvedValue({
+    type: 'success',
+    data: {idToken: 'gid', user: {email: 'a@gmail.com'}},
+  });
+  (postMemberLoginV2 as jest.Mock).mockResolvedValue({
+    data: {accessToken: 'a', refreshToken: 'r', isInfoRequired: false},
+  });
+  const {hook} = await renderLogin();
+  for (const login of ['handleKakaoLogin', 'handleGoogleLogin', 'handleGuestLogin'] as const) {
+    resend.mockClear();
+    await act(async () => {
+      await hook()[login]();
+    });
+    expect(resend).toHaveBeenCalledTimes(1);
+  }
+
+  resend.mockClear();
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  (postMemberLoginV2 as jest.Mock).mockRejectedValue(new Error('Network Error'));
+  await act(async () => {
+    await hook().handleKakaoLogin();
+  });
+  expect(resend).not.toHaveBeenCalled();
 });

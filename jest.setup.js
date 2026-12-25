@@ -91,3 +91,8 @@ jest.mock('react-native-notify-kit', () => ({
 jest.mock('./src/api/songName-api', () => ({
   postSongNames: jest.fn(() => Promise.resolve([])),
 }));
+// member-api가 import한다(로그아웃 토큰). ESM이라 jest가 못 읽는다.
+jest.mock('@react-native-firebase/messaging', () => ({
+  getMessaging: jest.fn(),
+  getToken: jest.fn(() => Promise.resolve('')),
+}));

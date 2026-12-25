@@ -2,6 +2,7 @@ import {request} from 'react-native-permissions';
 import {API_MEMBER} from '../constants/api';
 import axiosInstance from './axiosIns';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {getMessaging, getToken} from '@react-native-firebase/messaging';
 import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
 import type {
   MemberPreference,
@@ -47,10 +48,33 @@ export async function postMemberLoginExtra(birthYear: string, gender: string) {
   return res.data;
 }
 
+// 일부 기기·에뮬레이터는 getToken이 안 끝난다. 2초 넘으면 토큰 없이 로그아웃한다.
+async function getDeviceTokenForLogout(): Promise<string | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      getToken(getMessaging()),
+      new Promise<undefined>(resolve => {
+        timer = setTimeout(() => {
+          console.warn('FCM 토큰이 2초 안에 안 와 토큰 없이 로그아웃');
+          resolve(undefined);
+        }, 2000);
+      }),
+    ]);
+  } catch (e) {
+    console.warn('FCM 토큰 없이 로그아웃:', e);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function postMemberLogout() {
+  // 서버가 이 토큰을 꺼서, 로그아웃한 회원의 알림이 이 폰에 오지 않는다
+  const deviceToken = await getDeviceTokenForLogout();
   const refreshToken = await AsyncStorage.getItem(REFRESH_TOKEN);
   const res = await axiosInstance.post(API_MEMBER.LOGOUT, {
     refreshToken,
+    ...(deviceToken && {deviceToken}),
   });
   AsyncStorage.removeItem(ACCESS_TOKEN);
   AsyncStorage.removeItem(REFRESH_TOKEN);
@@ -120,4 +144,14 @@ export async function putMemberPreference(p: {
     body.singGender = p.singGender;
   }
   await axiosInstance.put(API_MEMBER.PREFERENCE, body);
+}
+
+export async function putMarketingConsent(agreed: boolean): Promise<void> {
+  await axiosInstance.put(API_MEMBER.MARKETING_CONSENT, {agreed});
+}
+
+// 서버에 저장된 이 회원의 광고 동의. 저장한 적이 없으면 false.
+export async function getMarketingConsent(): Promise<boolean> {
+  const res = await axiosInstance.get(API_MEMBER.MARKETING_CONSENT);
+  return res.data.data?.agreed === true;
 }

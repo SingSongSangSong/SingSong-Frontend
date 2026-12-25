@@ -5,6 +5,7 @@ import {CommentKeyboard} from '../src/components/comment/CommentKeyboard';
 import {navigateToLogin} from '../src/navigations/rootNavigation';
 
 const mockStorage: Record<string, string> = {};
+jest.mock('../src/api/member-api', () => ({putMarketingConsent: jest.fn()}));
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: {

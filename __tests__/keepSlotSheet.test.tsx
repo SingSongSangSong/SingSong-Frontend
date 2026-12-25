@@ -1,3 +1,4 @@
+jest.mock('../src/api/member-api', () => ({putMarketingConsent: jest.fn()}));
 jest.mock('../src/hooks/useGuestLogin', () => ({
   __esModule: true,
   default: () => ({isGuest: false, goLogin: jest.fn()}),

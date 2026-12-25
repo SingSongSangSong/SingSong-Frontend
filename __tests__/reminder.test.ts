@@ -9,12 +9,17 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   }),
 }));
 jest.mock('../src/api/keep-api', () => ({getKeepV2: jest.fn()}));
+jest.mock('../src/api/member-api', () => ({
+  putMarketingConsent: jest.fn(),
+  getMarketingConsent: jest.fn(),
+}));
 jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
 jest.mock('@amplitude/analytics-react-native', () => ({track: jest.fn()}));
 
 import * as amplitude from '@amplitude/analytics-react-native';
 import notifee, {AlarmType, EventType} from 'react-native-notify-kit';
 import {getKeepV2} from '../src/api/keep-api';
+import {getMarketingConsent, putMarketingConsent} from '../src/api/member-api';
 import useDeeplinkStore from '../src/store/useDeeplinkStore';
 import useReminderStore from '../src/store/useReminderStore';
 import {showToast} from '../src/utils/toast';
@@ -26,7 +31,9 @@ import {
   isPhoneBlocked,
   loadConsent,
   refreshReminders,
+  resendConsentAfterLogin,
   stopReminders,
+  syncConsent,
 } from '../src/utils/reminder';
 
 const WED = new Date(2026, 11, 30, 10, 0); // 예약 4개가 되는 수요일
@@ -34,6 +41,8 @@ const create = notifee.createTriggerNotification as jest.Mock;
 const cancel = notifee.cancelTriggerNotifications as jest.Mock;
 const pendingIds = notifee.getTriggerNotificationIds as jest.Mock;
 const keep = getKeepV2 as jest.Mock;
+const put = putMarketingConsent as jest.Mock;
+const serverConsent = getMarketingConsent as jest.Mock;
 const track = amplitude.track as jest.Mock;
 const songs = (...names: string[]) => ({
   data: {songs: names.map(songName => ({songName}))},
@@ -48,6 +57,8 @@ beforeEach(async () => {
   keep.mockResolvedValue(songs('밤편지'));
   useDeeplinkStore.setState({deeplink: '', isDeepLinkReceived: false});
   jest.clearAllMocks();
+  put.mockReset().mockResolvedValue(undefined);
+  serverConsent.mockReset().mockResolvedValue(false);
 });
 
 describe('refreshReminders', () => {
@@ -206,6 +217,230 @@ describe('동의 바꾸기', () => {
       authorizationStatus: 0,
     });
     expect(await isPhoneBlocked()).toBe(true);
+  });
+});
+
+describe('동의를 서버에 보내기', () => {
+  const unsynced = () => mockStorage.get('REMINDER_CONSENT_UNSYNCED');
+  const offline = () => put.mockRejectedValue(new Error('offline'));
+
+  it('동의하면 true, 끄면 false를 한 번씩 보낸다', async () => {
+    await agreeReminders(WED);
+    await flush();
+    expect(put.mock.calls).toEqual([[true]]);
+    expect(unsynced()).toBeUndefined();
+    await stopReminders('setting', WED);
+    await flush();
+    expect(put.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('받지 않기도 false를 보낸다', async () => {
+    await declineReminders();
+    await flush();
+    expect(put.mock.calls).toEqual([[false]]);
+  });
+
+  it('실패하면 표시를 남기고, 앱을 열 때 다시 보낸 뒤 지운다', async () => {
+    offline();
+    await expect(agreeReminders(WED)).resolves.toBe(true);
+    await flush();
+    expect(unsynced()).toBe('1');
+    expect(create).toHaveBeenCalledTimes(4);
+    put.mockReset().mockResolvedValue(undefined);
+    await refreshReminders(WED);
+    await flush();
+    expect(put.mock.calls).toEqual([[true]]);
+    expect(unsynced()).toBeUndefined();
+  });
+
+  it('거부한 뒤에도 앱을 열면 다시 보낸다', async () => {
+    offline();
+    await declineReminders();
+    await flush();
+    put.mockReset().mockResolvedValue(undefined);
+    await refreshReminders(WED); // 동의가 없어 일찍 끝나는 길
+    await flush();
+    expect(put.mock.calls).toEqual([[false]]);
+    expect(unsynced()).toBeUndefined();
+  });
+
+  it('서버가 답하지 않아도 폰에서 하는 일은 기다리지 않는다', async () => {
+    let release!: () => void;
+    put.mockReturnValueOnce(new Promise<void>(r => (release = r)));
+    await agreeReminders(WED);
+    await stopReminders('setting', WED);
+    expect(cancel).toHaveBeenCalled();
+    expect(unsynced()).toBe('1'); // 보내는 중에 앱이 꺼져도 다음에 다시 보낸다
+    release(); // 다음 테스트의 줄을 막지 않는다
+    await syncConsent();
+  });
+
+  // 안드로이드는 처리가 끝나면 뒤에서 돌던 일을 멈춰, 안 기다리면 요청이 끊긴다.
+  it('알림에서 끄면 서버에 보낼 때까지 끝나지 않는다', async () => {
+    let release!: () => void;
+    put.mockReturnValueOnce(new Promise<void>(r => (release = r)));
+    const done = jest.fn();
+    const stopping = stopReminders('notification', WED).then(done);
+    await flush();
+    await flush();
+    expect(put.mock.calls).toEqual([[false]]);
+    expect(notifee.displayNotification).toHaveBeenCalled(); // 결과는 먼저 보여 준다
+    expect(done).not.toHaveBeenCalled();
+    release();
+    await stopping;
+    expect(unsynced()).toBeUndefined();
+  });
+
+  it('알림에서 끌 때 서버가 답하지 않으면 3초 뒤에 끝난다', async () => {
+    let release!: () => void;
+    put.mockReturnValueOnce(new Promise<void>(r => (release = r)));
+    jest.useFakeTimers({doNotFake: ['setImmediate', 'nextTick']});
+    const done = jest.fn();
+    const stopping = stopReminders('notification', WED).then(done);
+    await jest.advanceTimersByTimeAsync(2999);
+    expect(done).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(1);
+    jest.useRealTimers();
+    await stopping;
+    expect(unsynced()).toBe('1');
+    release(); // 다음 테스트의 줄을 막지 않는다
+    await syncConsent();
+  });
+
+  it('보내는 중에 답을 바꾸면 마지막 답까지 보낸다', async () => {
+    let release!: () => void;
+    put.mockReturnValueOnce(new Promise<void>(r => (release = r)));
+    await agreeReminders(WED);
+    await flush();
+    await stopReminders('setting', WED);
+    release();
+    await syncConsent();
+    expect(put.mock.calls).toEqual([[true], [false]]);
+    expect(unsynced()).toBeUndefined();
+  });
+
+  it('동의 기록이 없으면 보내지 않고 표시만 지운다', async () => {
+    mockStorage.set('REMINDER_CONSENT_UNSYNCED', '1');
+    await syncConsent();
+    expect(put).not.toHaveBeenCalled();
+    expect(unsynced()).toBeUndefined();
+  });
+
+  it('표시가 없으면 앱을 열어도 보내지 않는다', async () => {
+    mockStorage.set('REMINDER_CONSENT', '{"agreed":true}');
+    await refreshReminders(WED);
+    await flush();
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it('로그아웃하면 표시를 지워 다음 회원에게 보내지 않는다', async () => {
+    offline();
+    await agreeReminders(WED);
+    await flush();
+    await clearReminders();
+    expect(unsynced()).toBeUndefined();
+    put.mockClear();
+    await refreshReminders(WED);
+    await flush();
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it('못 보낸 거부는 로그아웃 때 지우기 전에 다시 보낸다', async () => {
+    offline();
+    await declineReminders();
+    await flush();
+    expect(unsynced()).toBe('1');
+    const atSend: unknown[][] = [];
+    put.mockReset().mockImplementation(async (agreed: boolean) => {
+      atSend.push([agreed, unsynced(), mockStorage.has('REMINDER_CONSENT')]);
+    });
+    await clearReminders();
+    expect(atSend).toEqual([[false, '1', true]]);
+    expect(unsynced()).toBeUndefined();
+    expect(await loadConsent()).toBeNull();
+  });
+
+  it('서버가 답하지 않아도 로그아웃은 3초만 기다린다', async () => {
+    let release!: () => void;
+    put.mockReturnValueOnce(new Promise<void>(r => (release = r)));
+    await declineReminders();
+    jest.useFakeTimers({doNotFake: ['setImmediate', 'nextTick']});
+    const done = jest.fn();
+    const clearing = clearReminders().then(done);
+    await jest.advanceTimersByTimeAsync(2999);
+    expect(done).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(1);
+    jest.useRealTimers();
+    await clearing;
+    expect(await loadConsent()).toBeNull();
+    expect(unsynced()).toBeUndefined();
+    release(); // 다음 테스트의 줄을 막지 않는다
+    await syncConsent();
+  });
+});
+
+describe('서버 동의 맞추기', () => {
+  const unsynced = () => mockStorage.get('REMINDER_CONSENT_UNSYNCED');
+
+  it('기록이 없고 서버가 동의면 폰에만 동의로 적고 예약한다', async () => {
+    serverConsent.mockResolvedValueOnce(true);
+    await refreshReminders(WED);
+    await flush();
+    expect(await loadConsent()).toMatchObject({agreed: true});
+    expect(useReminderStore.getState().agreed).toBe(true);
+    expect(create).toHaveBeenCalledTimes(4);
+    expect(put).not.toHaveBeenCalled();
+    expect(unsynced()).toBeUndefined();
+    expect(showToast).not.toHaveBeenCalled();
+    expect(notifee.requestPermission).not.toHaveBeenCalled();
+  });
+
+  it('서버가 거부거나 실패면 기록 없이 둬 나중에 물을 수 있다', async () => {
+    await refreshReminders(WED);
+    serverConsent.mockRejectedValueOnce(new Error('offline'));
+    await refreshReminders(WED);
+    expect(serverConsent).toHaveBeenCalledTimes(2);
+    expect(await loadConsent()).toBeNull();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('폰에 기록이 있으면 서버에 묻지 않는다', async () => {
+    await declineReminders();
+    await refreshReminders(WED);
+    expect(serverConsent).not.toHaveBeenCalled();
+  });
+
+  it('서버를 기다리는 사이에 답하거나 로그아웃하면 서버 값으로 덮지 않는다', async () => {
+    let answer!: (v: boolean) => void;
+    serverConsent.mockReturnValueOnce(new Promise(r => (answer = r)));
+    const refreshing = refreshReminders(WED);
+    await flush();
+    await declineReminders();
+    answer(true);
+    await refreshing;
+    expect(await loadConsent()).toMatchObject({agreed: false});
+
+    mockStorage.clear();
+    serverConsent.mockReturnValueOnce(new Promise(r => (answer = r)));
+    const again = refreshReminders(WED);
+    await flush();
+    await clearReminders();
+    answer(true);
+    await again;
+    expect(await loadConsent()).toBeNull();
+  });
+
+  it('로그인 전에 한 답은 로그인한 회원 것으로 다시 보낸다', async () => {
+    await resendConsentAfterLogin();
+    expect(unsynced()).toBeUndefined();
+    await declineReminders();
+    await flush();
+    mockStorage.delete('REMINDER_CONSENT_UNSYNCED');
+    put.mockClear();
+    await resendConsentAfterLogin();
+    expect(unsynced()).toBe('1');
+    await syncConsent();
+    expect(put).toHaveBeenCalledWith(false);
   });
 });
 
