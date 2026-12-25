@@ -7,6 +7,7 @@ import {removeKeepListSongs} from '../api/keepList-api';
 import queryClient from '../api/queryClient';
 import {refreshKeepStore} from '../utils/keepActions';
 import {onKeepChanged} from '../utils/reminder';
+import {t} from '../i18n';
 
 const useKeepEdit = () => {
   const [isAllSelected, setIsAllSelected] = useState(false);
@@ -129,13 +130,13 @@ const useKeepEdit = () => {
 
   const handleConfirmRemove = async () => {
     setIsRemoved(false);
-    let text1 = '보관함에서 삭제되었습니다.';
+    let text1 = t('보관함에서 삭제되었습니다.');
     try {
       await handleDeleteKeep(removedSong);
       setRemovedSong([]);
     } catch (e) {
       console.error('Error removing keep songs:', e);
-      text1 = '삭제하지 못했어요. 다시 시도해주세요.';
+      text1 = t('삭제하지 못했어요. 다시 시도해주세요.');
     }
     Toast.show({
       type: 'selectedToast',

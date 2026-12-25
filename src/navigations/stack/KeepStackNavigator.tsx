@@ -22,6 +22,7 @@ import UnknownSongsScreen from '../../screens/keep/UnknownSongsScreen';
 import SungAdditionScreen from '../../screens/keep/SungAdditionScreen';
 import PublicKeepListScreen from '../../screens/keep/PublicKeepListScreen';
 import KeepSongAdditionScreen from '../../screens/keep/KeepAdditionScreen';
+import {t} from '../../i18n';
 
 const Stack = createStackNavigator<KeepStackParamList>();
 
@@ -68,14 +69,14 @@ function KeepStackNavigator() {
         name={keepStackNavigations.KEEP}
         component={KeepScreen}
         options={({navigation, route}) => ({
-          headerTitle: '보관함', // 헤더 제목을 비움
+          headerTitle: t('보관함'), // 헤더 제목을 비움
           // 내 보관함 탭에서만 편집을 보여준다
           headerRight: route.params?.hideEdit
             ? () => null
             : () => (
                 <NavButton
                   onPress={() => handleOnPress(navigation)}
-                  title={'편집'}
+                  title={t('편집')}
                 />
               ),
           headerLeft: () => null,
@@ -102,7 +103,7 @@ function KeepStackNavigator() {
         component={CommentScreen}
         options={({navigation}) => ({
           animationEnabled: false,
-          headerTitle: '댓글', // 헤더 제목을 비움
+          headerTitle: t('댓글'), // 헤더 제목을 비움
           headerStyle: {
             backgroundColor: designatedColor.BG, // 헤더 배경색을 검정색으로 설정
           },
@@ -120,26 +121,26 @@ function KeepStackNavigator() {
         name={keepStackNavigations.KEEP_SONG_ADDITION}
         component={KeepSongAdditionScreen}
         options={() => ({
-          headerTitle: '곡 추가', // 헤더 제목을 비움
+          headerTitle: t('곡 추가'), // 헤더 제목을 비움
           // headerLeft: ()null,
         })}
       />
       <Stack.Screen
         name={keepStackNavigations.KEEP_UNKNOWN}
         component={UnknownSongsScreen}
-        options={{headerTitle: '몰라요'}}
+        options={{headerTitle: t('몰라요')}}
       />
       <Stack.Screen
         name={keepStackNavigations.KEEP_SUNG_ADDITION}
         component={SungAdditionScreen}
-        options={{headerTitle: '부른 곡 적기'}}
+        options={{headerTitle: t('부른 곡 적기')}}
       />
       <Stack.Screen
         name={keepStackNavigations.KEEP_RECOMMENT}
         component={RecommentScreen}
         options={({navigation}) => ({
           animationEnabled: false,
-          headerTitle: '답글', // 헤더 제목을 비움
+          headerTitle: t('답글'), // 헤더 제목을 비움
           headerTitleAlign: 'center', // 헤더 제목을 중간으로 정렬
           headerTitleStyle: {
             fontSize: 18, // 헤더 글씨 크기를 줄임
@@ -179,7 +180,7 @@ function KeepStackNavigator() {
         component={ReportScreen}
         options={({navigation}) => ({
           animationEnabled: false,
-          headerTitle: '신고', // 헤더 제목을 비움
+          headerTitle: t('신고'), // 헤더 제목을 비움
           headerLeft: () => null,
           headerRight: () => (
             <IconButton
@@ -196,14 +197,14 @@ function KeepStackNavigator() {
       <Stack.Screen
         name={keepStackNavigations.KEEP_PUBLIC_LIST}
         component={PublicKeepListScreen}
-        options={{headerTitle: '공개 보관함'}}
+        options={{headerTitle: t('공개 보관함')}}
       />
       <Stack.Screen
         name={keepStackNavigations.KEEP_EDIT}
         component={KeepEditScreen}
         options={({navigation}) => ({
           animationEnabled: false,
-          headerTitle: '보관함 편집', // 헤더 제목을 비움s
+          headerTitle: t('보관함 편집'), // 헤더 제목을 비움s
           headerTintColor: designatedColor.TEXT, // 헤더 텍스트 색상을 흰색으로 설정
           headerLeft: () => (
             <IconButton
@@ -213,7 +214,7 @@ function KeepStackNavigator() {
             />
           ),
           headerRight: () => (
-            <NavButton onPress={() => navigation.goBack()} title={'완료'} />
+            <NavButton onPress={() => navigation.goBack()} title={t('완료')} />
           ),
         })}
       />

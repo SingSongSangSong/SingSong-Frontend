@@ -1,7 +1,7 @@
 import {
   ladderPath,
   ladderRungs,
-  MAX_ITEM_LEN,
+  maxItemLen,
   PENALTIES,
   TOPICS,
   wheelLabel,
@@ -120,9 +120,14 @@ describe('wheelLabel', () => {
     expect(solid.join('')).toBe('가나다라마바사아자차카타');
     expect(Math.max(...solid.map(l => l.length))).toBeLessThanOrEqual(6);
   });
+  it('does not split a Thai vowel or tone mark from its letter', () => {
+    const [, second] = wheelLabel('ร้องเพลงนี้สิ');
+    expect(second).not.toMatch(/^[\u0e31\u0e33-\u0e3a\u0e47-\u0e4e]/);
+    expect(wheelLabel('กกกก้กกก')).toEqual(['กกกก้', 'กกก']);
+  });
   it('fits every built-in item in the length limit, no ellipsis', () => {
     for (const t of [...PENALTIES, ...TOPICS]) {
-      expect(t.length).toBeLessThanOrEqual(MAX_ITEM_LEN);
+      expect(t.length).toBeLessThanOrEqual(maxItemLen());
       expect(wheelLabel(t).join('')).not.toContain('…');
     }
     expect(PENALTIES).not.toContain('박수 10번 받기');
@@ -132,9 +137,15 @@ describe('wheelLabel', () => {
 describe('party members expiry', () => {
   const kst = (t: string) => Date.parse(t + '+09:00');
   it('expires at the next KST 06:00', () => {
-    expect(partyExpiresAt(kst('2026-12-20T21:00:00'))).toBe(kst('2026-12-21T06:00:00'));
-    expect(partyExpiresAt(kst('2026-12-21T03:00:00'))).toBe(kst('2026-12-21T06:00:00'));
-    expect(partyExpiresAt(kst('2026-12-21T06:00:00'))).toBe(kst('2026-12-22T06:00:00'));
+    expect(partyExpiresAt(kst('2026-12-20T21:00:00'))).toBe(
+      kst('2026-12-21T06:00:00'),
+    );
+    expect(partyExpiresAt(kst('2026-12-21T03:00:00'))).toBe(
+      kst('2026-12-21T06:00:00'),
+    );
+    expect(partyExpiresAt(kst('2026-12-21T06:00:00'))).toBe(
+      kst('2026-12-22T06:00:00'),
+    );
   });
   it('store keeps members before 06:00 and clears at 06:00', () => {
     const t0 = kst('2026-12-20T21:00:00');

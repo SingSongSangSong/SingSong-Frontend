@@ -4,6 +4,7 @@ import tw from 'twrnc';
 import {useFocusEffect} from '@react-navigation/native';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
+import {tServer} from '../../i18n/server';
 
 interface TagDetailListItemProps {
   tag: string;
@@ -37,7 +38,7 @@ const TagDetailListItem = ({tag, Icon, onPress}: TagDetailListItemProps) => {
           <Icon width={48} height={48} />
         </View>
         <CustomText style={tw`text-[${designatedColor.TEXT}] ml-4`}>
-          {tag}
+          {tServer(tag)}
         </CustomText>
       </View>
     </TouchableOpacity>

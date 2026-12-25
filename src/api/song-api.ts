@@ -1,3 +1,4 @@
+import {getLang} from '../i18n';
 import {API_SONG} from '../constants/api';
 import {
   GetRcdRecommendationResponse,
@@ -152,7 +153,7 @@ export async function getPopularSung(): Promise<Song[]> {
 export async function postRcdRecommendationLlm(userInput: string) {
   const res = await axiosInstance.post<LlmSongResponse>(
     'v2/recommend/recommendation/functionCallingWithTypes',
-    {userInput: userInput},
+    {userInput, lang: getLang()},
   );
   return res.data;
 }

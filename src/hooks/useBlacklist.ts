@@ -3,6 +3,7 @@ import {useEffect, useState} from 'react';
 import {Blacklist} from '../types';
 import Toast from 'react-native-toast-message';
 import {deleteBlacklist, getBlacklist} from '../api/member-api';
+import {t} from '../i18n';
 
 const useBlacklist = () => {
   const [blacklist, setBlacklist] = useState<Blacklist[]>();
@@ -21,7 +22,7 @@ const useBlacklist = () => {
     await setInitBlacklist();
     Toast.show({
       type: 'selectedToast',
-      text1: '차단이 해제되었습니다.',
+      text1: t('차단이 해제되었습니다.'),
       position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
       visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
     });
@@ -32,7 +33,7 @@ const useBlacklist = () => {
     await setInitBlacklist();
     Toast.show({
       type: 'selectedToast',
-      text1: '차단이 해제되었습니다.',
+      text1: t('차단이 해제되었습니다.'),
       position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
       visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
     });

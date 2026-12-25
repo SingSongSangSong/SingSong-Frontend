@@ -16,15 +16,16 @@ import {EmptyState} from '../../components/message/EmptyState';
 import SegmentedControl from '../../components/button/SegmentedControl';
 import FilterChip from '../../components/button/FilterChip';
 import type {TagFilter, TagSort} from '../../api/song-api';
+import {msg, t} from '../../i18n';
 
 const SORTS = [
-  ['recommend', '추천순'],
-  ['popular', '인기순'],
+  ['recommend', msg('추천순')],
+  ['popular', msg('인기순')],
 ] as const satisfies readonly (readonly [TagSort, string])[];
 const GENDERS = [
-  ['male', '남자'],
-  ['female', '여자'],
-  ['mixed', '혼성'],
+  ['male', msg('남자')],
+  ['female', msg('여자')],
+  ['mixed', msg('혼성')],
 ] as const;
 const DECADES = [1990, 2000, 2010, 2020] as const;
 
@@ -105,7 +106,7 @@ function RcdHomeScreen(props: RcdHomeScreenProps) {
       <View style={tw`flex-1`}>
         <View style={tw`px-4 pt-2`}>
           <SegmentedControl
-            options={SORTS}
+            options={SORTS.map(([key, label]) => [key, t(label)] as const)}
             value={songHandler.sort}
             onChange={songHandler.setSort}
             testIDPrefix="tag-sort"
@@ -118,7 +119,7 @@ function RcdHomeScreen(props: RcdHomeScreenProps) {
             contentContainerStyle={tw`px-4 py-3`}>
             <FilterChip
               testID="tag-filter-nomr"
-              label="MR 빼기"
+              label={t('MR 빼기')}
               on={!!f.noMr}
               onPress={() => setF({noMr: f.noMr ? undefined : true})}
             />
@@ -126,7 +127,7 @@ function RcdHomeScreen(props: RcdHomeScreenProps) {
               <FilterChip
                 key={key}
                 testID={`tag-filter-gender-${key}`}
-                label={label}
+                label={t(label)}
                 on={f.gender === key}
                 onPress={() =>
                   setF({gender: f.gender === key ? undefined : key})
@@ -137,7 +138,7 @@ function RcdHomeScreen(props: RcdHomeScreenProps) {
               <FilterChip
                 key={d}
                 testID={`tag-filter-decade-${d}`}
-                label={d === 1990 ? '90년대' : `${d}년대`}
+                label={d === 1990 ? t('90년대') : t('{d}년대', {d})}
                 on={f.decade === d}
                 onPress={() => setF({decade: f.decade === d ? undefined : d})}
               />
@@ -150,8 +151,8 @@ function RcdHomeScreen(props: RcdHomeScreenProps) {
               <EmptyState
                 message={
                   Object.keys(f).length > 0
-                    ? '조건에 맞는 곡이 없어요'
-                    : '아직 이 장르에 등록된 곡이 없어요'
+                    ? t('조건에 맞는 곡이 없어요')
+                    : t('아직 이 장르에 등록된 곡이 없어요')
                 }
               />
             </View>

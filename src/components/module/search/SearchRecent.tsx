@@ -5,6 +5,7 @@ import {designatedColor} from '../../../constants';
 import {SearchRecentList} from '../..';
 import useSearchRecentStore from '../../../store/useSearchRecentStore';
 import CustomText from '../../text/CustomText';
+import {t} from '../../../i18n';
 
 interface SearchRecentProps {
   onPressRecent: (searchText: string) => void;
@@ -46,7 +47,7 @@ const SearchRecent = ({onPressRecent}: SearchRecentProps) => {
             </CustomText> */}
             <View style={tw`flex-1 justify-center items-center`}>
               <CustomText style={tw`text-[${designatedColor.GRAY2}]`}>
-                최근 검색이 없습니다
+                {t('최근 검색이 없습니다')}
               </CustomText>
             </View>
           </View>

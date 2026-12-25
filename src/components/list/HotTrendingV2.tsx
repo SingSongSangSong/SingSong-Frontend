@@ -13,6 +13,7 @@ import {EmptyState} from '../message/EmptyState';
 import CustomText from '../text/CustomText';
 import {ChartSong} from '../../types/songs';
 import {firstSongs, chunkSongs} from '../../utils/chart';
+import {t} from '../../i18n';
 
 interface HotTrendingV2Props {
   onPressSongButton: (
@@ -36,15 +37,15 @@ const ageGroups = ['ALL', '10', '20', '30', '40+'];
 const showAgeGroup = (ageGroup: string) => {
   switch (ageGroup) {
     case 'ALL':
-      return '전체';
+      return t('전체');
     case '10':
-      return '10대';
+      return t('10대');
     case '20':
-      return '20대';
+      return t('20대');
     case '30':
-      return '30대';
+      return t('30대');
     case '40+':
-      return '40대 이상';
+      return t('40대 이상');
     default:
       return ageGroup; // 다른 값은 그대로 반환
   }
@@ -120,6 +121,7 @@ const HotTrendingV2 = ({onPressSongButton}: HotTrendingV2Props) => {
                 {pageSongs.map(item => (
                   <HotTrendingItem
                     key={item.songId}
+                    songId={item.songId}
                     artistName={item.artistName}
                     isMr={item.isMr}
                     isNew={item.isNew}
@@ -169,7 +171,7 @@ const HotTrendingV2 = ({onPressSongButton}: HotTrendingV2Props) => {
         </>
       ) : (
         <View style={tw`justify-center items-center h-[91]`}>
-          <EmptyState message="아직 순위 정보가 없어요" size={70} />
+          <EmptyState message={t('아직 순위 정보가 없어요')} size={70} />
         </View>
       )}
     </View>

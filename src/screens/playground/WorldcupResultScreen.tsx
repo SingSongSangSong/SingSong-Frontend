@@ -13,17 +13,27 @@ import CustomText from '../../components/text/CustomText';
 import {maybeShowInterstitial} from '../../components/ads/interstitial';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {addKeep} from '../../utils/keepActions';
-import {PlaygroundStackParamList} from '../../types';
+import {PlaygroundStackParamList, WorldcupEntry} from '../../types';
 import {logButtonClick} from '../../utils';
 import {worldcupShareText} from '../../utils/game';
+import {SongName} from '../../hooks/useSongName';
+import {t} from '../../i18n';
+import {tServer} from '../../i18n/server';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
   typeof playgroundStackNavigations.PLAYGROUND_WORLDCUP_RESULT
 >;
 
+const asSong = ({songId, title, artist}: WorldcupEntry) => ({
+  songId,
+  songName: title,
+  singerName: artist,
+});
+
 function WorldcupResultScreen({navigation, route}: Props) {
-  const {result, theme, name} = route.params;
+  const {result, theme} = route.params;
+  const name = tServer(route.params.name);
   const {winner} = result;
   const isArtist = theme === 'artist';
   const [keep, setKeep] = useState<'idle' | 'done' | 'error'>('idle');
@@ -81,7 +91,7 @@ function WorldcupResultScreen({navigation, route}: Props) {
       <ScrollView contentContainerStyle={tw`px-4 pb-6`}>
         <View style={tw`items-center py-5`}>
           <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
-            {`🏆 ${name} 우승`}
+            {t('🏆 {name} 우승', {name})}
           </CustomText>
           {winner.album ? (
             <Image
@@ -89,17 +99,26 @@ function WorldcupResultScreen({navigation, route}: Props) {
               style={tw`w-[220px] h-[220px] rounded-[12px] mt-3`}
             />
           ) : null}
-          <CustomText
-            style={tw`text-[${designatedColor.TEXT}] font-bold text-[22px] mt-3 text-center`}>
-            {isArtist ? winner.artist : winner.title}
-          </CustomText>
-          <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1`}>
-            {isArtist ? winner.title : winner.artist}
-          </CustomText>
+          <SongName song={asSong(winner)}>
+            {({title, sub, singer}) => (
+              <>
+                <CustomText
+                  style={tw`text-[${designatedColor.TEXT}] font-bold text-[22px] mt-3 text-center`}>
+                  {isArtist ? singer : title}
+                </CustomText>
+                <CustomText
+                  style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1 text-center`}>
+                  {isArtist ? title : sub}
+                </CustomText>
+              </>
+            )}
+          </SongName>
           <CustomText style={tw`text-[${designatedColor.TEXT}] mt-3`}>
             {result.firstWin
-              ? '첫 우승!'
-              : `지금까지 우승률 ${Math.round(result.winRate * 100)}%`}
+              ? t('첫 우승!')
+              : t('지금까지 우승률 {n}%', {
+                  n: Math.round(result.winRate * 100),
+                })}
           </CustomText>
           <View style={tw`flex-row mt-4`}>
             <TouchableOpacity
@@ -117,19 +136,19 @@ function WorldcupResultScreen({navigation, route}: Props) {
                     ? designatedColor.TEXT_MUTED
                     : designatedColor.ON_ACCENT
                 }]`}>
-                {keep === 'done' ? '담았어요' : '보관함에 담기'}
+                {keep === 'done' ? t('담았어요') : t('보관함에 담기')}
               </CustomText>
             </TouchableOpacity>
-            {button('공유', share)}
+            {button(t('공유'), share)}
           </View>
           {keep === 'error' ? (
             <CustomText style={tw`text-[${designatedColor.RED}] mt-2`}>
-              담지 못했어요. 다시 시도해 주세요
+              {t('담지 못했어요. 다시 시도해 주세요')}
             </CustomText>
           ) : null}
           <View style={tw`flex-row mt-3`}>
             {button(
-              '다시 하기',
+              t('다시 하기'),
               () =>
                 navigation.replace(
                   playgroundStackNavigations.PLAYGROUND_WORLDCUP,
@@ -140,20 +159,24 @@ function WorldcupResultScreen({navigation, route}: Props) {
           </View>
         </View>
         <CustomText style={tw`text-[${designatedColor.TEXT}] font-bold mb-1`}>
-          우승 순위
+          {t('우승 순위')}
         </CustomText>
         {result.top.map((row, i) => (
           <View key={row.key} style={tw`flex-row items-center py-2`}>
             <CustomText style={tw`w-10 text-[${designatedColor.TEXT_MUTED}]`}>
-              {`${i + 1}위`}
+              {t('{rank}위', {rank: i + 1})}
             </CustomText>
-            <CustomText
-              numberOfLines={1}
-              style={tw`flex-1 text-[${designatedColor.TEXT}]`}>
-              {isArtist ? row.artist : `${row.title} - ${row.artist}`}
-            </CustomText>
+            <SongName song={asSong(row)}>
+              {({title, singer}) => (
+                <CustomText
+                  numberOfLines={1}
+                  style={tw`flex-1 text-[${designatedColor.TEXT}]`}>
+                  {isArtist ? singer : `${title} - ${singer}`}
+                </CustomText>
+              )}
+            </SongName>
             <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-              {`${row.wins}회`}
+              {t('{wins}회', {wins: row.wins})}
             </CustomText>
           </View>
         ))}

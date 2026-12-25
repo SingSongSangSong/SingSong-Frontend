@@ -15,6 +15,7 @@ import CustomText from '../../components/text/CustomText';
 import useMemberStore from '../../store/useMemberStore';
 import Toast from 'react-native-toast-message';
 import {patchMemberNickname} from '../../api/member-api';
+import {t} from '../../i18n';
 
 type NicknameChangeScreenProps = StackScreenProps<
   HomeStackParamList,
@@ -42,7 +43,7 @@ function NicknameChangeScreen(props: NicknameChangeScreenProps) {
     setMemberInfo(tempData.data);
     Toast.show({
       type: 'selectedToast',
-      text1: '닉네임이 변경되었습니다.',
+      text1: t('닉네임이 변경되었습니다.'),
       position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
       visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
     });
@@ -55,7 +56,7 @@ function NicknameChangeScreen(props: NicknameChangeScreenProps) {
         <View style={tw`flex-1 px-4`}>
           <CustomText
             style={tw`text-[16px] font-bold text-[${designatedColor.TEXT}] mt-6 mb-4`}>
-            새로운 닉네임을 입력해주세요
+            {t('새로운 닉네임을 입력해주세요')}
           </CustomText>
           <TextInput
             cursorColor={designatedColor.ACCENT}
@@ -86,7 +87,7 @@ function NicknameChangeScreen(props: NicknameChangeScreenProps) {
                 ? tw`text-[${designatedColor.RED}]`
                 : tw`text-[${designatedColor.BACKGROUND_BLACK}]`,
             ]}>
-            닉네임을 2~10자로 입력해주세요
+            {t('닉네임을 2~10자로 입력해주세요')}
           </CustomText>
 
           <TouchableOpacity
@@ -105,7 +106,7 @@ function NicknameChangeScreen(props: NicknameChangeScreenProps) {
                   ? tw`text-[${designatedColor.TEXT}]`
                   : tw`text-[${designatedColor.ON_ACCENT}]`,
               ]}>
-              변경 완료
+              {t('변경 완료')}
             </CustomText>
           </TouchableOpacity>
         </View>

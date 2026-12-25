@@ -27,6 +27,7 @@ import {
 } from '../../components';
 import {getSearch} from '../../api/search-api';
 import {EmptyState} from '../../components/message/EmptyState';
+import {t} from '../../i18n';
 
 // const screenHeight = Dimensions.get('window').height;
 
@@ -49,7 +50,7 @@ function KeepSongAdditionScreen(props: KeepSongAdditionScreenProps) {
           <TouchableOpacity
             onPress={keepSongAdditionHandler.handleOnPressCancel}>
             <CustomText style={tw`text-[${designatedColor.GRAY1}] ml-4`}>
-              취소
+              {t('취소')}
             </CustomText>
           </TouchableOpacity>
         );
@@ -85,7 +86,7 @@ function KeepSongAdditionScreen(props: KeepSongAdditionScreenProps) {
                   ? tw`text-[${designatedColor.GRAY1}]` // 비활성화 상태일 때 색상
                   : tw`text-[${designatedColor.WHITE}]`, // 활성화 상태일 때 색상
               ]}>
-              완료
+              {t('완료')}
             </CustomText>
           </View>
         </TouchableOpacity>
@@ -111,7 +112,7 @@ function KeepSongAdditionScreen(props: KeepSongAdditionScreenProps) {
     if (inputText.trim() == '') {
       Toast.show({
         type: 'selectedToast',
-        text1: '검색어를 입력해주세요.',
+        text1: t('검색어를 입력해주세요.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -161,7 +162,7 @@ function KeepSongAdditionScreen(props: KeepSongAdditionScreenProps) {
         (isAllKeysEmpty(searchData) ? ( // isEmptyObject 대신 isAllKeysEmpty 사용
           <View style={tw`flex-1 justify-center items-center`}>
             <View style={tw`justify-center items-center pb-20`}>
-              <EmptyState message="검색 결과가 없습니다." />
+              <EmptyState message={t('검색 결과가 없습니다.')} />
             </View>
           </View>
         ) : (

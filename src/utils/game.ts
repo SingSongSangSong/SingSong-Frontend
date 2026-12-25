@@ -1,4 +1,6 @@
 import {STORE_LINK} from '../constants';
+import {shownSong} from '../hooks/useSongName';
+import {getLang, t} from '../i18n';
 
 export function quizShareText(
   date: string,
@@ -8,16 +10,20 @@ export function quizShareText(
   const [, m, d] = date.split('-').map(Number);
   const hit = marks.filter(Boolean).length;
   const row = marks.map(ok => (ok ? '🟩' : '🟥')).join('');
-  return `🎤 싱송생송 오늘의 퀴즈 ${m}/${d}  ${hit}/5\n${row}  🔥${streak}일 연속\n${STORE_LINK}`;
+  return t(
+    '🎤 싱송생송 오늘의 퀴즈 {m}/{d}  {hit}/5\n{row}  🔥{streak}일 연속\n{link}',
+    {m, d, hit, row, streak, link: STORE_LINK},
+  );
 }
 
 export function worldcupShareText(
   name: string,
-  winner: {title: string; artist: string},
+  winner: {songId: number; title: string; artist: string},
   isArtist: boolean,
 ): string {
-  const who = isArtist ? winner.artist : `${winner.title} - ${winner.artist}`;
-  return `🏆 내 ${name} 우승: ${who}\n${STORE_LINK}`;
+  const {title, singer} = shownSong(winner.songId, winner.title, winner.artist);
+  const who = isArtist ? singer : `${title} - ${singer}`;
+  return t('🏆 내 {name} 우승: {who}\n{link}', {name, who, link: STORE_LINK});
 }
 
 // winners[i] = entry index that won the i-th match, in play order (round by round).
@@ -27,7 +33,8 @@ export function bracketState(count: number, winners: number[]) {
   while (players.length > 1) {
     const matches = players.length / 2;
     const done = winners.length - offset;
-    const round = players.length === 2 ? '결승' : `${players.length}강`;
+    const round =
+      players.length === 2 ? t('결승') : t('{n}강', {n: players.length});
     if (done < matches) {
       const pair: [number, number] = [players[done * 2], players[done * 2 + 1]];
       return {round, match: done + 1, matches, pair};
@@ -35,16 +42,26 @@ export function bracketState(count: number, winners: number[]) {
     players = winners.slice(offset, offset + matches);
     offset += matches;
   }
-  return {round: '결승', match: 1, matches: 1, pair: null};
+  return {round: t('결승'), match: 1, matches: 1, pair: null};
 }
+
+// 외국어 화면은 영어 제목 하나를 같이 쓴다
+export const playlistTitle = (p: {title: string; titleEn?: string}) =>
+  getLang() === 'ko' ? p.title : p.titleEn || p.title;
 
 export function playlistShareText(
   title: string,
-  songs: {title: string; artist: string; songNumber: number}[],
+  songs: {
+    songId: number;
+    title: string;
+    artist: string;
+    songNumber: number;
+  }[],
 ): string {
-  const lines = songs
-    .slice(0, 5)
-    .map(s => `${s.title} – ${s.artist} (TJ ${s.songNumber})`);
+  const lines = songs.slice(0, 5).map(s => {
+    const shown = shownSong(s.songId, s.title, s.artist);
+    return `${shown.title} – ${shown.singer} (TJ ${s.songNumber})`;
+  });
   return [`🎤 ${title}`, ...lines, STORE_LINK].join('\n');
 }
 

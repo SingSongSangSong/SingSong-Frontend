@@ -5,6 +5,7 @@ import {designatedColor} from '../../constants';
 import {OutlineButton} from '../button/OutlineButton';
 import CustomText from '../text/CustomText';
 import {formatDateComment} from '../../utils';
+import {t} from '../../i18n';
 
 interface BlacklistItemProps {
   nickname: string;
@@ -30,7 +31,7 @@ const BlacklistItem = ({
       </View>
       <View style={tw`my-4`}>
         <OutlineButton
-          title="차단 해제"
+          title={t('차단 해제')}
           onPress={onDeletePress}
           color={designatedColor.DARK_GRAY}
         />

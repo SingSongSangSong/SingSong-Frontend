@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import {View, Animated, Dimensions, Platform} from 'react-native';
-import CharactersIcon from '../../assets/svg/singsongsangsong.svg';
+import Wordmark from '../../components/text/Wordmark';
 import tw from 'twrnc';
 import {appStackNavigations, designatedColor} from '../../constants';
 import {CustomModal, InfoModal} from '../../components';
@@ -100,7 +100,7 @@ export default function SplashScreen({navigation}: SplashScreenProps) {
             opacity: logoOpacity,
             position: 'absolute',
           }}>
-          <CharactersIcon width={184} height={90} />
+          <Wordmark width={184} height={90} />
         </Animated.View>
       </View>
     </View>

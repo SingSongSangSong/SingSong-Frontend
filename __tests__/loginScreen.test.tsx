@@ -1,0 +1,80 @@
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
+}));
+jest.mock('../src/hooks/useLogin', () => ({
+  __esModule: true,
+  default: () => ({
+    handleAppleLogin: jest.fn(),
+    handleGoogleLogin: jest.fn(),
+    handleKakaoLogin: jest.fn(),
+    handleGuestLogin: jest.fn(),
+    isLoggedProcess: false,
+  }),
+}));
+jest.mock('../src/components', () => {
+  const {LargeButton} = jest.requireActual(
+    '../src/components/button/LargeButton',
+  );
+  return {LargeButton};
+});
+[
+  'kakao',
+  'logoBlack',
+  'singsongsangsong',
+  'appleLogo',
+  'googleLogo',
+  'arrowRight',
+].forEach(name =>
+  jest.doMock(`../src/assets/svg/${name}.svg`, () => `Svg-${name}`),
+);
+import React from 'react';
+import {Platform} from 'react-native';
+import TestRenderer, {act} from 'react-test-renderer';
+import {applyLang, Lang} from '../src/i18n';
+import {useLangStore} from '../src/store/useLangStore';
+
+const LoginScreen = require('../src/screens/auth/LoginScreen').default;
+
+const words = ['Apple', 'Google', '로그인 없이', 'without', 'Kakao', '카카오'];
+const draw = (lang: Lang, os: 'ios' | 'android') => {
+  Platform.OS = os;
+  applyLang(lang);
+  useLangStore.setState({lang});
+  let r: TestRenderer.ReactTestRenderer;
+  act(() => {
+    r = TestRenderer.create(<LoginScreen navigation={{} as any} />);
+  });
+  const json = JSON.stringify(r!.toJSON());
+  return {
+    json,
+    order: words
+      .filter(w => json.includes(w))
+      .sort((a, b) => json.indexOf(a) - json.indexOf(b)),
+  };
+};
+const os = Platform.OS;
+afterEach(() => {
+  Platform.OS = os;
+  applyLang('ko');
+  useLangStore.setState({lang: 'ko'});
+});
+
+test('한국어는 지금 순서와 로고 그대로', () => {
+  expect(draw('ko', 'android')).toMatchObject({
+    order: ['Google', '카카오', '로그인 없이'],
+  });
+  const ios = draw('ko', 'ios');
+  expect(ios.order).toEqual(['Apple', 'Google', 'Kakao', '로그인 없이']);
+  expect(ios.json).toContain('Svg-singsongsangsong');
+});
+
+test('한국어가 아니면 카카오가 맨 뒤이고 한글이 없다', () => {
+  const android = draw('en', 'android');
+  expect(android.order).toEqual(['Google', 'without', 'Kakao']);
+  // 언어 단추만 그 언어 이름으로 적는다
+  expect(android.json.replace(/한국어/g, '')).not.toMatch(/[가-힣]/);
+  const ios = draw('en', 'ios');
+  expect(ios.order).toEqual(['Apple', 'Google', 'without', 'Kakao']);
+  expect(ios.json).not.toContain('Svg-singsongsangsong');
+  expect(ios.json).toContain('SingSong');
+});

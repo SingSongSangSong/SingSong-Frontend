@@ -8,6 +8,7 @@ import queryClient from '../../api/queryClient';
 import {keyLabel} from '../../utils/sung';
 import {showToast} from '../../utils/toast';
 import CustomText from '../text/CustomText';
+import {t} from '../../i18n';
 
 const ROWS = [[-6, -5, -4, -3, -2, -1], [0], [1, 2, 3, 4, 5, 6]];
 
@@ -34,7 +35,7 @@ const MyKeyButton = ({songId, songName, myKey}: Props) => {
       queryClient.invalidateQueries({queryKey: ['sungSongs']});
     } catch {
       setKey(prev);
-      showToast('잠시 후 다시 시도해 주세요');
+      showToast(t('잠시 후 다시 시도해 주세요'));
     } finally {
       busy.current = false;
     }
@@ -45,9 +46,11 @@ const MyKeyButton = ({songId, songName, myKey}: Props) => {
       <TouchableOpacity
         onPress={() => setOpen(true)}
         accessibilityRole="button"
-        accessibilityLabel={`${songName} 내 키 ${
-          key === null ? '적기' : keyLabel(key)
-        }`}
+        accessibilityLabel={
+          key === null
+            ? t('{songName} 내 키 적기', {songName})
+            : t('{songName} 내 키 {key}', {songName, key: keyLabel(key)})
+        }
         hitSlop={{top: 10, bottom: 10, left: 6, right: 6}}
         activeOpacity={0.8}
         style={tw`px-3 py-1.5 rounded-full bg-[${designatedColor.SURFACE}]`}>
@@ -55,7 +58,7 @@ const MyKeyButton = ({songId, songName, myKey}: Props) => {
           style={tw`text-[12px] font-bold text-[${
             key === null ? designatedColor.TEXT_MUTED : designatedColor.ACCENT
           }]`}>
-          {key === null ? '키 적기' : key === 0 ? '원키' : `키 ${keyLabel(key)}`}
+          {key === null ? t('키 적기') : key === 0 ? t('원키') : t('키 {key}', {key: keyLabel(key)})}
         </CustomText>
       </TouchableOpacity>
       <Modal
@@ -66,7 +69,7 @@ const MyKeyButton = ({songId, songName, myKey}: Props) => {
         <View style={tw`flex-1 justify-end`}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="닫기"
+            accessibilityLabel={t('닫기')}
             style={tw`absolute inset-0 bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}
             onPress={() => setOpen(false)}
           />
@@ -82,7 +85,7 @@ const MyKeyButton = ({songId, songName, myKey}: Props) => {
             </CustomText>
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-1 mb-4`}>
-              부를 때 맞춘 키를 골라 두세요. 나만 볼 수 있어요.
+              {t('부를 때 맞춘 키를 골라 두세요. 나만 볼 수 있어요.')}
             </CustomText>
             {ROWS.map(row => (
               <View key={row[0]} style={tw`flex-row mb-2`}>
@@ -91,7 +94,7 @@ const MyKeyButton = ({songId, songName, myKey}: Props) => {
                     key={k}
                     onPress={() => save(k)}
                     accessibilityRole="button"
-                    accessibilityLabel={k === 0 ? '원키' : `키 ${keyLabel(k)}`}
+                    accessibilityLabel={k === 0 ? t('원키') : t('키 {key}', {key: keyLabel(k)})}
                     accessibilityState={{selected: k === key}}
                     activeOpacity={0.8}
                     style={tw`flex-1 mx-0.5 min-h-[44px] rounded-[12px] items-center justify-center bg-[${
@@ -115,10 +118,10 @@ const MyKeyButton = ({songId, songName, myKey}: Props) => {
               <TouchableOpacity
                 onPress={() => save(null)}
                 accessibilityRole="button"
-                accessibilityLabel="내 키 지우기"
+                accessibilityLabel={t('내 키 지우기')}
                 style={tw`py-3 items-center`}>
                 <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
-                  지우기
+                  {t('지우기')}
                 </CustomText>
               </TouchableOpacity>
             )}

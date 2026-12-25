@@ -1,7 +1,18 @@
-import {API_KEEP_LIST, API_MEMBER, API_POST, API_SEARCH, API_SONG} from '../src/constants/api';
+import {
+  API_KEEP_LIST,
+  API_MEMBER,
+  API_POST,
+  API_SEARCH,
+  API_SONG,
+} from '../src/constants/api';
 import {deletePostComment} from '../src/api/post-api';
 import {getMemberPreference, putMemberPreference} from '../src/api/member-api';
-import {getPopularSung, getSingNow} from '../src/api/song-api';
+import {
+  getPopularSung,
+  getSingNow,
+  postRcdRecommendationLlm,
+} from '../src/api/song-api';
+import {applyLang} from '../src/i18n';
 import axiosInstance from '../src/api/axiosIns';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({}));
@@ -13,8 +24,12 @@ jest.mock('../src/api/axiosIns', () => ({
 }));
 
 test('search keyword is encoded', () => {
-  expect(API_SEARCH.SEARCH_KEYWORD('a/b?c#d%')).toBe('v2/search/a%2Fb%3Fc%23d%25');
-  expect(API_SEARCH.SEARCH_KEYWORD('사랑')).toBe('v2/search/%EC%82%AC%EB%9E%91');
+  expect(API_SEARCH.SEARCH_KEYWORD('a/b?c#d%')).toBe(
+    'v2/search/a%2Fb%3Fc%23d%25',
+  );
+  expect(API_SEARCH.SEARCH_KEYWORD('사랑')).toBe(
+    'v2/search/%EC%82%AC%EB%9E%91',
+  );
 });
 
 test('post comment delete path matches the server route', () => {
@@ -54,7 +69,11 @@ test('putMemberPreference omits the tags key when tags is not given', async () =
 
 test('putMemberPreference sends tags when given', async () => {
   (axiosInstance.put as jest.Mock).mockResolvedValue({data: {}});
-  await putMemberPreference({vocalRange: 'low', preferEasy: null, tags: ['ballad']});
+  await putMemberPreference({
+    vocalRange: 'low',
+    preferEasy: null,
+    tags: ['ballad'],
+  });
   expect(axiosInstance.put).toHaveBeenLastCalledWith('/v1/member/preference', {
     vocalRange: 'low',
     preferEasy: null,
@@ -76,7 +95,9 @@ test('getMemberPreference unwraps res.data.data', async () => {
 });
 
 test('getPopularSung reads data.songs from the popular-sung route', async () => {
-  (axiosInstance.get as jest.Mock).mockResolvedValue({data: {data: {songs: [{songId: 1}]}}});
+  (axiosInstance.get as jest.Mock).mockResolvedValue({
+    data: {data: {songs: [{songId: 1}]}},
+  });
   await expect(getPopularSung()).resolves.toEqual([{songId: 1}]);
   expect(axiosInstance.get).toHaveBeenCalledWith('v1/recommend/popular-sung');
   expect(API_SONG.POPULAR_SUNG).toBe('v1/recommend/popular-sung');
@@ -86,4 +107,18 @@ test('public keep list paths', () => {
   expect(API_KEEP_LIST.PUBLIC_SONGS(5)).toBe('v1/keep-lists/public/5/songs');
   expect(API_KEEP_LIST.PUBLIC_REPORT(5)).toBe('v1/keep-lists/public/5/report');
   expect(API_KEEP_LIST.LIKE(5)).toBe('v1/keep/5/like');
+});
+
+test('AI 질문은 앱에서 고른 언어를 같이 보낸다', async () => {
+  (axiosInstance.post as jest.Mock).mockResolvedValue({data: {}});
+  applyLang('en');
+  try {
+    await postRcdRecommendationLlm('IU');
+  } finally {
+    applyLang('ko');
+  }
+  expect((axiosInstance.post as jest.Mock).mock.calls.at(-1)[1]).toEqual({
+    userInput: 'IU',
+    lang: 'en',
+  });
 });

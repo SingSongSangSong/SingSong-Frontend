@@ -22,7 +22,7 @@ const hasText = (root: TestRenderer.ReactTestInstance, t: string) =>
 const hosts = (root: TestRenderer.ReactTestInstance, id: string) =>
   root.findAllByProps({testID: id}).filter(n => typeof n.type === 'string');
 
-const base = {songNumber: 14684, songName: '가시', singerName: '버즈'};
+const base = {songId: 1, songNumber: 14684, songName: '가시', singerName: '버즈'};
 
 it('shows title, artist, number and rank', () => {
   const root = render(<SongRow {...base} rank={1} />);

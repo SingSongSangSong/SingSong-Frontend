@@ -27,12 +27,15 @@ import {
 import {CONSENT_KEY, UNSYNCED_KEY} from './forgetConsent';
 import {buildReminders} from './reminderPlan';
 import {showToast} from './toast';
+import {loadSongNames, shownSong} from '../hooks/useSongName';
+import {useLangStore} from '../store/useLangStore';
+import {getLang, localDate, msg, t} from '../i18n';
 
 type Consent = {agreed: boolean; at: string};
 
 const ID_PREFIX = 'revisit-';
 const CATEGORY_ID = 'revisit';
-const STOP = {id: 'stop', title: '무료 수신거부'};
+const STOP = {id: 'stop', title: msg('무료 수신거부')};
 const SYNC_WAIT_MS = 3000; // 로그아웃·수신거부가 서버를 기다리는 최대 시간
 const SHEET_CLOSE_MS = 600; // 창이 닫히는 애니메이션이 끝날 때까지
 const LEGACY_IDS = [0, 1, 2, 3, 4].map(i => `revisit-reminder-${i}`);
@@ -130,12 +133,15 @@ export const resendConsentAfterLogin = async (): Promise<void> => {
   }
 };
 
-const resultText = (agreed: boolean, now: Date) =>
-  `싱송생송 · ${now.getFullYear()}년 ${
-    now.getMonth() + 1
-  }월 ${now.getDate()}일 광고성 정보 ${
-    agreed ? '수신에 동의했어요' : '수신을 거부했어요'
-  }`;
+const resultText = (agreed: boolean, now: Date) => {
+  const date =
+    getLang() === 'ko'
+      ? `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`
+      : localDate(now, true);
+  return agreed
+    ? t('싱송생송 · {date} 광고성 정보 수신에 동의했어요', {date})
+    : t('싱송생송 · {date} 광고성 정보 수신을 거부했어요', {date});
+};
 
 // 예약 알림을 쓰는 곳은 여기뿐이라 전부 지운다.
 const cancelAll = () => notifee.cancelTriggerNotifications();
@@ -153,7 +159,11 @@ export const refreshReminders = async (now = new Date()): Promise<void> => {
     let names: string[] = [];
     try {
       const res = await getKeepV2('recent', -1, 4);
-      names = res.data.songs.map((s: KeepSongV2) => s.songName);
+      const kept: KeepSongV2[] = res.data.songs;
+      await loadSongNames(kept.map(s => s.songId));
+      names = kept.map(
+        s => shownSong(s.songId, s.songName, s.singerName).title,
+      );
     } catch {
       const ids = await notifee.getTriggerNotificationIds();
       if (ids.length > 0) {
@@ -176,7 +186,7 @@ export const refreshReminders = async (now = new Date()): Promise<void> => {
             android: {
               channelId: NOTIFICATION_CHANNEL_ID,
               pressAction: {id: 'default'},
-              actions: [{title: STOP.title, pressAction: {id: STOP.id}}],
+              actions: [{title: t(STOP.title), pressAction: {id: STOP.id}}],
             },
             ios: {categoryId: CATEGORY_ID},
           },
@@ -234,7 +244,7 @@ export const stopReminders = async (
   // 알림에서 끄면 앱 화면이 없어 토스트 대신 알림으로 결과를 보여 준다.
   await notifee.displayNotification({
     id: 'reminder-result',
-    title: '노래 알림을 껐어요', // 제목은 한 줄이라 길면 결과가 잘린다
+    title: t('노래 알림을 껐어요'), // 제목은 한 줄이라 길면 결과가 잘린다
     body: resultText(false, now),
     android: {
       channelId: NOTIFICATION_CHANNEL_ID,
@@ -318,9 +328,9 @@ export const trackReminderRoute = (name?: string): void => {
 };
 
 export const showPhoneSettingsAlert = (): void =>
-  Alert.alert('휴대폰 설정에서 알림을 켜 주세요', undefined, [
-    {text: '닫기', style: 'cancel'},
-    {text: '설정 열기', onPress: () => openSettings('notifications')},
+  Alert.alert(t('휴대폰 설정에서 알림을 켜 주세요'), undefined, [
+    {text: t('닫기'), style: 'cancel'},
+    {text: t('설정 열기'), onPress: () => openSettings('notifications')},
   ]);
 
 let lastOpenedId: string | undefined;
@@ -332,6 +342,7 @@ const handleEvent = async ({type, detail}: Event): Promise<void> => {
     return;
   }
   if (type === EventType.ACTION_PRESS && pressAction?.id === STOP.id) {
+    await useLangStore.getState().init(); // 앱이 꺼져 있었으면 아직 언어를 모른다
     await stopReminders('notification');
     await notifee.cancelDisplayedNotification(id);
     return;
@@ -366,12 +377,18 @@ export const initReminders = (): void => {
   notifee.onForegroundEvent(handleEvent);
   notifee.onBackgroundEvent(handleEvent);
   notifee.cancelTriggerNotifications(LEGACY_IDS).catch(warn);
-  notifee
-    .setNotificationCategories([
-      // 앱을 열어서 끈다: 뒤에서 켜진 앱은 iOS가 몇 초 만에 멈춰 거부가 미뤄질 수 있다.
-      {id: CATEGORY_ID, actions: [{...STOP, foreground: true}]},
-    ])
-    .catch(warn);
+  const setStopButton = () =>
+    notifee
+      .setNotificationCategories([
+        // 앱을 열어서 끈다: 뒤에서 켜진 앱은 iOS가 몇 초 만에 멈춰 거부가 미뤄질 수 있다.
+        {
+          id: CATEGORY_ID,
+          actions: [{...STOP, title: t(STOP.title), foreground: true}],
+        },
+      ])
+      .catch(warn);
+  setStopButton();
+  useLangStore.subscribe(setStopButton); // 고른 언어는 조금 뒤에 읽힌다
   notifee
     .getInitialNotification()
     .then(initial => {

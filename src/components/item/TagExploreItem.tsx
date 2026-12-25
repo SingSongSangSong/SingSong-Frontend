@@ -3,6 +3,8 @@ import {View, TouchableOpacity} from 'react-native';
 import tw from 'twrnc';
 import CustomText from '../text/CustomText';
 import {designatedColor} from '../../constants';
+import {getLang} from '../../i18n';
+import {tServer} from '../../i18n/server';
 
 type TagExploreItemProps = {
   tag: string;
@@ -39,7 +41,9 @@ const TagExploreItem = ({tag, index, onPress, Icon}: TagExploreItemProps) => {
         numberOfLines={2} // 최대 두 줄로 표시되도록 설정
         ellipsizeMode="tail" // 텍스트가 넘칠 경우 말줄임표(...)로 표시
       >
-        {splitTextToTwoLines(tag, maxLength)}
+        {getLang() === 'ko'
+          ? splitTextToTwoLines(tag, maxLength)
+          : tServer(tag)}
       </CustomText>
     </TouchableOpacity>
     // </View>

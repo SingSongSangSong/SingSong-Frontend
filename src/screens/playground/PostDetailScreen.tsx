@@ -27,6 +27,7 @@ import {formatDatePost} from '../../utils';
 import MoreVerticalIcon from '../../assets/svg/moreVertical.svg';
 import Popover from 'react-native-popover-view';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {t} from '../../i18n';
 
 type PostDetailScreenProps = StackScreenProps<
   PlaygroundStackParamList,
@@ -40,7 +41,6 @@ function PostDetailScreen(props: PostDetailScreenProps) {
   });
 
   const flatListRef = useRef<FlatList<PostComments>>(null);
-
 
   const [isVisible, setIsVisible] = useState(false);
   // any: react-native-popover-view types still expect a class-component ref
@@ -214,7 +214,7 @@ function PostDetailScreen(props: PostDetailScreenProps) {
                 setIsVisible(false);
               }}>
               <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                새로고침
+                {t('새로고침')}
               </CustomText>
             </TouchableOpacity>
             <TouchableOpacity
@@ -224,7 +224,7 @@ function PostDetailScreen(props: PostDetailScreenProps) {
                 setIsVisible(false);
               }}>
               <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                신고
+                {t('신고')}
               </CustomText>
             </TouchableOpacity>
             {postDetailHandler.postDetailed?.isWriter && (
@@ -236,7 +236,7 @@ function PostDetailScreen(props: PostDetailScreenProps) {
                   handleOnOnPressDelete();
                 }}>
                 <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
-                  삭제
+                  {t('삭제')}
                 </CustomText>
               </TouchableOpacity>
             )}
@@ -300,7 +300,7 @@ function PostDetailScreen(props: PostDetailScreenProps) {
                 postDetailHandler.postDetailed?.isLiked &&
                   tw`text-[${designatedColor.PINK}]`,
               ]}>
-              좋아요
+              {t('좋아요')}
             </CustomText>
           </TouchableOpacity>
           <View style={tw`flex-row items-center`}>
@@ -336,7 +336,7 @@ function PostDetailScreen(props: PostDetailScreenProps) {
         <CustomModal
           visible={postDetailHandler.isShowDeleteModal}
           onClose={() => postDetailHandler.setIsShowDeleteModal(false)}
-          message={'게시글을 삭제하시겠습니까?'}
+          message={t('게시글을 삭제하시겠습니까?')}
           onConfirm={() => {
             // setIsVisible(false);
             postDetailHandler.setIsShowDeleteModal(false);
@@ -346,8 +346,8 @@ function PostDetailScreen(props: PostDetailScreenProps) {
             // setIsVisible(false);
             postDetailHandler.setIsShowDeleteModal(false);
           }}
-          confirmText="삭제"
-          cancelText="취소"
+          confirmText={t('삭제')}
+          cancelText={t('취소')}
         />
       </View>
     );
@@ -406,7 +406,7 @@ function PostDetailScreen(props: PostDetailScreenProps) {
                     <CommentGrayIcon width={50} height={50} />
                     <CustomText
                       style={tw`text-[${designatedColor.GRAY1}] mt-4`}>
-                      첫 댓글을 작성해주세요
+                      {t('첫 댓글을 작성해주세요')}
                     </CustomText>
                   </View>
                 </View>
@@ -433,7 +433,7 @@ function PostDetailScreen(props: PostDetailScreenProps) {
         {inputVisible && (
           <CommentKeyboard
             onSendPress={postDetailHandler.handleOnPressSendButton}
-            text={postDetailHandler.isRecomment ? '답글' : '댓글'}
+            reply={postDetailHandler.isRecomment}
             inputRef={postDetailHandler.inputRef}
           />
         )}

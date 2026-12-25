@@ -9,6 +9,9 @@ import useUnknown from '../../hooks/useUnknown';
 import {addKeep, removeKeep} from '../../utils/keepActions';
 import {showToast} from '../../utils/toast';
 import type {ExploreSong} from '../../types';
+import {t} from '../../i18n';
+import {tServer} from '../../i18n/server';
+import useSongName from '../../hooks/useSongName';
 
 const Chip = ({
   label,
@@ -59,6 +62,11 @@ const ExploreSongRow = ({
   onAdd?: () => void; // 주면 ☆ 대신 "담기" 칩(어울리는 곡 행)
   added?: boolean;
 }) => {
+  const {title, sub, lines} = useSongName(
+    song.songId,
+    song.songName,
+    song.singerName,
+  );
   const [kept, setKept] = useState(song.isKeep);
   const {sung, toggle} = useSing(song.songId, song.isSungToday);
   const {unknown, toggle: toggleUnknown} = useUnknown(song.songId, false);
@@ -80,12 +88,13 @@ const ExploreSongRow = ({
         setKept(res); // null = 보관함 고르기 취소
       }
     } catch {
-      showToast('잠시 후 다시 시도해 주세요');
+      showToast(t('잠시 후 다시 시도해 주세요'));
     } finally {
       pending.current = false;
     }
   };
-  const reason = song.reasons?.[0] ?? (song.isKeep ? '보관한 곡' : '');
+  const reason =
+    tServer(song.reasons?.[0] ?? '') || (song.isKeep ? t('보관한 곡') : '');
   return (
     <TouchableOpacity
       onPress={() => onPressSong(song)}
@@ -106,12 +115,12 @@ const ExploreSongRow = ({
         <CustomText
           numberOfLines={1}
           style={tw`text-[16px] font-bold text-[${designatedColor.TEXT}]`}>
-          {song.songName}
+          {title}
         </CustomText>
         <CustomText
-          numberOfLines={1}
+          numberOfLines={lines}
           style={tw`mt-0.5 text-[13px] text-[${designatedColor.TEXT_MUTED}]`}>
-          {song.singerName}
+          {sub}
           {reason ? (
             <CustomText
               style={tw`text-[13px] text-[${designatedColor.SECONDARY}]`}>
@@ -123,14 +132,14 @@ const ExploreSongRow = ({
           testID={`chips-${song.songId}`}
           style={tw`flex-row flex-wrap mt-1.5`}>
           <Chip
-            label="✓ 불렀어요"
-            a11y={`${song.songName} 불렀어요`}
+            label={t('✓ 불렀어요')}
+            a11y={t('{songName} 불렀어요', {songName: title})}
             on={sung}
             onPress={toggle}
           />
           <Chip
-            label="몰라요"
-            a11y={`${song.songName} 몰라요`}
+            label={t('몰라요')}
+            a11y={t('{songName} 몰라요', {songName: title})}
             onPress={toggleUnknown}
             testID={`unknown-${song.songId}`}
           />
@@ -148,8 +157,8 @@ const ExploreSongRow = ({
         {onAdd ? (
           <View style={tw`mt-1.5 -mr-1.5`}>
             <Chip
-              label={added ? '✓ 담았어요' : '+ 담기'}
-              a11y={`${song.songName} 담기`}
+              label={added ? t('✓ 담았어요') : t('+ 담기')}
+              a11y={t('{songName} 담기', {songName: title})}
               on={added}
               onPress={onAdd}
             />
@@ -159,7 +168,7 @@ const ExploreSongRow = ({
             testID={`keep-${song.songId}`}
             onPress={toggleKeep}
             accessibilityRole="button"
-            accessibilityLabel={`${song.songName} 보관`}
+            accessibilityLabel={t('{songName} 보관', {songName: title})}
             accessibilityState={{selected: kept}}
             hitSlop={{top: 8, bottom: 8, left: 12, right: 12}}
             activeOpacity={0.8}

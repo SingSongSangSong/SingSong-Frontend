@@ -1,4 +1,5 @@
 import {SongInfoReview} from '../types';
+import {msg} from '../i18n';
 
 type ReviewSummary = {
   total: number;
@@ -19,7 +20,7 @@ export function reviewSummary(reviews: SongInfoReview[]): ReviewSummary {
   const isEasy = easy > hard;
   return {
     total,
-    label: isEasy ? '쉬워요' : '어려워요',
+    label: isEasy ? msg('쉬워요') : msg('어려워요'),
     percent: Math.round(((isEasy ? easy : hard) / total) * 100),
   };
 }

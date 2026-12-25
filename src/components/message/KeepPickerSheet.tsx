@@ -23,6 +23,7 @@ import {showToast} from '../../utils/toast';
 import {fullSlots, slotsFromError} from '../../utils/keepSlots';
 import KeepSlotLimit from './KeepSlotLimit';
 import {KeepListSlots} from '../../types';
+import {t} from '../../i18n';
 
 const KeepPickerSheet = () => {
   const request = useKeepPickerStore(s => s.request);
@@ -74,7 +75,7 @@ const KeepPickerSheet = () => {
       })
       .catch(() => {
         if (alive) {
-          showToast('보관함 정보를 불러오지 못했어요.');
+          showToast(t('보관함 정보를 불러오지 못했어요.'));
           finish(null);
         }
       });
@@ -115,7 +116,7 @@ const KeepPickerSheet = () => {
       }
     } catch (e) {
       console.error('Error saving keep lists:', e);
-      setError('저장하지 못했어요. 다시 시도해주세요.');
+      setError(t('저장하지 못했어요. 다시 시도해주세요.'));
       setBusy(false);
     }
   };
@@ -135,7 +136,7 @@ const KeepPickerSheet = () => {
         return;
       }
       console.error('Error creating keep list:', e);
-      setError('보관함을 만들지 못했어요.');
+      setError(t('보관함을 만들지 못했어요.'));
     }
   };
 
@@ -170,7 +171,7 @@ const KeepPickerSheet = () => {
         <Pressable
           testID="keep-backdrop"
           accessibilityRole="button"
-          accessibilityLabel="닫기"
+          accessibilityLabel={t('닫기')}
           style={tw`absolute inset-0 bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}
           onPress={back}
         />
@@ -189,12 +190,16 @@ const KeepPickerSheet = () => {
             <KeepSlotLimit slots={limit} onLeave={() => finish(null)} />
           ) : naming ? (
             // 두 번째 Modal 대신 이 시트 안에서 이름을 받는다 (열 때마다 새로 마운트 = 빈 칸)
-            <KeepListNameForm title="새 보관함" showPublic onSubmit={create} />
+            <KeepListNameForm
+              title={t('새 보관함')}
+              showPublic
+              onSubmit={create}
+            />
           ) : (
             <>
               <CustomText
                 style={tw`text-[${designatedColor.TEXT}] text-[18px] mb-2`}>
-                보관함 고르기
+                {t('보관함 고르기')}
               </CustomText>
               {lists.map(l => {
                 const on = checked.includes(l.keepListId);
@@ -210,7 +215,7 @@ const KeepPickerSheet = () => {
                       style={tw`text-[${
                         on ? designatedColor.ACCENT : designatedColor.TEXT
                       }] text-[15px]`}>
-                      {l.name} · {l.songCount}곡
+                      {t('{title} · {n}곡', {title: l.name, n: l.songCount})}
                     </CustomText>
                     {on && (
                       <CustomText style={tw`text-[${designatedColor.ACCENT}]`}>
@@ -226,7 +231,7 @@ const KeepPickerSheet = () => {
                 style={tw`py-3`}
                 onPress={openNew}>
                 <CustomText style={tw`text-[${designatedColor.ACCENT}]`}>
-                  + 새 보관함
+                  {t('+ 새 보관함')}
                 </CustomText>
               </TouchableOpacity>
               <TouchableOpacity
@@ -236,7 +241,7 @@ const KeepPickerSheet = () => {
                 onPress={done}>
                 <CustomText
                   style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
-                  완료
+                  {t('완료')}
                 </CustomText>
               </TouchableOpacity>
             </>

@@ -10,6 +10,7 @@ import {
   showPhoneSettingsAlert,
 } from '../../utils/reminder';
 import CustomText from '../text/CustomText';
+import {t} from '../../i18n';
 
 const close = () => useReminderStore.setState({sheetVisible: false});
 
@@ -40,7 +41,7 @@ const ReminderConsentSheet = () => {
         <Pressable
           testID="reminder-backdrop"
           accessibilityRole="button"
-          accessibilityLabel="받지 않고 닫기"
+          accessibilityLabel={t('받지 않고 닫기')}
           style={tw`absolute inset-0 bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}
           onPress={decline}
         />
@@ -51,20 +52,21 @@ const ReminderConsentSheet = () => {
           ]}>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[18px] mb-2`}>
-            좋아하는 가수 신곡, 알려드릴까요?
+            {t('좋아하는 가수 신곡, 알려드릴까요?')}
           </CustomText>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[15px] mb-5`}>
-            좋아하는 가수 신곡, 내 또래 차트, 주말에 부를 노래를 앱 알림으로
-            보내요. 주 4개를 넘지 않아요.
+            {t(
+              '좋아하는 가수 신곡, 내 또래 차트, 주말에 부를 노래를 앱 알림으로 보내요. 주 4개를 넘지 않아요.',
+            )}
           </CustomText>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[13px] font-bold mb-1`}>
-            (선택) 광고성 정보 수신 동의
+            {t('(선택) 광고성 정보 수신 동의')}
           </CustomText>
           <CustomText
             style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
-            설정이나 알림에서 언제든 무료로 끌 수 있어요.
+            {t('설정이나 알림에서 언제든 무료로 끌 수 있어요.')}
           </CustomText>
           <TouchableOpacity
             testID="reminder-agree"
@@ -73,7 +75,7 @@ const ReminderConsentSheet = () => {
             onPress={agree}>
             <CustomText
               style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
-              동의하고 받기
+              {t('동의하고 받기')}
             </CustomText>
           </TouchableOpacity>
           <TouchableOpacity
@@ -83,7 +85,7 @@ const ReminderConsentSheet = () => {
             onPress={decline}>
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] text-center`}>
-              받지 않기
+              {t('받지 않기')}
             </CustomText>
           </TouchableOpacity>
         </View>

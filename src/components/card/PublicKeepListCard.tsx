@@ -4,6 +4,7 @@ import tw from 'twrnc';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import {PlaylistCover} from '../module/PlaylistCover';
+import {t} from '../../i18n';
 
 type Props = {
   title: string;
@@ -38,7 +39,9 @@ const PublicKeepListCard = ({
     </CustomText>
     <View>
       <CustomText style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
-        {likes === undefined ? `${songCount}곡` : `${songCount}곡 ♥${likes}`}
+        {likes === undefined
+          ? t('{n}곡', {n: songCount})
+          : t('{n}곡 ♥{likes}', {n: songCount, likes})}
       </CustomText>
       <CustomText
         numberOfLines={1}

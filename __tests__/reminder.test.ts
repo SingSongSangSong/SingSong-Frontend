@@ -21,6 +21,8 @@ import notifee, {AlarmType, EventType} from 'react-native-notify-kit';
 import {getKeepV2} from '../src/api/keep-api';
 import {getMarketingConsent, putMarketingConsent} from '../src/api/member-api';
 import useDeeplinkStore from '../src/store/useDeeplinkStore';
+import {applyLang} from '../src/i18n';
+import {useLangStore} from '../src/store/useLangStore';
 import useReminderStore from '../src/store/useReminderStore';
 import {showToast} from '../src/utils/toast';
 import {
@@ -53,6 +55,8 @@ const flush = () => new Promise<void>(resolve => setImmediate(() => resolve()));
 
 beforeEach(async () => {
   mockStorage.clear();
+  applyLang('ko');
+  useLangStore.setState({lang: 'ko', ready: true});
   pendingIds.mockResolvedValue([]);
   keep.mockResolvedValue(songs('밤편지'));
   useDeeplinkStore.setState({deeplink: '', isDeepLinkReceived: false});
@@ -516,6 +520,35 @@ describe('initReminders', () => {
     );
     expect(showToast).not.toHaveBeenCalled();
     expect(useDeeplinkStore.getState().isDeepLinkReceived).toBe(false);
+  });
+
+  it('꺼져 있던 앱도 저장된 언어로 수신거부 결과를 알린다', async () => {
+    mockStorage.set('LANG', 'en');
+    const handler = start();
+    await agreeReminders(WED);
+    useLangStore.setState({ready: false});
+    jest.clearAllMocks();
+    await handler({
+      type: EventType.ACTION_PRESS,
+      detail: {
+        notification: notification('revisit-2027-01-02'),
+        pressAction: {id: 'stop'},
+      },
+    });
+    const shown = (notifee.displayNotification as jest.Mock).mock.calls[0][0];
+    expect(shown.title).toBe('Song reminders are off');
+    expect(shown.body).toMatch(
+      /^SingSong · .*\d{4}.* You opted out of advertising messages$/,
+    );
+    // 언어가 정해지면 iOS 단추 글자도 바뀐다
+    expect(notifee.setNotificationCategories).toHaveBeenLastCalledWith([
+      {
+        id: 'revisit',
+        actions: [
+          {id: 'stop', title: 'Unsubscribe for free', foreground: true},
+        ],
+      },
+    ]);
   });
 
   it('수신거부로 켜진 앱은 연 것으로 세지 않고 보관함으로 보내지도 않는다', async () => {

@@ -24,6 +24,7 @@ import useKeyboardHeight from '../../hooks/useKeyboardHeight';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import CustomText from '../../components/text/CustomText';
 import {EmptyState} from '../../components/message/EmptyState';
+import {t} from '../../i18n';
 
 type RecommentScreenProps =
   | StackScreenProps<
@@ -102,7 +103,7 @@ function RecommentScreen(props: RecommentScreenProps) {
           />
         ) : (
           <View style={tw`flex-1 justify-center items-center`}>
-            <EmptyState message="답글이 없어요" />
+            <EmptyState message={t('답글이 없어요')} />
           </View>
         )}
       </View>
@@ -111,7 +112,7 @@ function RecommentScreen(props: RecommentScreenProps) {
         <View style={tw`w-full justify-end m-0`}>
           <CommentKeyboard
             onSendPress={recommentHandler.handleOnPressSendButton}
-            text="답글"
+            reply
           />
         </View>
       )}
@@ -142,14 +143,14 @@ function RecommentScreen(props: RecommentScreenProps) {
                 style={tw`bg-[${designatedColor.BG}] rounded-t-xl overflow-hidden`}>
                 <CustomText
                   style={tw`text-[${designatedColor.TEXT}] font-bold text-xl my-4 px-4`}>
-                  답글
+                  {t('답글')}
                 </CustomText>
                 <View
                   style={tw`items-start border-b border-[${designatedColor.GRAY4}] py-4`}>
                   {recommentHandler.isWriter && (
                     <View style={tw`mb-3`}>
                       <TextButton
-                        title="삭제하기"
+                        title={t('삭제하기')}
                         onPress={recommentHandler.handleOnPressDeleteRecomment}
                         color={designatedColor.TEXT}
                         size={4}
@@ -158,7 +159,7 @@ function RecommentScreen(props: RecommentScreenProps) {
                   )}
                   <View style={tw`my-3`}>
                     <TextButton
-                      title="신고하기"
+                      title={t('신고하기')}
                       onPress={handleOnPressReport}
                       color={designatedColor.TEXT}
                       size={4}
@@ -166,7 +167,7 @@ function RecommentScreen(props: RecommentScreenProps) {
                   </View>
                   <View style={tw`my-3`}>
                     <TextButton
-                      title="차단하기"
+                      title={t('차단하기')}
                       onPress={() => {
                         recommentHandler.handleOnPressBlacklistForIOS();
                       }}
@@ -177,7 +178,7 @@ function RecommentScreen(props: RecommentScreenProps) {
                 </View>
                 <View style={tw`py-4`}>
                   <TextButton
-                    title="닫기"
+                    title={t('닫기')}
                     onPress={() => {
                       recommentHandler.setIsKeyboardVisible(true);
                       recommentHandler.setIsModalVisible(false);
@@ -197,12 +198,12 @@ function RecommentScreen(props: RecommentScreenProps) {
         visible={recommentHandler.isBlacklist}
         onClose={() => recommentHandler.setIsBlacklist(false)}
         message={
-          '사용자를 차단하면 이 사용자의 댓글과 활동이 숨겨집니다.\n차단하시겠습니까?'
+          t('사용자를 차단하면 이 사용자의 댓글과 활동이 숨겨집니다.\n차단하시겠습니까?')
         }
         onConfirm={recommentHandler.handleOnPressBlacklist}
         onCancel={() => recommentHandler.setIsBlacklist(false)}
-        confirmText="차단"
-        cancelText="취소"
+        confirmText={t('차단')}
+        cancelText={t('취소')}
       />
     </SafeAreaView>
   );

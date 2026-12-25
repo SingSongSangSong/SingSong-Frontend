@@ -12,6 +12,7 @@ import {
   getSongsReviews,
   putSongReviews,
 } from '../../../api/song-api';
+import {t} from '../../../i18n';
 
 type SongReviewProps = {
   songId: number;
@@ -116,18 +117,18 @@ const SongReview = ({songId}: SongReviewProps) => {
       <View style={tw`flex-row justify-between items-center`}>
         <CustomText
           style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
-          부르기 난이도 · {total}명 참여
+          {t('부르기 난이도 · {n}명 참여', {n: total})}
         </CustomText>
         <CustomText
           style={tw`text-[13px] font-bold text-[${designatedColor.SECONDARY}]`}>
-          {label ? `${label} ${percent}%` : '아직 없어요'}
+          {label ? `${t(label)} ${percent}%` : t('아직 없어요')}
         </CustomText>
       </View>
       <View style={tw`flex-row justify-end mt-3`}>
         {(
           [
-            [1, '쉬워요', isLikePressed],
-            [2, '어려워요', isDislikePressed],
+            [1, t('쉬워요'), isLikePressed],
+            [2, t('어려워요'), isDislikePressed],
           ] as const
         ).map(([id, title, pressed]) => (
           <TouchableOpacity

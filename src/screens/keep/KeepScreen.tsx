@@ -45,6 +45,7 @@ import {PublicKeepListBrowse} from '../../components/module/keep/PublicKeepListB
 import {SungSongs} from '../../components/module/keep/SungSongs';
 import {KeepListRecommend} from '../../components/module/keep/KeepListRecommend';
 import {InlineBanner} from '../../components/ads/InlineBanner';
+import {t} from '../../i18n';
 
 type KeepScreenProps = StackScreenProps<
   KeepStackParamList,
@@ -174,11 +175,11 @@ function KeepScreen(props: KeepScreenProps) {
   const showFilter = (filter: string) => {
     switch (filter) {
       case 'alphabet':
-        return '가나다순';
+        return t('가나다순');
       case 'recent':
-        return '최신순';
+        return t('최신순');
       case 'old':
-        return '오래된순';
+        return t('오래된순');
       default:
         return filter; // 다른 값은 그대로 반환
     }
@@ -209,9 +210,9 @@ function KeepScreen(props: KeepScreenProps) {
       <View style={tw`flex-row px-3 pt-2`}>
         {(
           [
-            ['mine', '내 보관함'],
-            ['sung', '부른 노래'],
-            ['browse', '둘러보기'],
+            ['mine', t('내 보관함')],
+            ['sung', t('부른 노래')],
+            ['browse', t('둘러보기')],
           ] as const
         ).map(([key, label]) => (
           <TouchableOpacity
@@ -273,7 +274,7 @@ function KeepScreen(props: KeepScreenProps) {
               <View style={tw`h-full w-full justify-center items-center`}>
                 <CustomText
                   style={tw`text-[${designatedColor.VIOLET2}] font-bold`}>
-                  KEEP을 불러오는 중 에러가 발생했어요
+                  {t('KEEP을 불러오는 중 에러가 발생했어요')}
                 </CustomText>
               </View>
             ) : keepHandler.keepList && keepHandler.keepList.length > 0 ? (
@@ -284,7 +285,7 @@ function KeepScreen(props: KeepScreenProps) {
                 <View
                   style={tw`flex-row justify-between items-center mx-3 py-3`}>
                   <AddTextButton
-                    title="곡 추가"
+                    title={t('곡 추가')}
                     onPress={() => {
                       props.navigation.navigate(
                         keepStackNavigations.KEEP_SONG_ADDITION,
@@ -345,12 +346,14 @@ function KeepScreen(props: KeepScreenProps) {
             /> */}
                 <View style={tw`w-full items-center justify-center`}>
                   <EmptyState
-                    message="보관함이 비어있어요"
+                    message={t('보관함이 비어있어요')}
                     character="sangsong"
                   />
                   <CustomText
                     style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1 mb-6`}>
-                    정확한 추천을 할 수 있도록 보관함에 노래를 추가해주세요
+                    {t(
+                      '정확한 추천을 할 수 있도록 보관함에 노래를 추가해주세요',
+                    )}
                   </CustomText>
                   <TouchableOpacity
                     style={tw`w-3/5 py-3 rounded-[14px] bg-[${designatedColor.VIOLET}] justify-center items-center`}
@@ -362,7 +365,7 @@ function KeepScreen(props: KeepScreenProps) {
                     activeOpacity={0.9}>
                     <CustomText
                       style={tw`text-[${designatedColor.ON_ACCENT}] font-bold text-[16px]`}>
-                      곡 추가하기
+                      {t('곡 추가하기')}
                     </CustomText>
                   </TouchableOpacity>
                 </View>
@@ -376,14 +379,16 @@ function KeepScreen(props: KeepScreenProps) {
           {(creating || limit) && (
             <KeepListNameSheet
               visible
-              title="새 보관함"
+              title={t('새 보관함')}
               limit={limit}
               showPublic
               onSubmit={(name, isPublic) => {
                 setCreating(false);
                 keepHandler.createList(name, isPublic).catch(e => {
                   const full = slotsFromError(e);
-                  full ? setLimit(full) : showToast('보관함을 만들 수 없어요');
+                  full
+                    ? setLimit(full)
+                    : showToast(t('보관함을 만들 수 없어요'));
                 });
               }}
               onClose={() => {
@@ -407,12 +412,12 @@ function KeepScreen(props: KeepScreenProps) {
                     style={tw`bg-[${designatedColor.BG}] p-6 rounded-t-xl`}>
                     {menuItem === null ? null : menuStep === 'rename' ? (
                       <KeepListNameForm
-                        title="이름 바꾸기"
+                        title={t('이름 바꾸기')}
                         initialName={menuItem.name}
                         onSubmit={name => {
                           keepHandler
                             .renameList(menuItem.keepListId, name)
-                            .catch(() => showToast('이름을 바꿀 수 없어요'));
+                            .catch(() => showToast(t('이름을 바꿀 수 없어요')));
                           closeMenu();
                         }}
                       />
@@ -420,7 +425,10 @@ function KeepScreen(props: KeepScreenProps) {
                       <>
                         <CustomText
                           style={tw`text-[${designatedColor.TEXT}] text-[16px] mb-4`}>
-                          {`'${menuItem.name}' 보관함을 지울까요? 안의 곡은 다른 보관함에 없으면 보관 해제돼요.`}
+                          {t(
+                            "'{name}' 보관함을 지울까요? 안의 곡은 다른 보관함에 없으면 보관 해제돼요.",
+                            {name: menuItem.name},
+                          )}
                         </CustomText>
                         <View style={tw`flex-row`}>
                           <TouchableOpacity
@@ -428,7 +436,7 @@ function KeepScreen(props: KeepScreenProps) {
                             onPress={closeMenu}>
                             <CustomText
                               style={tw`text-[${designatedColor.TEXT}] text-center`}>
-                              취소
+                              {t('취소')}
                             </CustomText>
                           </TouchableOpacity>
                           <TouchableOpacity
@@ -437,13 +445,13 @@ function KeepScreen(props: KeepScreenProps) {
                               keepHandler
                                 .deleteList(menuItem.keepListId)
                                 .catch(() =>
-                                  showToast('보관함을 지울 수 없어요'),
+                                  showToast(t('보관함을 지울 수 없어요')),
                                 );
                               closeMenu();
                             }}>
                             <CustomText
                               style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
-                              확인
+                              {t('확인')}
                             </CustomText>
                           </TouchableOpacity>
                         </View>
@@ -459,7 +467,7 @@ function KeepScreen(props: KeepScreenProps) {
                           onPress={() => setMenuStep('rename')}>
                           <CustomText
                             style={tw`text-[${designatedColor.TEXT}]`}>
-                            이름 바꾸기
+                            {t('이름 바꾸기')}
                           </CustomText>
                         </TouchableOpacity>
                         {isGuest === false || menuItem.isPublic ? (
@@ -473,13 +481,15 @@ function KeepScreen(props: KeepScreenProps) {
                                   !menuItem.isPublic,
                                 )
                                 .catch(() =>
-                                  showToast('잠시 후 다시 시도해 주세요'),
+                                  showToast(t('잠시 후 다시 시도해 주세요')),
                                 );
                               closeMenu();
                             }}>
                             <CustomText
                               style={tw`text-[${designatedColor.TEXT}]`}>
-                              {menuItem.isPublic ? '비공개로' : '공개하기'}
+                              {menuItem.isPublic
+                                ? t('비공개로')
+                                : t('공개하기')}
                             </CustomText>
                           </TouchableOpacity>
                         ) : null}
@@ -489,7 +499,7 @@ function KeepScreen(props: KeepScreenProps) {
                             onPress={() => setMenuStep('delete')}>
                             <CustomText
                               style={tw`text-[${designatedColor.TEXT}]`}>
-                              삭제
+                              {t('삭제')}
                             </CustomText>
                           </TouchableOpacity>
                         )}
@@ -518,7 +528,7 @@ function KeepScreen(props: KeepScreenProps) {
                     <View style={tw`flex-row justify-between items-center`}>
                       <CustomText
                         style={tw`text-[${designatedColor.TEXT}] text-lg font-bold`}>
-                        정렬 방식
+                        {t('정렬 방식')}
                       </CustomText>
                       {/* <TouchableOpacity onPress={() => setIsModalVisible(false)}>
                     <Text style={tw`text-[${designatedColor.TEXT}] text-lg`}>✕</Text>
@@ -571,7 +581,7 @@ function KeepScreen(props: KeepScreenProps) {
                       style={tw`py-4 mt-2 border-t-[0.4px] border-[${designatedColor.GRAY5}]`}>
                       <CustomText
                         style={tw`text-center text-[${designatedColor.TEXT}]`}>
-                        닫기
+                        {t('닫기')}
                       </CustomText>
                     </TouchableOpacity>
                   </SafeAreaView>

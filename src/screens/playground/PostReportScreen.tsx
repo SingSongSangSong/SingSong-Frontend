@@ -7,6 +7,7 @@ import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {OutlineButton, RadioButton} from '../../components';
 import CustomText from '../../components/text/CustomText';
 import usePostReport from '../../hooks/usePostReport';
+import {t} from '../../i18n';
 
 type PostReportScreenProps = StackScreenProps<
   PlaygroundStackParamList,
@@ -31,7 +32,7 @@ function PostReportScreen(props: PostReportScreenProps) {
         keyboardShouldPersistTaps="handled">
         <CustomText
           style={tw`text-[${designatedColor.TEXT}] font-bold text-lg my-10`}>
-          신고 사유를 적어주세요
+          {t('신고 사유를 적어주세요')}
         </CustomText>
         <RadioButton handleOnPress={reportHandler.handleOnPressRadioButton} />
         <TextInput
@@ -50,7 +51,7 @@ function PostReportScreen(props: PostReportScreenProps) {
         />
         <View style={tw`m-20`}>
           <OutlineButton
-            title="신고하기"
+            title={t('신고하기')}
             onPress={reportHandler.handleOnPressSubmit}
             color={designatedColor.GRAY3}
           />

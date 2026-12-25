@@ -16,9 +16,10 @@ import {Wheel} from '../../components/module/Wheel';
 import {NeedMembers, PartyButton} from '../../components/module/PartyButton';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import usePartyStore from '../../store/usePartyStore';
-import {MAX_ITEM_LEN, PENALTIES, TOPICS, wheelTurn} from '../../utils/party';
+import {PENALTIES, TOPICS, maxItemLen, wheelTurn} from '../../utils/party';
 import {logButtonClick} from '../../utils';
 import {PickGenre, PlaygroundStackParamList} from '../../types';
+import {msg, t} from '../../i18n';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -28,11 +29,11 @@ type Props = StackScreenProps<
 const SPIN_MS = 3200;
 const TITLES = {
   order: [
-    '누가 먼저 부를래?',
-    '한 번 나온 사람은 빠지고, 오늘 순서가 완성돼요',
+    msg('누가 먼저 부를래?'),
+    msg('한 번 나온 사람은 빠지고, 오늘 순서가 완성돼요'),
   ],
-  penalty: ['벌칙 룰렛', '점수 꼴찌는 돌리기'],
-  topic: ['다음 곡 주제', '나온 주제로 다 같이 한 곡씩'],
+  penalty: [msg('벌칙 룰렛'), msg('점수 꼴찌는 돌리기')],
+  topic: [msg('다음 곡 주제'), msg('나온 주제로 다 같이 한 곡씩')],
 } as const;
 // 주제 → 노래 뽑기 장르 (없는 주제는 버튼을 안 보여줌)
 const TOPIC_GENRE: Record<string, PickGenre> = {
@@ -80,6 +81,8 @@ function RouletteScreen({navigation, route}: Props) {
     chosen.length && rest.length === 1 ? [...chosen, rest[0]] : chosen;
   const items = mode === 'order' ? rest : custom;
   const [title, sub] = TITLES[mode];
+  // 항목은 한국어 그대로 들고 있고(장르를 찾는 열쇠) 보일 때만 옮긴다. 사람 이름은 옮기지 않는다
+  const show = (item: string) => (mode === 'order' ? item : t(item));
 
   const spin = () => {
     if (spinning || items.length < (mode === 'order' ? 2 : 1)) {
@@ -136,10 +139,10 @@ function RouletteScreen({navigation, route}: Props) {
       keyboardShouldPersistTaps="handled">
       <CustomText
         style={tw`text-[${designatedColor.TEXT}] text-[24px] font-bold mt-4`}>
-        {title}
+        {t(title)}
       </CustomText>
       <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1`}>
-        {sub}
+        {t(sub)}
       </CustomText>
 
       {mode === 'order' && members.length < 2 ? (
@@ -152,7 +155,7 @@ function RouletteScreen({navigation, route}: Props) {
         <>
           <View style={tw`mt-8`}>
             <Wheel
-              items={wheelItems}
+              items={wheelItems.map(show)}
               rotation={rotation}
               size={Math.min(width - 64, 320)}
             />
@@ -163,8 +166,11 @@ function RouletteScreen({navigation, route}: Props) {
               <CustomText
                 style={tw`text-[${designatedColor.ACCENT}] text-[28px] font-bold text-center`}>
                 {mode === 'order'
-                  ? `${lineup.indexOf(result) + 1}번 ${result}`
-                  : result}
+                  ? t('{n}번 {name}', {
+                      n: lineup.indexOf(result) + 1,
+                      name: result,
+                    })
+                  : show(result)}
               </CustomText>
             ) : null}
           </View>
@@ -174,23 +180,23 @@ function RouletteScreen({navigation, route}: Props) {
               style={tw`rounded-[16px] p-4 bg-[${designatedColor.SURFACE}]`}>
               <CustomText
                 style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mb-1`}>
-                오늘 순서
+                {t('오늘 순서')}
               </CustomText>
               {lineup.map((m, i) => (
                 <CustomText
                   key={m}
                   style={tw`text-[${designatedColor.TEXT}] text-[16px] py-1`}>
-                  {`${i + 1}번 ${m}`}
+                  {t('{n}번 {name}', {n: i + 1, name: m})}
                 </CustomText>
               ))}
             </View>
           ) : null}
 
           {done ? (
-            <PartyButton label="처음부터" onPress={reset} primary />
+            <PartyButton label={t('처음부터')} onPress={reset} primary />
           ) : (
             <PartyButton
-              label={spinning ? '돌아가는 중…' : '돌리기'}
+              label={spinning ? t('돌아가는 중…') : t('돌리기')}
               onPress={spin}
               primary
               disabled={spinning}
@@ -199,7 +205,7 @@ function RouletteScreen({navigation, route}: Props) {
 
           {mode === 'topic' && result && !spinning && TOPIC_GENRE[result] ? (
             <PartyButton
-              label="이 주제로 노래 뽑기"
+              label={t('이 주제로 노래 뽑기')}
               onPress={() =>
                 navigation.push(
                   playgroundStackNavigations.PLAYGROUND_SONG_PICK,
@@ -213,7 +219,7 @@ function RouletteScreen({navigation, route}: Props) {
 
           {mode === 'order' ? (
             <PartyButton
-              label="멤버 바꾸기"
+              label={t('멤버 바꾸기')}
               disabled={spinning}
               onPress={() =>
                 navigation.push(playgroundStackNavigations.PLAYGROUND_MEMBERS)
@@ -229,21 +235,21 @@ function RouletteScreen({navigation, route}: Props) {
                   onChangeText={setDraft}
                   onSubmitEditing={addCustom}
                   placeholder={
-                    mode === 'penalty' ? '우리만의 벌칙' : '우리만의 주제'
+                    mode === 'penalty' ? t('우리만의 벌칙') : t('우리만의 주제')
                   }
                   placeholderTextColor={designatedColor.TEXT_MUTED}
-                  maxLength={MAX_ITEM_LEN}
-                  accessibilityLabel="항목"
+                  maxLength={maxItemLen()}
+                  accessibilityLabel={t('항목')}
                   style={tw`flex-1 min-h-[44px] rounded-[12px] px-4 text-[${designatedColor.TEXT}] bg-[${designatedColor.SURFACE}]`}
                 />
                 <TouchableOpacity
                   onPress={addCustom}
                   accessibilityRole="button"
-                  accessibilityLabel="추가"
+                  accessibilityLabel={t('추가')}
                   style={tw`ml-2 min-h-[44px] px-4 rounded-[12px] items-center justify-center bg-[${designatedColor.SURFACE}]`}>
                   <CustomText
                     style={tw`text-[${designatedColor.TEXT}] font-bold`}>
-                    추가
+                    {t('추가')}
                   </CustomText>
                 </TouchableOpacity>
               </View>
@@ -257,11 +263,11 @@ function RouletteScreen({navigation, route}: Props) {
                       setCustom(custom.filter(x => x !== c))
                     }
                     accessibilityRole="button"
-                    accessibilityLabel={`${c} 빼기`}
+                    accessibilityLabel={t('{name} 빼기', {name: show(c)})}
                     style={tw`min-h-[36px] justify-center px-3 rounded-full mr-2 mb-2 bg-[${designatedColor.SURFACE}]`}>
                     <CustomText
                       style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
-                      {`${c}  ✕`}
+                      {`${show(c)}  ✕`}
                     </CustomText>
                   </TouchableOpacity>
                 ))}

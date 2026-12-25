@@ -7,6 +7,7 @@ import * as amplitude from '@amplitude/analytics-react-native';
 // import useKeepListStore from '../store/useKeepStore';
 import {postRcdRefreshV2, TagFilter, TagSort} from '../api/song-api';
 import {addKeep, removeKeep} from '../utils/keepActions';
+import {t} from '../i18n';
 
 type UseSongProps = {
   initTag: string;
@@ -145,7 +146,7 @@ const useSong = ({initTag}: UseSongProps) => {
         if (result !== null) {
           Toast.show({
             type: 'selectedToast',
-            text1: '보관함에 추가되었습니다.',
+            text1: t('보관함에 추가되었습니다.'),
             position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
             visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
           });
@@ -165,7 +166,7 @@ const useSong = ({initTag}: UseSongProps) => {
         if (result !== null) {
           Toast.show({
             type: 'selectedToast',
-            text1: '보관함에서 삭제되었습니다.',
+            text1: t('보관함에서 삭제되었습니다.'),
             position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
             visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
           });

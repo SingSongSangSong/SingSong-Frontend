@@ -24,6 +24,7 @@ interface SearchSongV2ItemProps {
 }
 
 const SearchSongV2Item = ({
+  songId,
   songNumber,
   songName,
   singerName,
@@ -65,6 +66,7 @@ const SearchSongV2Item = ({
 
   return (
     <SongRow
+      songId={songId}
       songNumber={songNumber}
       songName={songName}
       singerName={singerName}

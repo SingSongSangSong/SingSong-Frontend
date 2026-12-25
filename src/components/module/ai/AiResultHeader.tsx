@@ -10,6 +10,9 @@ import SangsongIcon from '../../../assets/svg/sangsong.svg';
 import WhiteLogoIcon from '../../../assets/svg/whiteLogo.svg';
 import KeepIcon from '../../../assets/svg/keepIcon.svg';
 import KeepFilledIcon from '../../../assets/svg/keepFilledIcon.svg';
+import {SongName} from '../../../hooks/useSongName';
+import {t} from '../../../i18n';
+import {tServer} from '../../../i18n/server';
 
 type AiResultHeaderProps = {
   query?: string;
@@ -92,7 +95,7 @@ export const AiResultHeader = ({
           style={tw`p-3.5 rounded-2xl bg-[${designatedColor.SURFACE}]`}>
           <CustomText
             style={tw`text-[12px] font-bold mb-2 text-[${designatedColor.SECONDARY}]`}>
-            {`${isSangsong ? '생송이' : '싱송이'}의 1순위`}
+            {isSangsong ? t('생송이의 1순위') : t('싱송이의 1순위')}
           </CustomText>
           <View style={tw`flex-row items-center`}>
             {top.album ? (
@@ -107,19 +110,25 @@ export const AiResultHeader = ({
               </View>
             )}
             <View style={tw`flex-1 min-w-0 mx-3`}>
-              <CustomText
-                numberOfLines={1}
-                style={tw`text-[16px] font-bold text-[${designatedColor.TEXT}]`}>
-                {top.songName}
-              </CustomText>
-              <CustomText
-                numberOfLines={1}
-                style={tw`text-[13px] mt-0.5 text-[${designatedColor.TEXT_MUTED}]`}>
-                {top.singerName} ·{' '}
-                <CustomText style={tw`text-[${designatedColor.ACCENT}]`}>
-                  {top.songNumber}
-                </CustomText>
-              </CustomText>
+              <SongName song={top}>
+                {({title, sub, lines}) => (
+                  <>
+                    <CustomText
+                      numberOfLines={1}
+                      style={tw`text-[16px] font-bold text-[${designatedColor.TEXT}]`}>
+                      {title}
+                    </CustomText>
+                    <CustomText
+                      numberOfLines={lines}
+                      style={tw`text-[13px] mt-0.5 text-[${designatedColor.TEXT_MUTED}]`}>
+                      {sub} ·{' '}
+                      <CustomText style={tw`text-[${designatedColor.ACCENT}]`}>
+                        {top.songNumber}
+                      </CustomText>
+                    </CustomText>
+                  </>
+                )}
+              </SongName>
               {top.reasons && top.reasons.length > 0 ? (
                 <View style={tw`flex-row flex-wrap mt-1.5`}>
                   {top.reasons.slice(0, 3).map(reason => (
@@ -128,7 +137,7 @@ export const AiResultHeader = ({
                       style={tw`mr-1 mb-1 px-2 py-0.5 rounded-[8px] bg-[${designatedColor.BG}]`}>
                       <CustomText
                         style={tw`text-[11px] text-[${designatedColor.ACCENT}]`}>
-                        {reason}
+                        {tServer(reason)}
                       </CustomText>
                     </View>
                   ))}
@@ -137,7 +146,9 @@ export const AiResultHeader = ({
             </View>
             <TouchableOpacity
               testID="top-pick-keep"
-              accessibilityLabel={isKeep ? '보관함에서 빼기' : '보관함에 담기'}
+              accessibilityLabel={
+                isKeep ? t('보관함에서 빼기') : t('보관함에 담기')
+              }
               onPress={toggleKeep}
               hitSlop={10}>
               {isKeep ? (
@@ -157,7 +168,7 @@ export const AiResultHeader = ({
       {songs.length > 1 ? (
         <CustomText
           style={tw`text-[13px] mt-5 mb-1 text-[${designatedColor.TEXT_MUTED}]`}>
-          이런 곡도 어때요
+          {t('이런 곡도 어때요')}
         </CustomText>
       ) : null}
     </View>

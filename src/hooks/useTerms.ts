@@ -7,6 +7,7 @@ import {AppStackParamList, TermItem} from '../types';
 import {RadioButtonProps} from 'react-native-radio-buttons-group';
 import {Keyboard} from 'react-native';
 import {postMemberLoginExtra} from '../api/member-api';
+import {t} from '../i18n';
 
 type UseTermsProps = {
   // provider: string;
@@ -43,7 +44,7 @@ const useTerms = ({navigation}: UseTermsProps) => {
   const [radioButtons, setRadioButtons] = useState<RadioButtonProps[]>([
     {
       id: '1', // unique id for each button
-      label: '남성',
+      label: t('남성'),
       value: 'MALE',
       color: designatedColor.ACCENT, // 라디오 버튼 색상
       labelStyle: {color: designatedColor.TEXT},
@@ -51,7 +52,7 @@ const useTerms = ({navigation}: UseTermsProps) => {
     },
     {
       id: '2',
-      label: '여성',
+      label: t('여성'),
       value: 'FEMALE',
       color: designatedColor.ACCENT,
       labelStyle: {color: designatedColor.TEXT},
@@ -61,13 +62,13 @@ const useTerms = ({navigation}: UseTermsProps) => {
 
   const termsList: TermItem[] = [
     {
-      label: '[필수] 이용약관 동의',
+      label: t('[필수] 이용약관 동의'),
       value: 'termsOfService',
       // url: 'https://piquant-leek-b2c.notion.site/ac414a53adc349868bb7c3584d1bb8b9',
       url: 'https://piquant-leek-b2c.notion.site/ac414a53adc349868bb7c3584d1bb8b9?pvs=4',
     },
     {
-      label: '[필수] 개인정보 수집 및 이용 동의',
+      label: t('[필수] 개인정보 수집 및 이용 동의'),
       value: 'personalInfo',
       // url: 'https://piquant-leek-b2c.notion.site/01eeabc64725442fac5c2ad91c6ab4',
       url: 'https://piquant-leek-b2c.notion.site/01eeabc64725442fac5c2ad91c6ab4a9?pvs=4',
@@ -137,9 +138,9 @@ const useTerms = ({navigation}: UseTermsProps) => {
       await postMemberLoginExtra(birthYear, gender);
       startApp();
     } else {
-      let message = '모두 입력하거나 건너뛰기를 눌러 주세요.';
+      let message = t('모두 입력하거나 건너뛰기를 눌러 주세요.');
       if (gender !== '' && birthYear !== '' && birthYear.length !== 4) {
-        message = '태어난 년도를 정확히 입력해주세요.';
+        message = t('태어난 년도를 정확히 입력해주세요.');
       }
       Toast.show({
         type: 'selectedToast',

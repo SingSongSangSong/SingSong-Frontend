@@ -16,6 +16,7 @@ import usePartyStore from '../../store/usePartyStore';
 import {ladderPath, ladderRungs} from '../../utils/party';
 import {logButtonClick} from '../../utils';
 import {PlaygroundStackParamList} from '../../types';
+import {t} from '../../i18n';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -80,7 +81,7 @@ function LadderScreen({navigation, route}: Props) {
   const gap = w / members.length;
   const x = (c: number) => gap * c + gap / 2;
   const y = (r: number) => ((r + 1) * H) / (ROWS + 1);
-  const label = (end: number) => (end === win ? '당첨' : '통과');
+  const label = (end: number) => (end === win ? t('당첨') : t('통과'));
   const result = (m: string) =>
     label(ladderPath(rungs, members.indexOf(m)).end);
   const points = (start: number) => {
@@ -103,10 +104,10 @@ function LadderScreen({navigation, route}: Props) {
       contentContainerStyle={tw`px-4 pb-12`}>
       <CustomText
         style={tw`text-[${designatedColor.TEXT}] text-[24px] font-bold mt-4`}>
-        사다리
+        {t('사다리')}
       </CustomText>
       <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1`}>
-        이름을 누르면 길이 내려가요. 당첨은 한 명!
+        {t('이름을 누르면 길이 내려가요. 당첨은 한 명!')}
       </CustomText>
 
       <View style={[tw`mt-6 self-center`, {width: w}]}>
@@ -116,7 +117,7 @@ function LadderScreen({navigation, route}: Props) {
               key={m}
               onPress={() => reveal(m)}
               accessibilityRole="button"
-              accessibilityLabel={`${m} 결과 보기`}
+              accessibilityLabel={t('{m} 결과 보기', {m})}
               style={[tw`items-center`, {width: gap}]}>
               <View
                 style={tw`min-h-[36px] px-2 rounded-full justify-center bg-[${
@@ -218,11 +219,11 @@ function LadderScreen({navigation, route}: Props) {
       ) : null}
 
       <PartyButton
-        label="전체 결과"
+        label={t('전체 결과')}
         onPress={() => setShown(members)}
         primary
       />
-      <PartyButton label="새 사다리" onPress={() => setSeed(s => s + 1)} />
+      <PartyButton label={t('새 사다리')} onPress={() => setSeed(s => s + 1)} />
     </ScrollView>
   );
 }

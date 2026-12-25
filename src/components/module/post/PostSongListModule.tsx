@@ -6,6 +6,7 @@ import CustomText from '../../text/CustomText';
 import {PostInSongsList} from '../..';
 import usePostSongStore from '../../../store/usePostSongStore';
 import PlusIcon from '../../../assets/svg/plusViolet.svg';
+import {t} from '../../../i18n';
 
 interface PostSongListModuleProps {
   onPressSongAddition: () => void;
@@ -26,14 +27,14 @@ const PostSongListModule = ({onPressSongAddition}: PostSongListModuleProps) => {
           <View
             style={tw`w-full flex-row items-center justify-between pb-2 mb-2 bg-[${designatedColor.SURFACE}] py-2 px-2 rounded-[10px]`}>
             <CustomText style={tw`text-[${designatedColor.WHITE}]`}>
-              플레이리스트
+              {t('플레이리스트')}
             </CustomText>
             <TouchableOpacity
               style={tw`px-3 py-2 rounded-[10px] bg-[${designatedColor.BG}]`}
               onPress={handleOnPressTotalRemove}>
               <CustomText
                 style={tw`text-[${designatedColor.WHITE}] text-[10px]`}>
-                전체 삭제
+                {t('전체 삭제')}
               </CustomText>
             </TouchableOpacity>
           </View>
@@ -43,7 +44,7 @@ const PostSongListModule = ({onPressSongAddition}: PostSongListModuleProps) => {
                 <PlusIcon color={designatedColor.TEXT} width={20} height={20} />
                 <CustomText
                   style={tw`text-[${designatedColor.VIOLET3}] text-[15px]`}>
-                  곡 추가
+                  {t('곡 추가')}
                 </CustomText>
               </View>
             </TouchableOpacity>

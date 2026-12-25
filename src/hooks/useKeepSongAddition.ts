@@ -12,6 +12,7 @@ import queryClient from '../api/queryClient';
 import {refreshKeepStore} from '../utils/keepActions';
 import {onKeepChanged} from '../utils/reminder';
 import {useShallow} from 'zustand/react/shallow';
+import {t} from '../i18n';
 
 type UseKeepSongAdditionProps = {
   navigation: StackNavigationProp<
@@ -42,7 +43,7 @@ const useKeepSongAddition = ({navigation}: UseKeepSongAdditionProps) => {
     onError: () => {
       Toast.show({
         type: 'selectedToast',
-        text1: '에러가 발생하였습니다. 잠시 후 다시 시도해주세요.',
+        text1: t('에러가 발생하였습니다. 잠시 후 다시 시도해주세요.'),
         position: 'bottom',
         visibilityTime: 2000,
       });
@@ -58,7 +59,7 @@ const useKeepSongAddition = ({navigation}: UseKeepSongAdditionProps) => {
       });
       Toast.show({
         type: 'selectedToast',
-        text1: '보관함에 추가되었습니다.',
+        text1: t('보관함에 추가되었습니다.'),
         position: 'bottom',
         visibilityTime: 2000,
       });

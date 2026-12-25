@@ -5,6 +5,7 @@ import {useQuery} from '@tanstack/react-query';
 import {SectionHeader} from './SectionHeader';
 import {SingNowCard} from '../card/SingNowCard';
 import {getPopularSung} from '../../api/song-api';
+import {t} from '../../i18n';
 
 interface PopularSungModuleProps {
   onPressSongButton: (
@@ -45,7 +46,7 @@ const PopularSungModule = ({
 
   return (
     <View style={tw`w-full pt-6 pb-2`}>
-      <SectionHeader title="요즘 많이 부르고 담은 노래" />
+      <SectionHeader title={t('요즘 많이 부르고 담은 노래')} />
       <FlatList
         horizontal
         showsHorizontalScrollIndicator={false}

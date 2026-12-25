@@ -15,6 +15,7 @@ import CustomText from '../text/CustomText';
 import KeepSlotLimit from './KeepSlotLimit';
 import {KeepListSlots} from '../../types';
 import useGuestLogin from '../../hooks/useGuestLogin';
+import {t} from '../../i18n';
 
 type FormProps = {
   title: string;
@@ -45,7 +46,7 @@ export const KeepListNameForm = ({
         testID="keep-name-input"
         cursorColor={designatedColor.ACCENT}
         style={tw`p-3 border-[0.3px] border-[${designatedColor.LINE}] text-[${designatedColor.TEXT}]`}
-        placeholder="보관함 이름"
+        placeholder={t('보관함 이름')}
         placeholderTextColor={designatedColor.TEXT_MUTED}
         maxLength={20}
         value={name}
@@ -55,7 +56,7 @@ export const KeepListNameForm = ({
         <CustomText
           testID="keep-public-guest"
           style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] mt-4`}>
-          로그인하면 공개할 수 있어요
+          {t('로그인하면 공개할 수 있어요')}
         </CustomText>
       ) : null}
       {showPublic && isGuest === false ? (
@@ -63,11 +64,11 @@ export const KeepListNameForm = ({
           <View style={tw`flex-row items-center justify-between mt-4`}>
             <CustomText
               style={tw`flex-1 text-[${designatedColor.TEXT_MUTED}] text-[13px] mr-3`}>
-              공개하면 닉네임과 함께 다른 사람에게 보여요
+              {t('공개하면 닉네임과 함께 다른 사람에게 보여요')}
             </CustomText>
             <Switch
               testID="keep-public-switch"
-              accessibilityLabel="공개"
+              accessibilityLabel={t('공개')}
               value={isPublic}
               onValueChange={setIsPublic}
               trackColor={{true: designatedColor.ACCENT}}
@@ -75,7 +76,7 @@ export const KeepListNameForm = ({
           </View>
           <CustomText
             style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] mt-1`}>
-            곡이 3개 이상이면 둘러보기에 보여요
+            {t('곡이 3개 이상이면 둘러보기에 보여요')}
           </CustomText>
         </>
       ) : null}
@@ -88,7 +89,7 @@ export const KeepListNameForm = ({
         }`}
         onPress={() => onSubmit(trimmed, !!showPublic && isGuest === false && isPublic)}>
         <CustomText style={tw`text-[${designatedColor.ON_ACCENT}] text-center`}>
-          확인
+          {t('확인')}
         </CustomText>
       </TouchableOpacity>
     </>
@@ -113,7 +114,7 @@ const KeepListNameSheet = ({visible, onClose, limit, ...form}: Props) => {
         <Pressable
           testID="keep-name-backdrop"
           accessibilityRole="button"
-          accessibilityLabel="닫기"
+          accessibilityLabel={t('닫기')}
           style={tw`absolute inset-0 bg-[${designatedColor.FIXED_BLACK}] bg-opacity-50`}
           onPress={onClose}
         />

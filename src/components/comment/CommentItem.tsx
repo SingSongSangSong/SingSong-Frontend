@@ -9,6 +9,7 @@ import LikeIcon from '../../assets/svg/like.svg';
 import FilledLikeIcon from '../../assets/svg/filledLike.svg';
 import {formatDateComment} from '../../utils';
 import CustomText from '../text/CustomText';
+import {t} from '../../i18n';
 
 interface CommentItemProps {
   commentId: number;
@@ -121,7 +122,7 @@ const CommentItem = ({
             style={tw`flex-row items-center ml-1 py-0.5 px-2`}
             activeOpacity={0.8}>
             <CustomText style={tw`text-[${designatedColor.GRAY1}] text-[12px]`}>
-              답글 달기
+              {t('답글 달기')}
             </CustomText>
           </TouchableOpacity>
         )}
@@ -132,7 +133,7 @@ const CommentItem = ({
           style={tw`flex-row items-center mx-2 mb-2 px-2`}
           activeOpacity={0.8}>
           <CustomText style={tw`text-[${designatedColor.VIOLET2}]`}>
-            답글 {recommentCount}개 모두 보기
+            {t('답글 {n}개 모두 보기', {n: recommentCount})}
           </CustomText>
         </TouchableOpacity>
       )}

@@ -9,20 +9,22 @@ import {ExploreSongRow} from '../../components/item/ExploreSongRow';
 import useSing from '../../hooks/useSing';
 import useUnknown from '../../hooks/useUnknown';
 import type {ExploreResponse, ExploreSong, SeedKind} from '../../types';
+import {msg, t} from '../../i18n';
+import {SongName} from '../../hooks/useSongName';
 
 const SEED_TITLE: Record<SeedKind, string> = {
-  sung: '이어서 부르기 좋은 곡',
-  recent: '최근 본 곡과 비슷한 곡',
-  taste: '내 취향에 맞는 곡',
-  popular: '요즘 많이 부르는 곡',
+  sung: msg('이어서 부르기 좋은 곡'),
+  recent: msg('최근 본 곡과 비슷한 곡'),
+  taste: msg('내 취향에 맞는 곡'),
+  popular: msg('요즘 많이 부르는 곡'),
 };
 
 // 서버 seedReason과 같은 규칙: 마지막 글자에 받침이 있으면 '과'.
-const withParticle = (name: string) => {
+const similarTo = (name: string) => {
   const c = name.charCodeAt(name.length - 1);
-  return `${name}${
-    c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '과' : '와'
-  }`;
+  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28
+    ? t('{name}과 비슷한 곡', {name})
+    : t('{name}와 비슷한 곡', {name});
 };
 
 const ExploreCard = ({
@@ -110,11 +112,11 @@ const KeepListRows = ({
           testID={`more-${id}`}
           onPress={() => setOpen(!open)}
           accessibilityRole="button"
-          accessibilityLabel={open ? '접기' : '더 보기'}
+          accessibilityLabel={open ? t('접기') : t('더 보기')}
           hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
           style={tw`px-4 py-2 items-end`}>
           <CustomText style={tw`text-[13px] text-[${designatedColor.ACCENT}]`}>
-            {open ? '접기' : '더 보기 ›'}
+            {open ? t('접기') : t('더 보기 ›')}
           </CustomText>
         </TouchableOpacity>
       )}
@@ -182,11 +184,11 @@ const ExploreSections = ({
   const tabSong = data.sungToday.find(s => s.songId === tab);
   return (
     <View>
-      <SectionHeader title="오늘 부른 곡" />
+      <SectionHeader title={t('오늘 부른 곡')} />
       {data.sungToday.length === 0 ? (
         <CustomText
           style={tw`px-4 mb-6 text-[13px] text-[${designatedColor.TEXT_MUTED}]`}>
-          노래방에서 부른 곡에 '불렀어요'를 누르면 다음 곡을 더 잘 골라 드려요
+          {t("노래방에서 부른 곡에 '불렀어요'를 누르면 다음 곡을 더 잘 골라 드려요")}
         </CustomText>
       ) : (
         <ScrollView
@@ -196,7 +198,7 @@ const ExploreSections = ({
           style={tw`mb-6`}>
           {tabs && (
             <SungChip
-              label="전체"
+              label={t('전체')}
               testID="sung-tab-all"
               on={tab === ALL}
               onPress={() => setPicked(ALL)}
@@ -205,9 +207,9 @@ const ExploreSections = ({
           {data.sungToday.map(s => {
             const hasRow = rows.some(r => r.songId === s.songId);
             return (
+<SongName key={s.songId} song={s}>{({title}) => (
               <SungChip
-                key={s.songId}
-                label={s.songName}
+                label={title}
                 testID={`sung-tab-${s.songId}`}
                 on={tabs && tab === s.songId}
                 // 줄이 있는 칩은 탭, 길게 누르면 곡 상세. 줄이 없으면 예전처럼 곡 상세
@@ -216,22 +218,23 @@ const ExploreSections = ({
                 }
                 onLongPress={hasRow ? () => onPressSong(s) : undefined}
                 accessibilityHint={
-                  hasRow ? '길게 누르면 곡 상세로 가요' : undefined
+                  hasRow ? t('길게 누르면 곡 상세로 가요') : undefined
                 }
               />
+)}</SongName>
             );
           })}
         </ScrollView>
       )}
       {tabs ? (
         <>
-          <SectionHeader
-            title={
-              row && tabSong
-                ? `${withParticle(tabSong.songName)} 비슷한 곡`
-                : SEED_TITLE[data.seedKind]
-            }
-          />
+          {row && tabSong ? (
+            <SongName song={tabSong}>
+              {({title}) => <SectionHeader title={similarTo(title)} />}
+            </SongName>
+          ) : (
+            <SectionHeader title={t(SEED_TITLE[data.seedKind])} />
+          )}
           <KeepListRows
             key={tab}
             id={tab}
@@ -241,13 +244,13 @@ const ExploreSections = ({
         </>
       ) : (
         <>
-          <SectionHeader title={SEED_TITLE[data.seedKind]} />
+          <SectionHeader title={t(SEED_TITLE[data.seedKind])} />
           <CardRow songs={data.next} onPressSong={onPressSong} />
         </>
       )}
       {data.keepLists.map(l => (
         <View key={l.keepListId}>
-          <SectionHeader title={`${withParticle(l.name)} 비슷한 곡`} />
+          <SectionHeader title={similarTo(l.name)} />
           <KeepListRows
             id={l.keepListId}
             songs={l.songs}

@@ -25,6 +25,7 @@ import SearchStackNavigator from '../stack/SearchStackNavigator';
 import KonoStackNavigator from '../stack/KonoStackNavigator';
 import KonoIcon from '../../assets/svg/tabKono.svg';
 import useReminderRefresh from '../../hooks/useReminderRefresh';
+import {t} from '../../i18n';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -127,25 +128,29 @@ const MainTabNavigator = () => {
       }}>
       <Tab.Screen
         name={mainTabNavigations.HOME}
+        options={{title: t('홈')}}
         component={HomeStackNavigator}
       />
 
       <Tab.Screen
         name={mainTabNavigations.SEARCH}
-        options={{title: '탐색'}}
+        options={{title: t('탐색')}}
         // component={HomeStackNavigator}
         component={SearchStackNavigator}
       />
       <Tab.Screen
         name={mainTabNavigations.KONO}
+        options={{title: t('코노지도')}}
         component={KonoStackNavigator}
       />
       <Tab.Screen
         name={mainTabNavigations.KEEP}
+        options={{title: t('보관함')}}
         component={KeepStackNavigator}
       />
       <Tab.Screen
         name={mainTabNavigations.PLAYGROUND}
+        options={{title: t('놀이터')}}
         component={PlaygroundStackNavigator}
       />
     </Tab.Navigator>

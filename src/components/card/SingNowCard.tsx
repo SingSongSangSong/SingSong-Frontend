@@ -4,6 +4,9 @@ import tw from 'twrnc';
 import {designatedColor} from '../../constants';
 import CustomText from '../text/CustomText';
 import type {SingNowItem} from '../../utils/singNow';
+import {getLang, t} from '../../i18n';
+import {tServer} from '../../i18n/server';
+import useSongName from '../../hooks/useSongName';
 
 type SingNowCardProps = {
   item: SingNowItem;
@@ -24,88 +27,107 @@ const SingNowCard = ({
   onUnknown,
   onAdd,
   added,
-}: SingNowCardProps) => (
-  <TouchableOpacity
-    onPress={onPress}
-    activeOpacity={0.8}
-    style={tw`w-36 mr-2 p-3 rounded-xl bg-[${designatedColor.SURFACE}]`}>
-    <CustomText
-      style={tw`text-[${designatedColor.ACCENT}] font-bold text-[28px]`}>
-      {item.songNumber}
-    </CustomText>
-    <CustomText
-      numberOfLines={1}
-      style={tw`text-[${designatedColor.TEXT}] font-bold text-[14px] mt-1`}>
-      {item.songName}
-    </CustomText>
-    <CustomText
-      numberOfLines={1}
-      style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px]`}>
-      {item.singerName}
-    </CustomText>
-    <CustomText
-      numberOfLines={1}
-      style={tw`text-[${designatedColor.SECONDARY}] text-[11px] mt-2`}>
-      {item.reason ?? (item.kept ? '보관한 곡' : '')}
-    </CustomText>
-    {onAdd && (
-      <TouchableOpacity
-        onPress={added ? undefined : onAdd}
-        accessibilityRole="button"
-        accessibilityLabel={`${item.songName} 보관함에 담기`}
-        accessibilityState={{disabled: !!added}}
-        hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
-        activeOpacity={0.8}
-        style={tw`mt-2 py-1.5 rounded-lg items-center bg-[${
-          added ? designatedColor.BACKGROUND_BLACK : designatedColor.ACCENT
-        }]`}>
-        <CustomText
-          style={tw`text-[12px] font-bold text-[${
-            added ? designatedColor.TEXT_MUTED : designatedColor.ON_ACCENT
+}: SingNowCardProps) => {
+  const {title, sub, lines} = useSongName(
+    item.songId,
+    item.songName,
+    item.singerName,
+  );
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.8}
+      style={tw`w-36 mr-2 p-3 rounded-xl bg-[${designatedColor.SURFACE}]`}>
+      <CustomText
+        style={tw`text-[${designatedColor.ACCENT}] font-bold text-[28px]`}>
+        {item.songNumber}
+      </CustomText>
+      <CustomText
+        numberOfLines={1}
+        style={tw`text-[${designatedColor.TEXT}] font-bold text-[14px] mt-1`}>
+        {title}
+      </CustomText>
+      <CustomText
+        numberOfLines={lines}
+        // 한 줄인 카드와 버튼 높이가 어긋나지 않게
+        style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] ${
+          getLang() === 'ko' ? '' : 'h-8'
+        }`}>
+        {sub}
+      </CustomText>
+      <CustomText
+        numberOfLines={1}
+        style={tw`text-[${designatedColor.SECONDARY}] text-[11px] mt-2`}>
+        {tServer(item.reason ?? '') || (item.kept ? t('보관한 곡') : '')}
+      </CustomText>
+      {onAdd && (
+        <TouchableOpacity
+          onPress={added ? undefined : onAdd}
+          accessibilityRole="button"
+          accessibilityLabel={t('{songName} 보관함에 담기', {
+            songName: title,
+          })}
+          accessibilityState={{disabled: !!added}}
+          hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
+          activeOpacity={0.8}
+          style={tw`mt-2 py-1.5 rounded-lg items-center bg-[${
+            added ? designatedColor.BACKGROUND_BLACK : designatedColor.ACCENT
           }]`}>
-          {added ? '✓ 담았어요' : '+ 담기'}
-        </CustomText>
-      </TouchableOpacity>
-    )}
-    {(onToggleSung || onUnknown) && (
-      <View testID="sing-unknown-row" style={tw`flex-row mt-2`}>
-        {onToggleSung && (
-          <TouchableOpacity
-            onPress={onToggleSung}
-            accessibilityRole="button"
-            accessibilityLabel="불렀어요"
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-            activeOpacity={0.8}
-            style={tw`flex-1 py-1 rounded-lg items-center bg-[${
-              sung ? designatedColor.ACCENT : designatedColor.BACKGROUND_BLACK
+          <CustomText
+            style={tw`text-[12px] font-bold text-[${
+              added ? designatedColor.TEXT_MUTED : designatedColor.ON_ACCENT
             }]`}>
-            <CustomText
-              numberOfLines={1}
-              style={tw`text-[12px] font-bold text-[${
-                sung ? designatedColor.ON_ACCENT : designatedColor.TEXT_MUTED
+            {added ? t('✓ 담았어요') : t('+ 담기')}
+          </CustomText>
+        </TouchableOpacity>
+      )}
+      {(onToggleSung || onUnknown) && (
+        <View
+          testID="sing-unknown-row"
+          // 다른 언어는 글자가 길어 한 줄에 둘이 안 들어간다
+          style={tw`mt-2 ${getLang() === 'ko' ? 'flex-row' : 'gap-1'}`}>
+          {onToggleSung && (
+            <TouchableOpacity
+              onPress={onToggleSung}
+              accessibilityRole="button"
+              accessibilityLabel={t('불렀어요')}
+              hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
+              activeOpacity={0.8}
+              style={tw`${
+                getLang() === 'ko' ? 'flex-1' : ''
+              } py-1 rounded-lg items-center bg-[${
+                sung ? designatedColor.ACCENT : designatedColor.BACKGROUND_BLACK
               }]`}>
-              ✓ 불렀어요
-            </CustomText>
-          </TouchableOpacity>
-        )}
-        {onUnknown && (
-          <TouchableOpacity
-            testID={`unknown-${item.songId}`}
-            onPress={onUnknown}
-            accessibilityRole="button"
-            accessibilityLabel="몰라요"
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-            activeOpacity={0.8}
-            style={tw`ml-2 px-1 py-1 items-center justify-center`}>
-            <CustomText
-              style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
-              몰라요
-            </CustomText>
-          </TouchableOpacity>
-        )}
-      </View>
-    )}
-  </TouchableOpacity>
-);
+              <CustomText
+                numberOfLines={1}
+                style={tw`text-[12px] font-bold text-[${
+                  sung ? designatedColor.ON_ACCENT : designatedColor.TEXT_MUTED
+                }]`}>
+                {t('✓ 불렀어요')}
+              </CustomText>
+            </TouchableOpacity>
+          )}
+          {onUnknown && (
+            <TouchableOpacity
+              testID={`unknown-${item.songId}`}
+              onPress={onUnknown}
+              accessibilityRole="button"
+              accessibilityLabel={t('몰라요')}
+              hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
+              activeOpacity={0.8}
+              style={tw`${
+                getLang() === 'ko' ? 'ml-2' : ''
+              } px-1 py-1 items-center justify-center`}>
+              <CustomText
+                style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
+                {t('몰라요')}
+              </CustomText>
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+};
 
 export {SingNowCard};

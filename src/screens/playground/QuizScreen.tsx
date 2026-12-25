@@ -19,6 +19,7 @@ import {
 } from '../../api/game-api';
 import {PlaygroundStackParamList, QuizAnswer, QuizQuestion} from '../../types';
 import {logButtonClick} from '../../utils';
+import {msg, t} from '../../i18n';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -30,9 +31,9 @@ const LIMIT_MS = 5000;
 const RESULT_MS = 800;
 
 const PROMPT = {
-  cover: '이 노래는?',
-  year: '몇 년에 나왔을까?',
-  desc: '어떤 노래 설명일까?',
+  cover: msg('이 노래는?'),
+  year: msg('몇 년에 나왔을까?'),
+  desc: msg('어떤 노래 설명일까?'),
 } as const;
 
 const isConflict = (e: unknown) =>
@@ -214,14 +215,14 @@ function QuizScreen({navigation, route}: Props) {
       {retry ? (
         <View style={tw`flex-1 items-center justify-center`}>
           <CustomText style={tw`text-[${designatedColor.TEXT}] mb-3`}>
-            연결에 문제가 있어요
+            {t('연결에 문제가 있어요')}
           </CustomText>
           <TouchableOpacity
             onPress={retry}
             activeOpacity={0.9}
             style={tw`bg-[${designatedColor.VIOLET}] px-6 py-2 rounded-[10px]`}>
             <CustomText style={tw`text-[${designatedColor.ON_ACCENT}]`}>
-              다시 시도
+              {t('다시 시도')}
             </CustomText>
           </TouchableOpacity>
         </View>
@@ -258,7 +259,7 @@ function QuizScreen({navigation, route}: Props) {
               ) : null}
               <CustomText
                 style={tw`text-[${designatedColor.TEXT}] font-bold text-[18px] mt-4`}>
-                {PROMPT[q.kind]}
+                {t(PROMPT[q.kind])}
               </CustomText>
               {q.kind === 'year' ? (
                 <CustomText style={tw`text-[${designatedColor.TEXT}] mt-1`}>
@@ -292,12 +293,12 @@ function QuizScreen({navigation, route}: Props) {
               <CustomText
                 style={tw`text-center text-[${designatedColor.TEXT}] font-bold mt-2`}>
                 {failed
-                  ? '연결 오류'
+                  ? t('연결 오류')
                   : picked === -1
-                  ? '시간 초과'
+                  ? t('시간 초과')
                   : answer.correct
-                  ? '정답!'
-                  : '오답'}
+                  ? t('정답!')
+                  : t('오답')}
               </CustomText>
             ) : null}
           </ScrollView>

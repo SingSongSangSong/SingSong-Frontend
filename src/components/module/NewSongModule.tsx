@@ -12,6 +12,7 @@ import Popover from 'react-native-popover-view';
 import InfoIcon from '../../assets/svg/Info.svg';
 import {NewSong} from '../../types';
 import {getSongsNew, toNewSongs} from '../../api/song-api';
+import {t} from '../../i18n';
 
 interface NewSongModuleProps {
   onPressTotalButton: () => void;
@@ -90,7 +91,7 @@ const NewSongModule = ({
           <View key="newSong" style={tw`w-full`}>
             <View style={tw`pt-6`}>
               <SectionHeader
-                title="이달의 노래방 신곡"
+                title={t('이달의 노래방 신곡')}
                 right={
                   <View style={tw`flex-row items-center`}>
                     <Popover
@@ -113,8 +114,9 @@ const NewSongModule = ({
                           tw`text-[10px] text-[${designatedColor.WHITE}]`,
                           {lineHeight: 18},
                         ]}>
-                        노래방에 최신으로 발매된 순으로 확인 가능하며, 일주일
-                        사이 발매된 노래는 NOW로 표시됩니다.
+                        {t(
+                          '노래방에 최신으로 발매된 순으로 확인 가능하며, 일주일 사이 발매된 노래는 NOW로 표시됩니다.',
+                        )}
                       </CustomText>
                     </Popover>
                     <TouchableOpacity
@@ -123,7 +125,7 @@ const NewSongModule = ({
                       style={tw`py-1 pl-3`}>
                       <CustomText
                         style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px]`}>
-                        전체보기
+                        {t('전체보기')}
                       </CustomText>
                     </TouchableOpacity>
                   </View>

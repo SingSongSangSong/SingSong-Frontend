@@ -10,6 +10,7 @@ import {
   postCommentLike,
 } from '../api/comment-api';
 import {postBlacklist} from '../api/member-api';
+import {t} from '../i18n';
 
 const useRecomment = (commentId: number) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -66,14 +67,14 @@ const useRecomment = (commentId: number) => {
     onError: () => {
       Toast.show({
         type: 'selectedToast',
-        text1: '댓글 삭제에 실패했습니다. 다시 시도해주세요',
+        text1: t('댓글 삭제에 실패했습니다. 다시 시도해주세요'),
         position: 'bottom',
         visibilityTime: 2000,
       });
     },
     onSuccess: () => {
       deleteRecomments(parentCommentId, reportCommentId);
-      showToast('답글이 삭제되었습니다.');
+      showToast(t('답글이 삭제되었습니다.'));
       setIsModalVisible(false);
       setIsWriter(false);
     },
@@ -85,7 +86,7 @@ const useRecomment = (commentId: number) => {
     if (content.trim() == '') {
       Toast.show({
         type: 'selectedToast',
-        text1: '답글을 입력해주세요.',
+        text1: t('답글을 입력해주세요.'),
         position: 'bottom',
       });
     } else {
@@ -159,7 +160,7 @@ const useRecomment = (commentId: number) => {
     // setIsBlacklist(false);
     Toast.show({
       type: 'selectedToast',
-      text1: '차단되었습니다.',
+      text1: t('차단되었습니다.'),
       position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
       visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
     });
@@ -177,7 +178,7 @@ const useRecomment = (commentId: number) => {
     setIsKeyboardVisible(true);
     Toast.show({
       type: 'selectedToast',
-      text1: '차단되었습니다.',
+      text1: t('차단되었습니다.'),
       position: 'bottom', // 토스트 메시지가 화면 아래에 뜨도록 설정
       visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
     });

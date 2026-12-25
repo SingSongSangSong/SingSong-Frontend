@@ -15,6 +15,7 @@ import {SimilarPlaylist} from '../../../types/keepList';
 import {SectionHeader} from '../SectionHeader';
 import {ExploreSongRow} from '../../item/ExploreSongRow';
 import {PublicKeepListCard} from '../../card/PublicKeepListCard';
+import {t} from '../../../i18n';
 
 const PAGE = 10;
 
@@ -43,7 +44,7 @@ const KeepListRecommend = ({
     try {
       await addKeepListSongs(keepListId, [songId]);
     } catch {
-      showToast('잠시 후 다시 시도해 주세요');
+      showToast(t('잠시 후 다시 시도해 주세요'));
       return;
     }
     setAdded(a => [...a, songId]);
@@ -61,8 +62,8 @@ const KeepListRecommend = ({
       {data.length > 0 && (
         <>
           <SectionHeader
-            title="이 보관함에 어울리는 곡"
-            actionLabel={data.length > PAGE ? '다른 곡 보기' : undefined}
+            title={t('이 보관함에 어울리는 곡')}
+            actionLabel={data.length > PAGE ? t('다른 곡 보기') : undefined}
             onPressAction={() =>
               setPage(p => (p + 1) % Math.ceil(data.length / PAGE))
             }
@@ -80,7 +81,7 @@ const KeepListRecommend = ({
       )}
       {playlists.length > 0 && (
         <>
-          <SectionHeader title="비슷한 플리" />
+          <SectionHeader title={t('비슷한 플리')} />
           <FlatList
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -93,7 +94,7 @@ const KeepListRecommend = ({
                 title={item.title}
                 subtitle={
                   item.kind === 'weekly'
-                    ? '이번 주 플리'
+                    ? t('이번 주 플리')
                     : `by ${item.nickname}`
                 }
                 covers={item.covers}

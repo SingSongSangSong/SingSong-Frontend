@@ -1,3 +1,4 @@
+import {applyLang} from '../src/i18n';
 import {buildReminders} from '../src/utils/reminderPlan';
 
 const at = (y: number, m: number, d: number, h = 18, min = 30) =>
@@ -58,4 +59,16 @@ it('담은 곡은 하나씩 쓰고 모자라면 돌려 쓴다', () => {
 it('제목이 빈 곡은 건너뛰고, 다 비면 인기곡 문구', () => {
   expect(buildReminders(WED, [null, 'B'])[0].title).toContain('〈B〉');
   expect(buildReminders(WED, [null, '', undefined])[0].kind).toBe('chart');
+});
+
+it('다른 언어에서는 광고 표시만 두고 그 언어로 쓴다', () => {
+  applyLang('en');
+  try {
+    expect(buildReminders(WED, ['Spring Day'])[0]).toMatchObject({
+      title: '(광고) Sing “Spring Day” from your list today?',
+      body: '(광고) Its number is in your SingSong lists',
+    });
+  } finally {
+    applyLang('ko');
+  }
 });
