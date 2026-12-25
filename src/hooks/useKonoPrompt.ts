@@ -5,7 +5,7 @@ import Geolocation, {
 } from '@react-native-community/geolocation';
 import {check, PERMISSIONS, RESULTS} from 'react-native-permissions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {getKonos} from '../api/kono-api';
+import {getKonos, getMyKonoRating} from '../api/kono-api';
 import GuestStore from '../store/GuestStore';
 import {KonoPin} from '../types';
 import {gridBox, KONO_PROMPT_M, nearestKono} from '../utils/konoGeo';
@@ -17,7 +17,7 @@ const LOCATION =
     : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
 
 // 앱이 앞으로 올 때마다: 회원이고 위치 권한이 이미 있을 때만 위치를 한 번 재고,
-// 50m 안 코노를 그날 처음이면 돌려준다. 권한은 여기서 묻지 않는다.
+// 50m 안 코노를 그날 처음이고 내가 평가한 적 없으면 돌려준다. 권한은 여기서 묻지 않는다.
 const useKonoPrompt = () => {
   const [kono, setKono] = useState<KonoPin | null>(null);
   const busy = useRef(false);
@@ -59,6 +59,9 @@ const useKonoPrompt = () => {
         const key = promptKey(near.konoId, new Date());
         if (await AsyncStorage.getItem(key)) {
           return;
+        }
+        if (await getMyKonoRating(near.konoId)) {
+          return; // 이미 평가한 곳은 다시 묻지 않는다(사용자 결정)
         }
         await AsyncStorage.setItem(key, '1'); // 답하든 X든 그날은 다시 안 묻는다
         setKono(near);
