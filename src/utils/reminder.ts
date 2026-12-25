@@ -1,0 +1,218 @@
+import * as amplitude from '@amplitude/analytics-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import notifee, {
+  AlarmType,
+  Event,
+  EventType,
+  TriggerType,
+} from 'react-native-notify-kit';
+import {
+  checkNotifications,
+  requestNotifications,
+  RESULTS,
+} from 'react-native-permissions';
+import {getKeepV2} from '../api/keep-api';
+import useDeeplinkStore from '../store/useDeeplinkStore';
+import useReminderStore from '../store/useReminderStore';
+import {KeepSongV2} from '../types';
+import {
+  NOTIFICATION_CHANNEL_ID,
+  setupNotificationChannel,
+} from './notification';
+import {buildReminders} from './reminderPlan';
+import {showToast} from './toast';
+
+type Consent = {agreed: boolean; at: string};
+
+const CONSENT_KEY = 'REMINDER_CONSENT';
+const ID_PREFIX = 'revisit-';
+const CATEGORY_ID = 'revisit';
+const STOP = {id: 'stop', title: '무료 수신거부'};
+const LEGACY_IDS = [0, 1, 2, 3, 4].map(i => `revisit-reminder-${i}`);
+
+export const loadConsent = async (): Promise<Consent | null> => {
+  let consent: Consent | null = null;
+  try {
+    consent = JSON.parse((await AsyncStorage.getItem(CONSENT_KEY)) || 'null');
+  } catch (e) {
+    console.warn('알림 동의 읽기 실패:', e); // 못 읽으면 동의 안 한 것으로 본다
+  }
+  useReminderStore.setState({agreed: consent?.agreed === true});
+  return consent;
+};
+
+const hasAgreed = async () => (await loadConsent())?.agreed === true;
+
+const saveConsent = async (agreed: boolean, now = new Date()) => {
+  await AsyncStorage.setItem(
+    CONSENT_KEY,
+    JSON.stringify({agreed, at: now.toISOString()}),
+  );
+  useReminderStore.setState({agreed});
+};
+
+const resultText = (agreed: boolean, now: Date) =>
+  `싱송생송 · ${now.getFullYear()}년 ${
+    now.getMonth() + 1
+  }월 ${now.getDate()}일 광고성 정보 ${
+    agreed ? '수신에 동의했어요' : '수신을 거부했어요'
+  }`;
+
+// 예약 알림을 쓰는 곳은 여기뿐이라 전부 지운다.
+const cancelAll = () => notifee.cancelTriggerNotifications();
+
+// 앱을 열 때마다 앞으로 2주치를 다시 예약한다.
+// 곡을 받거나 예약을 넣는 사이에 꺼질 수 있어 동의를 세 번 본다. 잠금은 쓰지 않는다:
+// 수신거부 버튼 처리가 네트워크를 기다리면 iOS가 앱을 끊는다.
+export const refreshReminders = async (now = new Date()): Promise<void> => {
+  try {
+    if (!(await hasAgreed())) {
+      return await cancelAll();
+    }
+    let names: string[] = [];
+    try {
+      const res = await getKeepV2('recent', -1, 4);
+      names = res.data.songs.map((s: KeepSongV2) => s.songName);
+    } catch {
+      const ids = await notifee.getTriggerNotificationIds();
+      if (ids.length > 0) {
+        return; // 곡을 못 받으면 이미 있는 예약을 그대로 둔다
+      }
+    }
+    if (!(await hasAgreed())) {
+      return await cancelAll();
+    }
+    await setupNotificationChannel();
+    await cancelAll();
+    await Promise.all(
+      buildReminders(now, names).map(r =>
+        notifee.createTriggerNotification(
+          {
+            id: r.id,
+            title: r.title,
+            body: r.body,
+            data: {kind: r.kind, deepLink: r.deepLink},
+            android: {
+              channelId: NOTIFICATION_CHANNEL_ID,
+              pressAction: {id: 'default'},
+              actions: [{title: STOP.title, pressAction: {id: STOP.id}}],
+            },
+            ios: {categoryId: CATEGORY_ID},
+          },
+          {
+            type: TriggerType.TIMESTAMP,
+            timestamp: r.timestamp,
+            // 부정확 알람: SCHEDULE_EXACT_ALARM 권한 없이 예약한다.
+            alarmManager: {type: AlarmType.SET_AND_ALLOW_WHILE_IDLE},
+          },
+        ),
+      ),
+    );
+    if (!(await hasAgreed())) {
+      await cancelAll();
+    }
+  } catch (e) {
+    console.warn('재방문 알림 예약 실패:', e);
+  }
+};
+
+export const isPhoneBlocked = async (): Promise<boolean> =>
+  (await checkNotifications()).status === RESULTS.BLOCKED;
+
+// 휴대폰 알림까지 허용됐으면 true.
+export const agreeReminders = async (now = new Date()): Promise<boolean> => {
+  await saveConsent(true, now);
+  amplitude.track('reminder_consent_agree');
+  showToast(resultText(true, now));
+  const {status} = await requestNotifications(['alert', 'sound', 'badge']);
+  await refreshReminders(now);
+  return status === RESULTS.GRANTED;
+};
+
+export const declineReminders = async (): Promise<void> => {
+  await saveConsent(false);
+  amplitude.track('reminder_consent_decline');
+};
+
+export const stopReminders = async (
+  where: 'notification' | 'setting',
+  now = new Date(),
+): Promise<void> => {
+  await saveConsent(false, now);
+  await cancelAll();
+  amplitude.track('reminder_stop', {where});
+  if (where === 'setting') {
+    showToast(resultText(false, now));
+    return;
+  }
+  // 알림에서 끄면 앱 화면이 없어 토스트 대신 알림으로 결과를 보여 준다.
+  await notifee.displayNotification({
+    id: 'reminder-result',
+    title: resultText(false, now),
+    android: {
+      channelId: NOTIFICATION_CHANNEL_ID,
+      pressAction: {id: 'default'},
+    },
+  });
+};
+
+// 로그아웃·탈퇴: 다음 사람이 쓸 수 있으니 동의 기록까지 지운다.
+export const clearReminders = async (): Promise<void> => {
+  await AsyncStorage.removeItem(CONSENT_KEY);
+  useReminderStore.setState({agreed: false});
+  await cancelAll();
+};
+
+let lastOpenedId: string | undefined;
+
+const handleEvent = async ({type, detail}: Event): Promise<void> => {
+  const {notification, pressAction} = detail;
+  const id = notification?.id;
+  if (!id?.startsWith(ID_PREFIX)) {
+    return;
+  }
+  if (type === EventType.ACTION_PRESS && pressAction?.id === STOP.id) {
+    await stopReminders('notification');
+    await notifee.cancelDisplayedNotification(id);
+    return;
+  }
+  if (type === EventType.DELIVERED) {
+    // 안드로이드는 예약 시각에 폰이 꺼져 있었으면 켤 때 늦게 띄운다. 밤이면 바로 치운다.
+    const hour = new Date().getHours();
+    if (hour >= 21 || hour < 8) {
+      await notifee.cancelDisplayedNotification(id);
+    }
+    return;
+  }
+  const deepLink = notification?.data?.deepLink;
+  // 꺼진 앱을 열면 같은 누름이 이벤트와 getInitialNotification으로 두 번 온다.
+  if (
+    type !== EventType.PRESS ||
+    typeof deepLink !== 'string' ||
+    id === lastOpenedId
+  ) {
+    return;
+  }
+  lastOpenedId = id;
+  amplitude.track('reminder_open', {kind: notification?.data?.kind});
+  useDeeplinkStore.setState({deeplink: deepLink, isDeepLinkReceived: true});
+};
+
+// index.js에서 한 번 부른다. 꺼진 앱에서 온 신호는 화면이 없어 여기서 받아야 한다.
+export const initReminders = (): void => {
+  const warn = (e: unknown) => console.warn('재방문 알림 준비 실패:', e);
+  notifee.onForegroundEvent(handleEvent);
+  notifee.onBackgroundEvent(handleEvent);
+  notifee.cancelTriggerNotifications(LEGACY_IDS).catch(warn);
+  notifee
+    .setNotificationCategories([{id: CATEGORY_ID, actions: [STOP]}])
+    .catch(warn);
+  notifee
+    .getInitialNotification()
+    .then(initial => {
+      if (initial) {
+        return handleEvent({type: EventType.PRESS, detail: initial});
+      }
+    })
+    .catch(warn);
+};

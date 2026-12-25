@@ -1,0 +1,295 @@
+const mockStorage = new Map<string, string>();
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: jest.fn(async (k: string) => mockStorage.get(k) ?? null),
+  setItem: jest.fn(async (k: string, v: string) => {
+    mockStorage.set(k, v);
+  }),
+  removeItem: jest.fn(async (k: string) => {
+    mockStorage.delete(k);
+  }),
+}));
+jest.mock('../src/api/keep-api', () => ({getKeepV2: jest.fn()}));
+jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
+jest.mock('@amplitude/analytics-react-native', () => ({track: jest.fn()}));
+
+import * as amplitude from '@amplitude/analytics-react-native';
+import notifee, {AlarmType, EventType} from 'react-native-notify-kit';
+import {
+  checkNotifications,
+  requestNotifications,
+} from 'react-native-permissions';
+import {getKeepV2} from '../src/api/keep-api';
+import useDeeplinkStore from '../src/store/useDeeplinkStore';
+import useReminderStore from '../src/store/useReminderStore';
+import {showToast} from '../src/utils/toast';
+import {
+  agreeReminders,
+  clearReminders,
+  declineReminders,
+  initReminders,
+  isPhoneBlocked,
+  loadConsent,
+  refreshReminders,
+  stopReminders,
+} from '../src/utils/reminder';
+
+const WED = new Date(2026, 11, 30, 10, 0); // 예약 4개가 되는 수요일
+const create = notifee.createTriggerNotification as jest.Mock;
+const cancel = notifee.cancelTriggerNotifications as jest.Mock;
+const pendingIds = notifee.getTriggerNotificationIds as jest.Mock;
+const keep = getKeepV2 as jest.Mock;
+const track = amplitude.track as jest.Mock;
+const songs = (...names: string[]) => ({
+  data: {songs: names.map(songName => ({songName}))},
+});
+const tracked = (name: string) => track.mock.calls.filter(c => c[0] === name);
+const order = (m: jest.Mock) => m.mock.invocationCallOrder.at(-1) ?? 0;
+const flush = () => new Promise<void>(resolve => setImmediate(() => resolve()));
+
+beforeEach(async () => {
+  mockStorage.clear();
+  pendingIds.mockResolvedValue([]);
+  keep.mockResolvedValue(songs('밤편지'));
+  useDeeplinkStore.setState({deeplink: '', isDeepLinkReceived: false});
+  jest.clearAllMocks();
+});
+
+describe('refreshReminders', () => {
+  it('동의 기록이 없으면 예약하지 않고 남은 예약을 지운다', async () => {
+    await refreshReminders(WED);
+    expect(create).not.toHaveBeenCalled();
+    expect(cancel).toHaveBeenCalledWith();
+    expect(keep).not.toHaveBeenCalled();
+  });
+
+  it('저장된 동의가 깨져 있으면 동의 안 한 것으로 본다', async () => {
+    mockStorage.set('REMINDER_CONSENT', '{oops');
+    await expect(refreshReminders(WED)).resolves.toBeUndefined();
+    expect(create).not.toHaveBeenCalled();
+    expect(cancel).toHaveBeenCalled();
+  });
+
+  it('동의하면 담은 곡으로 4개를 예약한다', async () => {
+    await agreeReminders(WED);
+    expect(keep).toHaveBeenCalledWith('recent', -1, 4);
+    expect(create).toHaveBeenCalledTimes(4);
+    expect(order(cancel)).toBeLessThan(create.mock.invocationCallOrder[0]);
+    const [notification, trigger] = create.mock.calls[0];
+    expect(notification).toMatchObject({
+      id: 'revisit-2027-01-01',
+      title: '(광고) 담아 둔 〈밤편지〉, 오늘 불러 볼까요?',
+      data: {kind: 'keep', deepLink: 'singsongsangsong://keep'},
+      android: {
+        channelId: 'default-channel-id',
+        pressAction: {id: 'default'},
+        actions: [{title: '무료 수신거부', pressAction: {id: 'stop'}}],
+      },
+      ios: {categoryId: 'revisit'},
+    });
+    expect(trigger).toMatchObject({
+      timestamp: new Date(2027, 0, 1, 18, 30).getTime(),
+      alarmManager: {type: AlarmType.SET_AND_ALLOW_WHILE_IDLE},
+    });
+  });
+
+  it('곡을 못 받았고 예약이 있으면 그대로 둔다', async () => {
+    await agreeReminders(WED);
+    jest.clearAllMocks();
+    keep.mockRejectedValue(new Error('offline'));
+    pendingIds.mockResolvedValue(['revisit-2027-01-01']);
+    await refreshReminders(WED);
+    expect(cancel).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('곡을 못 받았고 예약이 없으면 인기곡 문구로 예약한다', async () => {
+    keep.mockRejectedValue(new Error('offline'));
+    await agreeReminders(WED);
+    expect(create).toHaveBeenCalledTimes(4);
+    expect(create.mock.calls.every(c => c[0].data.kind === 'chart')).toBe(true);
+  });
+
+  it('곡을 받는 중에 끄면 예약하지 않는다', async () => {
+    await agreeReminders(WED);
+    jest.clearAllMocks();
+    let release!: (v: unknown) => void;
+    keep.mockReturnValue(new Promise<unknown>(resolve => (release = resolve)));
+    const refreshing = refreshReminders(WED);
+    await flush();
+    await stopReminders('setting', WED);
+    release(songs('밤편지'));
+    await refreshing;
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('예약을 넣는 중에 끄면 넣은 것까지 지운다', async () => {
+    await agreeReminders(WED);
+    jest.clearAllMocks();
+    create.mockImplementationOnce(async () => {
+      await stopReminders('notification', WED);
+      return 'x';
+    });
+    await refreshReminders(WED);
+    expect(order(cancel)).toBeGreaterThan(order(create));
+  });
+});
+
+describe('동의 바꾸기', () => {
+  it('동의 결과를 날짜와 함께 알리고 기록한다', async () => {
+    await expect(agreeReminders(new Date(2026, 11, 25))).resolves.toBe(true);
+    expect(showToast).toHaveBeenCalledWith(
+      '싱송생송 · 2026년 12월 25일 광고성 정보 수신에 동의했어요',
+    );
+    expect(tracked('reminder_consent_agree')).toHaveLength(1);
+    expect(await loadConsent()).toMatchObject({agreed: true});
+    expect(useReminderStore.getState().agreed).toBe(true);
+  });
+
+  it('휴대폰 허용이 거절되면 false지만 동의는 남는다', async () => {
+    (requestNotifications as jest.Mock).mockResolvedValueOnce({
+      status: 'blocked',
+    });
+    await expect(agreeReminders(WED)).resolves.toBe(false);
+    expect(await loadConsent()).toMatchObject({agreed: true});
+  });
+
+  it('받지 않기는 거부만 저장하고 토스트는 없다', async () => {
+    await declineReminders();
+    expect(await loadConsent()).toMatchObject({agreed: false});
+    expect(tracked('reminder_consent_decline')).toHaveLength(1);
+    expect(showToast).not.toHaveBeenCalled();
+  });
+
+  it('설정에서 끄면 토스트로 알리고, 다시 열어도 예약하지 않는다', async () => {
+    await agreeReminders(WED);
+    jest.clearAllMocks();
+    await stopReminders('setting', new Date(2026, 11, 25));
+    expect(showToast).toHaveBeenCalledWith(
+      '싱송생송 · 2026년 12월 25일 광고성 정보 수신을 거부했어요',
+    );
+    expect(track).toHaveBeenCalledWith('reminder_stop', {where: 'setting'});
+    expect(cancel).toHaveBeenCalled();
+    expect(useReminderStore.getState().agreed).toBe(false);
+    await refreshReminders(WED);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('로그아웃하면 기록까지 지운다', async () => {
+    await agreeReminders(WED);
+    jest.clearAllMocks();
+    await clearReminders();
+    expect(await loadConsent()).toBeNull();
+    expect(cancel).toHaveBeenCalled();
+    expect(useReminderStore.getState().agreed).toBe(false);
+  });
+
+  it('휴대폰 알림이 막혔는지 본다', async () => {
+    expect(await isPhoneBlocked()).toBe(false);
+    (checkNotifications as jest.Mock).mockResolvedValueOnce({
+      status: 'blocked',
+    });
+    expect(await isPhoneBlocked()).toBe(true);
+  });
+});
+
+describe('initReminders', () => {
+  const notification = (id: string) => ({
+    id,
+    data: {kind: 'keep', deepLink: 'singsongsangsong://keep'},
+  });
+  const start = (initial: unknown = null) => {
+    (notifee.getInitialNotification as jest.Mock).mockResolvedValueOnce(
+      initial,
+    );
+    initReminders();
+    const handler = (notifee.onBackgroundEvent as jest.Mock).mock.calls[0][0];
+    expect((notifee.onForegroundEvent as jest.Mock).mock.calls[0][0]).toBe(
+      handler,
+    );
+    return handler as (event: unknown) => Promise<void>;
+  };
+
+  it('옛 알림을 지우고 iOS 수신거부 버튼을 등록한다', async () => {
+    start();
+    await flush();
+    expect(cancel).toHaveBeenCalledWith(
+      [0, 1, 2, 3, 4].map(i => `revisit-reminder-${i}`),
+    );
+    expect(notifee.setNotificationCategories).toHaveBeenCalledWith([
+      {id: 'revisit', actions: [{id: 'stop', title: '무료 수신거부'}]},
+    ]);
+  });
+
+  it('꺼진 앱을 알림으로 열면 신호가 두 번 와도 한 번만 처리한다', async () => {
+    const n = notification('revisit-2027-01-01');
+    const handler = start({notification: n, pressAction: {id: 'default'}});
+    await handler({type: EventType.PRESS, detail: {notification: n}});
+    await flush();
+    expect(tracked('reminder_open')).toEqual([
+      ['reminder_open', {kind: 'keep'}],
+    ]);
+    expect(useDeeplinkStore.getState()).toMatchObject({
+      deeplink: 'singsongsangsong://keep',
+      isDeepLinkReceived: true,
+    });
+  });
+
+  it('수신거부 버튼은 앱을 열지 않고 바로 끄고 결과를 알림으로 보여 준다', async () => {
+    const handler = start();
+    await agreeReminders(WED);
+    jest.clearAllMocks();
+    await handler({
+      type: EventType.ACTION_PRESS,
+      detail: {
+        notification: notification('revisit-2027-01-02'),
+        pressAction: {id: 'stop'},
+      },
+    });
+    expect(await loadConsent()).toMatchObject({agreed: false});
+    expect(cancel).toHaveBeenCalledWith();
+    expect(notifee.cancelDisplayedNotification).toHaveBeenCalledWith(
+      'revisit-2027-01-02',
+    );
+    expect(track).toHaveBeenCalledWith('reminder_stop', {
+      where: 'notification',
+    });
+    const shown = (notifee.displayNotification as jest.Mock).mock.calls[0][0];
+    expect(shown.id).toBe('reminder-result');
+    expect(shown.title).toMatch(
+      /^싱송생송 · \d{4}년 \d{1,2}월 \d{1,2}일 광고성 정보 수신을 거부했어요$/,
+    );
+    expect(showToast).not.toHaveBeenCalled();
+    expect(useDeeplinkStore.getState().isDeepLinkReceived).toBe(false);
+  });
+
+  it('다른 알림의 신호는 무시한다', async () => {
+    const handler = start();
+    await handler({
+      type: EventType.PRESS,
+      detail: {notification: notification('fcm-123')},
+    });
+    await handler({type: EventType.PRESS, detail: {}});
+    expect(track).not.toHaveBeenCalled();
+    expect(useDeeplinkStore.getState().isDeepLinkReceived).toBe(false);
+  });
+
+  it.each([
+    [22, true],
+    [7, true],
+    [20, false],
+  ])('%i시에 늦게 뜬 알림을 치우는가: %s', async (hour, removed) => {
+    const handler = start();
+    jest.useFakeTimers({
+      now: new Date(2027, 0, 1, hour, 0),
+      doNotFake: ['setImmediate', 'nextTick'],
+    });
+    await handler({
+      type: EventType.DELIVERED,
+      detail: {notification: notification('revisit-2027-01-01')},
+    });
+    jest.useRealTimers();
+    expect(notifee.cancelDisplayedNotification).toHaveBeenCalledTimes(
+      removed ? 1 : 0,
+    );
+  });
+});

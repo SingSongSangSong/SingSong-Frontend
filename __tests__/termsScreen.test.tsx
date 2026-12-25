@@ -4,7 +4,6 @@ jest.mock('../src/api/member-api', () => ({
 jest.mock('../src/utils', () => ({
   logPageView: jest.fn(),
   logTrack: jest.fn(),
-  scheduleNotification: jest.fn(),
 }));
 jest.mock('@react-native-firebase/messaging', () => ({
   AuthorizationStatus: {AUTHORIZED: 1},
