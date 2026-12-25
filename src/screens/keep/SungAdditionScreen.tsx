@@ -80,7 +80,9 @@ function SungAdditionScreen({navigation}: Props) {
         queryClient.invalidateQueries({queryKey: [k]}),
       );
       showToast(added ? `${added}곡을 적었어요` : '방금 적은 곡이에요');
-      navigation.goBack();
+      if (navigation.isFocused()) {
+        navigation.goBack(); // 저장하는 사이 떠났으면 다른 화면을 닫지 않는다
+      }
     } catch {
       showToast('잠시 후 다시 시도해 주세요');
     } finally {

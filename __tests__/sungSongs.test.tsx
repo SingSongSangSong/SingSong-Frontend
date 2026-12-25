@@ -175,6 +175,57 @@ describe('부른 노래 탭', () => {
   });
 });
 
+describe('부른 노래 새로고침', () => {
+  const rows = [sung(2, 1, '2026-12-25'), sung(1, 2, '2026-12-25')];
+  const list = (r: TestRenderer.ReactTestRenderer) =>
+    r.root.findAll(n => n.props.onRefresh && 'refreshing' in n.props)[0].props;
+  const mountList = () =>
+    mount(<SungSongs onPressSong={jest.fn()} onAdd={jest.fn()} />);
+
+  test('지우기 전에 떠난 요청이 늦게 와도 지운 기록이 되살아나지 않는다', async () => {
+    (getSungSongs as jest.Mock).mockResolvedValueOnce(rows);
+    const r = await mountList();
+    let late!: (v: unknown) => void;
+    (getSungSongs as jest.Mock)
+      .mockReturnValueOnce(new Promise(res => (late = res)))
+      .mockResolvedValue([rows[1]]);
+    act(() => {
+      queryClient.invalidateQueries({queryKey: ['sungSongs']});
+    });
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    alert.mockClear();
+    await press(r, '노래1 12월 25일 기록 지우기');
+    const ok = alert.mock.calls[0][2]!.find(b => b.text === '지우기')!;
+    await act(async () => ok.onPress!());
+    await act(async () => late(rows));
+    await flush();
+    expect(texts(r)).not.toContain('노래1');
+  });
+
+  test('당겼을 때만 새로고침 표시를 보여준다', async () => {
+    (getSungSongs as jest.Mock).mockResolvedValueOnce(rows);
+    const r = await mountList();
+    let done!: (v: unknown) => void;
+    (getSungSongs as jest.Mock).mockImplementation(
+      () => new Promise(res => (done = res)),
+    );
+    await act(async () => {
+      queryClient.invalidateQueries({queryKey: ['sungSongs']});
+    });
+    await flush();
+    expect(list(r).refreshing).toBe(false);
+    await act(async () => done(rows));
+    await flush();
+    await act(async () => {
+      list(r).onRefresh();
+    });
+    expect(list(r).refreshing).toBe(true);
+    await act(async () => done(rows));
+    await flush();
+    expect(list(r).refreshing).toBe(false);
+  });
+});
+
 describe('내 키', () => {
   const open = async (myKey: number | null) => {
     const r = await mount(
@@ -210,8 +261,9 @@ describe('내 키', () => {
 
 describe('한 번에 적기', () => {
   const goBack = jest.fn();
+  let focused = true;
   const screen = () =>
-    mount(<SungAdditionScreen {...({navigation: {goBack}} as any)} />);
+    mount(<SungAdditionScreen {...({navigation: {goBack, isFocused: () => focused}} as any)} />);
   const search = async (r: TestRenderer.ReactTestRenderer, q: string) => {
     const input = () => r.root.findByType('SearchInput' as any).props;
     await act(async () => input().setInputText(q));
@@ -219,6 +271,7 @@ describe('한 번에 적기', () => {
     await flush();
   };
   beforeEach(() => {
+    focused = true;
     (getKeepLists as jest.Mock).mockResolvedValue([
       {keepListId: 1},
       {keepListId: 2},
@@ -263,6 +316,18 @@ describe('한 번에 적기', () => {
     await press(r, '1곡 적기');
     expect(goBack).not.toHaveBeenCalled();
     expect(texts(r)).toContain('1곡 적기');
+  });
+
+  test('저장하는 사이 화면을 떠났으면 다른 화면을 닫지 않는다', async () => {
+    (postSungSongs as jest.Mock).mockImplementation(async () => {
+      focused = false;
+      return 1;
+    });
+    const r = await screen();
+    await press(r, '노래1 고르기');
+    await press(r, '1곡 적기');
+    expect(postSungSongs).toHaveBeenCalled();
+    expect(goBack).not.toHaveBeenCalled();
   });
 
   test('검색 결과가 없으면 알려준다', async () => {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {Alert, SectionList, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import {useQuery} from '@tanstack/react-query';
@@ -25,12 +25,16 @@ const remove = async (sungId: number) => {
   queryClient.setQueryData<SungSong[]>(['sungSongs'], old =>
     old?.filter(s => s.sungId !== sungId),
   );
-  queryClient.invalidateQueries({queryKey: ['explore']}); // 오늘 부른 곡
+  // 오늘 부른 곡, 그리고 지우기 전에 떠난 목록 요청
+  ['explore', 'sungSongs'].forEach(k =>
+    queryClient.invalidateQueries({queryKey: [k]}),
+  );
 };
 
 // 보관함의 "부른 노래" 탭: 불렀어요 기록을 날짜별로 본다
 const SungSongs = ({onPressSong, onAdd}: Props) => {
-  const {data, isError, isRefetching, refetch} = useQuery({
+  const [pulled, setPulled] = useState(false); // 뒤에서 새로 받을 때는 목록이 밀리지 않게
+  const {data, isError, refetch} = useQuery({
     queryKey: ['sungSongs'],
     queryFn: getSungSongs,
   });
@@ -79,8 +83,11 @@ const SungSongs = ({onPressSong, onAdd}: Props) => {
       sections={groupByDay(data)}
       keyExtractor={s => String(s.sungId)}
       stickySectionHeadersEnabled={false}
-      refreshing={isRefetching}
-      onRefresh={refetch}
+      refreshing={pulled}
+      onRefresh={() => {
+        setPulled(true);
+        refetch().finally(() => setPulled(false));
+      }}
       ListHeaderComponent={button('부른 곡 한 번에 적기', onAdd)}
       ListEmptyComponent={
         <View style={tw`mt-16`}>
