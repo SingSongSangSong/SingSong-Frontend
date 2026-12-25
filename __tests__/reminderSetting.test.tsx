@@ -12,6 +12,7 @@ jest.mock('../src/api/keep-api', () => ({
   getKeepV2: jest.fn(() => Promise.resolve({data: {songs: []}})),
 }));
 jest.mock('../src/api/member-api', () => ({
+  putMarketingConsent: jest.fn(() => Promise.resolve()),
   getMember: jest.fn(() => Promise.resolve({data: {}})),
   postMemberLogout: jest.fn(() => Promise.resolve()),
   postMemberWithdraw: jest.fn(() => Promise.resolve()),
