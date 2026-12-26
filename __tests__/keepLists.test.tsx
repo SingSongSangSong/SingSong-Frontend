@@ -1,4 +1,5 @@
 import React from 'react';
+import {StyleSheet} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import useKeep from '../src/hooks/useKeep';
@@ -215,6 +216,18 @@ describe('KeepScreen ⋯ button', () => {
     const t = await openMore(2);
     expect(t).toContain('이름 바꾸기');
     expect(t).toContain('삭제');
+  });
+
+  it('빈 보관함 안내가 두 줄이 되어도 화면 끝에 붙지 않는다', async () => {
+    await openMore(2);
+    const text = screen.root.find(
+      n =>
+        (n.type as string) === 'Text' &&
+        String(n.props.children).startsWith('정확한 추천을 할 수 있도록'),
+    );
+    const style = StyleSheet.flatten(text.props.style);
+    expect(style.paddingLeft).toBeGreaterThanOrEqual(16);
+    expect(style.textAlign).toBe('center');
   });
 
   it('기본 보관함이면 삭제는 보이지 않는다', async () => {

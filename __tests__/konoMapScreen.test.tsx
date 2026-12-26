@@ -1,4 +1,5 @@
 import React from 'react';
+import {StyleSheet} from 'react-native';
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: {
@@ -177,6 +178,16 @@ it('tells me why rating needs location when it is off, and asks again on tap', a
   act(() => r.unmount());
 });
 
+it('위치 안내가 두 줄이 되어도 띠가 화면 밖으로 넘치지 않는다', async () => {
+  (check as jest.Mock).mockResolvedValue('denied');
+  const {r} = await render();
+  const text = notice(r)[0].find(
+    n => typeof n.type === 'string' && n.props.children === NOTICE,
+  );
+  expect(StyleSheet.flatten(text.props.style).flexShrink).toBe(1);
+  act(() => r.unmount());
+});
+
 it('shows the location notice when my location cannot be found', async () => {
   (check as jest.Mock).mockResolvedValue('granted');
   const {r} = await render();
@@ -227,6 +238,7 @@ it.each([
   ['th', 'en'],
   ['zh', 'zh-CN'],
   ['zh-TW', 'en'],
+  ['ja', 'ja'],
 ] as const)('%s 앱의 지도 언어는 %s', async (lang, locale) => {
   applyLang(lang);
   const {r} = await render();

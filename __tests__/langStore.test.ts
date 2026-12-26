@@ -42,6 +42,8 @@ test.each([
   ['zh-MO', 'zh-TW'],
   ['zh-Hant-US', 'zh-TW'],
   ['zh-Hant_TW', 'zh-TW'],
+  ['ja', 'ja'],
+  ['ja_JP', 'ja'],
   ['id-ID', 'id'],
   ['in-ID', 'id'],
   ['fr-FR', 'en'],
