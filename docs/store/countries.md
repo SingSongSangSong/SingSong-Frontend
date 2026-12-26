@@ -15,7 +15,9 @@
 | 베트남 | 확인 뒤에 | 2026-01-01부터 새 개인정보법이 시행됐고 해외 앱도 대상일 수 있다. 작은 회사는 일부 의무가 5년 미뤄지지만, 정보를 나라 밖으로 옮길 때 내는 서류까지 빠지는지는 자료마다 다르다. 벌금이 크다. |
 | 인도네시아 | 아직 열지 않는다 | 해외 앱도 먼저 정부에 등록(PSE)해야 하고 현지 연락 담당자가 필요하다고 한다. 등록하지 않으면 접속이 막힐 수 있다. |
 | 미국 | 아직 열지 않는다 | 텍사스에서 2026-06부터 앱이 스토어의 나이 정보를 받아 처리해야 한다. 지금 앱에는 이 기능이 없다. 유타와 루이지애나는 2027년부터다. |
-| 일본·대만 | 나중에 | 한국에 많이 오지만 앱에 일본어와 중국어가 없다. 일본은 현지 대리인이 필요하다는 자료가 있고, 대만은 확인하지 못했다. |
+| 대만·홍콩·마카오 | 확인 뒤에 | 앱에 번체가 있다(#123). 개인정보법은 아직 확인하지 못했다. |
+| 중국 본토 | 아직 열지 않는다 | 앱스토어에 내려면 중국 정부에 등록한 번호(ICP)가 필요할 수 있다. 간체는 다른 나라 계정을 쓰는 사람에게 쓸모가 있다. |
+| 일본 | 나중에 | 한국에 많이 오지만 앱에 일본어가 없다. 현지 대리인이 필요하다는 자료가 있다. |
 | 유럽연합 | 열지 않는다 | 판매자 신고를 해야 한다. 판매자로 신고하면 주소·전화·이메일이 스토어에 공개된다. 광고 동의 창도 따로 필요하다. |
 
 베트남·인도네시아를 열지 않아도 번역은 쓸모가 있다. 한국 계정을 쓰는 유학생과 거주자는 지금도 앱을 받을 수 있다.
@@ -41,4 +43,5 @@ Play Console → 프로덕션 → 국가/지역에서 확인하고, 위 표에 �
 - 일본: [law.asia](https://law.asia/japan-data-privacy-laws/) (검색 결과 요약만 봄)
 - 미국 주별 나이 확인: [FPF 비교표](https://fpf.org/wp-content/uploads/2026/06/FPF-Legislation-TX-UT-LA-App-Store-Accountability-Act-Comparison-Chart.pdf) (검색 결과 요약만 봄)
 - 유럽연합: [Apple 도움말](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/)
+- 중국 본토 ICP: [Apple 도움말](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/)
 - 스토어 언어: [Apple 도움말](https://developer.apple.com/help/app-store-connect/reference/app-information/app-store-localizations/)
