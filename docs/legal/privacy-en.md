@@ -68,4 +68,4 @@ This policy was written in Korean. If a translation and the Korean version diffe
 
 ## 9. Effective date
 
-This policy takes effect on [effective date].
+This policy takes effect on January 26, 2027.

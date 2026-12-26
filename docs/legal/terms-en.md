@@ -93,4 +93,4 @@ contact@sunzip.org
 
 ## 16. Effective date
 
-These terms take effect on [effective date].
+These terms take effect on January 26, 2027.
