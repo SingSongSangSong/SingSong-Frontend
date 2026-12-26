@@ -170,7 +170,13 @@ function KonoMapScreen({route}: Props) {
           longitude: GANGNAM.lng,
           zoom: 15,
         }}
-        locale={getLang() === 'ko' ? undefined : 'en'}
+        locale={
+          getLang() === 'ko'
+            ? undefined
+            : getLang() === 'zh'
+            ? 'zh-CN' // 번체(zh-TW)는 네이버 지도에 없어 영어로
+            : 'en'
+        }
         isShowZoomControls={false}
         isShowScaleBar={false}
         logoAlign="TopRight" // 아래 카드가 네이버 로고를 가리지 않게

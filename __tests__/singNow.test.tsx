@@ -28,6 +28,7 @@ import {SingNowModule} from '../src/components/module/SingNowModule';
 import {SingNowCard} from '../src/components/card/SingNowCard';
 import {getKeepV2} from '../src/api/keep-api';
 import {getSingNow} from '../src/api/song-api';
+import {applyLang} from '../src/i18n';
 import type {Song} from '../src/types';
 
 const song = (id: number, reasons?: string[]): Song => ({
@@ -177,7 +178,13 @@ test('취향이 아직 안 불러와졌으면 취향 고르기 카드를 숨긴�
 });
 
 test('기준 줄과 다른 곡 보기', async () => {
-  mockPref.current = {vocalRange: null, preferEasy: false, tags: ['ballads'], singGender: 'male', singGenderChosen: true};
+  mockPref.current = {
+    vocalRange: null,
+    preferEasy: false,
+    tags: ['ballads'],
+    singGender: 'male',
+    singGenderChosen: true,
+  };
   (getKeepV2 as jest.Mock).mockResolvedValue(keeps([]));
   (getSingNow as jest.Mock).mockResolvedValue({
     songs: [rec(2, '발라드')],
@@ -196,13 +203,30 @@ test('기준 줄과 다른 곡 보기', async () => {
 });
 
 test('다른 곡 보기를 누르면 새 추천을 받아 목록을 맨 앞으로 돌린다', async () => {
-  mockPref.current = {vocalRange: null, preferEasy: false, tags: [], singGender: 'male', singGenderChosen: true};
+  mockPref.current = {
+    vocalRange: null,
+    preferEasy: false,
+    tags: [],
+    singGender: 'male',
+    singGenderChosen: true,
+  };
   (getKeepV2 as jest.Mock).mockResolvedValue(keeps([keep(1)]));
   (getSingNow as jest.Mock)
-    .mockResolvedValueOnce({songs: [rec(2, '발라드')], needsTaste: false, basis: 'a'})
-    .mockResolvedValueOnce({songs: [rec(3, '신곡')], needsTaste: false, basis: 'a'});
+    .mockResolvedValueOnce({
+      songs: [rec(2, '발라드')],
+      needsTaste: false,
+      basis: 'a',
+    })
+    .mockResolvedValueOnce({
+      songs: [rec(3, '신곡')],
+      needsTaste: false,
+      basis: 'a',
+    });
   const r = await mountModule();
-  const scroll = jest.spyOn(r.root.findByType(FlatList).instance, 'scrollToOffset');
+  const scroll = jest.spyOn(
+    r.root.findByType(FlatList).instance,
+    'scrollToOffset',
+  );
   await act(async () => {
     r.root.findByProps({testID: 'singnow-more'}).props.onPress();
     await new Promise<void>(res => setTimeout(res, 50));
@@ -214,7 +238,13 @@ test('다른 곡 보기를 누르면 새 추천을 받아 목록을 맨 앞으�
 });
 
 test('성별을 안 골랐으면 기준 줄 대신 고르기 링크가 시트를 연다', async () => {
-  mockPref.current = {vocalRange: null, preferEasy: false, tags: ['ballads'], singGender: 'male', singGenderChosen: false};
+  mockPref.current = {
+    vocalRange: null,
+    preferEasy: false,
+    tags: ['ballads'],
+    singGender: 'male',
+    singGenderChosen: false,
+  };
   (getKeepV2 as jest.Mock).mockResolvedValue(keeps([]));
   (getSingNow as jest.Mock).mockResolvedValue({
     songs: [rec(2, '발라드')],
@@ -250,4 +280,25 @@ it('SingNowCard puts 불렀어요 left of 몰라요 in one row', () => {
     .findAll(n => typeof n.type === 'string' && n.props.accessibilityLabel)
     .map(n => n.props.accessibilityLabel);
   expect(labels).toEqual(['불렀어요', '몰라요']);
+});
+
+it('외국어 카드의 두 줄짜리 원제가 아래에서 잘리지 않는다', () => {
+  applyLang('zh');
+  let r!: TestRenderer.ReactTestRenderer;
+  act(() => {
+    r = TestRenderer.create(
+      <SingNowCard
+        item={{...rec(7, '발라드'), reason: '발라드', kept: false}}
+        onPress={jest.fn()}
+      />,
+    );
+  });
+  applyLang('ko');
+  const sub = r.root.find(
+    n =>
+      typeof n.type === 'string' && String(n.props.children).includes('가수7'),
+  );
+  const style = StyleSheet.flatten(sub.props.style);
+  expect(style.height).toBeUndefined();
+  expect(style.minHeight).toBe(36);
 });

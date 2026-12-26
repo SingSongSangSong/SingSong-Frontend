@@ -21,6 +21,8 @@
 		<string>vi</string>
 		<string>th</string>
 		<string>id</string>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>싱송생송</string>
