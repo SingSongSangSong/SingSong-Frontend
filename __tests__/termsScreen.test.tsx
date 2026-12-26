@@ -25,10 +25,11 @@ jest.mock('../src/assets/svg/delete.svg', () => 'Svg');
 jest.mock('../src/assets/svg/CheckFilled2.svg', () => 'Svg');
 
 import React from 'react';
-import {TextInput} from 'react-native';
+import {Linking, TextInput} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import TermsScreen from '../src/screens/auth/TermsScreen';
 import {postMemberLoginExtra} from '../src/api/member-api';
+import {applyLang} from '../src/i18n';
 
 const texts = (r: TestRenderer.ReactTestRenderer) =>
   r.root
@@ -122,4 +123,43 @@ test('profile step can be skipped without sending birth year or gender', async (
   expect(navigation.replace).toHaveBeenCalledWith('Onboarding', {
     from: 'signup',
   });
+});
+
+test.each([
+  [
+    'ko',
+    'ac414a53adc349868bb7c3584d1bb8b9',
+    '01eeabc64725442fac5c2ad91c6ab4a9',
+  ],
+  [
+    'th',
+    '442743b14fbd809097d7c00db5ee7f19',
+    '442743b14fbd804caaade2638c534811',
+  ],
+] as const)('%s 화면의 약관·처리방침 링크', async (lang, terms, privacy) => {
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  applyLang(lang);
+  try {
+    let r!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      r = TestRenderer.create(
+        <TermsScreen
+          navigation={{replace: jest.fn()} as any}
+          route={{name: 'Terms'} as any}
+        />,
+      );
+    });
+    const links = r.root.findAll(
+      n => n.props.accessibilityRole === 'link' && n.props.onPress,
+      {deep: false},
+    );
+    links.forEach(n => n.props.onPress());
+    expect(open.mock.calls.map(([url]) => url)).toEqual([
+      expect.stringContaining(terms),
+      expect.stringContaining(privacy),
+    ]);
+  } finally {
+    applyLang('ko');
+    open.mockRestore();
+  }
 });

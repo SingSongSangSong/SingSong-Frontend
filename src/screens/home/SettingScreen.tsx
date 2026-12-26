@@ -24,7 +24,7 @@ import CustomText from '../../components/text/CustomText';
 import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
 import GuestStore from '../../store/GuestStore';
 import useGuestLogin from '../../hooks/useGuestLogin';
-import {logTrack} from '../../utils';
+import {logTrack, policyUrl} from '../../utils';
 import {useThemeStore} from '../../store/useThemeStore';
 import Toast from 'react-native-toast-message';
 import usePreference from '../../hooks/usePreference';
@@ -313,9 +313,7 @@ function SettingScreen(props: SettingScreenProps) {
                 style={tw`py-3 px-2`}
                 activeOpacity={0.8}
                 onPress={() => {
-                  Linking.openURL(
-                    'https://piquant-leek-b2c.notion.site/01eeabc64725442fac5c2ad91c6ab4a9?pvs=4',
-                  );
+                  Linking.openURL(policyUrl('privacy'));
                 }}>
                 <View style={tw`w-full justify-between flex-row`}>
                   <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
