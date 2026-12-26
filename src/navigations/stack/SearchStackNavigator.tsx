@@ -23,6 +23,7 @@ import AiLlmScreen from '../../screens/llm/AiLlmScreen';
 import RcdHomeScreen from '../../screens/recommendation/RcdHomeScreen';
 import AiLlmInfoScreen from '../../screens/llm/AiLlmInfoScreen';
 import {t} from '../../i18n';
+import {tServer} from '../../i18n/server';
 
 const Stack = createStackNavigator<SearchStackParamList>();
 
@@ -113,7 +114,7 @@ function SearchStackNavigator() {
         // initialParams={{tag}}
         options={({route, navigation}) => ({
           headerShown: true,
-          headerTitle: `${route?.params?.tag}`, // route.params.tag
+          headerTitle: tServer(route.params.tag),
           headerLeft: () => (
             <IconButton
               onPress={() => {

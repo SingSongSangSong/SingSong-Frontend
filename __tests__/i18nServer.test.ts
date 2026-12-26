@@ -1,5 +1,5 @@
 import {applyLang} from '../src/i18n';
-import {tServer} from '../src/i18n/server';
+import {tName, tServer} from '../src/i18n/server';
 
 afterEach(() => applyLang('ko'));
 
@@ -36,4 +36,11 @@ test.each(cases)('영어: %s', (ko, en) => {
 
 test.each(cases)('한국어는 받은 그대로: %s', ko => {
   expect(tServer(ko)).toBe(ko);
+});
+
+test('탈퇴한 회원 이름만 옮기고 사람이 지은 이름은 그대로 둔다', () => {
+  expect(tName('(알수없음)')).toBe('(알수없음)');
+  applyLang('en');
+  expect(tName('(알수없음)')).toBe('(Unknown)');
+  expect(tName('발라드')).toBe('발라드');
 });

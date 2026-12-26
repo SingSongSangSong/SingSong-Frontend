@@ -789,6 +789,7 @@ const vi: Record<string, string> = {
     '(광고) Xem bài đang hot trên SingSong',
   '이제 영어로도 쓸 수 있어요. 설정에서 언어를 바꿔 보세요':
     'SingSong đã có tiếng Việt. Đổi ngôn ngữ trong Cài đặt',
+  '(알수없음)': '(Không rõ)',
 };
 
 export default vi;

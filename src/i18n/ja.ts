@@ -793,6 +793,7 @@ const ja: Record<string, string> = {
     '(광고) SingSongで今の人気曲をチェックしましょう',
   '이제 영어로도 쓸 수 있어요. 설정에서 언어를 바꿔 보세요':
     'SingSongが日本語で使えるようになりました。設定で言語を変更できます',
+  '(알수없음)': '(不明)',
 };
 
 export default ja;

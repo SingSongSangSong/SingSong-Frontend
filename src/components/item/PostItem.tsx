@@ -7,6 +7,7 @@ import CommentIcon from '../../assets/svg/comment.svg';
 import {formatDateComment} from '../../utils';
 import CustomText from '../text/CustomText';
 import {TouchableOpacity} from 'react-native-gesture-handler';
+import {tName} from '../../i18n/server';
 
 interface PostItemProps {
   postId: number;
@@ -70,7 +71,7 @@ const PostItem = ({
             {formatDateComment(createdAt)} |{' '}
           </CustomText>
           <CustomText style={tw`text-[${designatedColor.GRAY3}] text-[12px]`}>
-            {nickname}
+            {tName(nickname)}
           </CustomText>
         </View>
         <View style={tw`flex-row items-center`}>

@@ -13,6 +13,7 @@ import CornerDownIcon from '../../assets/svg/cornerDown.svg';
 import Popover from 'react-native-popover-view';
 import {CustomModal} from '../message/CustomModal';
 import {t} from '../../i18n';
+import {tName} from '../../i18n/server';
 
 interface PostRecommentItemProps {
   postId: number;
@@ -104,7 +105,7 @@ PostRecommentItemProps) => {
           <View style={tw`flex-row items-center mb-1`}>
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] font-bold text-[14px]`}>
-              {nickname}
+              {tName(nickname)}
             </CustomText>
             <CustomText
               style={tw`text-[${designatedColor.GRAY3}] ml-2 text-[12px]`}>

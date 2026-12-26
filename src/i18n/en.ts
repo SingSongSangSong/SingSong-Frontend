@@ -796,6 +796,7 @@ const en: Record<string, string> = {
     "(광고) See what's popular now on SingSong",
   '이제 영어로도 쓸 수 있어요. 설정에서 언어를 바꿔 보세요':
     'SingSong now speaks English. Change the language in Settings',
+  '(알수없음)': '(Unknown)',
 };
 
 export default en;

@@ -772,6 +772,7 @@ const zh: Record<string, string> = {
     '(광고) 在 SingSong 看看现在的热门歌曲',
   '이제 영어로도 쓸 수 있어요. 설정에서 언어를 바꿔 보세요':
     'SingSong 现在支持中文了。可以在设置中更改语言',
+  '(알수없음)': '(未知用户)',
 };
 
 export default zh;

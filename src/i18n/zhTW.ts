@@ -773,6 +773,7 @@ const zhTW: Record<string, string> = {
     '(광고) 在 SingSong 看看現在的熱門歌曲',
   '이제 영어로도 쓸 수 있어요. 설정에서 언어를 바꿔 보세요':
     'SingSong 現在支援中文了。可以在設定中變更語言',
+  '(알수없음)': '(未知使用者)',
 };
 
 export default zhTW;

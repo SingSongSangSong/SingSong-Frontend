@@ -9,6 +9,7 @@ import CustomText from '../../text/CustomText';
 import {SectionHeader} from '../SectionHeader';
 import {EmptyState} from '../../message/EmptyState';
 import {t} from '../../../i18n';
+import {tName} from '../../../i18n/server';
 
 type SongCommentProps = {
   songId: number;
@@ -52,7 +53,7 @@ const SongComment = ({songId, handleOnPressComment}: SongCommentProps) => {
             <View key={c.commentId} style={tw`mb-3`}>
               <CustomText
                 style={tw`text-[12px] text-[${designatedColor.TEXT_MUTED}]`}>
-                {c.nickname}
+                {tName(c.nickname)}
               </CustomText>
               <CustomText
                 style={tw`text-[13px] text-[${designatedColor.TEXT}]`}

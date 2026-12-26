@@ -28,6 +28,7 @@ import MoreVerticalIcon from '../../assets/svg/moreVertical.svg';
 import Popover from 'react-native-popover-view';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {t} from '../../i18n';
+import {tName} from '../../i18n/server';
 
 type PostDetailScreenProps = StackScreenProps<
   PlaygroundStackParamList,
@@ -244,7 +245,7 @@ function PostDetailScreen(props: PostDetailScreenProps) {
         </Popover>
         <View style={tw`flex-row items-center`}>
           <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] py-1`}>
-            {props.route.params.nickname}
+            {tName(props.route.params.nickname)}
           </CustomText>
           <CustomText
             style={tw`text-[${designatedColor.GRAY1}] py-1 text-[12px]`}>
