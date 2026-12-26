@@ -1,4 +1,5 @@
 import {Linking} from 'react-native';
+import {getLang} from '../i18n';
 
 const APP_SCHEME = 'singsongsangsong://';
 
@@ -22,4 +23,21 @@ const initialUrlOnce = (): (() => Promise<string | null>) => {
   };
 };
 
-export {isAppDeepLink, initialUrlOnce};
+const NOTION = 'https://piquant-leek-b2c.notion.site/';
+
+const POLICY = {
+  terms: {
+    ko: 'ac414a53adc349868bb7c3584d1bb8b9',
+    en: '442743b14fbd809097d7c00db5ee7f19',
+  },
+  privacy: {
+    ko: '01eeabc64725442fac5c2ad91c6ab4a9',
+    en: '442743b14fbd804caaade2638c534811',
+  },
+};
+
+// 약관과 처리방침은 한국어판과 영어판만 있다. 한국어가 아니면 모두 영어판을 연다.
+const policyUrl = (kind: keyof typeof POLICY) =>
+  NOTION + POLICY[kind][getLang() === 'ko' ? 'ko' : 'en'];
+
+export {isAppDeepLink, initialUrlOnce, policyUrl};

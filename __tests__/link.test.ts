@@ -1,5 +1,6 @@
 import {Linking} from 'react-native';
-import {initialUrlOnce, isAppDeepLink} from '../src/utils/link';
+import {applyLang} from '../src/i18n';
+import {initialUrlOnce, isAppDeepLink, policyUrl} from '../src/utils/link';
 
 test.each([
   ['singsongsangsong://song/1', true],
@@ -39,5 +40,21 @@ describe('initialUrlOnce', () => {
     const pending = initialUrlOnce()();
     await jest.advanceTimersByTimeAsync(150);
     await expect(pending).resolves.toBeNull();
+  });
+});
+
+describe('policyUrl', () => {
+  afterEach(() => applyLang('ko'));
+
+  test('한국어는 한국어판, 다른 언어는 모두 영어판을 연다', () => {
+    expect(policyUrl('terms')).toContain('ac414a53adc349868bb7c3584d1bb8b9');
+    expect(policyUrl('privacy')).toContain('01eeabc64725442fac5c2ad91c6ab4a9');
+    (['en', 'vi', 'th', 'id'] as const).forEach(lang => {
+      applyLang(lang);
+      expect(policyUrl('terms')).toContain('442743b14fbd809097d7c00db5ee7f19');
+      expect(policyUrl('privacy')).toContain(
+        '442743b14fbd804caaade2638c534811',
+      );
+    });
   });
 });
