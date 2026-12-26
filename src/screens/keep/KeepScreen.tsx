@@ -350,7 +350,7 @@ function KeepScreen(props: KeepScreenProps) {
                     character="sangsong"
                   />
                   <CustomText
-                    style={tw`text-[${designatedColor.TEXT_MUTED}] mt-1 mb-6`}>
+                    style={tw`text-[${designatedColor.TEXT_MUTED}] text-center px-6 mt-1 mb-6`}>
                     {t(
                       '정확한 추천을 할 수 있도록 보관함에 노래를 추가해주세요',
                     )}

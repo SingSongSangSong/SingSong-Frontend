@@ -31,6 +31,7 @@
 		6F8F3100674C6329B21809CC /* id */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = id; path = singsongsangsong_frontend/id.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		5C1B7E0A93D24F6E8A7710C1 /* zh-Hans */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "singsongsangsong_frontend/zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		5C1B7E0A93D24F6E8A7710C2 /* zh-Hant */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "singsongsangsong_frontend/zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		5C1B7E0A93D24F6E8A7710C3 /* ja */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = ja; path = singsongsangsong_frontend/ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = singsongsangsong_frontend/AppDelegate.swift; sourceTree = "<group>"; };
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = singsongsangsong_frontend/SceneDelegate.swift; sourceTree = "<group>"; };
 		80BED3945A88CFFBCDA1E5DA /* th */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = th; path = singsongsangsong_frontend/th.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -175,6 +176,7 @@
 				id,
 				"zh-Hans",
 				"zh-Hant",
+				ja,
 			);
 			mainGroup = 83CBB9F61A601CBA00E9B192;
 			packageReferences = (
@@ -383,6 +385,7 @@
 				6F8F3100674C6329B21809CC /* id */,
 				5C1B7E0A93D24F6E8A7710C1 /* zh-Hans */,
 				5C1B7E0A93D24F6E8A7710C2 /* zh-Hant */,
+				5C1B7E0A93D24F6E8A7710C3 /* ja */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";
