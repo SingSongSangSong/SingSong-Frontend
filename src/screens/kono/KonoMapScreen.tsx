@@ -175,6 +175,8 @@ function KonoMapScreen({route}: Props) {
             ? undefined
             : getLang() === 'zh'
             ? 'zh-CN' // 번체(zh-TW)는 네이버 지도에 없어 영어로
+            : getLang() === 'ja'
+            ? 'ja'
             : 'en'
         }
         isShowZoomControls={false}
@@ -250,7 +252,7 @@ function KonoMapScreen({route}: Props) {
               styles.row,
               {backgroundColor: designatedColor.SURFACE},
             ]}>
-            <CustomText style={styles.chipText}>
+            <CustomText style={[styles.chipText, styles.shrink]}>
               {t(LOCATION_NOTICE)}
             </CustomText>
             <CustomText
@@ -315,6 +317,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chipText: {fontSize: 13, fontWeight: '600'},
+  shrink: {flexShrink: 1}, // 긴 외국어 문장이 띠 밖으로 넘치지 않게
   banner: {
     alignSelf: 'center',
     paddingHorizontal: 14,

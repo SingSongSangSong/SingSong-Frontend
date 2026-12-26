@@ -1,11 +1,12 @@
 import en from './en';
 import id from './id';
+import ja from './ja';
 import th from './th';
 import vi from './vi';
 import zh from './zh';
 import zhTW from './zhTW';
 
-export type Lang = 'ko' | 'en' | 'vi' | 'th' | 'id' | 'zh' | 'zh-TW';
+export type Lang = 'ko' | 'en' | 'vi' | 'th' | 'id' | 'zh' | 'zh-TW' | 'ja';
 
 export const LANGS: {code: Lang; label: string}[] = [
   {code: 'ko', label: '한국어'},
@@ -15,6 +16,7 @@ export const LANGS: {code: Lang; label: string}[] = [
   {code: 'id', label: 'Bahasa Indonesia'},
   {code: 'zh', label: '简体中文'},
   {code: 'zh-TW', label: '繁體中文'},
+  {code: 'ja', label: '日本語'},
 ];
 
 type Vars = Record<string, string | number>;
@@ -27,6 +29,7 @@ const tables: Record<Lang, Map<string, string>> = {
   id: new Map(Object.entries(id)),
   zh: new Map(Object.entries(zh)),
   'zh-TW': new Map(Object.entries(zhTW)),
+  ja: new Map(Object.entries(ja)),
 };
 
 let current: Lang = 'ko';

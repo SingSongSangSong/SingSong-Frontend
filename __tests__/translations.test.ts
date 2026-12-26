@@ -2,6 +2,7 @@ import ts from 'typescript';
 import {LANGS, tIn, type Lang} from '../src/i18n';
 import en from '../src/i18n/en';
 import id from '../src/i18n/id';
+import ja from '../src/i18n/ja';
 import th from '../src/i18n/th';
 import vi from '../src/i18n/vi';
 import zh from '../src/i18n/zh';
@@ -71,7 +72,7 @@ const used: Found[] = [];
 const shadows: Found[] = [];
 
 for (const file of [...files('src'), 'App.tsx']) {
-  if (/^src\/i18n\/(en|vi|th|id|zh|zhTW)\.ts$/.test(file)) {
+  if (/^src\/i18n\/(en|vi|th|id|zh|zhTW|ja)\.ts$/.test(file)) {
     continue;
   }
   const source = ts.createSourceFile(
@@ -140,7 +141,7 @@ test('번역 함수 t를 다른 이름표로 가리지 않는다', () => {
 const slots = (s: string) =>
   [...new Set([...s.matchAll(/\{(\w+)/g)].map(m => m[1]))].sort();
 
-test.each(Object.entries({en, vi, th, id, zh, 'zh-TW': zhTW}))(
+test.each(Object.entries({en, vi, th, id, zh, 'zh-TW': zhTW, ja}))(
   '%s 번역',
   (lang, table) => {
     const keys = new Set(used.map(f => f.text));
