@@ -129,7 +129,7 @@ export async function getRcdRecommendationSearchLog() {
 }
 
 // Same Song shape as the AI search result, so no mapping is needed.
-// basis: the line the server builds ("발라드·이별 · 남자 노래"), shown as is; absent on an old server.
+// basis: the line the server builds ("발라드·이별 · 남자 노래"), translated by tServer; absent on an old server.
 export async function getSingNow(): Promise<{
   songs: Song[];
   needsTaste: boolean;

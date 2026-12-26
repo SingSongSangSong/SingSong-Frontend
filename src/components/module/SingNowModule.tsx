@@ -13,6 +13,7 @@ import usePreference from '../../hooks/usePreference';
 import useRecentKeeps from '../../hooks/useRecentKeeps';
 import {mergeSingNow} from '../../utils/singNow';
 import {t} from '../../i18n';
+import {tServer} from '../../i18n/server';
 
 interface SingNowModuleProps {
   onPressSongButton: (
@@ -88,7 +89,7 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
             <CustomText
               numberOfLines={1}
               style={tw`flex-1 mr-2 text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
-              {singNowQ.data?.basis ?? ''}
+              {tServer(singNowQ.data?.basis ?? '')}
             </CustomText>
           )}
           <TouchableOpacity

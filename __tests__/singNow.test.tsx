@@ -302,3 +302,20 @@ it('외국어 카드의 두 줄짜리 원제가 아래에서 잘리지 않는다
   expect(style.height).toBeUndefined();
   expect(style.minHeight).toBe(36);
 });
+
+test('고른 기준 줄도 앱 언어로 보인다', async () => {
+  mockPref.current = {tags: ['dance'], singGender: 'male', easyFirst: false};
+  (getKeepV2 as jest.Mock).mockResolvedValue(keeps([]));
+  (getSingNow as jest.Mock).mockResolvedValue({
+    songs: [rec(1, '신나는')],
+    needsTaste: false,
+    basis: '신나는·발라드 · 남자 노래 · 보관한 곡 포함',
+  });
+  applyLang('en');
+  try {
+    const out = texts(await mountModule());
+    expect(out).toContain('Upbeat·Ballads · Male songs · Saved songs included');
+  } finally {
+    applyLang('ko');
+  }
+});
