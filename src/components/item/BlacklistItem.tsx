@@ -6,6 +6,7 @@ import {OutlineButton} from '../button/OutlineButton';
 import CustomText from '../text/CustomText';
 import {formatDateComment} from '../../utils';
 import {t} from '../../i18n';
+import {tName} from '../../i18n/server';
 
 interface BlacklistItemProps {
   nickname: string;
@@ -23,7 +24,7 @@ const BlacklistItem = ({
       style={tw`flex-row justify-between p-2 border-b-[0.5px] border-[${designatedColor.GRAY5}]`}>
       <View>
         <CustomText style={tw`text-[${designatedColor.TEXT}] my-2`}>
-          {nickname}
+          {tName(nickname)}
         </CustomText>
         <CustomText style={tw`text-[${designatedColor.GRAY1}]`}>
           {formatDateComment(blockDate)}

@@ -264,8 +264,8 @@ const PlaygroundGameCards = ({navigation}: Props) => {
                 <Image source={g.icon} style={tw`w-[42px] h-[42px]`} />
               </View>
               <CustomText
-                numberOfLines={1}
-                style={tw`text-[${designatedColor.TEXT}] text-[13px] mt-2`}>
+                numberOfLines={2}
+                style={tw`text-[${designatedColor.TEXT}] text-[13px] mt-2 px-1 text-center`}>
                 {t(g.label)}
               </CustomText>
               {isQuiz && quizSub ? (

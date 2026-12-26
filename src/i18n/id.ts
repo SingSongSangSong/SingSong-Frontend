@@ -796,6 +796,7 @@ const id: Record<string, string> = {
     '(광고) Lihat lagu populer sekarang di SingSong',
   '이제 영어로도 쓸 수 있어요. 설정에서 언어를 바꿔 보세요':
     'SingSong kini tersedia dalam bahasa Indonesia. Ganti bahasa di Pengaturan',
+  '(알수없음)': '(Tidak diketahui)',
 };
 
 export default id;

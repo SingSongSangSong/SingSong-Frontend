@@ -103,6 +103,10 @@ const NOTES: Record<string, string> = {
   시: 'B',
 };
 
+// 탈퇴한 회원 이름(서버 member.go)만 옮긴다. 사람이 지은 이름은 tServer로 나누면 안 된다.
+export const tName = (name: string): string =>
+  name === msg('(알수없음)') ? t(name) : name;
+
 export const tServer = (text: string): string => {
   if (getLang() === 'ko' || !text) {
     return text;

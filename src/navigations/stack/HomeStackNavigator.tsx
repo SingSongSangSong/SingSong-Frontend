@@ -28,6 +28,7 @@ import AiLlmResultScreen from '../../screens/llm/AiLlmResult.screen';
 import NewSongScreen from '../../screens/home/NewSongScreen';
 import AiLlmInfoScreen from '../../screens/llm/AiLlmInfoScreen';
 import {t} from '../../i18n';
+import {tServer} from '../../i18n/server';
 
 const Stack = createStackNavigator<HomeStackParamList>();
 
@@ -78,7 +79,7 @@ function HomeStackNavigator() {
         // initialParams={{tag}}
         options={({route, navigation}) => ({
           headerShown: true,
-          headerTitle: `${route?.params?.tag}`, // route.params.tag
+          headerTitle: tServer(route.params.tag),
           headerLeft: () => (
             <IconButton
               onPress={() => {

@@ -14,6 +14,7 @@ import Popover from 'react-native-popover-view';
 import {useMutation} from '@tanstack/react-query';
 import {deletePostComment} from '../../api/post-api';
 import {t} from '../../i18n';
+import {tName} from '../../i18n/server';
 // import {TouchableOpacity} from 'react-native-gesture-handler';
 // import postBlacklist from '../../api/comment/postBlacklist';
 
@@ -268,7 +269,7 @@ PostCommentItemProps) => {
           <View style={tw`flex-row items-center mb-1`}>
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] font-bold text-[14px]`}>
-              {nickname}
+              {tName(nickname)}
             </CustomText>
             <CustomText
               style={tw`text-[${designatedColor.GRAY3}] ml-2 text-[12px]`}>

@@ -17,6 +17,7 @@ import {PlaygroundStackParamList, QuizRankRow} from '../../types';
 import {logButtonClick} from '../../utils';
 import {quizShareText} from '../../utils/game';
 import {t} from '../../i18n';
+import {tName} from '../../i18n/server';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -32,7 +33,7 @@ const Row = ({row, me}: {row: QuizRankRow; me?: boolean}) => (
       {t('{rank}위', {rank: row.rank})}
     </CustomText>
     <CustomText style={tw`flex-1 text-[${designatedColor.TEXT}]`}>
-      {row.nickname}
+      {tName(row.nickname)}
     </CustomText>
     <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
       {t('{n}/5 · {sec}초', {

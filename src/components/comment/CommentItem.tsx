@@ -10,6 +10,7 @@ import FilledLikeIcon from '../../assets/svg/filledLike.svg';
 import {formatDateComment} from '../../utils';
 import CustomText from '../text/CustomText';
 import {t} from '../../i18n';
+import {tName} from '../../i18n/server';
 
 interface CommentItemProps {
   commentId: number;
@@ -65,7 +66,7 @@ const CommentItem = ({
         `}>
         <View style={tw`flex-row items-center`}>
           <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] ml-2`}>
-            {nickname}
+            {tName(nickname)}
           </CustomText>
           <CustomText
             style={tw`text-[${designatedColor.GRAY3}] ml-2 text-[12px]`}>
