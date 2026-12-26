@@ -23,7 +23,7 @@
 - Google AdMob: showing ads in the app and measuring how well they work
 - Meta (Facebook) SDK: measuring ad results from installs and launches of the Android app
 - Amplitude: app usage analysis
-- Google Gemini API: understanding what you ask the AI, and making the nickname on your taste card. We send the sentence you typed for AI picks, and the genres, artists and titles of songs you sang or saved for the taste card. We do not send account information such as your email address.
+- Google Gemini API: understanding what you ask the AI and choosing songs that fit, and making the nickname on your taste card. For AI picks we send the sentence you typed, the preferences you chose in the app, and the titles, artists, genres and number of songs you saved, sang or opened. For the taste card we send the genres, artists and titles of songs you sang or saved. We do not send account information such as your email address, nickname, birth year or the gender on your account.
 - Naver Map and Kakao place search: showing the karaoke map and place information
 - Kakao, Apple and Google: social sign-in
 
@@ -46,7 +46,7 @@ The Service shows Google AdMob ads. Ad companies may use information such as the
 ## 4. How long we keep information
 
 - When you delete your account, we delete your account information without delay. Information that the law requires us to keep is kept only for the required period.
-- When you delete your account, we delete your email address, gender, birth year, nickname, the keys you noted for songs, your ad consent record and the karaoke rooms you opened. Your posts and comments, song ratings, usage records and the sentences you typed to the AI may remain with that information removed.
+- When you delete your account, we delete your email address, gender, birth year, nickname, the keys you noted for songs, your ad consent record, the AI's reading of your questions and the karaoke rooms you opened. Your posts and comments, song ratings, usage records and the sentences you typed to the AI may remain with that information removed.
 - Names, cookie values, songs and game records of a karaoke room are deleted in turn once 60 days have passed since the room was made. If the member who opened a room deletes their account, the room is deleted right away.
 - When a member deletes their account, their lists become private right away.
 
