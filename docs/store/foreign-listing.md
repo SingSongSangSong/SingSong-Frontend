@@ -1,6 +1,6 @@
-# 외국어 스토어 글 (영어·베트남어·태국어·인도네시아어)
+# 외국어 스토어 글 (영어·중국어·베트남어·태국어·인도네시아어)
 
-2026-12-26 초안. **네 언어로 된 앱(#117·#119)이 들어간 버전을 낼 때 같이 올린다.** 먼저 올리면 설명과 앱이 다르다.
+2026-12-26 초안. **외국어 앱(#117·#119, 중국어 #123)이 들어간 버전을 낼 때 같이 올린다.** 먼저 올리면 설명과 앱이 다르다.
 번역은 Claude가 했고 원어민은 보지 않았다.
 
 ## 어디에 넣나
@@ -8,18 +8,20 @@
 | 언어 | App Store Connect | Play Console |
 |---|---|---|
 | 영어 | English (U.S.)와 English (U.K.) **둘 다** 같은 글 | English (United States) |
+| 중국어 간체 | Chinese (Simplified) | Chinese (Simplified) |
+| 중국어 번체 | Chinese (Traditional) | Chinese (Traditional)과 Chinese (Hong Kong) **둘 다** 같은 글 |
 | 베트남어 | Vietnamese | Vietnamese |
 | 태국어 | Thai | Thai |
 | 인도네시아어 | Indonesian | Indonesian |
 
 - 애플은 베트남·태국·인도네시아·필리핀·말레이시아·싱가포르의 기본 언어를 English (U.K.)로 둔다. 영국 영어 칸이 비면 이 나라에서 한국어 글이 보일 수 있다.
-- 글자 수: 이름·부제 30자, 프로모션 170자, 설명 4,000자, 키워드 **100바이트**(베트남어·태국어는 한 글자가 2~3바이트). Play는 이름 30자, 짧은 설명 80자, 설명 4,000자.
+- 글자 수: 이름·부제 30자, 프로모션 170자, 설명 4,000자, 키워드 **100바이트**(베트남어·태국어·중국어는 한 글자가 2~3바이트). 키워드 하나는 두 글자보다 길어야 해서 중국어도 세 글자 이상으로 적었다. Play는 이름 30자, 짧은 설명 80자, 설명 4,000자.
 - 키워드에는 `TJ` 같은 회사 이름을 넣지 않는다. 설명에는 번호가 어느 기계 것인지 알려야 해서 한 번 적는다.
 - Play 설명은 아래 "설명"을 그대로 쓴다.
 - 처리방침 주소는 언어마다 넣을 수 있으면 영어 처리방침(`docs/legal/privacy-en.md`)을 게시한 주소를 넣는다.
 
 ## 올리기 전에 볼 것
-- [ ] 베트남어·인도네시아어로 AI에게 실제로 물어보기 (운영에서 확인한 것은 영어·태국어뿐)
+- [ ] 중국어(간체·번체)·베트남어·인도네시아어로 AI에게 실제로 물어보기 (운영에서 확인한 것은 영어·태국어뿐)
 - [ ] 언어별 스크린샷. 문구는 언어마다 아래에 있다. 그림은 출시할 화면이 정해진 뒤에 찍는다.
 - [ ] "새로운 기능"에 그 버전에 들어간 다른 기능 더하기
 
@@ -88,7 +90,7 @@ SingSong is an independent service and is not affiliated with any karaoke machin
 
 ### What's new
 ```
-SingSong now speaks English, Vietnamese, Thai and Indonesian. Search Korean songs by their English title or by how they sound, and find the karaoke number.
+SingSong now speaks English, Chinese, Vietnamese, Thai and Indonesian. Search Korean songs by their English title or by how they sound, and find the karaoke number.
 ```
 
 ### Screenshot captions
@@ -97,6 +99,158 @@ SingSong now speaks English, Vietnamese, Thai and Indonesian. Search Korean song
 3. Search in English, get the number
 4. Pick a genre for your mood
 5. Karaoke places near you
+
+---
+
+## 简体中文
+
+### Name
+```
+SingSong：韩国 KTV 点歌编号
+```
+
+### Subtitle
+```
+用英文歌名查 K-pop 歌曲编号
+```
+
+### Play short description
+```
+用英文歌名查找韩国 KTV 的歌曲编号，用遥控器输入就能唱。
+```
+
+### Promotional text
+```
+去韩国唱 KTV？用英文搜索 K-pop，找到歌曲编号，输入后按 Start 就能唱。不登录也可以先看看。
+```
+
+### Keywords
+```
+noraebang,coin,idol,seoul,韩国旅游,点歌机,练歌房,韩语歌,首尔旅游,卡拉OK
+```
+
+### Description
+```
+要去韩国的投币式 KTV（coin noraebang）唱歌？点歌机要输入歌曲编号，而歌单全是韩文。SingSong 帮你找到编号。
+
+■ 用英文搜索
+输入“Spring Day”“bomnal”或韩文歌名，就能看到用遥控器输入的编号。韩文歌名也会一起显示，方便和点歌机屏幕核对。共有 7 万多首歌，没有官方英文名的歌会按韩语发音用字母显示。
+
+■ 第一次去韩国 KTV？
+简短的说明会告诉你怎么付款、输入编号、预约下一首和停止歌曲。
+
+■ 问问 AI
+说出你想唱什么，比如“适合雨夜的歌”或“适合低音的简单的歌”。AI 会帮你选歌，并告诉你理由。
+
+■ 热门歌曲、新歌和曲风
+看看大家现在在唱什么，或按抒情、嘻哈、偶像歌曲等曲风找歌。
+
+■ 你的歌单
+收藏想唱的歌，进了包间马上就能看到编号。还可以记录唱过的歌和适合自己的音调。
+
+■ KTV 地图
+查找你在韩国时附近的投币式 KTV，查看价格，以及其他人对麦克风、音响和干净程度的评分。
+
+■ 和朋友一起唱
+打开 KTV 房间，朋友扫二维码就能进来，不用安装应用。大家把想唱的歌加到同一个预约列表里，还有派对游戏决定下一个谁唱。
+
+■ 使用前请了解
+- 歌曲编号适用于 TJ 点歌机。其他品牌的点歌机编号不同。
+- 韩国歌手和歌曲不能用中文译名搜索，请用英文名、韩文名或发音搜索。
+- 不登录也可以浏览，写评论需要登录。
+- 其他人写的评论大多是韩文。
+- 应用免费，含广告。
+
+SingSong 是独立的服务，与任何点歌机厂商均无关联。
+```
+
+### What's new
+```
+SingSong 现在支持英文、中文、越南文、泰文和印尼文。用英文歌名或发音搜索韩国歌曲，就能找到 KTV 歌曲编号。
+```
+
+### Screenshot captions
+1. 在韩国唱什么歌好？
+2. 问一问，AI 帮你选歌
+3. 用英文搜索，马上看到编号
+4. 按心情选曲风
+5. 你附近的 KTV
+
+---
+
+## 繁體中文
+
+### Name
+```
+SingSong：韓國 KTV 點歌編號
+```
+
+### Subtitle
+```
+用英文歌名查 K-pop 歌曲編號
+```
+
+### Play short description
+```
+用英文歌名查詢韓國 KTV 的歌曲編號，用遙控器輸入就能唱。
+```
+
+### Promotional text
+```
+去韓國唱 KTV？用英文搜尋 K-pop，找到歌曲編號，輸入後按 Start 就能唱。不登入也可以先看看。
+```
+
+### Keywords
+```
+noraebang,coin,idol,seoul,韓國旅遊,點歌機,自由行,韓文歌,首爾旅遊,卡拉OK
+```
+
+### Description
+```
+要去韓國的投幣式 KTV（coin noraebang）唱歌？點歌機要輸入歌曲編號，而歌單全是韓文。SingSong 幫你找到編號。
+
+■ 用英文搜尋
+輸入「Spring Day」、「bomnal」或韓文歌名，就能看到用遙控器輸入的編號。韓文歌名也會一起顯示，方便和點歌機螢幕核對。共有 7 萬多首歌，沒有官方英文名的歌會依韓語發音用字母顯示。
+
+■ 第一次去韓國 KTV？
+簡短的說明會告訴你怎麼付款、輸入編號、預約下一首和停止歌曲。
+
+■ 問問 AI
+說出你想唱什麼，例如「適合雨夜的歌」或「適合低音的簡單的歌」。AI 會幫你選歌，並告訴你理由。
+
+■ 熱門歌曲、新歌和曲風
+看看大家現在在唱什麼，或依抒情、嘻哈、偶像歌曲等曲風找歌。
+
+■ 你的歌單
+收藏想唱的歌，進了包廂馬上就能看到編號。還可以記錄唱過的歌和適合自己的音調。
+
+■ KTV 地圖
+查詢你在韓國時附近的投幣式 KTV，查看價格，以及其他人對麥克風、音響和乾淨程度的評分。
+
+■ 和朋友一起唱
+打開 KTV 房間，朋友掃 QR 碼就能進來，不用安裝 App。大家把想唱的歌加到同一個預約清單裡，還有派對遊戲決定下一個誰唱。
+
+■ 使用前請了解
+- 歌曲編號適用於 TJ 點歌機。其他品牌的點歌機編號不同。
+- 韓國歌手和歌曲不能用中文譯名搜尋，請用英文名、韓文名或發音搜尋。
+- 不登入也可以瀏覽，寫留言需要登入。
+- 其他人寫的留言大多是韓文。
+- App 免費，含廣告。
+
+SingSong 是獨立的服務，與任何點歌機廠商均無關聯。
+```
+
+### What's new
+```
+SingSong 現在支援英文、中文、越南文、泰文和印尼文。用英文歌名或發音搜尋韓國歌曲，就能找到 KTV 歌曲編號。
+```
+
+### Screenshot captions
+1. 在韓國唱什麼歌好？
+2. 問一問，AI 幫你選歌
+3. 用英文搜尋，馬上看到編號
+4. 依心情選曲風
+5. 你附近的 KTV
 
 ---
 
@@ -163,7 +317,7 @@ SingSong là dịch vụ độc lập, không liên kết với hãng sản xu�
 
 ### What's new
 ```
-SingSong nay có tiếng Anh, tiếng Việt, tiếng Thái và tiếng Indonesia. Tìm bài hát Hàn Quốc bằng tên tiếng Anh hoặc theo cách đọc, rồi lấy mã karaoke.
+SingSong nay có tiếng Anh, tiếng Trung, tiếng Việt, tiếng Thái và tiếng Indonesia. Tìm bài hát Hàn Quốc bằng tên tiếng Anh hoặc theo cách đọc, rồi lấy mã karaoke.
 ```
 
 ### Screenshot captions
@@ -238,7 +392,7 @@ SingSong เป็นบริการอิสระ ไม่เกี่ย�
 
 ### What's new
 ```
-SingSong ใช้ได้แล้วในภาษาอังกฤษ เวียดนาม ไทย และอินโดนีเซีย ค้นหาเพลงเกาหลีด้วยชื่อภาษาอังกฤษหรือตามเสียงอ่าน แล้วดูหมายเลขคาราโอเกะได้เลย
+SingSong ใช้ได้แล้วในภาษาอังกฤษ จีน เวียดนาม ไทย และอินโดนีเซีย ค้นหาเพลงเกาหลีด้วยชื่อภาษาอังกฤษหรือตามเสียงอ่าน แล้วดูหมายเลขคาราโอเกะได้เลย
 ```
 
 ### Screenshot captions
@@ -313,7 +467,7 @@ SingSong adalah layanan independen dan tidak berafiliasi dengan produsen mesin k
 
 ### What's new
 ```
-SingSong kini tersedia dalam bahasa Inggris, Vietnam, Thai, dan Indonesia. Cari lagu Korea lewat judul Inggris atau cara bacanya, lalu dapatkan nomor karaokenya.
+SingSong kini tersedia dalam bahasa Inggris, Mandarin, Vietnam, Thai, dan Indonesia. Cari lagu Korea lewat judul Inggris atau cara bacanya, lalu dapatkan nomor karaokenya.
 ```
 
 ### Screenshot captions
