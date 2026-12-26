@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "SingSong";
+"CFBundleName" = "SingSong";
+"NSPhotoLibraryUsageDescription" = "用於分享或儲存你的 KTV 卡片圖片";
+"NSPhotoLibraryAddUsageDescription" = "用於將你的 KTV 卡片圖片儲存到照片";
+"NSLocationWhenInUseUsageDescription" = "用於尋找附近的 KTV 並請你評分";

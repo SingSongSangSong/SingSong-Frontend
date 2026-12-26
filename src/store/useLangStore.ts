@@ -12,7 +12,13 @@ const USED_BEFORE = [ACCESS_TOKEN, REFRESH_TOKEN, 'isGuest', THEME_MODE];
 const isLang = (v: string | null): v is Lang => LANGS.some(l => l.code === v);
 
 export const toLang = (locale: string): Lang => {
-  const code = locale.toLowerCase().split(/[-_]/)[0];
+  const [code, ...rest] = locale.toLowerCase().split(/[-_]/);
+  // 간체라고 적혀 있지 않으면 대만·홍콩·마카오는 번체다
+  if (code === 'zh' && !rest.includes('hans')) {
+    return rest.some(r => ['hant', 'tw', 'hk', 'mo'].includes(r))
+      ? 'zh-TW'
+      : 'zh';
+  }
   // 옛 안드로이드는 인도네시아어를 in이라고 준다
   const lang = code === 'in' ? 'id' : code;
   return isLang(lang) ? lang : 'en';

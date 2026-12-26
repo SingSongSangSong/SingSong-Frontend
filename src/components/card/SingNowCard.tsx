@@ -51,7 +51,7 @@ const SingNowCard = ({
         numberOfLines={lines}
         // 한 줄인 카드와 버튼 높이가 어긋나지 않게
         style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] ${
-          getLang() === 'ko' ? '' : 'h-8'
+          getLang() === 'ko' ? '' : 'min-h-[36px]'
         }`}>
         {sub}
       </CustomText>

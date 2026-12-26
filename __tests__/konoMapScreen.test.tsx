@@ -57,6 +57,7 @@ import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import Geolocation from '@react-native-community/geolocation';
 import {check, request} from 'react-native-permissions';
 import {getKono, getKonos} from '../src/api/kono-api';
+import {applyLang} from '../src/i18n';
 import KonoSheet from '../src/components/kono/KonoSheet';
 import KonoMapScreen from '../src/screens/kono/KonoMapScreen';
 
@@ -151,7 +152,8 @@ it('lets me rate only within 50m of the kono', async () => {
   await act(() => new Promise(res => setTimeout(res, 0)));
   const canRateAt = async (m: number) => {
     const marker = r.root.findAll(
-      n => typeof n.props.onTap === 'function' && n.props.latitude === at(m).lat,
+      n =>
+        typeof n.props.onTap === 'function' && n.props.latitude === at(m).lat,
     )[0];
     await act(async () => marker.props.onTap());
     const calls = (KonoSheet as unknown as jest.Mock).mock.calls;
@@ -217,4 +219,21 @@ it('rechecks location when I come back from Settings', async () => {
   );
   expect(notice(r)).toHaveLength(0);
   act(() => r.unmount());
+});
+
+// 네이버 지도는 zh-CN만 중국어로 그린다. zh와 zh-TW는 영어로 나온다(2026-12-26 에뮬레이터 확인).
+it.each([
+  ['ko', undefined],
+  ['th', 'en'],
+  ['zh', 'zh-CN'],
+  ['zh-TW', 'en'],
+] as const)('%s 앱의 지도 언어는 %s', async (lang, locale) => {
+  applyLang(lang);
+  const {r} = await render();
+  const map = r.root.findAll(
+    n => typeof n.props.onCameraIdle === 'function',
+  )[0];
+  expect(map.props.locale).toBe(locale);
+  act(() => r.unmount());
+  applyLang('ko');
 });

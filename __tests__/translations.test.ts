@@ -4,6 +4,8 @@ import en from '../src/i18n/en';
 import id from '../src/i18n/id';
 import th from '../src/i18n/th';
 import vi from '../src/i18n/vi';
+import zh from '../src/i18n/zh';
+import zhTW from '../src/i18n/zhTW';
 
 const fs = require('fs');
 const path = require('path');
@@ -69,7 +71,7 @@ const used: Found[] = [];
 const shadows: Found[] = [];
 
 for (const file of [...files('src'), 'App.tsx']) {
-  if (/^src\/i18n\/(en|vi|th|id)\.ts$/.test(file)) {
+  if (/^src\/i18n\/(en|vi|th|id|zh|zhTW)\.ts$/.test(file)) {
     continue;
   }
   const source = ts.createSourceFile(
@@ -138,36 +140,54 @@ test('번역 함수 t를 다른 이름표로 가리지 않는다', () => {
 const slots = (s: string) =>
   [...new Set([...s.matchAll(/\{(\w+)/g)].map(m => m[1]))].sort();
 
-test.each(Object.entries({en, vi, th, id}))('%s 번역', (lang, table) => {
-  const keys = new Set(used.map(f => f.text));
-  expect(used.filter(f => !table[f.text]?.trim()).map(show)).toEqual([]);
-  expect(Object.keys(table).filter(k => !keys.has(k))).toEqual([]);
-  expect(
-    Object.entries(table).filter(
-      ([ko, text]) => String(slots(ko)) !== String(slots(text)),
-    ),
-  ).toEqual([]);
-  // (광고)는 법이 정한 표시라 다른 언어에서도 그대로 둔다
-  expect(
-    Object.values(table).filter(text =>
-      HANGUL.test(text.replace(/^\(광고\) /, '')),
-    ),
-  ).toEqual([]);
-  // {n|a|{n} b}처럼 겹쳐 쓰면 괄호가 화면에 남는다
-  expect(
-    [1, 2].flatMap(n =>
-      Object.keys(table)
-        .map(ko =>
-          tIn(
-            lang as Lang,
-            ko,
-            Object.fromEntries(slots(ko).map(slot => [slot, n])),
+test.each(Object.entries({en, vi, th, id, zh, 'zh-TW': zhTW}))(
+  '%s 번역',
+  (lang, table) => {
+    const keys = new Set(used.map(f => f.text));
+    expect(used.filter(f => !table[f.text]?.trim()).map(show)).toEqual([]);
+    expect(Object.keys(table).filter(k => !keys.has(k))).toEqual([]);
+    expect(
+      Object.entries(table).filter(
+        ([ko, text]) => String(slots(ko)) !== String(slots(text)),
+      ),
+    ).toEqual([]);
+    // (광고)는 법이 정한 표시라 다른 언어에서도 그대로 둔다
+    expect(
+      Object.values(table).filter(text =>
+        HANGUL.test(text.replace(/^\(광고\) /, '')),
+      ),
+    ).toEqual([]);
+    // {n|a|{n} b}처럼 겹쳐 쓰면 괄호가 화면에 남는다
+    expect(
+      [1, 2].flatMap(n =>
+        Object.keys(table)
+          .map(ko =>
+            tIn(
+              lang as Lang,
+              ko,
+              Object.fromEntries(slots(ko).map(slot => [slot, n])),
+            ),
+          )
+          .filter(text => /[{}]/.test(text)),
+      ),
+    ).toEqual([]);
+  },
+);
+
+const strings = (code: string): Record<string, string> =>
+  Object.fromEntries(
+    [
+      ...fs
+        .readFileSync(
+          path.join(
+            ROOT,
+            `ios/singsongsangsong_frontend/${code}.lproj/InfoPlist.strings`,
           ),
+          'utf8',
         )
-        .filter(text => /[{}]/.test(text)),
-    ),
-  ).toEqual([]);
-});
+        .matchAll(/^"(\w+)" = "(.+)";$/gm),
+    ].map((m: string[]) => [m[1], m[2]]),
+  );
 
 // 여기 없는 언어의 아이폰은 앱에 en으로 알려진다. ko가 빠지면 한국어 폰도 영어로 시작한다.
 test('iOS에 앱이 쓰는 언어를 모두 적어 둔다', () => {
@@ -178,7 +198,20 @@ test('iOS에 앱이 쓰는 언어를 모두 적어 둔다', () => {
   const list = plist.match(
     /<key>CFBundleLocalizations<\/key>\s*<array>([\s\S]*?)<\/array>/,
   )?.[1];
-  expect(list?.match(/[a-z]+(?=<\/string>)/g)?.sort()).toEqual(
-    LANGS.map(l => l.code).sort(),
+  const ios: Partial<Record<Lang, string>> = {
+    zh: 'zh-Hans',
+    'zh-TW': 'zh-Hant',
+  };
+  const codes = LANGS.map(l => ios[l.code] ?? l.code).sort();
+  expect(list?.match(/[\w-]+(?=<\/string>)/g)?.sort()).toEqual(codes);
+  // 앱 이름과 권한 문구. 프로젝트 파일에 없으면 앱에 들어가지 않는다
+  const project = fs.readFileSync(
+    path.join(ROOT, 'ios/singsongsangsong_frontend.xcodeproj/project.pbxproj'),
+    'utf8',
   );
+  const korean = Object.keys(strings('ko'));
+  for (const code of codes) {
+    expect(Object.keys(strings(code))).toEqual(korean);
+    expect(project).toContain(`/${code}.lproj/InfoPlist.strings`);
+  }
 });
