@@ -80,8 +80,11 @@ export function nextQuestion(
   );
 }
 
+// 한국 시간으로 며칠인지(YYYY-MM-DD)
+export const kstDay = (date: Date): string =>
+  new Date(date.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+
 // 하루 한 번: 날짜는 한국 시간 기준.
 export function promptKey(konoId: number, date: Date): string {
-  const kst = new Date(date.getTime() + 9 * 3600 * 1000);
-  return `konoPrompt:${konoId}:${kst.toISOString().slice(0, 10)}`;
+  return `konoPrompt:${konoId}:${kstDay(date)}`;
 }

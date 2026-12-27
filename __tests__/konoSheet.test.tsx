@@ -1,3 +1,7 @@
+jest.mock('../src/components/kono/KonoSongList', () => ({
+  __esModule: true,
+  default: () => null,
+}));
 import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
 import {Linking, Text} from 'react-native';

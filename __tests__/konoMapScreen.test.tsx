@@ -25,6 +25,7 @@ jest.mock('react-native-permissions', () => ({
 jest.mock('../src/api/kono-api', () => ({
   getKonos: jest.fn(async () => ({konos: [], truncated: false})),
   getKono: jest.fn(),
+  getKonoSongs: jest.fn(async () => ({konos: [], nearest: null})),
 }));
 jest.mock('../src/hooks/useGuestLogin', () => ({
   __esModule: true,
@@ -39,11 +40,16 @@ jest.mock('../src/components/kono/KonoSheet', () => ({
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
 }));
+const mockAnimate = jest.fn();
+const mockToScreen = jest.fn();
 jest.mock('@mj-studio/react-native-naver-map', () => {
   const R = require('react');
   const {View} = require('react-native');
   const NaverMapView = R.forwardRef((p: object, ref: unknown) => {
-    R.useImperativeHandle(ref, () => ({animateCameraTo: jest.fn()}));
+    R.useImperativeHandle(ref, () => ({
+      animateCameraTo: mockAnimate,
+      coordinateToScreen: mockToScreen,
+    }));
     return R.createElement(View, p);
   });
   return {NaverMapView, NaverMapMarkerOverlay: View};
@@ -57,7 +63,7 @@ import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import Geolocation from '@react-native-community/geolocation';
 import {check, request} from 'react-native-permissions';
-import {getKono, getKonos} from '../src/api/kono-api';
+import {getKono, getKonos, getKonoSongs} from '../src/api/kono-api';
 import {applyLang} from '../src/i18n';
 import KonoSheet from '../src/components/kono/KonoSheet';
 import KonoMapScreen from '../src/screens/kono/KonoMapScreen';
@@ -248,4 +254,135 @@ it.each([
   expect(map.props.locale).toBe(locale);
   act(() => r.unmount());
   applyLang('ko');
+});
+
+describe('떠다니는 노래', () => {
+  const spot = (konoId: number, titles: string[]) => ({
+    konoId,
+    name: `코노${konoId}`,
+    lat: 37.49 + konoId / 1000,
+    lng: 127.02,
+    coin: true,
+    rated: false,
+    songs: titles.map((songName, i) => ({
+      songId: konoId * 10 + i,
+      songNumber: 1,
+      songName,
+      artistName: '가수',
+      mine: false,
+    })),
+  });
+  const bubbles = (r: TestRenderer.ReactTestRenderer) => [
+    ...new Set(
+      r.root
+        .findAll(n => /^song-bubble-/.test(n.props.testID ?? ''))
+        .map(n => n.props.testID),
+    ),
+  ];
+  const changed = (r: TestRenderer.ReactTestRenderer) =>
+    r.root.findAll(n => typeof n.props.onCameraChanged === 'function')[0].props;
+
+  beforeEach(() => {
+    (check as jest.Mock).mockResolvedValue('denied');
+    (getKonos as jest.Mock).mockResolvedValue({konos: [], truncated: false});
+    (getKono as jest.Mock).mockResolvedValue({});
+    mockToScreen.mockImplementation(async ({latitude}) => ({
+      isValid: true,
+      screenX: 200,
+      screenY: (latitude - 37.49) * 100000, // 1번 코노 100, 2번 200 …
+    }));
+  });
+
+  it('코노 위에 띄우고, 누르면 그 코노 카드에 노래를 보인다', async () => {
+    const spots = [spot(1, ['가', '나']), spot(2, ['다'])];
+    (getKonoSongs as jest.Mock).mockResolvedValue({
+      konos: spots,
+      nearest: null,
+    });
+    const {r, idle} = await render();
+    await idle(GANGNAM_REGION);
+    await act(async () => new Promise<void>(done => setTimeout(done, 20)));
+    expect(bubbles(r)).toEqual(['song-bubble-1', 'song-bubble-2']);
+
+    await act(async () =>
+      r.root
+        .findAll(n => n.props.testID === 'song-bubble-1' && n.props.onPress)[0]
+        .props.onPress(),
+    );
+    expect((KonoSheet as jest.Mock).mock.lastCall[0].songs).toEqual(
+      spots[0].songs,
+    );
+
+    // 지도를 움직이는 동안은 옛 자리에 남지 않는다
+    act(() => changed(r).onCameraChanged());
+    expect(bubbles(r)).toEqual([]);
+    await idle(GANGNAM_REGION);
+    await act(async () => new Promise<void>(done => setTimeout(done, 20)));
+    expect(bubbles(r)).toHaveLength(2);
+    act(() => r.unmount());
+  });
+
+  it('겹치거나 화면 밖이면 그리지 않는다', async () => {
+    mockToScreen.mockImplementation(async ({latitude}) => ({
+      isValid: true,
+      screenX: latitude > 37.4925 ? -5 : 200,
+      screenY: 200,
+    }));
+    (getKonoSongs as jest.Mock).mockResolvedValue({
+      konos: [spot(1, ['가']), spot(2, ['나']), spot(3, ['다'])],
+      nearest: null,
+    });
+    const {r, idle} = await render();
+    await idle(GANGNAM_REGION);
+    await act(async () => new Promise<void>(done => setTimeout(done, 20)));
+    expect(bubbles(r)).toEqual(['song-bubble-1']);
+    act(() => r.unmount());
+  });
+
+  it('받은 범위 안이라도 화면 밖이면 그곳으로 옮겨 준다', async () => {
+    const off = {...spot(1, ['가']), lat: 37.4899}; // 화면 바로 아래
+    (getKonoSongs as jest.Mock).mockResolvedValue({
+      konos: [off],
+      nearest: null,
+    });
+    const {r, idle} = await render();
+    await idle(GANGNAM_REGION);
+    await act(async () => new Promise<void>(done => setTimeout(done, 20)));
+    act(() =>
+      r.root
+        .findAll(
+          n => n.props.testID === 'kono-song-nearest' && n.props.onPress,
+        )[0]
+        .props.onPress(),
+    );
+    expect(mockAnimate).toHaveBeenLastCalledWith({
+      latitude: 37.4899,
+      longitude: 127.02,
+      zoom: 15,
+    });
+    act(() => r.unmount());
+  });
+
+  it('비어 있으면 가장 가까운 노래로 옮겨 준다', async () => {
+    (getKonoSongs as jest.Mock).mockResolvedValue({
+      konos: [],
+      nearest: {lat: 35.1, lng: 129},
+    });
+    const {r, idle} = await render();
+    await idle(GANGNAM_REGION);
+    await act(async () => new Promise<void>(done => setTimeout(done, 20)));
+    act(() =>
+      r.root
+        .findAll(
+          n => n.props.testID === 'kono-song-nearest' && n.props.onPress,
+        )[0]
+        .props.onPress(),
+    );
+    expect(mockAnimate).toHaveBeenCalledWith({
+      latitude: 35.1,
+      longitude: 129,
+      zoom: 15,
+    });
+    act(() => r.unmount());
+  });
 });

@@ -804,6 +804,34 @@ const vi: Record<string, string> = {
   '이제 영어로도 쓸 수 있어요. 설정에서 언어를 바꿔 보세요':
     'SingSong đã có tiếng Việt. Đổi ngôn ngữ trong Cài đặt',
   '(알수없음)': '(Không rõ)',
+  '띄우지 않고 닫기': 'Đóng, không hiển thị',
+  '이 노래를 코노 지도에 띄울까요?': 'Hiện bài này trên bản đồ karaoke?',
+  '{name} 위에 7일 동안 떠 있어요. 이름과 부른 시각은 보이지 않아요.':
+    'Bài hát sẽ nổi trên {name} trong 7 ngày. Tên bạn và giờ hát không được hiển thị.',
+  '(선택) 위치정보 이용 동의': '(Tùy chọn) Đồng ý sử dụng thông tin vị trí',
+  '코노 50m 안인지는 폰에서만 확인하고, 어느 코노였는지를 회원 정보와 함께 7일 동안 저장해요. 설정에서 언제든 끌 수 있고, 끄면 바로 지워요.':
+    'Chỉ điện thoại của bạn kiểm tra xem bạn có trong phạm vi 50 m không. Chúng tôi lưu tên quán karaoke kèm thông tin thành viên trong 7 ngày. Bạn có thể tắt trong Cài đặt bất cứ lúc nào và dữ liệu sẽ bị xóa ngay.',
+  '위치기반서비스 이용약관 보기': 'Xem điều khoản dịch vụ vị trí',
+  '만 14세 이상이에요': 'Tôi từ 14 tuổi trở lên',
+  띄우기: 'Hiển thị',
+  '동의하고 띄우기': 'Đồng ý và hiển thị',
+  '오늘은 묻지 않기': 'Hôm nay đừng hỏi nữa',
+  '코노 지도에 띄웠어요. 7일 뒤에 사라져요':
+    'Bài hát đã lên bản đồ karaoke. Sẽ biến mất sau 7 ngày',
+  '{name}에 떠 있는 노래 {n}곡': '{n} bài hát đang nổi trên {name}',
+  '지도에서 내렸어요': 'Đã gỡ khỏi bản đồ',
+  내리기: 'Gỡ xuống',
+  '나도 부를래': 'Tôi cũng sẽ hát',
+  '🎵 여기서 부른 노래': '🎵 Bài đã hát ở đây',
+  '띄운 노래를 모두 지웠어요': 'Đã xóa mọi bài hát trên bản đồ',
+  '코노 지도에 노래 띄우기': 'Hiện bài hát của tôi trên bản đồ karaoke',
+  '위치정보 이용 동의를 끌까요?': 'Tắt đồng ý sử dụng thông tin vị trí?',
+  '지도에 띄운 노래도 모두 지워져요.':
+    'Các bài hát bạn đưa lên bản đồ cũng sẽ bị xóa.',
+  끄기: 'Tắt',
+  '🎵 가장 가까운 노래 보러 가기': '🎵 Xem bài hát gần nhất',
+  '코노에서 ‘불렀어요’를 누르면 여기에 노래를 띄울 수 있어요':
+    'Nhấn “Đã hát” ở quán karaoke để hiện bài hát tại đây',
 };
 
 export default vi;

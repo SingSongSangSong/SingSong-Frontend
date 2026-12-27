@@ -811,6 +811,36 @@ const en: Record<string, string> = {
   '이제 영어로도 쓸 수 있어요. 설정에서 언어를 바꿔 보세요':
     'SingSong now speaks English. Change the language in Settings',
   '(알수없음)': '(Unknown)',
+  '띄우지 않고 닫기': 'Close without showing it',
+  '이 노래를 코노 지도에 띄울까요?': 'Show this song on the karaoke map?',
+  '{name} 위에 7일 동안 떠 있어요. 이름과 부른 시각은 보이지 않아요.':
+    "It floats over {name} for 7 days. Your name and the time you sang aren't shown.",
+  '(선택) 위치정보 이용 동의':
+    '(Optional) Consent to use of location information',
+  '코노 50m 안인지는 폰에서만 확인하고, 어느 코노였는지를 회원 정보와 함께 7일 동안 저장해요. 설정에서 언제든 끌 수 있고, 끄면 바로 지워요.':
+    "Your phone alone checks that you're within 50 m. We store which karaoke place it was, linked to your account, for 7 days. You can turn this off in Settings anytime, and it's deleted right away.",
+  '위치기반서비스 이용약관 보기': 'View the location service terms',
+  '만 14세 이상이에요': "I'm 14 or older",
+  띄우기: 'Show it',
+  '동의하고 띄우기': 'Agree and show it',
+  '오늘은 묻지 않기': "Don't ask again today",
+  '코노 지도에 띄웠어요. 7일 뒤에 사라져요':
+    'Your song is on the karaoke map. It disappears in 7 days',
+  '{name}에 떠 있는 노래 {n}곡': '{n} {n|song|songs} floating over {name}',
+  '지도에서 내렸어요': 'Taken off the map',
+  내리기: 'Take down',
+  '나도 부를래': "I'll sing it too",
+  '🎵 여기서 부른 노래': '🎵 Songs sung here',
+  '띄운 노래를 모두 지웠어요': 'All your songs are off the map',
+  '코노 지도에 노래 띄우기': 'Show my songs on the karaoke map',
+  '위치정보 이용 동의를 끌까요?':
+    'Turn off consent to use of location information?',
+  '지도에 띄운 노래도 모두 지워져요.':
+    'Songs you put on the map will be deleted too.',
+  끄기: 'Turn off',
+  '🎵 가장 가까운 노래 보러 가기': '🎵 See the nearest song',
+  '코노에서 ‘불렀어요’를 누르면 여기에 노래를 띄울 수 있어요':
+    'Tap “Sang it” at a karaoke place to show a song here',
 };
 
 export default en;

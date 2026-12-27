@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
   AppState,
   Platform,
@@ -10,6 +10,7 @@ import {
   NaverMapMarkerOverlay,
   NaverMapView,
   NaverMapViewRef,
+  Region,
 } from '@mj-studio/react-native-naver-map';
 import Geolocation from '@react-native-community/geolocation';
 import {
@@ -22,16 +23,19 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {keepPreviousData, useQuery} from '@tanstack/react-query';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import * as amplitude from '@amplitude/analytics-react-native';
 import Svg, {Circle, Path} from 'react-native-svg';
 import {StackScreenProps} from '@react-navigation/stack';
 import {designatedColor, konoStackNavigations} from '../../constants';
-import {KonoPin, KonoStackParamList} from '../../types';
-import {getKono, getKonos} from '../../api/kono-api';
+import {KonoPin, KonoSongSpot, KonoStackParamList} from '../../types';
+import {getKono, getKonos, getKonoSongs} from '../../api/kono-api';
 import {
   Box,
   distanceM,
   GANGNAM,
+  inRegion,
   KONO_RATE_M,
+  nearestTo,
   viewBox,
 } from '../../utils/konoGeo';
 import {showToast} from '../../utils/toast';
@@ -39,6 +43,7 @@ import useGuestLogin from '../../hooks/useGuestLogin';
 import CustomText from '../../components/text/CustomText';
 import KonoSheet from '../../components/kono/KonoSheet';
 import KonoPromptCard from '../../components/kono/KonoPromptCard';
+import SongBubbles from '../../components/kono/SongBubbles';
 import {getLang, msg, t} from '../../i18n';
 
 type Props = StackScreenProps<
@@ -54,6 +59,7 @@ const LOCATION =
 const ASKED = 'konoLocationAsked';
 const LOCATION_NOTICE = msg('위치를 켜면 내 주변 코노를 보고 평가할 수 있어요');
 const PIN_IMAGE = {symbol: 'black'} as const; // 핀 500개에 매 렌더 새 객체를 넘기지 않게
+const NO_SPOTS: KonoSongSpot[] = [];
 const CHIPS: [string, boolean][] = [
   [msg('전체'), false],
   [msg('코노만'), true],
@@ -77,6 +83,9 @@ function KonoMapScreen({route}: Props) {
   const [noLocation, setNoLocation] = useState(false); // 거절·못 찾음: 둘러보기는 되고 평가만 막힌다
   const [coinOnly, setCoinOnly] = useState(false);
   const [pin, setPin] = useState<KonoPin | null>(null);
+  const [settled, setSettled] = useState(0); // 지도가 멈춘 횟수. 움직이는 동안은 0
+  const idles = useRef(0);
+  const [region, setRegion] = useState<Region | null>(null); // 지금 보이는 곳. box는 이보다 넓다
   const [ratingId, setRatingId] = useState<number | null>(null); // 평가 카드를 연 코노
 
   const list = useQuery({
@@ -85,6 +94,27 @@ function KonoMapScreen({route}: Props) {
     enabled: box !== null && located,
     placeholderData: keepPreviousData,
   });
+  // 못 받아도 코노 지도는 그대로 쓴다(옛 서버에는 없는 주소)
+  const songs = useQuery({
+    queryKey: ['konoSongs', box],
+    queryFn: () => getKonoSongs(box!),
+    enabled: box !== null && located,
+    placeholderData: keepPreviousData,
+  });
+  const found = songs.data?.konos ?? NO_SPOTS;
+  const spots = useMemo(
+    () => (coinOnly ? found.filter(s => s.coin) : found), // 핀이 없는 코노에 말풍선만 뜨지 않게
+    [found, coinOnly],
+  );
+  const noSongs =
+    songs.data !== undefined &&
+    !songs.isPlaceholderData &&
+    region !== null &&
+    !spots.some(s => inRegion(region, s.lat, s.lng));
+  // 받아 온 범위 안, 화면 밖에 있으면 그곳이 가장 가깝다
+  const nearest = noSongs
+    ? nearestTo(spots, region) ?? songs.data?.nearest
+    : null;
   // 카카오 전화·링크가 들어 있어 react-query 메모리 캐시에만 둔다.
   const detail = useQuery({
     queryKey: ['kono', pin?.konoId],
@@ -183,7 +213,12 @@ function KonoMapScreen({route}: Props) {
         isShowScaleBar={false}
         logoAlign="TopRight" // 아래 카드가 네이버 로고를 가리지 않게
         locationOverlay={me ? {isVisible: true, position: me} : undefined}
-        onCameraIdle={({region}) => setBox(viewBox(region))}
+        onCameraChanged={() => setSettled(0)}
+        onCameraIdle={({region: now}) => {
+          setBox(viewBox(now));
+          setRegion(now);
+          setSettled(++idles.current);
+        }}
         onTapMap={() => setPin(null)}>
         {list.data?.konos.map(k => {
           const on = k.konoId === pin?.konoId;
@@ -201,6 +236,15 @@ function KonoMapScreen({route}: Props) {
           );
         })}
       </NaverMapView>
+      <SongBubbles
+        mapRef={mapRef}
+        spots={spots}
+        settled={settled}
+        onPress={spot => {
+          amplitude.track('kono_song_open');
+          setPin(spot);
+        }}
+      />
 
       <View
         pointerEvents="box-none"
@@ -242,6 +286,39 @@ function KonoMapScreen({route}: Props) {
             <CustomText style={styles.chipText}>{banner}</CustomText>
           </View>
         )}
+        {noSongs &&
+          (nearest ? (
+            <TouchableOpacity
+              testID="kono-song-nearest"
+              accessibilityRole="button"
+              onPress={() => {
+                amplitude.track('kono_song_nearest');
+                mapRef.current?.animateCameraTo({
+                  latitude: nearest.lat,
+                  longitude: nearest.lng,
+                  zoom: 15,
+                });
+              }}
+              style={[
+                styles.banner,
+                {backgroundColor: designatedColor.SURFACE},
+              ]}>
+              <CustomText
+                style={[styles.chipText, {color: designatedColor.ACCENT}]}>
+                {t('🎵 가장 가까운 노래 보러 가기')}
+              </CustomText>
+            </TouchableOpacity>
+          ) : (
+            <View
+              style={[
+                styles.banner,
+                {backgroundColor: designatedColor.SURFACE},
+              ]}>
+              <CustomText style={styles.chipText}>
+                {t('코노에서 ‘불렀어요’를 누르면 여기에 노래를 띄울 수 있어요')}
+              </CustomText>
+            </View>
+          ))}
         {noLocation && (
           <TouchableOpacity
             accessibilityRole="button"
@@ -296,6 +373,7 @@ function KonoMapScreen({route}: Props) {
             at={pin}
             isGuest={isGuest === true}
             canRate={canRate}
+            songs={found.find(s => s.konoId === pin?.konoId)?.songs}
             onRate={() => setRatingId(pin!.konoId)}
             onLogin={goLogin}
           />

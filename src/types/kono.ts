@@ -19,6 +19,22 @@ export interface KonoList {
   truncated: boolean;
 }
 
+// 코노 지도에 7일 떠 있는 노래. 누가 언제 불렀는지는 오지 않는다
+export interface KonoSong {
+  songId: number;
+  songNumber: number; // 0이면 번호를 모른다
+  songName: string;
+  artistName: string;
+  mine: boolean;
+}
+
+export type KonoSongSpot = KonoPin & {songs: KonoSong[]};
+
+export interface KonoSongs {
+  konos: KonoSongSpot[];
+  nearest: {lat: number; lng: number} | null; // 범위 안에 없을 때 가장 가까운 곳
+}
+
 export interface KonoRatingItem {
   avg: number | null;
   count: number;

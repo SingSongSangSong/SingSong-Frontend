@@ -6,9 +6,11 @@ import {
   KonoItem,
   KonoMachine,
   KonoPin,
+  KonoSong,
   KonoSongsPer1000,
 } from '../../types';
 import CustomText from '../text/CustomText';
+import KonoSongList from './KonoSongList';
 import {msg, t} from '../../i18n';
 
 type KonoSheetProps = {
@@ -16,6 +18,7 @@ type KonoSheetProps = {
   at: Pick<KonoPin, 'lat' | 'lng'> | null; // 길찾기 목적지
   isGuest: boolean;
   canRate: boolean;
+  songs?: KonoSong[]; // 지도에 떠 있는 노래
   onRate: () => void;
   onLogin: () => void;
 };
@@ -84,6 +87,7 @@ const KonoSheet = ({
   at,
   isGuest,
   canRate,
+  songs = [],
   onRate,
   onLogin,
 }: KonoSheetProps) => {
@@ -124,6 +128,10 @@ const KonoSheet = ({
       <CustomText style={[styles.small, muted]} numberOfLines={1}>
         {kono.address}
       </CustomText>
+
+      {songs.length > 0 && (
+        <KonoSongList key={kono.konoId} konoId={kono.konoId} songs={songs} />
+      )}
 
       {empty && !price ? (
         <CustomText style={[styles.body, styles.gap, muted]}>

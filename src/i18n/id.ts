@@ -811,6 +811,36 @@ const id: Record<string, string> = {
   '이제 영어로도 쓸 수 있어요. 설정에서 언어를 바꿔 보세요':
     'SingSong kini tersedia dalam bahasa Indonesia. Ganti bahasa di Pengaturan',
   '(알수없음)': '(Tidak diketahui)',
+  '띄우지 않고 닫기': 'Tutup tanpa menampilkan',
+  '이 노래를 코노 지도에 띄울까요?': 'Tampilkan lagu ini di peta karaoke?',
+  '{name} 위에 7일 동안 떠 있어요. 이름과 부른 시각은 보이지 않아요.':
+    'Lagu melayang di atas {name} selama 7 hari. Nama dan waktu kamu bernyanyi tidak ditampilkan.',
+  '(선택) 위치정보 이용 동의':
+    '(Opsional) Persetujuan penggunaan informasi lokasi',
+  '코노 50m 안인지는 폰에서만 확인하고, 어느 코노였는지를 회원 정보와 함께 7일 동안 저장해요. 설정에서 언제든 끌 수 있고, 끄면 바로 지워요.':
+    'Hanya ponselmu yang memeriksa apakah kamu dalam jarak 50 m. Kami menyimpan tempat karaokenya bersama data anggota selama 7 hari. Kamu bisa mematikannya kapan saja di Pengaturan, dan datanya langsung dihapus.',
+  '위치기반서비스 이용약관 보기': 'Lihat ketentuan layanan lokasi',
+  '만 14세 이상이에요': 'Saya berusia 14 tahun atau lebih',
+  띄우기: 'Tampilkan',
+  '동의하고 띄우기': 'Setuju dan tampilkan',
+  '오늘은 묻지 않기': 'Jangan tanya lagi hari ini',
+  '코노 지도에 띄웠어요. 7일 뒤에 사라져요':
+    'Lagumu ada di peta karaoke. Akan hilang dalam 7 hari',
+  '{name}에 떠 있는 노래 {n}곡': '{n} lagu melayang di atas {name}',
+  '지도에서 내렸어요': 'Sudah diturunkan dari peta',
+  내리기: 'Turunkan',
+  '나도 부를래': 'Aku juga mau nyanyi',
+  '🎵 여기서 부른 노래': '🎵 Lagu yang dinyanyikan di sini',
+  '띄운 노래를 모두 지웠어요': 'Semua lagumu sudah dihapus dari peta',
+  '코노 지도에 노래 띄우기': 'Tampilkan laguku di peta karaoke',
+  '위치정보 이용 동의를 끌까요?':
+    'Matikan persetujuan penggunaan informasi lokasi?',
+  '지도에 띄운 노래도 모두 지워져요.':
+    'Lagu yang kamu tampilkan di peta juga akan dihapus.',
+  끄기: 'Matikan',
+  '🎵 가장 가까운 노래 보러 가기': '🎵 Lihat lagu terdekat',
+  '코노에서 ‘불렀어요’를 누르면 여기에 노래를 띄울 수 있어요':
+    'Ketuk “Sudah dinyanyikan” di tempat karaoke untuk menampilkan lagu di sini',
 };
 
 export default id;

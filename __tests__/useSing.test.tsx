@@ -6,11 +6,16 @@ jest.mock('../src/api/explore-api', () => ({
   postSing: jest.fn(),
   deleteSing: jest.fn(),
 }));
+jest.mock('../src/utils/konoSong', () => ({
+  offerKonoSong: jest.fn(),
+  cancelKonoSong: jest.fn(),
+}));
 
 import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
 import useSing from '../src/hooks/useSing';
 import {deleteSing, postSing} from '../src/api/explore-api';
+import {cancelKonoSong, offerKonoSong} from '../src/utils/konoSong';
 
 let hook: ReturnType<typeof useSing>;
 const Probe = ({initial}: {initial: boolean}) => {
@@ -29,7 +34,10 @@ test('toggle은 불렀어요를 켰다 끈다', async () => {
   await act(() => hook.toggle());
   expect(postSing).toHaveBeenCalledWith(3);
   expect(hook.sung).toBe(true);
+  expect(offerKonoSong).toHaveBeenCalledWith(3);
+  expect(cancelKonoSong).not.toHaveBeenCalled();
   await act(() => hook.toggle());
+  expect(cancelKonoSong).toHaveBeenCalledWith(3);
   expect(deleteSing).toHaveBeenCalledWith(3);
   expect(hook.sung).toBe(false);
 });
@@ -39,6 +47,7 @@ test('실패하면 되돌린다', async () => {
   mount();
   await act(() => hook.toggle());
   expect(hook.sung).toBe(false);
+  expect(offerKonoSong).not.toHaveBeenCalled();
 });
 
 test('보내는 중 다시 누르면 무시한다', async () => {

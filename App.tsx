@@ -9,6 +9,7 @@ import AppStackNavigator from './src/navigations/stack/AppStackNavigator';
 import {CustomToast} from './src/components';
 import {BigNumberSheet} from './src/components/message/BigNumberSheet';
 import KeepPickerSheet from './src/components/message/KeepPickerSheet';
+import KonoSongSheet from './src/components/message/KonoSongSheet';
 import {ReminderConsentSheet} from './src/components/message/ReminderConsentSheet';
 import queryClient from './src/api/queryClient';
 import {getCrashlytics, log} from '@react-native-firebase/crashlytics';
@@ -458,6 +459,7 @@ function App(): React.JSX.Element {
                   <KeepPickerSheet />
                   <BigNumberSheet />
                   <ReminderConsentSheet />
+                  <KonoSongSheet />
                 </NavigationContainer>
               </QueryClientProvider>
             </SafeAreaProvider>
