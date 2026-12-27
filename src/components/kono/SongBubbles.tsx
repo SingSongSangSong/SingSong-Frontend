@@ -54,7 +54,8 @@ const Bubble = ({spot, onPress}: {spot: KonoSongSpot; onPress: () => void}) => {
         🎵 {title}
       </CustomText>
       {more > 0 && (
-        <CustomText style={[styles.text, {color: designatedColor.ACCENT}]}>
+        <CustomText
+          style={[styles.text, styles.more, {color: designatedColor.ACCENT}]}>
           {` +${more}`}
         </CustomText>
       )}
@@ -161,6 +162,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   text: {fontSize: 13, fontWeight: '600', flexShrink: 1},
+  more: {flexShrink: 0},
 });
 
 export default SongBubbles;
