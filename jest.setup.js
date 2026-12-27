@@ -54,7 +54,14 @@ jest.mock('react-native-google-mobile-ads', () => {
     BannerAdSize: {ANCHORED_ADAPTIVE_BANNER: 'ANCHORED_ADAPTIVE_BANNER'},
     InterstitialAd: adMock(),
     RewardedAd: adMock(),
-    AdEventType: {LOADED: 'loaded', CLOSED: 'closed', ERROR: 'error'},
+    AdEventType: {
+      LOADED: 'loaded',
+      CLOSED: 'closed',
+      ERROR: 'error',
+      IMPRESSION: 'impression',
+      CLICKED: 'clicked',
+      PAID: 'paid',
+    },
     RewardedAdEventType: {LOADED: 'loaded', EARNED_REWARD: 'earned_reward'},
     AdsConsent: {gatherConsent: jest.fn(() => Promise.resolve())},
   };

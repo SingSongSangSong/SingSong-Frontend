@@ -3,6 +3,7 @@ import {
   RewardedAd,
   RewardedAdEventType,
 } from 'react-native-google-mobile-ads';
+import {listenAdEvents} from './adEvents';
 import {adsEnabled, adUnitId, isAdsReady} from './adsConfig';
 
 export type RewardedResult = 'earned' | 'closed' | 'unavailable';
@@ -42,6 +43,7 @@ export const showRewarded = (): Promise<RewardedResult> => {
         settle(earned ? 'earned' : 'closed'),
       ),
       ad.addAdEventListener(AdEventType.ERROR, () => settle('unavailable')),
+      ...listenAdEvents(ad, 'rewarded'),
     );
     ad.load();
   });
