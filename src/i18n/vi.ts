@@ -408,6 +408,7 @@ const vi: Record<string, string> = {
   국내뮤지컬: 'Nhạc kịch Hàn',
   '비슷한 보관함에 많이 담긴 곡': 'Có nhiều trong danh sách tương tự',
   '보관한 곡 포함': 'Gồm cả bài đã lưu',
+  '최근 본 곡': 'Bài vừa xem',
   '고음 자신 있음 기준으로 골랐어요': 'Chọn cho người hát tốt nốt cao',
   '저음이 편한 기준으로 골랐어요': 'Chọn cho người hợp nốt trầm',
   '간단 검색 결과예요': 'Đây là kết quả tìm kiếm đơn giản',

@@ -36,6 +36,7 @@ import {
 } from '../../constants';
 import SettingsIcon from '../../assets/svg/settings.svg';
 import {logButtonClick, logTrack} from '../../utils';
+import type {SingNowSource} from '../../utils/singNow';
 import * as amplitude from '@amplitude/analytics-react-native';
 import useSongStore from '../../store/useSongStore';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -271,8 +272,9 @@ const HomeScreen = (props: HomeScreenProps) => {
     isMr: boolean,
     isLive: boolean,
     lyricsVideoId: string,
+    source?: SingNowSource,
   ) => {
-    amplitude.track('sing_now_song_button_click');
+    amplitude.track('sing_now_song_button_click', {source});
     logButtonClick('sing_now_song_button_click');
     props.navigation.navigate({
       name: homeStackNavigations.SONG_DETAIL,

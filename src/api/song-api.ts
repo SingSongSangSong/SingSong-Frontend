@@ -130,13 +130,20 @@ export async function getRcdRecommendationSearchLog() {
 
 // Same Song shape as the AI search result, so no mapping is needed.
 // basis: the line the server builds ("발라드·이별 · 남자 노래"), translated by tServer; absent on an old server.
+// recent: up to 3 songs the member opened last; absent on an old server.
 export async function getSingNow(): Promise<{
   songs: Song[];
+  recent?: Song[];
   needsTaste: boolean;
   basis?: string;
 }> {
   const res = await axiosInstance.get<{
-    data: {songs: Song[]; needsTaste: boolean; basis?: string};
+    data: {
+      songs: Song[];
+      recent?: Song[];
+      needsTaste: boolean;
+      basis?: string;
+    };
     message: string;
   }>(API_SONG.SING_NOW);
   return res.data.data;

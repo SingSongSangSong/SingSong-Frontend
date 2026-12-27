@@ -411,6 +411,7 @@ const en: Record<string, string> = {
   국내뮤지컬: 'Korean musicals',
   '비슷한 보관함에 많이 담긴 곡': 'Popular in similar lists',
   '보관한 곡 포함': 'Saved songs included',
+  '최근 본 곡': 'Recently viewed',
   '고음 자신 있음 기준으로 골랐어요': 'Picked for someone good at high notes',
   '저음이 편한 기준으로 골랐어요':
     'Picked for someone comfortable with low notes',
