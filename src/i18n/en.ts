@@ -271,37 +271,33 @@ const en: Record<string, string> = {
   '아직 없어요': 'No votes yet',
   쉬워요: 'Easy',
   어려워요: 'Hard',
-  '특정 노래와 가수 기반 추천': 'Songs like one you know',
-  '특정 옥타브 범위로 검색하기': 'Songs within a vocal range',
-  '특정 노래&가수와 유사한 옥타브 노래 검색':
-    'Songs with the same range as another song',
-  '난이도에 따른 노래 검색': 'Easy or hard songs',
-  '특정 상황에 맞는 노래 추천': 'Songs for a moment',
-  '연도, 장르, 성별에 따른 검색': 'By year, genre or singer',
-  '사용자가 노래와 가수 한 곡을 입력하면, 그 곡과 비슷한 분위기나 장르의 노래를 추천합니다.':
-    "Name a song and its artist, and we'll suggest songs with a similar mood or genre.",
-  '특정 옥타브 범위를 지정하여 그 음역대에 맞는 노래를 추천합니다.':
-    "Tell us the highest note you can sing, and we'll suggest songs in that range.",
-  '입력한 노래의 옥타브 범위를 기준으로 비슷한 음역대의 노래를 추천합니다.':
-    "We'll suggest songs with about the same range as the one you name.",
-  '노래의 난이도(쉬움 또는 어려움) 기준으로 적합한 노래를 추천합니다.':
-    "We'll suggest songs that are easy or hard to sing.",
-  '특정 상황에 적합한 분위기의 노래를 추천합니다. 예를 들어, 이별이나 크리스마스와 같은 특별한 상황에 맞는 곡을 제안합니다.':
-    "We'll suggest songs that suit the moment, such as a breakup or Christmas.",
-  '특정 연도, 장르 또는 성별에 따라 필터링된 노래를 추천합니다.':
-    "We'll suggest songs from a year, a genre, or by male or female singers.",
-  '빅뱅의 뱅뱅뱅과 비슷한 노래를 추천해줘':
-    'Recommend songs like BANG BANG BANG by BIGBANG',
-  '3옥타브 레보다 낮은 남자 노래 추천해줘':
-    'Recommend male songs that stay below D5',
-  'Day6의 ‘예뻤어’와 비슷한 옥타브 노래 추천해줘':
-    'Recommend songs with the same range as You Were Beautiful by DAY6',
-  '완전 어려운 노래 추천해줘 또는 쉬운 남자 노래 추천해줘':
-    'Recommend easy songs by male singers',
-  '헤어졌을 때 부를만한 노래 추천해줘 또는 캐롤 노래 추천해줘':
-    'Recommend songs to sing after a breakup',
-  '2010년대 랩/힙합 노래 추천해줘 최근 남자 노래 추천해줘':
-    'Recommend hip-hop songs from the 2010s',
+  '노래·가수와 비슷한 노래': 'Similar to a song or artist',
+  '내 보관함에서 고르기': 'Pick from my lists',
+  '상황과 분위기': 'Moments and moods',
+  '고음·저음, 쉬운 곡·어려운 곡': 'High or low, easy or hard',
+  '연도·장르·성별': 'Year, genre, male/female',
+  '빼고 싶은 것과 곡 수': 'Leave things out, set how many',
+  '곡이나 가수를 말하면 그와 비슷한 노래를 찾아요.':
+    "Name a song or an artist and we'll find songs like it.",
+  '담아 둔 노래 중에서 골라 주거나, 그와 비슷한 노래를 찾아요.':
+    "We'll pick from the songs you saved, or find songs like them.",
+  '비 오는 날, 이별, 회식, 축가, 마무리 곡처럼 상황을 말해 보세요.':
+    'Tell us the moment: a rainy day, a breakup, a work party, a wedding, the last song of the night.',
+  '목 상태나 실력에 맞는 노래를 찾아요.':
+    "We'll find songs that fit your voice today and your skill.",
+  '시대, 장르, 남녀, 아이돌처럼 조건을 섞어도 돼요.':
+    'Mix an era, a genre, male or female singers, or idols.',
+  '“~ 말고”로 빼고, 몇 곡인지도 말할 수 있어요.':
+    'Say “not …” to leave something out, and how many songs you want.',
+  '빅뱅의 붉은노을이랑 비슷한 노래 추천해줘':
+    'Recommend songs like Sunset Glow by BIGBANG',
+  '내 보관함에 있는 곡 중에 중복없이 10곡 뽑아줘':
+    'Pick 10 songs from my lists, no repeats',
+  '비 오는 날 부르기 좋은 여자 발라드': 'Female ballads for a rainy day',
+  '완전 어려운 노래 추천해줘': 'Recommend really hard songs',
+  '2006-2013 누구나 아는 노래': 'Songs everyone knows from 2006 to 2013',
+  '아이유 말고 여자 솔로 노래 10곡':
+    '10 songs by female solo singers, but not IU',
   이별: 'Breakup',
   발라드: 'Ballads',
   썸: 'Crush',
