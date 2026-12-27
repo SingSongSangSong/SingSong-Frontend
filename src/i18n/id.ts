@@ -841,6 +841,10 @@ const id: Record<string, string> = {
   '🎵 가장 가까운 노래 보러 가기': '🎵 Lihat lagu terdekat',
   '코노에서 ‘불렀어요’를 누르면 여기에 노래를 띄울 수 있어요':
     'Ketuk “Sudah dinyanyikan” di tempat karaoke untuk menampilkan lagu di sini',
+  '이 추천 어땠어요?': 'Bagaimana rekomendasinya?',
+  '알려줘서 고마워요': 'Terima kasih sudah memberi tahu',
+  좋았어요: 'Bagus',
+  별로예요: 'Kurang cocok',
 };
 
 export default id;

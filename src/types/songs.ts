@@ -45,6 +45,7 @@ interface LlmSongResponse {
   data: {
     songs: Song[];
     message?: string;
+    logId?: number;
     limited?: boolean;
     canWatchAd?: boolean;
     remaining?: number;

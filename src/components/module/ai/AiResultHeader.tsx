@@ -13,12 +13,14 @@ import KeepFilledIcon from '../../../assets/svg/keepFilledIcon.svg';
 import {SongName} from '../../../hooks/useSongName';
 import {t} from '../../../i18n';
 import {tServer} from '../../../i18n/server';
+import {AiFeedbackRow} from './AiFeedbackRow';
 
 type AiResultHeaderProps = {
   query?: string;
   songs: Song[];
   message?: string;
   character: string;
+  logId?: number; // 서버가 준 이 답의 번호. 없으면 평가 줄을 그리지 않는다
   onPressSong: (song: Song) => void;
   onKeepAddPress: (songId: number) => void | Promise<boolean | null | void>;
   onKeepRemovePress: (songId: number) => void | Promise<boolean | null | void>;
@@ -30,6 +32,7 @@ export const AiResultHeader = ({
   songs,
   message,
   character,
+  logId,
   onPressSong,
   onKeepAddPress,
   onKeepRemovePress,
@@ -164,6 +167,8 @@ export const AiResultHeader = ({
           </View>
         </TouchableOpacity>
       ) : null}
+
+      {top && logId ? <AiFeedbackRow logId={logId} /> : null}
 
       {songs.length > 1 ? (
         <CustomText

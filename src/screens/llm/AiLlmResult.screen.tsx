@@ -56,6 +56,7 @@ function AiLlmResultScreen(props: AiLlmResultScreenProps) {
       songs={songs}
       message={props.route.params.resultMessage}
       character={props.route.params.character}
+      logId={props.route.params.logId}
       onPressSong={handleOnPressSong}
       onKeepAddPress={aiLlmResultHandler.handleOnKeepAddPress}
       onKeepRemovePress={aiLlmResultHandler.handleOnKeepRemovePress}

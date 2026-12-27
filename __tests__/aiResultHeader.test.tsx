@@ -4,6 +4,13 @@ import {Text} from 'react-native';
 import {aiPickMessage} from '../src/utils/aiPickMessage';
 import {AiResultHeader} from '../src/components/module/ai/AiResultHeader';
 import {Song} from '../src/types';
+import * as amplitude from '@amplitude/analytics-react-native';
+import {putAiFeedback} from '../src/api/song-api';
+
+jest.mock('@amplitude/analytics-react-native', () => ({track: jest.fn()}));
+jest.mock('../src/api/song-api', () => ({
+  putAiFeedback: jest.fn(() => Promise.resolve()),
+}));
 
 const svg = () => {
   const {View: V} = require('react-native');
@@ -14,6 +21,10 @@ jest.mock('../src/assets/svg/sangsong.svg', () => svg());
 jest.mock('../src/assets/svg/whiteLogo.svg', () => svg());
 jest.mock('../src/assets/svg/keepIcon.svg', () => svg());
 jest.mock('../src/assets/svg/keepFilledIcon.svg', () => svg());
+jest.mock('../src/assets/svg/like.svg', () => svg());
+jest.mock('../src/assets/svg/filledLike.svg', () => svg());
+jest.mock('../src/assets/svg/dislike.svg', () => svg());
+jest.mock('../src/assets/svg/filledDislike.svg', () => svg());
 
 const song = (over: Partial<Song> = {}): Song => ({
   songId: 1,
@@ -121,5 +132,61 @@ describe('AiResultHeader', () => {
   });
   it('singsong character title', () => {
     expect(render({character: 'singsong'}).text).toContain('싱송이의 1순위');
+  });
+});
+
+describe('AiResultHeader feedback', () => {
+  const put = putAiFeedback as jest.Mock;
+  const track = amplitude.track as jest.Mock;
+  beforeEach(() => {
+    put.mockClear();
+    track.mockClear();
+  });
+  const press = (r: TestRenderer.ReactTestRenderer, testID: string) =>
+    act(async () => {
+      r.root.findByProps({testID}).props.onPress();
+    });
+  const textOf = (r: TestRenderer.ReactTestRenderer) =>
+    JSON.stringify(r.toJSON());
+
+  it('is hidden without a log id, and when nothing was found', () => {
+    for (const {r} of [render(), render({logId: 77, songs: []})]) {
+      expect(r.root.findAllByProps({testID: 'ai-feedback-good'})).toHaveLength(
+        0,
+      );
+    }
+  });
+
+  it('saves the tap, says thanks, and lets them change it', async () => {
+    const {r, text} = render({logId: 77});
+    expect(text).toContain('이 추천 어땠어요?');
+
+    await press(r, 'ai-feedback-good');
+    expect(put.mock.calls).toEqual([[77, true]]);
+    expect(track.mock.calls).toEqual([['ai_result_feedback', {good: true}]]);
+    expect(textOf(r)).toContain('알려줘서 고마워요');
+    expect(textOf(r)).not.toContain('이 추천 어땠어요?');
+    const selected = (testID: string) =>
+      r.root.findByProps({testID}).props.accessibilityState.selected;
+    expect([selected('ai-feedback-good'), selected('ai-feedback-bad')]).toEqual(
+      [true, false],
+    );
+
+    await press(r, 'ai-feedback-bad');
+    await press(r, 'ai-feedback-bad'); // the same answer again sends nothing
+    expect(put.mock.calls).toEqual([
+      [77, true],
+      [77, false],
+    ]);
+    expect([selected('ai-feedback-good'), selected('ai-feedback-bad')]).toEqual(
+      [false, true],
+    );
+  });
+
+  it('a failed save stays quiet', async () => {
+    put.mockRejectedValueOnce(new Error('offline'));
+    const {r} = render({logId: 77});
+    await press(r, 'ai-feedback-bad');
+    expect(textOf(r)).toContain('알려줘서 고마워요');
   });
 });

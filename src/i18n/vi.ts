@@ -832,6 +832,10 @@ const vi: Record<string, string> = {
   '🎵 가장 가까운 노래 보러 가기': '🎵 Xem bài hát gần nhất',
   '코노에서 ‘불렀어요’를 누르면 여기에 노래를 띄울 수 있어요':
     'Nhấn “Đã hát” ở quán karaoke để hiện bài hát tại đây',
+  '이 추천 어땠어요?': 'Gợi ý này thế nào?',
+  '알려줘서 고마워요': 'Cảm ơn bạn đã cho biết',
+  좋았어요: 'Hay',
+  별로예요: 'Chưa ổn',
 };
 
 export default vi;
