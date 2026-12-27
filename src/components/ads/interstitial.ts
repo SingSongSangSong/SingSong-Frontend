@@ -1,4 +1,5 @@
 import {AdEventType, InterstitialAd} from 'react-native-google-mobile-ads';
+import {listenAdEvents} from './adEvents';
 import {
   adsEnabled,
   adUnitId,
@@ -37,6 +38,7 @@ const load = () => {
       load();
     }),
     next.addAdEventListener(AdEventType.ERROR, release),
+    ...listenAdEvents(next, 'interstitial'),
   );
   next.load();
 };
