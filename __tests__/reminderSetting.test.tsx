@@ -51,9 +51,9 @@ const save = (agreed: boolean) =>
   mockStorage.set('REMINDER_CONSENT', JSON.stringify({agreed, at: ''}));
 
 let r: TestRenderer.ReactTestRenderer;
-const render = () =>
+const render = (isGuest = false) =>
   act(async () => {
-    r = TestRenderer.create(<ReminderSettingRow />);
+    r = TestRenderer.create(<ReminderSettingRow isGuest={isGuest} />);
     await flush();
   });
 const row = () => r.root.findByProps({testID: 'reminder-switch'}).props;
@@ -100,6 +100,58 @@ describe('노래 알림 스위치', () => {
     expect(await loadConsent()).toMatchObject({agreed: false});
     expect(amplitude.track).toHaveBeenCalledWith('reminder_stop', {
       where: 'setting',
+    });
+  });
+
+  describe('종류별 스위치', () => {
+    const kinds = ['newSong', 'peerChart', 'weekend'];
+    const switches = () =>
+      kinds.flatMap(kind =>
+        r.root
+          .findAllByProps({testID: `reminder-${kind}`})
+          .slice(0, 1)
+          .map(node => [kind, node.props.value]),
+      );
+    const press = (kind: string, on: boolean) =>
+      act(async () => {
+        r.root
+          .findByProps({testID: `reminder-${kind}`})
+          .props.onValueChange(on);
+        await flush();
+      });
+
+    it('동의했을 때만 보이고, 하나를 꺼도 나머지와 전체는 켜져 있다', async () => {
+      await render();
+      expect(switches()).toEqual([]);
+      act(() => r.unmount());
+      save(true);
+      await render();
+      expect(switches()).toEqual(kinds.map(kind => [kind, true]));
+      await press('newSong', false);
+      expect(switches()).toEqual([
+        ['newSong', false],
+        ['peerChart', true],
+        ['weekend', true],
+      ]);
+      expect(row().value).toBe(true);
+    });
+
+    it('모두 끄면 전체도 꺼지고 숨는다', async () => {
+      save(true);
+      await render();
+      for (const kind of kinds) {
+        await press(kind, false);
+      }
+      expect(row().value).toBe(false);
+      expect(switches()).toEqual([]);
+    });
+
+    it('게스트에게는 받을 수 있는 주말 알림만 보인다', async () => {
+      save(true);
+      await render(true);
+      expect(switches()).toEqual([['weekend', true]]);
+      await press('weekend', false);
+      expect(row().value).toBe(false);
     });
   });
 
@@ -171,7 +223,7 @@ describe('로그아웃과 탈퇴', () => {
       await flush();
     });
     const put = putMarketingConsent as jest.Mock;
-    expect(put.mock.calls).toEqual([[false]]);
+    expect(put.mock.calls).toEqual([[{agreed: false}]]);
     expect(put.mock.invocationCallOrder[0]).toBeLessThan(
       (postMemberLogout as jest.Mock).mock.invocationCallOrder[0],
     );

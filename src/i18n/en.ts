@@ -190,6 +190,9 @@ const en: Record<string, string> = {
     'Add them once and every game is ready to play',
   '요즘 많이 부르고 담은 노래': 'Songs people sing and save now',
   '노래 알림': 'Song reminders',
+  '좋아하는 가수 신곡': 'New songs from artists you like',
+  '내 또래 차트 (목요일)': 'Your age group chart (Thu)',
+  '주말에 부를 노래 (금·토)': 'Songs for the weekend (Fri, Sat)',
   '휴대폰 설정에서 알림을 켜 주세요':
     'Turn on notifications in your phone settings',
   '코노 방 열려 있어요': 'Your karaoke room is open',

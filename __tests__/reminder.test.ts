@@ -19,7 +19,11 @@ jest.mock('@amplitude/analytics-react-native', () => ({track: jest.fn()}));
 import * as amplitude from '@amplitude/analytics-react-native';
 import notifee, {AlarmType, EventType} from 'react-native-notify-kit';
 import {getKeepV2} from '../src/api/keep-api';
-import {getMarketingConsent, putMarketingConsent} from '../src/api/member-api';
+import {
+  getMarketingConsent,
+  type MarketingConsent,
+  putMarketingConsent,
+} from '../src/api/member-api';
 import useDeeplinkStore from '../src/store/useDeeplinkStore';
 import {applyLang} from '../src/i18n';
 import {useLangStore} from '../src/store/useLangStore';
@@ -34,6 +38,7 @@ import {
   loadConsent,
   refreshReminders,
   resendConsentAfterLogin,
+  setReminderKind,
   stopReminders,
   syncConsent,
 } from '../src/utils/reminder';
@@ -62,7 +67,7 @@ beforeEach(async () => {
   useDeeplinkStore.setState({deeplink: '', isDeepLinkReceived: false});
   jest.clearAllMocks();
   put.mockReset().mockResolvedValue(undefined);
-  serverConsent.mockReset().mockResolvedValue(false);
+  serverConsent.mockReset().mockResolvedValue({agreed: false});
 });
 
 describe('refreshReminders', () => {
@@ -231,17 +236,17 @@ describe('동의를 서버에 보내기', () => {
   it('동의하면 true, 끄면 false를 한 번씩 보낸다', async () => {
     await agreeReminders(WED);
     await flush();
-    expect(put.mock.calls).toEqual([[true]]);
+    expect(put.mock.calls).toEqual([[{agreed: true}]]);
     expect(unsynced()).toBeUndefined();
     await stopReminders('setting', WED);
     await flush();
-    expect(put.mock.calls).toEqual([[true], [false]]);
+    expect(put.mock.calls).toEqual([[{agreed: true}], [{agreed: false}]]);
   });
 
   it('받지 않기도 false를 보낸다', async () => {
     await declineReminders();
     await flush();
-    expect(put.mock.calls).toEqual([[false]]);
+    expect(put.mock.calls).toEqual([[{agreed: false}]]);
   });
 
   it('실패하면 표시를 남기고, 앱을 열 때 다시 보낸 뒤 지운다', async () => {
@@ -253,7 +258,7 @@ describe('동의를 서버에 보내기', () => {
     put.mockReset().mockResolvedValue(undefined);
     await refreshReminders(WED);
     await flush();
-    expect(put.mock.calls).toEqual([[true]]);
+    expect(put.mock.calls).toEqual([[{agreed: true}]]);
     expect(unsynced()).toBeUndefined();
   });
 
@@ -264,7 +269,7 @@ describe('동의를 서버에 보내기', () => {
     put.mockReset().mockResolvedValue(undefined);
     await refreshReminders(WED); // 동의가 없어 일찍 끝나는 길
     await flush();
-    expect(put.mock.calls).toEqual([[false]]);
+    expect(put.mock.calls).toEqual([[{agreed: false}]]);
     expect(unsynced()).toBeUndefined();
   });
 
@@ -287,7 +292,7 @@ describe('동의를 서버에 보내기', () => {
     const stopping = stopReminders('notification', WED).then(done);
     await flush();
     await flush();
-    expect(put.mock.calls).toEqual([[false]]);
+    expect(put.mock.calls).toEqual([[{agreed: false}]]);
     expect(notifee.displayNotification).toHaveBeenCalled(); // 결과는 먼저 보여 준다
     expect(done).not.toHaveBeenCalled();
     release();
@@ -319,7 +324,7 @@ describe('동의를 서버에 보내기', () => {
     await stopReminders('setting', WED);
     release();
     await syncConsent();
-    expect(put.mock.calls).toEqual([[true], [false]]);
+    expect(put.mock.calls).toEqual([[{agreed: true}], [{agreed: false}]]);
     expect(unsynced()).toBeUndefined();
   });
 
@@ -355,7 +360,7 @@ describe('동의를 서버에 보내기', () => {
     await flush();
     expect(unsynced()).toBe('1');
     const atSend: unknown[][] = [];
-    put.mockReset().mockImplementation(async (agreed: boolean) => {
+    put.mockReset().mockImplementation(async ({agreed}: MarketingConsent) => {
       atSend.push([agreed, unsynced(), mockStorage.has('REMINDER_CONSENT')]);
     });
     await clearReminders();
@@ -387,7 +392,7 @@ describe('서버 동의 맞추기', () => {
   const unsynced = () => mockStorage.get('REMINDER_CONSENT_UNSYNCED');
 
   it('기록이 없고 서버가 동의면 폰에만 동의로 적고 예약한다', async () => {
-    serverConsent.mockResolvedValueOnce(true);
+    serverConsent.mockResolvedValueOnce({agreed: true});
     await refreshReminders(WED);
     await flush();
     expect(await loadConsent()).toMatchObject({agreed: true});
@@ -415,12 +420,12 @@ describe('서버 동의 맞추기', () => {
   });
 
   it('서버를 기다리는 사이에 답하거나 로그아웃하면 서버 값으로 덮지 않는다', async () => {
-    let answer!: (v: boolean) => void;
+    let answer!: (v: MarketingConsent) => void;
     serverConsent.mockReturnValueOnce(new Promise(r => (answer = r)));
     const refreshing = refreshReminders(WED);
     await flush();
     await declineReminders();
-    answer(true);
+    answer({agreed: true});
     await refreshing;
     expect(await loadConsent()).toMatchObject({agreed: false});
 
@@ -429,7 +434,7 @@ describe('서버 동의 맞추기', () => {
     const again = refreshReminders(WED);
     await flush();
     await clearReminders();
-    answer(true);
+    answer({agreed: true});
     await again;
     expect(await loadConsent()).toBeNull();
   });
@@ -444,7 +449,129 @@ describe('서버 동의 맞추기', () => {
     await resendConsentAfterLogin();
     expect(unsynced()).toBe('1');
     await syncConsent();
-    expect(put).toHaveBeenCalledWith(false);
+    expect(put).toHaveBeenCalledWith({agreed: false});
+  });
+});
+
+describe('종류별로 끄고 켜기', () => {
+  const kinds = () => useReminderStore.getState().kinds;
+  const all = {newSong: true, peerChart: true, weekend: true};
+  const agreeQuietly = async () => {
+    await agreeReminders(WED);
+    await syncConsent();
+    jest.clearAllMocks();
+  };
+
+  it('동의하면 셋 다 켜지고, 종류가 없는 옛 기록도 셋 다 켜짐이다', async () => {
+    mockStorage.set('REMINDER_CONSENT', '{"agreed":true,"at":""}');
+    await loadConsent();
+    expect(kinds()).toEqual(all);
+    await agreeReminders(WED);
+    expect(kinds()).toEqual(all);
+  });
+
+  it('바꾼 종류만 서버에 보내고 나머지는 계속 받는다', async () => {
+    await agreeQuietly();
+    await setReminderKind('newSong', false);
+    await syncConsent();
+    expect(put.mock.calls).toEqual([[{agreed: true, newSong: false}]]);
+    expect(kinds()).toEqual({...all, newSong: false});
+    expect(cancel).not.toHaveBeenCalled();
+    expect(track).toHaveBeenCalledWith('reminder_kind_toggle', {
+      kind: 'newSong',
+      on: false,
+    });
+    // 이미 보낸 것은 다시 보내지 않는다.
+    await setReminderKind('peerChart', false);
+    await syncConsent();
+    expect(put).toHaveBeenLastCalledWith({agreed: true, peerChart: false});
+    expect(kinds()).toEqual({newSong: false, peerChart: false, weekend: true});
+  });
+
+  it('종류가 없는 응답이 와도 고른 값은 남는다', async () => {
+    await agreeQuietly();
+    put.mockResolvedValue({agreed: true});
+    await setReminderKind('newSong', false);
+    await syncConsent();
+    expect(kinds()).toEqual({...all, newSong: false});
+  });
+
+  it('주말 알림을 끄면 예약을 지우고, 켜면 다시 예약한다', async () => {
+    await agreeQuietly();
+    await setReminderKind('weekend', false);
+    expect(cancel).toHaveBeenCalledWith();
+    await refreshReminders(WED);
+    expect(create).not.toHaveBeenCalled();
+    await setReminderKind('weekend', true);
+    expect(create).toHaveBeenCalled();
+  });
+
+  it('마지막 하나를 끄면 전체를 끄고, 다시 동의하면 셋 다 켜진다', async () => {
+    await agreeQuietly();
+    await setReminderKind('newSong', false);
+    await setReminderKind('peerChart', false);
+    await setReminderKind('weekend', false);
+    await syncConsent();
+    expect(await loadConsent()).toMatchObject({agreed: false});
+    expect(put).toHaveBeenLastCalledWith({agreed: false});
+    await agreeReminders(WED);
+    expect(kinds()).toEqual(all);
+  });
+
+  it('게스트는 주말 알림만 받으니 그것을 끄면 전체가 꺼진다', async () => {
+    await agreeQuietly();
+    await setReminderKind('weekend', false, true);
+    expect(await loadConsent()).toMatchObject({agreed: false});
+  });
+
+  it('못 보낸 선택은 앱을 다시 열 때 보낸다', async () => {
+    await agreeQuietly();
+    put.mockRejectedValueOnce(new Error('offline'));
+    await setReminderKind('peerChart', false);
+    await syncConsent();
+    expect(kinds().peerChart).toBe(false);
+    await refreshReminders(WED);
+    await syncConsent();
+    expect(put).toHaveBeenLastCalledWith({agreed: true, peerChart: false});
+    expect(kinds().peerChart).toBe(false);
+  });
+
+  it('보내는 사이에 바꾸거나 끄면 늦은 응답이 덮지 않는다', async () => {
+    await agreeQuietly();
+    let release!: (v: unknown) => void;
+    const late = () => put.mockReturnValueOnce(new Promise(r => (release = r)));
+    late();
+    await setReminderKind('newSong', false);
+    await flush();
+    await setReminderKind('peerChart', false);
+    release({agreed: true, ...all, newSong: false});
+    await syncConsent();
+    expect(kinds()).toEqual({...all, newSong: false, peerChart: false});
+
+    late();
+    await setReminderKind('newSong', true);
+    await flush();
+    await stopReminders('setting', WED);
+    release({agreed: true, ...all});
+    await syncConsent();
+    expect(await loadConsent()).toMatchObject({agreed: false});
+    expect(put).toHaveBeenLastCalledWith({agreed: false});
+  });
+
+  it('서버에 꺼 둔 종류가 있으면 그대로 따르고 주말 예약도 지운다', async () => {
+    const server = {agreed: true, ...all, newSong: false, weekend: false};
+    serverConsent.mockResolvedValueOnce(server);
+    await refreshReminders(WED);
+    expect(kinds()).toEqual({newSong: false, peerChart: true, weekend: false});
+    expect(create).not.toHaveBeenCalled();
+
+    // 새 폰에서 창으로 동의했는데 서버에 이미 고른 값이 있는 경우
+    mockStorage.clear();
+    put.mockResolvedValue(server);
+    await agreeReminders(WED);
+    await syncConsent();
+    expect(kinds()).toEqual({newSong: false, peerChart: true, weekend: false});
+    expect(order(cancel)).toBeGreaterThan(order(create));
   });
 });
 
