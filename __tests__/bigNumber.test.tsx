@@ -7,7 +7,7 @@ jest.mock('../src/assets/svg/keepIcon.svg', () => 'Svg');
 jest.mock('../src/assets/svg/keepFilledIcon.svg', () => 'Svg');
 
 import React from 'react';
-import {Modal, View} from 'react-native';
+import {Keyboard, Modal, View} from 'react-native';
 import * as amplitude from '@amplitude/analytics-react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {postSongNames} from '../src/api/songName-api';
@@ -73,7 +73,8 @@ const texts = () =>
     .findAll(n => (n.type as string) === 'Text')
     .map(n => [].concat(n.props.children).join(''));
 const tap = (label: string) => act(() => button(label).props.onPress());
-const NUMBER = 'Show the number large';
+// 화면을 읽어 주는 기능이 번호도 읽어야 한다
+const NUMBER = '48570 Show the number large';
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -117,6 +118,14 @@ it.each([
   },
 );
 
+it('번호를 크게 볼 때 키보드를 내린다', async () => {
+  const dismiss = jest.spyOn(Keyboard, 'dismiss');
+  await mount(search);
+  expect(dismiss).not.toHaveBeenCalled();
+  tap(NUMBER);
+  expect(dismiss).toHaveBeenCalledTimes(1);
+});
+
 it('닫기와 뒤로가기로 닫힌다', async () => {
   await mount(search);
   tap(NUMBER);
@@ -140,6 +149,6 @@ it('한국어이거나 번호 누르기를 안 켠 줄은 지금 그대로다', 
   act(() => r.unmount());
   applyLang('ko');
   await mount(search);
-  expect(button('번호 크게 보기')).toBeUndefined();
+  expect(button('48570 번호 크게 보기')).toBeUndefined();
   expect(r.root.findAllByType(Modal)).toHaveLength(0);
 });

@@ -31,7 +31,7 @@ const SongNumberPill = ({song, from}: Props) => {
   return (
     <TouchableOpacity
       accessibilityRole="button"
-      accessibilityLabel={t('번호 크게 보기')}
+      accessibilityLabel={`${song.songNumber} ${t('번호 크게 보기')}`}
       hitSlop={{top: 14, bottom: 14, left: 10, right: 6}}
       onPress={() => openBigNumber(song, from)}>
       {pill}

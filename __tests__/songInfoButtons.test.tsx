@@ -134,7 +134,7 @@ it('외국어 곡 화면의 번호를 누르면 크게 보인다', async () => {
     const r = await mount({songNumber: 48570});
     const pill = r.root.findAll(
       n =>
-        n.props.accessibilityLabel === 'Show the number large' &&
+        n.props.accessibilityLabel === '48570 Show the number large' &&
         n.props.onPress,
     )[0];
     act(() => pill.props.onPress());

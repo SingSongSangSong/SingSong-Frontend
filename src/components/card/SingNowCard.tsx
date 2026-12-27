@@ -49,7 +49,7 @@ const SingNowCard = ({
       {onPressNumber ? (
         <TouchableOpacity
           accessibilityRole="button"
-          accessibilityLabel={t('번호 크게 보기')}
+          accessibilityLabel={`${item.songNumber} ${t('번호 크게 보기')}`}
           onPress={onPressNumber}>
           {number}
         </TouchableOpacity>

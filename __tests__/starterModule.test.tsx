@@ -105,7 +105,7 @@ it('대표곡 20곡을 보이고, 카드는 곡 화면을, 번호는 큰 번호�
       .findAll(
         n =>
           typeof n.type !== 'string' &&
-          n.props.accessibilityLabel === 'Show the number large' &&
+          n.props.accessibilityLabel === '1001 Show the number large' &&
           n.props.onPress,
       )[0]
       .props.onPress(),
