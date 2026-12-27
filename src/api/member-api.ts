@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {getMessaging, getToken} from '@react-native-firebase/messaging';
 import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
 import {getLang, type Lang} from '../i18n';
+import type {PushKinds} from '../store/useReminderStore';
 import type {MemberPreference, SingGender, VocalRange} from '../types/userInfo';
 
 // : Promise<Tarot>
@@ -151,12 +152,21 @@ export async function putMemberLang(
   await axiosInstance.put(API_MEMBER.LANG, {deviceToken, lang});
 }
 
-export async function putMarketingConsent(agreed: boolean): Promise<void> {
-  await axiosInstance.put(API_MEMBER.MARKETING_CONSENT, {agreed});
+// 광고 동의와 종류별 선택. 종류를 안 보내면 서버가 저장된 값을 그대로 둔다.
+export type MarketingConsent = {agreed: boolean} & Partial<PushKinds>;
+
+// 저장된 결과를 돌려준다.
+export async function putMarketingConsent(
+  consent: MarketingConsent,
+): Promise<MarketingConsent | undefined> {
+  const res = await axiosInstance.put(API_MEMBER.MARKETING_CONSENT, consent);
+  return res.data.data;
 }
 
-// 서버에 저장된 이 회원의 광고 동의. 저장한 적이 없으면 false.
-export async function getMarketingConsent(): Promise<boolean> {
+// 서버에 저장된 이 회원의 광고 동의. 저장한 적이 없으면 agreed가 false.
+export async function getMarketingConsent(): Promise<
+  MarketingConsent | undefined
+> {
   const res = await axiosInstance.get(API_MEMBER.MARKETING_CONSENT);
-  return res.data.data?.agreed === true;
+  return res.data.data;
 }

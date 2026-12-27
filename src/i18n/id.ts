@@ -192,6 +192,9 @@ const id: Record<string, string> = {
   '요즘 많이 부르고 담은 노래':
     'Lagu yang sedang banyak dinyanyikan dan disimpan',
   '노래 알림': 'Pengingat lagu',
+  '좋아하는 가수 신곡': 'Lagu baru artis favoritmu',
+  '내 또래 차트 (목요일)': 'Tangga lagu seusiamu (Kamis)',
+  '주말에 부를 노래 (금·토)': 'Lagu untuk akhir pekan (Jumat, Sabtu)',
   '휴대폰 설정에서 알림을 켜 주세요':
     'Aktifkan notifikasi di pengaturan ponsel',
   '코노 방 열려 있어요': 'Ruang karaokemu sedang terbuka',

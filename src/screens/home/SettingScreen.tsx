@@ -11,6 +11,7 @@ import {
   Image,
   Linking,
   SafeAreaView,
+  ScrollView,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -102,7 +103,7 @@ function SettingScreen(props: SettingScreenProps) {
 
   return (
     <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
-      <View style={tw`flex-1`}>
+      <ScrollView>
         <View style={tw`mx-4 py-4`}>
           <CustomText style={tw`text-[${designatedColor.DARK_GRAY}]`}>
             {t('내 계정')}
@@ -190,7 +191,7 @@ function SettingScreen(props: SettingScreenProps) {
           </CustomText>
           <View style={tw`mt-2`}>
             <View style={tw`items-start`}>
-              <ReminderSettingRow />
+              <ReminderSettingRow isGuest={isGuest} />
               {preference && (
                 <TouchableOpacity
                   style={tw`w-full py-3 px-2`}
@@ -264,8 +265,7 @@ function SettingScreen(props: SettingScreenProps) {
                   언어 / Language
                 </CustomText>
                 <View style={tw`flex-row items-center`}>
-                  <CustomText
-                    style={tw`text-[${designatedColor.GRAY3}] mr-2`}>
+                  <CustomText style={tw`text-[${designatedColor.GRAY3}] mr-2`}>
                     {LANGS.find(l => l.code === lang)?.label}
                   </CustomText>
                   <ArrowRightIcon
@@ -351,7 +351,7 @@ function SettingScreen(props: SettingScreenProps) {
             cancelText={t('취소')}
           />
         </View>
-      </View>
+      </ScrollView>
       <LanguageSheet visible={langOpen} onClose={() => setLangOpen(false)} />
       {prefOpen && (
         <PreferenceSheet

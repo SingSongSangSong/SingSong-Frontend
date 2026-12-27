@@ -10,7 +10,11 @@ import notifee, {
 } from 'react-native-notify-kit';
 import {openSettings} from 'react-native-permissions';
 import {getKeepV2} from '../api/keep-api';
-import {getMarketingConsent, putMarketingConsent} from '../api/member-api';
+import {
+  getMarketingConsent,
+  type MarketingConsent,
+  putMarketingConsent,
+} from '../api/member-api';
 import {
   homeStackNavigations,
   keepStackNavigations,
@@ -18,20 +22,28 @@ import {
 } from '../constants';
 import useDeeplinkStore from '../store/useDeeplinkStore';
 import useKeepPickerStore from '../store/useKeepPickerStore';
-import useReminderStore from '../store/useReminderStore';
+import useReminderStore, {
+  ALL_KINDS,
+  type PushKinds,
+} from '../store/useReminderStore';
 import {KeepSongV2} from '../types';
 import {
   NOTIFICATION_CHANNEL_ID,
   setupNotificationChannel,
 } from './notification';
-import {CONSENT_KEY, UNSYNCED_KEY} from './forgetConsent';
+import {CONSENT_KEY, UNSYNCED_KEY, writeConsent} from './forgetConsent';
 import {buildReminders} from './reminderPlan';
 import {showToast} from './toast';
 import {loadSongNames, shownSong} from '../hooks/useSongName';
 import {useLangStore} from '../store/useLangStore';
 import {getLang, localDate, msg, t} from '../i18n';
 
-type Consent = {agreed: boolean; at: string};
+type Consent = {
+  agreed: boolean;
+  at: string;
+  kinds?: Partial<PushKinds>; // 서버가 마지막으로 알려 준 값
+  changed?: Partial<PushKinds>; // 바꾸고 아직 못 보낸 값. 바꾼 것만 보내야 다른 폰의 선택을 덮지 않는다
+};
 
 const ID_PREFIX = 'revisit-';
 const CATEGORY_ID = 'revisit';
@@ -47,11 +59,26 @@ export const loadConsent = async (): Promise<Consent | null> => {
   } catch (e) {
     console.warn('알림 동의 읽기 실패:', e); // 못 읽으면 동의 안 한 것으로 본다
   }
-  useReminderStore.setState({agreed: consent?.agreed === true});
+  useReminderStore.setState({
+    agreed: consent?.agreed === true,
+    kinds: {...ALL_KINDS, ...consent?.kinds, ...consent?.changed},
+  });
   return consent;
 };
 
-const hasAgreed = async () => (await loadConsent())?.agreed === true;
+const wantsWeekend = async () =>
+  (await loadConsent())?.agreed === true &&
+  useReminderStore.getState().kinds.weekend;
+
+// 종류가 없는 응답이면 빈 값: 폰에서 고른 값을 지우지 않는다.
+const pickKinds = (from?: MarketingConsent | null): Partial<PushKinds> =>
+  typeof from?.weekend === 'boolean'
+    ? {
+        newSong: from.newSong,
+        peerChart: from.peerChart,
+        weekend: from.weekend,
+      }
+    : {};
 
 const sendConsent = async () => {
   if (!(await AsyncStorage.getItem(UNSYNCED_KEY))) {
@@ -59,12 +86,24 @@ const sendConsent = async () => {
   }
   const sent = await AsyncStorage.getItem(CONSENT_KEY);
   const consent = await loadConsent();
-  if (consent) {
-    await putMarketingConsent(consent.agreed);
-  }
-  // 보내는 사이에 답이 바뀌었으면 표시를 남겨 새 답도 보낸다.
-  if ((await AsyncStorage.getItem(CONSENT_KEY)) === sent) {
+  const saved =
+    consent &&
+    (await putMarketingConsent({agreed: consent.agreed, ...consent.changed}));
+  await writeConsent(async () => {
+    // 보내는 사이에 답이 바뀌었으면 표시를 남겨 새 답도 보낸다.
+    if ((await AsyncStorage.getItem(CONSENT_KEY)) !== sent) {
+      return;
+    }
+    if (consent) {
+      const {changed, ...rest} = consent;
+      const kinds = {...consent.kinds, ...changed, ...pickKinds(saved)};
+      await AsyncStorage.setItem(CONSENT_KEY, JSON.stringify({...rest, kinds}));
+    }
     await AsyncStorage.removeItem(UNSYNCED_KEY);
+  });
+  // 서버에 주말 알림을 꺼 둔 회원이면 방금 넣은 예약을 지운다.
+  if (consent?.agreed && !(await wantsWeekend())) {
+    await cancelAll();
   }
 };
 
@@ -86,16 +125,17 @@ export const flushConsent = async (): Promise<void> => {
   clearTimeout(timer);
 };
 
-const saveConsent = async (agreed: boolean, now = new Date()) => {
-  await AsyncStorage.setItem(
-    CONSENT_KEY,
-    JSON.stringify({agreed, at: now.toISOString()}),
-  );
-  useReminderStore.setState({agreed});
+const storeAnswer = async (consent: Consent) => {
+  await AsyncStorage.setItem(CONSENT_KEY, JSON.stringify(consent));
+  await loadConsent();
   // 표시를 먼저 남기면 보내다 앱이 꺼져도 다음에 다시 보낸다.
   await AsyncStorage.setItem(UNSYNCED_KEY, '1').catch(e =>
     console.warn('알림 동의 표시 실패:', e),
   );
+};
+
+const saveConsent = async (agreed: boolean, now = new Date()) => {
+  await writeConsent(() => storeAnswer({agreed, at: now.toISOString()}));
   // 기다리지 않는다: 느린 서버가 권한 창이나 수신거부를 붙잡으면 안 된다.
   syncConsent();
 };
@@ -108,16 +148,20 @@ const restoreConsent = async (now: Date) => {
     return;
   }
   const clearsBefore = clears;
-  const agreed = await getMarketingConsent().catch(() => false);
+  const server = await getMarketingConsent().catch(() => undefined);
   // 기다리는 사이에 답했거나 로그아웃했으면 그쪽이 우선이다.
   if (
-    agreed &&
+    server?.agreed &&
     clears === clearsBefore &&
     !(await AsyncStorage.getItem(CONSENT_KEY))
   ) {
     await AsyncStorage.setItem(
       CONSENT_KEY,
-      JSON.stringify({agreed: true, at: now.toISOString()}),
+      JSON.stringify({
+        agreed: true,
+        at: now.toISOString(),
+        kinds: pickKinds(server),
+      }),
     );
   }
 };
@@ -153,7 +197,7 @@ export const refreshReminders = async (now = new Date()): Promise<void> => {
   syncConsent(); // 아래에서 일찍 끝나도 다시 보낸다
   try {
     await restoreConsent(now);
-    if (!(await hasAgreed())) {
+    if (!(await wantsWeekend())) {
       return await cancelAll();
     }
     let names: string[] = [];
@@ -170,7 +214,7 @@ export const refreshReminders = async (now = new Date()): Promise<void> => {
         return; // 곡을 못 받으면 이미 있는 예약을 그대로 둔다
       }
     }
-    if (!(await hasAgreed())) {
+    if (!(await wantsWeekend())) {
       return await cancelAll();
     }
     await setupNotificationChannel();
@@ -199,7 +243,7 @@ export const refreshReminders = async (now = new Date()): Promise<void> => {
         ),
       ),
     );
-    if (!(await hasAgreed())) {
+    if (!(await wantsWeekend())) {
       await cancelAll();
     }
   } catch (e) {
@@ -255,12 +299,43 @@ export const stopReminders = async (
   await flushConsent();
 };
 
+// 설정에서 종류 하나를 끄고 켠다. 받을 수 있는 것을 모두 끄면 전체 수신거부다.
+export const setReminderKind = async (
+  kind: keyof PushKinds,
+  on: boolean,
+  isGuest = false, // 게스트는 서버 푸시를 못 받아 주말 알림뿐이다
+): Promise<void> => {
+  const stopAll = await writeConsent(async () => {
+    const consent = await loadConsent();
+    if (!consent?.agreed) {
+      return false;
+    }
+    const kinds = {...useReminderStore.getState().kinds, [kind]: on};
+    if (isGuest ? !kinds.weekend : !Object.values(kinds).includes(true)) {
+      return true;
+    }
+    await storeAnswer({...consent, changed: {...consent.changed, [kind]: on}});
+    return false;
+  });
+  amplitude.track('reminder_kind_toggle', {kind, on});
+  if (stopAll) {
+    await stopReminders('setting');
+    return;
+  }
+  syncConsent();
+  if (kind === 'weekend') {
+    await refreshReminders();
+  }
+};
+
 // 로그아웃·탈퇴: 다음 사람이 쓸 수 있으니 동의 기록까지 지운다.
 export const clearReminders = async (): Promise<void> => {
   await flushConsent(); // 못 보낸 수신거부를 지우기 전에 한 번 더 보낸다
   clears++;
-  await AsyncStorage.removeItem(CONSENT_KEY);
-  await AsyncStorage.removeItem(UNSYNCED_KEY);
+  await writeConsent(async () => {
+    await AsyncStorage.removeItem(CONSENT_KEY);
+    await AsyncStorage.removeItem(UNSYNCED_KEY);
+  });
   useReminderStore.setState({agreed: false});
   await cancelAll();
 };

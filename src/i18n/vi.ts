@@ -187,6 +187,9 @@ const vi: Record<string, string> = {
     'Thêm một lần là chơi được mọi trò',
   '요즘 많이 부르고 담은 노래': 'Bài đang được hát và lưu nhiều',
   '노래 알림': 'Nhắc nhở bài hát',
+  '좋아하는 가수 신곡': 'Bài mới của ca sĩ bạn thích',
+  '내 또래 차트 (목요일)': 'Bảng xếp hạng cùng độ tuổi (thứ Năm)',
+  '주말에 부를 노래 (금·토)': 'Bài hát cho cuối tuần (thứ Sáu, thứ Bảy)',
   '휴대폰 설정에서 알림을 켜 주세요':
     'Hãy bật thông báo trong cài đặt điện thoại',
   '코노 방 열려 있어요': 'Phòng karaoke của bạn đang mở',
