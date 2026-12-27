@@ -20,7 +20,7 @@ const mockPref: {current: object | undefined} = {current: undefined};
 const mockProvider = {current: 'KAKAO_KEY'};
 
 import React from 'react';
-import {FlatList, StyleSheet} from 'react-native';
+import {AppState, FlatList, StyleSheet} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {mergeSingNow} from '../src/utils/singNow';
@@ -59,7 +59,7 @@ const texts = (r: TestRenderer.ReactTestRenderer) =>
     .map(n => [].concat(n.props.children).join(''))
     .join('|');
 
-const mountModule = async () => {
+const mountModule = async (onPressSongButton: jest.Mock = jest.fn()) => {
   const client = new QueryClient({
     defaultOptions: {queries: {gcTime: Infinity, retry: false}},
   });
@@ -67,7 +67,10 @@ const mountModule = async () => {
   await act(async () => {
     r = TestRenderer.create(
       <QueryClientProvider client={client}>
-        <SingNowModule onPressSongButton={jest.fn()} refreshing={false} />
+        <SingNowModule
+          onPressSongButton={onPressSongButton}
+          refreshing={false}
+        />
       </QueryClientProvider>,
     );
   });
@@ -315,6 +318,114 @@ test('고른 기준 줄도 앱 언어로 보인다', async () => {
   try {
     const out = texts(await mountModule());
     expect(out).toContain('Upbeat·Ballads · Male songs · Saved songs included');
+  } finally {
+    applyLang('ko');
+  }
+});
+
+const viewed = (id: number) => rec(id, '최근 본 곡');
+
+test('최근 본 곡이 맨 앞이고 같은 곡은 한 번만', () => {
+  const out = mergeSingNow(
+    [keep(1), keep(9)],
+    [rec(1, '발라드'), rec(2, '밴드')],
+    [viewed(1), viewed(3)],
+  );
+  expect(out.map(x => [x.songId, x.source, x.reason, x.kept])).toEqual([
+    [1, 'recent', '최근 본 곡', true],
+    [3, 'recent', '최근 본 곡', false],
+    [2, 'recommend', '밴드', false],
+    [9, 'keep', undefined, true],
+  ]);
+});
+
+const withRecent = (songs: Song[]) => ({
+  songs,
+  recent: [viewed(5)],
+  needsTaste: false,
+  basis: '노래5와 비슷 · 밴드 · 남자 노래',
+});
+
+test('다른 곡 보기를 누르면 최근 본 곡은 빠지고 새 추천만 남는다', async () => {
+  mockPref.current = {tags: [], singGender: 'male', singGenderChosen: true};
+  (getKeepV2 as jest.Mock).mockResolvedValue(keeps([]));
+  (getSingNow as jest.Mock)
+    .mockResolvedValueOnce(withRecent([rec(2, '밴드')]))
+    .mockResolvedValueOnce(withRecent([rec(3, '밴드')]));
+  const r = await mountModule();
+  expect(texts(r)).toContain('최근 본 곡');
+  expect(texts(r).indexOf('1005')).toBeLessThan(texts(r).indexOf('1002'));
+  await act(async () => {
+    r.root.findByProps({testID: 'singnow-more'}).props.onPress();
+    await new Promise<void>(res => setTimeout(res, 50));
+  });
+  expect(texts(r)).not.toContain('최근 본 곡');
+  expect(texts(r)).toContain('1003');
+});
+
+test('30분 넘게 지나 돌아오면 새로 받아 최근 본 곡을 다시 보인다', async () => {
+  const listen = AppState.addEventListener as jest.Mock; // RN jest 설정이 이미 가짜로 바꿔 둔 것
+  const now = jest.spyOn(Date, 'now');
+  const start = 1_800_000_000_000;
+  now.mockReturnValue(start);
+  mockPref.current = {tags: [], singGender: 'male', singGenderChosen: true};
+  (getKeepV2 as jest.Mock).mockResolvedValue(keeps([]));
+  (getSingNow as jest.Mock).mockResolvedValue(withRecent([rec(2, '밴드')]));
+  try {
+    const r = await mountModule();
+    const settle = () =>
+      act(async () => {
+        await new Promise<void>(res => setTimeout(res, 50));
+      });
+    const back = async (minutes: number) => {
+      now.mockReturnValue(start + minutes * 60_000);
+      act(() =>
+        // 마지막 것만 살아 있다: 앞의 것은 목록을 새로 받을 때 떼었다
+        listen.mock.calls
+          .filter(c => c[0] === 'change')
+          .pop()[1]('active'),
+      );
+      await settle();
+    };
+    await act(async () => {
+      r.root.findByProps({testID: 'singnow-more'}).props.onPress();
+    });
+    await settle();
+    expect(getSingNow).toHaveBeenCalledTimes(2);
+    await back(29);
+    expect(getSingNow).toHaveBeenCalledTimes(2); // 고르던 목록은 그대로
+    expect(texts(r)).not.toContain('최근 본 곡');
+    await back(31);
+    expect(getSingNow).toHaveBeenCalledTimes(3);
+    expect(texts(r)).toContain('최근 본 곡');
+  } finally {
+    now.mockRestore();
+  }
+});
+
+test('누른 카드가 어디서 왔는지 넘긴다', async () => {
+  mockPref.current = {tags: [], singGender: 'male', singGenderChosen: true};
+  (getKeepV2 as jest.Mock).mockResolvedValue(keeps([keep(9)]));
+  (getSingNow as jest.Mock).mockResolvedValue(withRecent([rec(2, '밴드')]));
+  const onPress = jest.fn();
+  const r = await mountModule(onPress);
+  act(() => r.root.findAllByType(SingNowCard).forEach(c => c.props.onPress()));
+  expect(onPress.mock.calls.map(c => [c[0], c[9]])).toEqual([
+    [5, 'recent'],
+    [2, 'recommend'],
+    [9, 'keep'],
+  ]);
+});
+
+test('최근 본 곡 글자와 기준 줄이 영어로 보인다', async () => {
+  mockPref.current = {tags: [], singGender: 'male', singGenderChosen: true};
+  (getKeepV2 as jest.Mock).mockResolvedValue(keeps([]));
+  (getSingNow as jest.Mock).mockResolvedValue(withRecent([rec(2, '밴드')]));
+  applyLang('en');
+  try {
+    const out = texts(await mountModule());
+    expect(out).toContain('Recently viewed');
+    expect(out).toContain('Similar to 노래5 · Band · Male songs');
   } finally {
     applyLang('ko');
   }

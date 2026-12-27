@@ -73,6 +73,7 @@ const KNOWN = new Set<string>([
   msg('남자 노래'),
   msg('여자 노래'),
   msg('보관한 곡 포함'),
+  msg('최근 본 곡'),
   // AI 답 (서버 airec.Recommend)
   msg('고음 자신 있음 기준으로 골랐어요'),
   msg('저음이 편한 기준으로 골랐어요'),
