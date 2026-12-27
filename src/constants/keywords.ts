@@ -24,7 +24,7 @@ const exampleTitleList = [
   msg('비 오는 날 부르기 좋은 여자 발라드'),
   msg('완전 어려운 노래 추천해줘'),
   msg('2006-2013 누구나 아는 노래'),
-  msg('아이유 말고 여자 솔로 노래 10곡'),
+  msg('아이유 말고 여자 가수 노래 10곡'),
 ];
 
 export {mainTitleList, subTitleList, exampleTitleList};

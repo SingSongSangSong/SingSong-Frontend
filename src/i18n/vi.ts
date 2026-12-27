@@ -293,7 +293,7 @@ const vi: Record<string, string> = {
   '비 오는 날 부르기 좋은 여자 발라드': 'Ballad nữ hợp hát ngày mưa',
   '완전 어려운 노래 추천해줘': 'Gợi ý bài thật khó',
   '2006-2013 누구나 아는 노래': 'Những bài ai cũng biết từ 2006 đến 2013',
-  '아이유 말고 여자 솔로 노래 10곡': '10 bài của nữ ca sĩ solo, trừ IU',
+  '아이유 말고 여자 가수 노래 10곡': '10 bài của ca sĩ nữ, trừ IU',
   이별: 'Chia tay',
   발라드: 'Ballad',
   썸: 'Cảm nắng',
