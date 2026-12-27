@@ -6,10 +6,8 @@ import CustomText from '../../text/CustomText';
 import {designatedColor} from '../../../constants';
 import {putAiFeedback} from '../../../api/song-api';
 import {t} from '../../../i18n';
-import LikeIcon from '../../../assets/svg/like.svg';
-import FilledLikeIcon from '../../../assets/svg/filledLike.svg';
-import DislikeIcon from '../../../assets/svg/dislike.svg';
-import FilledDislikeIcon from '../../../assets/svg/filledDislike.svg';
+import LikeIcon from '../../../assets/svg/filledLike.svg';
+import DislikeIcon from '../../../assets/svg/filledDislike.svg';
 
 // AI 답이 좋았는지 한 번 눌러 남긴다. 저장이 실패해도 화면은 그대로 둔다(묻는 쪽은 우리다)
 export const AiFeedbackRow = ({logId}: {logId: number}) => {
@@ -26,13 +24,7 @@ export const AiFeedbackRow = ({logId}: {logId: number}) => {
 
   const button = (v: boolean) => {
     const selected = good === v;
-    const Icon = v
-      ? selected
-        ? FilledLikeIcon
-        : LikeIcon
-      : selected
-      ? FilledDislikeIcon
-      : DislikeIcon;
+    const Icon = v ? LikeIcon : DislikeIcon;
     return (
       <TouchableOpacity
         testID={v ? 'ai-feedback-good' : 'ai-feedback-bad'}
@@ -42,7 +34,11 @@ export const AiFeedbackRow = ({logId}: {logId: number}) => {
         onPress={() => choose(v)}
         hitSlop={8}
         style={tw`ml-2 px-3.5 py-2 rounded-full bg-[${designatedColor.SURFACE}]`}>
-        <Icon color={designatedColor.ACCENT} width={18} height={18} />
+        <Icon
+          color={selected ? designatedColor.ACCENT : designatedColor.TEXT_MUTED}
+          width={18}
+          height={18}
+        />
       </TouchableOpacity>
     );
   };

@@ -4,8 +4,11 @@ import {Text} from 'react-native';
 import {aiPickMessage} from '../src/utils/aiPickMessage';
 import {AiResultHeader} from '../src/components/module/ai/AiResultHeader';
 import {Song} from '../src/types';
+import {designatedColor} from '../src/constants';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {putAiFeedback} from '../src/api/song-api';
+
+const fs = require('fs');
 
 jest.mock('@amplitude/analytics-react-native', () => ({track: jest.fn()}));
 jest.mock('../src/api/song-api', () => ({
@@ -21,9 +24,7 @@ jest.mock('../src/assets/svg/sangsong.svg', () => svg());
 jest.mock('../src/assets/svg/whiteLogo.svg', () => svg());
 jest.mock('../src/assets/svg/keepIcon.svg', () => svg());
 jest.mock('../src/assets/svg/keepFilledIcon.svg', () => svg());
-jest.mock('../src/assets/svg/like.svg', () => svg());
 jest.mock('../src/assets/svg/filledLike.svg', () => svg());
-jest.mock('../src/assets/svg/dislike.svg', () => svg());
 jest.mock('../src/assets/svg/filledDislike.svg', () => svg());
 
 const song = (over: Partial<Song> = {}): Song => ({
@@ -181,6 +182,23 @@ describe('AiResultHeader feedback', () => {
     expect([selected('ai-feedback-good'), selected('ai-feedback-bad')]).toEqual(
       [false, true],
     );
+  });
+
+  // 밝은 화면에서 누른 👎가 안 누른 쪽보다 흐리게 보이던 것: 두 쪽 모두 테마 색을 받는다
+  it('the chosen side is accent, the other muted, in theme colours', async () => {
+    const {r} = render({logId: 77});
+    const colour = (testID: string) =>
+      r.root
+        .findByProps({testID})
+        .findAll(n => typeof n.props.color === 'string')[0].props.color;
+    await press(r, 'ai-feedback-bad');
+    expect(colour('ai-feedback-bad')).toBe(designatedColor.ACCENT);
+    expect(colour('ai-feedback-good')).toBe(designatedColor.TEXT_MUTED);
+    for (const f of ['filledLike', 'filledDislike']) {
+      const svgText = fs.readFileSync(`src/assets/svg/${f}.svg`, 'utf8');
+      expect(svgText).toContain('fill="currentColor"');
+      expect(svgText).not.toMatch(/fill="#[0-9A-Fa-f]{6}"/);
+    }
   });
 
   it('a failed save stays quiet', async () => {
