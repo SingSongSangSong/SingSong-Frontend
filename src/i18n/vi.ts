@@ -526,6 +526,8 @@ const vi: Record<string, string> = {
     'Xóa tài khoản của bạn?\nKhông thể khôi phục lại.',
   탈퇴하기: 'Xóa tài khoản',
   '검색어를 입력해주세요.': 'Hãy nhập từ khóa.',
+  '다른 글자로 찾아보세요. 가수 이름을 영어나 원래 글자로 쳐도 돼요':
+    'Hãy thử cách viết khác. Bạn cũng có thể nhập tên ca sĩ bằng tiếng Anh hoặc chữ gốc',
   '검색 결과가 없습니다.': 'Không có kết quả.',
   '보관함이 비어있어요': 'Danh sách trống',
   '선택한 곡을 삭제하시겠습니까?': 'Xóa các bài đã chọn?',

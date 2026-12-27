@@ -531,6 +531,8 @@ const en: Record<string, string> = {
     "Delete your account?\nThis can't be undone.",
   탈퇴하기: 'Delete account',
   '검색어를 입력해주세요.': 'Type something to search.',
+  '다른 글자로 찾아보세요. 가수 이름을 영어나 원래 글자로 쳐도 돼요':
+    'Try other letters. You can also type the artist in English or in the original script',
   '검색 결과가 없습니다.': 'No results.',
   '보관함이 비어있어요': 'This list is empty',
   '선택한 곡을 삭제하시겠습니까?': 'Delete the selected songs?',

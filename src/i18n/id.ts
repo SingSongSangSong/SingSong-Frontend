@@ -531,6 +531,8 @@ const id: Record<string, string> = {
     'Hapus akunmu?\nTindakan ini tidak bisa dibatalkan.',
   탈퇴하기: 'Hapus akun',
   '검색어를 입력해주세요.': 'Ketik kata pencarian.',
+  '다른 글자로 찾아보세요. 가수 이름을 영어나 원래 글자로 쳐도 돼요':
+    'Coba ketik dengan huruf lain. Nama artis juga bisa ditulis dalam bahasa Inggris atau huruf aslinya',
   '검색 결과가 없습니다.': 'Tidak ada hasil.',
   '보관함이 비어있어요': 'Daftar ini kosong',
   '선택한 곡을 삭제하시겠습니까?': 'Hapus lagu yang dipilih?',
