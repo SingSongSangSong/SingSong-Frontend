@@ -179,6 +179,17 @@ export async function postRcdRecommendationLlm(userInput: string) {
   return res.data;
 }
 
+// AI 답(logId)이 좋았는지 남긴다. 다시 보내면 바뀐다
+export async function putAiFeedback(
+  logId: number,
+  good: boolean,
+): Promise<void> {
+  await axiosInstance.put(
+    `v2/recommend/recommendation/searchLog/${logId}/feedback`,
+    {good},
+  );
+}
+
 export async function postAiBonus() {
   const res = await axiosInstance.post<{
     data: {granted: boolean; remaining: number};

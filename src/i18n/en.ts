@@ -841,6 +841,10 @@ const en: Record<string, string> = {
   '🎵 가장 가까운 노래 보러 가기': '🎵 See the nearest song',
   '코노에서 ‘불렀어요’를 누르면 여기에 노래를 띄울 수 있어요':
     'Tap “Sang it” at a karaoke place to show a song here',
+  '이 추천 어땠어요?': 'How were these picks?',
+  '알려줘서 고마워요': 'Thanks for letting us know',
+  좋았어요: 'Good',
+  별로예요: 'Not great',
 };
 
 export default en;

@@ -84,6 +84,7 @@ type HomeStackParamList = {
     character: string;
     resultMessage?: string;
     query?: string;
+    logId?: number;
   };
   [homeStackNavigations.NEW_SONG]: undefined;
 };
@@ -142,6 +143,7 @@ type SearchStackParamList = {
     character: string;
     resultMessage?: string;
     query?: string;
+    logId?: number;
   };
   [searchStackNavigations.SEARCH_RCD_DETAIL]: {tag: string};
 };

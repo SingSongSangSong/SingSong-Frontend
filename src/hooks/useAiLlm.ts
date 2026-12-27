@@ -153,6 +153,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
             character: selectedGif === 0 ? 'singsong' : 'sangsong',
             resultMessage: tempData.data.message,
             query: sentence,
+            logId: tempData.data.logId,
           });
         } else if (routeName === homeStackNavigations.AI_LLM) {
           (
@@ -162,6 +163,7 @@ const useAiLlm = ({navigation, routeName}: UseAiLlmProps) => {
             character: selectedGif === 0 ? 'singsong' : 'sangsong',
             resultMessage: tempData.data.message,
             query: sentence,
+            logId: tempData.data.logId,
           });
         }
       }
