@@ -199,6 +199,8 @@ const vi: Record<string, string> = {
     'Bạn bè vào không cần cài đặt. Cùng chọn bài và chơi game',
   '코드로 들어가기': 'Vào bằng mã',
   '지금 부를 노래': 'Bài để hát ngay',
+  '아는 노래 찾기': 'Bài hát bạn có thể biết',
+  '종류 바꾸기': 'Đổi thể loại',
   '취향 바꾸기': 'Đổi sở thích',
   '남자/여자 노래 고르기': 'Chọn bài nam hoặc nữ',
   '고르는 중…': 'Đang chọn…',

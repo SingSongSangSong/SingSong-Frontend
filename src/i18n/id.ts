@@ -204,6 +204,8 @@ const id: Record<string, string> = {
     'Teman masuk tanpa instal. Pilih lagu dan main game bersama',
   '코드로 들어가기': 'Masuk dengan kode',
   '지금 부를 노래': 'Lagu untuk dinyanyikan sekarang',
+  '아는 노래 찾기': 'Lagu yang mungkin kamu tahu',
+  '종류 바꾸기': 'Ganti jenis lagu',
   '취향 바꾸기': 'Ubah seleraku',
   '남자/여자 노래 고르기': 'Pilih lagu pria atau wanita',
   '고르는 중…': 'Memilih…',

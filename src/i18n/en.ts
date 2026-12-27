@@ -202,6 +202,8 @@ const en: Record<string, string> = {
     'Friends join without installing. Pick songs and play games together',
   '코드로 들어가기': 'Join with a code',
   '지금 부를 노래': 'Songs to sing now',
+  '아는 노래 찾기': 'Songs you may know',
+  '종류 바꾸기': 'Change styles',
   '취향 바꾸기': 'Change my taste',
   '남자/여자 노래 고르기': 'Choose male or female songs',
   '고르는 중…': 'Picking…',

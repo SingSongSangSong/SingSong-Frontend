@@ -27,6 +27,27 @@ jest.mock('../src/components', () => {
     RecentCommentSongModule: stub('RecentCommentSongModule'),
   };
 });
+jest.mock('../src/components/module/StarterModule', () => {
+  const {TouchableOpacity} = require('react-native');
+  return {
+    StarterModule: ({onPressSong}: {onPressSong: (song: object) => void}) => (
+      <TouchableOpacity
+        testID="StarterModule"
+        onPress={() =>
+          onPressSong({
+            songId: 7,
+            songNumber: 1007,
+            songName: 'Ditto',
+            singerName: 'NewJeans',
+            album: '',
+            isMr: false,
+            kind: 'kpop',
+          })
+        }
+      />
+    ),
+  };
+});
 jest.mock('../src/components/module/FirstSongsCard', () => {
   const {TouchableOpacity} = require('react-native');
   return {
@@ -74,15 +95,19 @@ import {Linking} from 'react-native';
 import {applyLang} from '../src/i18n';
 import HomeScreen from '../src/screens/home/HomeScreen';
 
-const render = async () => {
+const render = async (navigate = jest.fn()) => {
   let r: TestRenderer.ReactTestRenderer;
   await act(async () => {
     r = TestRenderer.create(
       <HomeScreen
-        {...({navigation: {navigate: jest.fn()}, route: {name: 'home'}} as any)}
+        {...({navigation: {navigate}, route: {name: 'home'}} as any)}
       />,
     );
   });
+  r!.root
+    .findAllByProps({testID: 'StarterModule'})
+    .slice(0, 1)
+    .forEach(n => act(() => n.props.onPress()));
   const ids = r!.root
     .findAll(n => typeof n.type === 'string' && !!n.props.testID)
     .map(n => n.props.testID);
@@ -122,4 +147,36 @@ it('한국어가 아니면 고른 언어의 이용법 웹을 연다', async () =
   } finally {
     applyLang('ko');
   }
+});
+
+it('한국어가 아니면 이용법과 지금 부를 노래 사이에 아는 노래를 두고, 누르면 곡 화면을 연다', async () => {
+  mockPrompt.current = {kono: null, dismiss: jest.fn()};
+  const navigate = jest.fn();
+  applyLang('en');
+  try {
+    const ids = await render(navigate);
+    expect(ids.slice(0, 5)).toEqual([
+      'FirstSongsCard',
+      'HomeSearchBar',
+      'how-to',
+      'StarterModule',
+      'SingNowModule',
+    ]);
+  } finally {
+    applyLang('ko');
+  }
+  expect(navigate).toHaveBeenCalledWith({
+    name: '_SongDetail',
+    params: {
+      songId: 7,
+      songNumber: 1007,
+      songName: 'Ditto',
+      singerName: 'NewJeans',
+      album: '',
+      melonLink: '',
+      isMr: false,
+      isLive: false,
+      lyricsVideoId: '',
+    },
+  });
 });

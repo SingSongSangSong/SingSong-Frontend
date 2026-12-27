@@ -11,6 +11,7 @@ import useSongName from '../../hooks/useSongName';
 type SingNowCardProps = {
   item: SingNowItem;
   onPress: () => void;
+  onPressNumber?: () => void; // 번호를 눌러 크게 본다
   sung?: boolean;
   onToggleSung?: () => void;
   onUnknown?: () => void;
@@ -22,6 +23,7 @@ type SingNowCardProps = {
 const SingNowCard = ({
   item,
   onPress,
+  onPressNumber,
   sung,
   onToggleSung,
   onUnknown,
@@ -33,15 +35,27 @@ const SingNowCard = ({
     item.songName,
     item.singerName,
   );
+  const number = (
+    <CustomText
+      style={tw`text-[${designatedColor.ACCENT}] font-bold text-[28px]`}>
+      {item.songNumber}
+    </CustomText>
+  );
   return (
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.8}
       style={tw`w-36 mr-2 p-3 rounded-xl bg-[${designatedColor.SURFACE}]`}>
-      <CustomText
-        style={tw`text-[${designatedColor.ACCENT}] font-bold text-[28px]`}>
-        {item.songNumber}
-      </CustomText>
+      {onPressNumber ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t('번호 크게 보기')}
+          onPress={onPressNumber}>
+          {number}
+        </TouchableOpacity>
+      ) : (
+        number
+      )}
       <CustomText
         numberOfLines={1}
         style={tw`text-[${designatedColor.TEXT}] font-bold text-[14px] mt-1`}>
