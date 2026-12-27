@@ -32,6 +32,7 @@ const homeStackNavigations = {
   RCD_HOME: '_Home',
   RCD_DETAIL: '_RcdDetail',
   SETTING: '_Setting',
+  RELEASE_NOTES: '_ReleaseNotes',
   SONG_DETAIL: '_SongDetail',
   COMMENT: '_Comment',
   RECOMMENT: '_Recomment',

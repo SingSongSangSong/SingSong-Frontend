@@ -23,6 +23,7 @@ import ArrowLeftIcon from '../../assets/svg/arrowLeft.svg';
 import {Platform} from 'react-native';
 import RcdRecommendationScreen from '../../screens/recommendation/RcdRecommendationScreen';
 import NicknameChangeScreen from '../../screens/home/NicknameChangeScreen';
+import ReleaseNotesScreen from '../../screens/home/ReleaseNotesScreen';
 import AiLlmScreen from '../../screens/llm/AiLlmScreen';
 import AiLlmResultScreen from '../../screens/llm/AiLlmResult.screen';
 import NewSongScreen from '../../screens/home/NewSongScreen';
@@ -231,6 +232,24 @@ function HomeStackNavigator() {
           animationEnabled: false,
           headerShown: true,
           headerTitle: t('닉네임 변경'),
+          headerLeft: () => (
+            <IconButton
+              onPress={() => {
+                navigation.goBack();
+              }}
+              Icon={ArrowLeftIcon}
+              size={28}
+            />
+          ),
+        })}
+      />
+      <Stack.Screen
+        name={homeStackNavigations.RELEASE_NOTES}
+        component={ReleaseNotesScreen}
+        options={({navigation}) => ({
+          animationEnabled: false,
+          headerShown: true,
+          headerTitle: t('업데이트 소식'),
           headerLeft: () => (
             <IconButton
               onPress={() => {

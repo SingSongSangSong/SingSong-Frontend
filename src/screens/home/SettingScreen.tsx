@@ -300,15 +300,28 @@ function SettingScreen(props: SettingScreenProps) {
                   ))}
                 </View>
               </View>
-              <View
-                style={tw`w-full flex-row justify-between items-center py-3 px-2`}>
+              <TouchableOpacity
+                testID="release-notes"
+                style={tw`w-full flex-row justify-between items-center py-3 px-2`}
+                activeOpacity={0.8}
+                onPress={() =>
+                  props.navigation.push(homeStackNavigations.RELEASE_NOTES)
+                }>
                 <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
                   {t('앱 버전 정보')}
                 </CustomText>
-                <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
-                  {currentVersion}
-                </CustomText>
-              </View>
+                <View style={tw`flex-row items-center`}>
+                  <CustomText
+                    style={tw`text-[${designatedColor.TEXT_MUTED}] mr-2`}>
+                    {currentVersion}
+                  </CustomText>
+                  <ArrowRightIcon
+                    color={designatedColor.TEXT}
+                    width={20}
+                    height={20}
+                  />
+                </View>
+              </TouchableOpacity>
               <TouchableOpacity
                 style={tw`py-3 px-2`}
                 activeOpacity={0.8}

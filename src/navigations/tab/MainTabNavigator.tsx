@@ -72,6 +72,7 @@ const MainTabNavigator = () => {
             routeName === homeStackNavigations.SONG_DETAIL ||
             routeName === homeStackNavigations.SETTING ||
             routeName === homeStackNavigations.BLACKLIST ||
+            routeName === homeStackNavigations.RELEASE_NOTES ||
             routeName === keepStackNavigations.KEEP_SONG_DETAIL ||
             routeName === homeStackNavigations.TAG_DETAIL ||
             // routeName === homeStackNavigations.AI_RECOMMENDATION ||

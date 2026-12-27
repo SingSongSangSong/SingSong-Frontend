@@ -509,6 +509,7 @@ const vi: Record<string, string> = {
   다크: 'Tối',
   라이트: 'Sáng',
   '앱 버전 정보': 'Phiên bản ứng dụng',
+  '업데이트 소식': 'Có gì mới',
   '서비스 정책': 'Điều khoản và quyền riêng tư',
   '정말 탈퇴할까요?\n탈퇴하면 계정을 되돌릴 수 없어요.':
     'Xóa tài khoản của bạn?\nKhông thể khôi phục lại.',
