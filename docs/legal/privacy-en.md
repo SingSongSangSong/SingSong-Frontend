@@ -11,7 +11,8 @@
 - Search terms and what you type to the AI: to show search results and AI picks, and to improve them
 - Comments, posts, song ratings, song lists, songs you sang and the key you noted for each song: to provide these features
 - Ratings of coin karaoke places (microphone, sound, cleanliness, price and so on): to show ratings on the karaoke map
-- Location (optional): to find coin karaoke places near you and to ask you to rate the place you are at. We do not store a history of your location on our servers.
+- Location (optional): to find coin karaoke places near you and to ask you to rate the place you are at. We do not store latitude or longitude on our servers.
+- The karaoke place where you floated a song (optional): if you give separate consent, we use it to float a song you sang within 50 m of a karaoke place on the karaoke map. We store the place, the song and the time together with your member number.
 - The name you use in a karaoke room, a cookie value that tells participants apart, and the songs and game records in the room: to provide the shared queue and games. This also applies to people who join on the web without the app.
 - Device identifier (push notification token) and the language you chose in the app: to send notifications and to show them in your language
 - Advertising ID, device information, and records of ads shown and clicked: to show ads and measure how well they work
@@ -35,6 +36,9 @@ Other users can see the following.
 
 - Public lists: once a list has 3 or more songs, other users can see its name, its songs and your nickname. A list may start out public; when it does, the app tells you. You can make it private at any time from the ⋯ menu of the list.
 - Comments and posts: other users can see what you wrote and your nickname.
+- Songs you floated on the karaoke map: other users see only the place and the song, not who floated it or when.
+
+We do not give your personal location information to other people or companies.
 
 ## 3. Personalized ads and how to turn them off
 
@@ -49,6 +53,8 @@ The Service shows Google AdMob ads. Ad companies may use information such as the
 - When you delete your account, we delete your email address, gender, birth year, nickname, the keys you noted for songs, your ad consent record and the karaoke rooms you opened. Your posts and comments, song ratings, usage records and the sentences you typed to the AI may remain with that information removed.
 - Names, cookie values, songs and game records of a karaoke room are deleted in turn once 60 days have passed since the room was made. If the member who opened a room deletes their account, the room is deleted right away.
 - When a member deletes their account, their lists become private right away.
+- Songs floated on the karaoke map are deleted from our server automatically after 7 days. If you take a song down, turn off "Show my songs on the karaoke map" in Settings, or delete your account before that, we delete it right away.
+- Records that location information was used (member number, service used, date and time) are kept for 6 months under Article 16(2) of Korea's Act on the Protection and Use of Location Information and then deleted automatically. They do not say which karaoke place it was. We keep them for this period even if you delete your account.
 
 ## 5. Deleting your account and information
 
@@ -58,9 +64,13 @@ You can delete your account at any time from Settings (the gear icon at the top 
 
 Children under 14 cannot sign up. If we learn that a child under 14 has signed up, we delete the account information.
 
+The rights of guardians of children aged 8 or under and others defined by law, and how to use them, are in the Location-Based Service Terms.
+
 ## 7. Contact
 
 contact@sunzip.org
+
+Person in charge of location information: [name or department, phone number]
 
 ## 8. Language
 
