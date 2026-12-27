@@ -7,7 +7,7 @@ jest.mock('../src/assets/svg/keepIcon.svg', () => 'Svg');
 jest.mock('../src/assets/svg/keepFilledIcon.svg', () => 'Svg');
 
 import React from 'react';
-import {Modal} from 'react-native';
+import {Modal, View} from 'react-native';
 import * as amplitude from '@amplitude/analytics-react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {postSongNames} from '../src/api/songName-api';
@@ -50,10 +50,10 @@ let r: TestRenderer.ReactTestRenderer;
 const mount = async (row: React.ReactElement) => {
   await act(async () => {
     r = TestRenderer.create(
-      <>
+      <View>
         {row}
         <BigNumberSheet />
-      </>,
+      </View>,
     );
   });
   await act(async () => {
