@@ -71,6 +71,7 @@ type HomeStackParamList = {
   };
   [homeStackNavigations.TAG_DETAIL]: undefined;
   [homeStackNavigations.BLACKLIST]: undefined;
+  [homeStackNavigations.RELEASE_NOTES]: undefined;
   // [homeStackNavigations.SEARCH]: undefined;
   [homeStackNavigations.AI_RECOMMENDATION]: undefined;
   [homeStackNavigations.NICKNAME_CHANGE]: {nickname: string};

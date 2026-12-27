@@ -514,6 +514,7 @@ const id: Record<string, string> = {
   다크: 'Gelap',
   라이트: 'Terang',
   '앱 버전 정보': 'Versi aplikasi',
+  '업데이트 소식': 'Yang baru',
   '서비스 정책': 'Ketentuan dan privasi',
   '정말 탈퇴할까요?\n탈퇴하면 계정을 되돌릴 수 없어요.':
     'Hapus akunmu?\nTindakan ini tidak bisa dibatalkan.',

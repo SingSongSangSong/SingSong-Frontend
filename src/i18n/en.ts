@@ -514,6 +514,7 @@ const en: Record<string, string> = {
   다크: 'Dark',
   라이트: 'Light',
   '앱 버전 정보': 'App version',
+  '업데이트 소식': "What's new",
   '서비스 정책': 'Terms and privacy',
   '정말 탈퇴할까요?\n탈퇴하면 계정을 되돌릴 수 없어요.':
     "Delete your account?\nThis can't be undone.",

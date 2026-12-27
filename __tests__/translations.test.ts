@@ -55,6 +55,9 @@ const NOT_SHOWN: Record<string, string[]> = {
   'src/screens/home/SettingScreen.tsx': ['언어 / Language'],
 };
 
+// 언어마다 글을 따로 갖는다. 빠진 언어는 releaseNotes.test.tsx가 본다
+const RELEASE_NOTES = 'src/constants/releaseNotes.ts';
+
 const files = (dir: string): string[] =>
   fs
     .readdirSync(path.join(ROOT, dir), {withFileTypes: true})
@@ -128,7 +131,10 @@ const show = (f: Found) => `${f.file}:${f.line} ${f.text}`;
 
 test('화면에는 t()를 거치지 않은 한글이 없다', () => {
   expect(
-    bare.filter(f => !NOT_SHOWN[f.file]?.includes(f.text)).map(show),
+    bare
+      .filter(f => f.file !== RELEASE_NOTES)
+      .filter(f => !NOT_SHOWN[f.file]?.includes(f.text))
+      .map(show),
   ).toEqual([]);
 });
 
