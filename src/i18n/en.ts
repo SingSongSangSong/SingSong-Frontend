@@ -296,8 +296,7 @@ const en: Record<string, string> = {
   '비 오는 날 부르기 좋은 여자 발라드': 'Female ballads for a rainy day',
   '완전 어려운 노래 추천해줘': 'Recommend really hard songs',
   '2006-2013 누구나 아는 노래': 'Songs everyone knows from 2006 to 2013',
-  '아이유 말고 여자 솔로 노래 10곡':
-    '10 songs by female solo singers, but not IU',
+  '아이유 말고 여자 가수 노래 10곡': '10 songs by female singers, but not IU',
   이별: 'Breakup',
   발라드: 'Ballads',
   썸: 'Crush',

@@ -299,7 +299,7 @@ const id: Record<string, string> = {
     'Balada penyanyi wanita untuk hari hujan',
   '완전 어려운 노래 추천해줘': 'Rekomendasikan lagu yang sangat sulit',
   '2006-2013 누구나 아는 노래': 'Lagu 2006-2013 yang semua orang tahu',
-  '아이유 말고 여자 솔로 노래 10곡': '10 lagu penyanyi solo wanita selain IU',
+  '아이유 말고 여자 가수 노래 10곡': '10 lagu penyanyi wanita selain IU',
   이별: 'Patah hati',
   발라드: 'Balada',
   썸: 'Naksir',
