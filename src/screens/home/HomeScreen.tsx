@@ -49,6 +49,8 @@ import useKonoPrompt from '../../hooks/useKonoPrompt';
 import KonoPromptCard from '../../components/kono/KonoPromptCard';
 import {InlineBanner} from '../../components/ads/InlineBanner';
 import {FirstSongsCard} from '../../components/module/FirstSongsCard';
+import {StarterModule} from '../../components/module/StarterModule';
+import type {StarterSong} from '../../api/song-api';
 import {getLang, t} from '../../i18n';
 // import CuImageIcon from '../../assets/svg/cuImage.svg';
 // import BannerIcon from '../../assets/svg/banner.svg';
@@ -292,6 +294,22 @@ const HomeScreen = (props: HomeScreenProps) => {
     });
   };
 
+  const handleOnStarterSongPress = (song: StarterSong) =>
+    props.navigation.navigate({
+      name: homeStackNavigations.SONG_DETAIL,
+      params: {
+        songId: song.songId,
+        songNumber: song.songNumber,
+        songName: song.songName,
+        singerName: song.singerName,
+        album: song.album || '',
+        melonLink: song.melonLink || '',
+        isMr: song.isMr,
+        isLive: song.isLive || false,
+        lyricsVideoId: song.lyricsVideoId || '',
+      },
+    });
+
   const handleOnPressSearch = () => {
     props.navigation.getParent()?.navigate(mainTabNavigations.SEARCH, {
       screen: searchStackNavigations.SEARCH_FOCUSED,
@@ -407,6 +425,12 @@ const HomeScreen = (props: HomeScreenProps) => {
                 ›
               </CustomText>
             </TouchableOpacity>
+          )}
+          {getLang() !== 'ko' && (
+            <StarterModule
+              onPressSong={handleOnStarterSongPress}
+              refreshing={refreshing}
+            />
           )}
           <SingNowModule
             onPressSongButton={handleOnSingNowSongPress}

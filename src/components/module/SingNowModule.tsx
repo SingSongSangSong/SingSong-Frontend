@@ -12,7 +12,7 @@ import {getSingNow} from '../../api/song-api';
 import usePreference from '../../hooks/usePreference';
 import useRecentKeeps from '../../hooks/useRecentKeeps';
 import {mergeSingNow, SingNowSource} from '../../utils/singNow';
-import {t} from '../../i18n';
+import {getLang, t} from '../../i18n';
 import {tServer} from '../../i18n/server';
 
 interface SingNowModuleProps {
@@ -100,7 +100,9 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
       )
     : mergeSingNow(keepQ.data ?? [], recs, recent);
   // wait for the saved preference: saving before it loads would overwrite the stored range
-  const showTaste = !!preference && !!singNowQ.data?.needsTaste;
+  // 외국어 화면은 바로 위 "아는 노래 찾기"에서 고른다
+  const showTaste =
+    getLang() === 'ko' && !!preference && !!singNowQ.data?.needsTaste;
 
   if (!loading && items.length === 0 && !showTaste) {
     return null; // 추천도 보관곡도 없으면 모듈을 숨긴다

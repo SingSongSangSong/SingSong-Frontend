@@ -202,6 +202,8 @@ const en: Record<string, string> = {
     'Friends join without installing. Pick songs and play games together',
   '코드로 들어가기': 'Join with a code',
   '지금 부를 노래': 'Songs to sing now',
+  '아는 노래 찾기': 'Songs you may know',
+  '종류 바꾸기': 'Change styles',
   '취향 바꾸기': 'Change my taste',
   '남자/여자 노래 고르기': 'Choose male or female songs',
   '고르는 중…': 'Picking…',
@@ -467,6 +469,11 @@ const en: Record<string, string> = {
   '그냥 둘러볼게요': 'Just looking around',
   '홈부터 보기': 'Start from Home',
   '어떤 노래 자주 불러요?': 'What do you like to sing?',
+  '무슨 노래를 부르고 싶어요?': 'What do you want to sing?',
+  '여러 개 골라도 돼요': 'You can pick more than one',
+  '번호 크게 보기': 'Show the number large',
+  '리모컨에 이 번호를 누르고 시작을 누르세요':
+    'Type this number on the remote, then press Start (시작)',
   '부를 줄 아는 노래를 골라요': 'Pick songs you can sing',
   '보관함에 담아 두면 코노에서 번호를 바로 볼 수 있어요':
     'Save them to see their numbers right away at karaoke',
@@ -524,6 +531,8 @@ const en: Record<string, string> = {
     "Delete your account?\nThis can't be undone.",
   탈퇴하기: 'Delete account',
   '검색어를 입력해주세요.': 'Type something to search.',
+  '다른 글자로 찾아보세요. 가수 이름을 영어나 원래 글자로 쳐도 돼요':
+    'Try other letters. You can also type the artist in English or in the original script',
   '검색 결과가 없습니다.': 'No results.',
   '보관함이 비어있어요': 'This list is empty',
   '선택한 곡을 삭제하시겠습니까?': 'Delete the selected songs?',

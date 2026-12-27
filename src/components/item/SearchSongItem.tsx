@@ -73,6 +73,7 @@ const SearchSongItem = ({
       album={album}
       isMr={isMr}
       isLive={isLive}
+      numberFrom="search"
       onPress={handleOnPress}
       trailing={
         isShowKeepIcon ? (

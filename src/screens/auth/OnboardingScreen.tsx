@@ -13,20 +13,25 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import tw from 'twrnc';
 import ArrowLeftIcon from '../../assets/svg/arrowLeft.svg';
 import DeleteIcon from '../../assets/svg/delete.svg';
+import ChoiceChip from '../../components/button/ChoiceChip';
+import KindChips from '../../components/module/KindChips';
 import CustomText from '../../components/text/CustomText';
 import {
   appStackNavigations,
   designatedColor,
   mainTabNavigations,
+  searchStackNavigations,
+  SongKind,
   TASTE_TAGS,
 } from '../../constants';
 import useFirstSongs from '../../hooks/useFirstSongs';
 import usePreference from '../../hooks/usePreference';
+import {useSongKinds, useSongKindsStore} from '../../store/useSongKindsStore';
 import {AppStackParamList} from '../../types';
 import type {SingGender} from '../../types/userInfo';
 import {addFirstSongs} from '../../utils/keepActions';
 import {showToast} from '../../utils/toast';
-import {msg, t} from '../../i18n';
+import {getLang, msg, t} from '../../i18n';
 import {SongName} from '../../hooks/useSongName';
 
 type Props = StackScreenProps<
@@ -90,44 +95,24 @@ const TITLES: Record<number, [string, string]> = {
   3: [msg('지금 뭐 할까요?'), msg('고르면 바로 열어 드려요')],
 };
 
-const Chip = ({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) => (
-  <TouchableOpacity
-    accessibilityRole="button"
-    accessibilityLabel={label}
-    accessibilityState={{selected}}
-    onPress={onPress}
-    activeOpacity={0.8}
-    style={tw`min-h-[44px] px-4 rounded-full border items-center justify-center border-[${
-      selected ? designatedColor.ACCENT : designatedColor.LINE_STRONG
-    }] bg-[${
-      selected ? designatedColor.ACCENT_SOFT : designatedColor.SURFACE
-    }]`}>
-    <CustomText
-      style={tw`text-[15px] text-[${
-        selected ? designatedColor.ACCENT : designatedColor.TEXT
-      }]${selected ? ' font-bold' : ''}`}>
-      {label}
-    </CustomText>
-  </TouchableOpacity>
-);
+// 한국어가 아니면 취향 대신 부르고 싶은 노래 종류를 묻는다
+const KIND_TITLE: [string, string] = [
+  msg('무슨 노래를 부르고 싶어요?'),
+  msg('여러 개 골라도 돼요'),
+];
 
 // 처음 들어온 사람: 취향 → 첫 곡 담기 → 지금 할 일. 홈 카드에서 열면 곡 담기만 한다.
 function OnboardingScreen({navigation, route}: Props) {
   const {from} = route.params;
   const fromHome = from === 'home';
+  const foreign = getLang() !== 'ko';
   const insets = useSafeAreaInsets();
   const {save} = usePreference();
   const [step, setStep] = useState(fromHome ? 2 : 1);
   const [gender, setGender] = useState<SingGender>();
   const [tags, setTags] = useState<string[]>([]);
+  const savedKinds = useSongKinds();
+  const [kinds, setKinds] = useState(savedKinds);
   const [picked, setPicked] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const saving = useRef(false); // 다시 그려지기 전에 두 번 눌러도 한 번만
@@ -142,6 +127,24 @@ function OnboardingScreen({navigation, route}: Props) {
   const openMain = (
     screen: (typeof mainTabNavigations)[keyof typeof mainTabNavigations],
   ) => navigation.replace(appStackNavigations.MAIN, {screen});
+
+  const openSearch = () =>
+    navigation.replace(appStackNavigations.MAIN, {
+      screen: mainTabNavigations.SEARCH,
+      params: {
+        screen: searchStackNavigations.SEARCH_FOCUSED,
+        initial: false, // 뒤로가기가 검색 탭으로 돌아오게
+        params: {keyword: ''},
+      },
+    });
+
+  // 취향은 답한 것으로만 남긴다. 안 그러면 홈과 AI가 취향을 다시 묻는다
+  const saveKinds = async (chosen: SongKind[]) => {
+    await Promise.all([
+      useSongKindsStore.getState().setKinds(chosen),
+      save({vocalRange: null, preferEasy: null}),
+    ]);
+  };
 
   const once = async (work: () => Promise<void>) => {
     if (saving.current) {
@@ -159,6 +162,12 @@ function OnboardingScreen({navigation, route}: Props) {
 
   const saveTaste = () =>
     once(async () => {
+      if (foreign) {
+        track('next', {kinds});
+        await saveKinds(kinds);
+        next();
+        return;
+      }
       track('next', {tags});
       // 저장이 안 돼도 곡은 인기차트로 고를 수 있어 넘어간다
       await save({
@@ -196,6 +205,9 @@ function OnboardingScreen({navigation, route}: Props) {
       track('skip');
       if (step === 2) {
         setPicked([]); // 고르기만 하고 안 담은 곡
+      } else if (foreign) {
+        setKinds(savedKinds);
+        saveKinds(savedKinds);
       }
       next();
     }
@@ -219,11 +231,13 @@ function OnboardingScreen({navigation, route}: Props) {
     return () => sub.remove();
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps -- 단계가 바뀔 때만 다시 단다
 
-  const [title, subtitle] = TITLES[step];
+  const [title, subtitle] = foreign && step === 1 ? KIND_TITLE : TITLES[step];
   const ctaDisabled =
     busy ||
     (step === 1
-      ? !gender && tags.length === 0
+      ? foreign
+        ? kinds.length === 0
+        : !gender && tags.length === 0
       : picked.length === 0 && !noSongs);
   const ctaLabel =
     step === 1
@@ -302,11 +316,17 @@ function OnboardingScreen({navigation, route}: Props) {
           {t(subtitle)}
         </CustomText>
 
-        {step === 1 && (
+        {step === 1 && foreign && (
+          <View style={tw`mt-8`}>
+            <KindChips selected={kinds} onChange={setKinds} />
+          </View>
+        )}
+
+        {step === 1 && !foreign && (
           <>
             <View style={tw`flex-row flex-wrap gap-2 mt-8`}>
               {GENDERS.map(({key, label}) => (
-                <Chip
+                <ChoiceChip
                   key={key}
                   label={t(label)}
                   selected={gender === key}
@@ -320,7 +340,7 @@ function OnboardingScreen({navigation, route}: Props) {
             </CustomText>
             <View style={tw`flex-row flex-wrap gap-2`}>
               {FIRST_TAGS.map(({key, label}) => (
-                <Chip
+                <ChoiceChip
                   key={key}
                   label={t(label)}
                   selected={tags.includes(key)}
@@ -438,6 +458,10 @@ function OnboardingScreen({navigation, route}: Props) {
                 activeOpacity={0.8}
                 onPress={() => {
                   track(key);
+                  if (foreign && key === 'kono' && picked.length === 0) {
+                    openSearch();
+                    return;
+                  }
                   // 방금 담은 곡 번호가 바로 보이게
                   openMain(
                     key === 'kono' && picked.length > 0

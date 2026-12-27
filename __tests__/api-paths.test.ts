@@ -10,6 +10,7 @@ import {getMemberPreference, putMemberPreference} from '../src/api/member-api';
 import {
   getPopularSung,
   getSingNow,
+  getStarterSongs,
   postRcdRecommendationLlm,
 } from '../src/api/song-api';
 import {applyLang} from '../src/i18n';
@@ -121,4 +122,16 @@ test('AI 질문은 앱에서 고른 언어를 같이 보낸다', async () => {
     userInput: 'IU',
     lang: 'en',
   });
+});
+
+test('대표곡은 고른 종류를 쉼표로 묶어 묻고 가수 이름 칸을 앱에 맞춘다', async () => {
+  (axiosInstance.get as jest.Mock).mockResolvedValue({
+    data: {data: [{songId: 1, artistName: '周杰伦', kind: 'cpop'}]},
+  });
+  await expect(getStarterSongs(['cpop', 'kpop'])).resolves.toEqual([
+    {songId: 1, artistName: '周杰伦', singerName: '周杰伦', kind: 'cpop'},
+  ]);
+  expect(axiosInstance.get).toHaveBeenLastCalledWith(
+    'v1/songs/starter?kinds=cpop,kpop',
+  );
 });

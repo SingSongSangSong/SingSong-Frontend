@@ -489,3 +489,19 @@ test('다른 곡을 받는 사이에 당겨서 새로고침하면 최근 본 곡
   expect(texts(r)).toContain('1003');
   expect(texts(r)).toContain('최근 본 곡');
 });
+
+test('외국어 화면은 취향 고르기 카드를 안 보이고, 담은 곡도 없으면 줄을 숨긴다', async () => {
+  mockPref.current = {vocalRange: null, preferEasy: false, tags: []};
+  (getSingNow as jest.Mock).mockResolvedValue({songs: [], needsTaste: true});
+  applyLang('en');
+  try {
+    (getKeepV2 as jest.Mock).mockResolvedValue(keeps([keep(1)]));
+    const kept = texts(await mountModule());
+    expect(kept).toContain('1001');
+    expect(kept).not.toContain('Choose my taste');
+    (getKeepV2 as jest.Mock).mockResolvedValue(keeps([]));
+    expect((await mountModule()).toJSON()).toBeNull();
+  } finally {
+    applyLang('ko');
+  }
+});

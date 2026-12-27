@@ -204,6 +204,8 @@ const id: Record<string, string> = {
     'Teman masuk tanpa instal. Pilih lagu dan main game bersama',
   '코드로 들어가기': 'Masuk dengan kode',
   '지금 부를 노래': 'Lagu untuk dinyanyikan sekarang',
+  '아는 노래 찾기': 'Lagu yang mungkin kamu tahu',
+  '종류 바꾸기': 'Ganti jenis lagu',
   '취향 바꾸기': 'Ubah seleraku',
   '남자/여자 노래 고르기': 'Pilih lagu pria atau wanita',
   '고르는 중…': 'Memilih…',
@@ -467,6 +469,11 @@ const id: Record<string, string> = {
   '그냥 둘러볼게요': 'Lihat-lihat dulu',
   '홈부터 보기': 'Mulai dari Beranda',
   '어떤 노래 자주 불러요?': 'Biasanya menyanyi lagu apa?',
+  '무슨 노래를 부르고 싶어요?': 'Mau menyanyi lagu apa?',
+  '여러 개 골라도 돼요': 'Boleh pilih lebih dari satu',
+  '번호 크게 보기': 'Lihat nomor ukuran besar',
+  '리모컨에 이 번호를 누르고 시작을 누르세요':
+    'Ketik nomor ini di remote, lalu tekan Start (시작)',
   '부를 줄 아는 노래를 골라요': 'Pilih lagu yang bisa kamu nyanyikan',
   '보관함에 담아 두면 코노에서 번호를 바로 볼 수 있어요':
     'Simpan agar nomornya langsung terlihat di karaoke',
@@ -524,6 +531,8 @@ const id: Record<string, string> = {
     'Hapus akunmu?\nTindakan ini tidak bisa dibatalkan.',
   탈퇴하기: 'Hapus akun',
   '검색어를 입력해주세요.': 'Ketik kata pencarian.',
+  '다른 글자로 찾아보세요. 가수 이름을 영어나 원래 글자로 쳐도 돼요':
+    'Coba ketik dengan huruf lain. Nama artis juga bisa ditulis dalam bahasa Inggris atau huruf aslinya',
   '검색 결과가 없습니다.': 'Tidak ada hasil.',
   '보관함이 비어있어요': 'Daftar ini kosong',
   '선택한 곡을 삭제하시겠습니까?': 'Hapus lagu yang dipilih?',

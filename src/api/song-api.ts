@@ -1,5 +1,6 @@
 import {getLang} from '../i18n';
 import {API_SONG} from '../constants/api';
+import type {SongKind} from '../constants/songKinds';
 import {
   GetRcdRecommendationResponse,
   LlmSongResponse,
@@ -155,6 +156,19 @@ export async function getPopularSung(): Promise<Song[]> {
     API_SONG.POPULAR_SUNG,
   );
   return res.data.data.songs;
+}
+
+// 사람이 고른 종류별 대표곡. 종류를 번갈아 준다. 옛 서버에는 없다.
+export type StarterSong = Song & {kind: SongKind};
+
+export async function getStarterSongs(
+  kinds: SongKind[],
+): Promise<StarterSong[]> {
+  const res = await axiosInstance.get<{
+    data: (Omit<StarterSong, 'singerName'> & {artistName: string})[];
+    message: string;
+  }>(`${API_SONG.STARTER}?kinds=${kinds.join(',')}`);
+  return res.data.data.map(s => ({...s, singerName: s.artistName}));
 }
 
 export async function postRcdRecommendationLlm(userInput: string) {

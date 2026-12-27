@@ -159,9 +159,10 @@ test.each(Object.entries({en, vi, th, id, zh, 'zh-TW': zhTW, ja}))(
       ),
     ).toEqual([]);
     // (광고)는 법이 정한 표시라 다른 언어에서도 그대로 둔다
+    // (시작)은 리모컨 단추에 적힌 글자다
     expect(
       Object.values(table).filter(text =>
-        HANGUL.test(text.replace(/^\(광고\) /, '')),
+        HANGUL.test(text.replace(/^\(광고\) |[(（]시작[)）]/, '')),
       ),
     ).toEqual([]);
     // {n|a|{n} b}처럼 겹쳐 쓰면 괄호가 화면에 남는다
