@@ -29,7 +29,9 @@ type MainTabParamList = {
     | NavigatorScreenParams<HomeStackParamList>
     | undefined;
   [mainTabNavigations.KEEP]: undefined;
-  [mainTabNavigations.SEARCH]: undefined;
+  [mainTabNavigations.SEARCH]:
+    | NavigatorScreenParams<SearchStackParamList>
+    | undefined;
   [mainTabNavigations.KONO]: undefined;
 };
 

@@ -467,6 +467,8 @@ const id: Record<string, string> = {
   '그냥 둘러볼게요': 'Lihat-lihat dulu',
   '홈부터 보기': 'Mulai dari Beranda',
   '어떤 노래 자주 불러요?': 'Biasanya menyanyi lagu apa?',
+  '무슨 노래를 부르고 싶어요?': 'Mau menyanyi lagu apa?',
+  '여러 개 골라도 돼요': 'Boleh pilih lebih dari satu',
   '부를 줄 아는 노래를 골라요': 'Pilih lagu yang bisa kamu nyanyikan',
   '보관함에 담아 두면 코노에서 번호를 바로 볼 수 있어요':
     'Simpan agar nomornya langsung terlihat di karaoke',

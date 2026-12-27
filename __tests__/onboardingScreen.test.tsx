@@ -6,6 +6,7 @@ jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
 jest.mock('../src/utils/keepActions', () => ({addFirstSongs: jest.fn()}));
 jest.mock('../src/api/song-api', () => ({
   getSingNow: jest.fn(),
+  getStarterSongs: jest.fn(),
   getV2Chart: jest.fn(),
 }));
 jest.mock('../src/api/keep-api', () => ({getKeepV2: jest.fn()}));
@@ -27,8 +28,11 @@ import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import TestRenderer, {act} from 'react-test-renderer';
 import {getKeepV2} from '../src/api/keep-api';
 import {getMemberPreference, putMemberPreference} from '../src/api/member-api';
-import {getSingNow, getV2Chart} from '../src/api/song-api';
+import {getSingNow, getStarterSongs, getV2Chart} from '../src/api/song-api';
+import {applyLang, Lang} from '../src/i18n';
 import OnboardingScreen from '../src/screens/auth/OnboardingScreen';
+import {useLangStore} from '../src/store/useLangStore';
+import {useSongKindsStore} from '../src/store/useSongKindsStore';
 import {addFirstSongs} from '../src/utils/keepActions';
 import {showToast} from '../src/utils/toast';
 
@@ -334,4 +338,149 @@ it('android back: songs → taste, goals → home, first step is left alone', as
     expect(back!()).toBe(true);
   });
   expect(s.navigation.replace).toHaveBeenCalledWith('Main', {screen: '홈'});
+});
+
+describe('외국어로 처음 연 사람', () => {
+  const lang = (code: Lang) => {
+    applyLang(code);
+    useLangStore.setState({lang: code});
+  };
+  const taste = {vocalRange: null, preferEasy: null};
+  const chosen = () => useSongKindsStore.getState().chosen;
+  beforeEach(() => {
+    lang('en');
+    useSongKindsStore.setState({chosen: null});
+    (getStarterSongs as jest.Mock).mockResolvedValue(range(1, 8));
+  });
+  afterEach(() => lang('ko'));
+
+  it('취향 대신 노래 종류를 묻고 언어에 맞는 종류가 골라져 있다', async () => {
+    lang('zh-TW');
+    const s = await open();
+    expect(s.text()).toContain('你想唱什麼歌？');
+    expect(s.text()).toContain('可以複選');
+    const on = (label: string) =>
+      s.find(label).props.accessibilityState.selected;
+    expect(['K-pop', '中文歌', '日本の曲', 'Pop'].map(on)).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+    expect(s.text()).not.toContain('抒情'); // 분위기 칩
+    expect(
+      s
+        .text()
+        .split('|')
+        .filter(x => ['K-pop', 'Pop', '日本の曲', '中文歌'].includes(x)),
+    ).toHaveLength(4);
+  });
+
+  it('고른 순서대로 저장하고 취향은 답한 것으로 남긴다', async () => {
+    const s = await open();
+    await s.press('K-pop');
+    await s.press('Pop');
+    expect(s.find('Next').props.disabled).toBe(true);
+    await s.press('日本の曲');
+    await s.press('K-pop');
+    await s.press('Next');
+    expect(putMemberPreference).toHaveBeenCalledTimes(1);
+    expect(putMemberPreference).toHaveBeenCalledWith(taste);
+    expect(chosen()).toEqual(['jpop', 'kpop']);
+    expect(getStarterSongs).toHaveBeenCalledWith(['jpop', 'kpop']);
+    expect((amplitude.track as jest.Mock).mock.calls).toEqual([
+      [
+        'onboarding_step',
+        {from: 'signup', step: 1, action: 'next', kinds: ['jpop', 'kpop']},
+      ],
+    ]);
+  });
+
+  it('건너뛰면 미리 고른 종류로 남긴다', async () => {
+    lang('ja');
+    const s = await open();
+    await s.press('日本の曲');
+    await s.press('スキップ');
+    expect(chosen()).toEqual(['jpop', 'kpop']);
+    expect(putMemberPreference).toHaveBeenCalledWith(taste);
+    expect(s.text()).toContain('노래1');
+  });
+
+  it('대표곡을 6곡씩 보이고 이미 담은 곡은 뺀다', async () => {
+    (getKeepV2 as jest.Mock).mockResolvedValue({data: {songs: [song(2)]}});
+    const s = await open();
+    await s.press('Next');
+    const shown = () => s.text().match(/노래\d+/g);
+    expect(shown()).toEqual([1, 3, 4, 5, 6, 7].map(n => `노래${n}`));
+    await s.press('Show other songs');
+    expect(shown()).toEqual(['노래8']);
+    await s.press('Show other songs');
+    expect(shown()).toHaveLength(6);
+    expect(getStarterSongs).toHaveBeenCalledTimes(1);
+    expect(getSingNow).not.toHaveBeenCalled();
+    expect(getV2Chart).not.toHaveBeenCalled();
+  });
+
+  it('대표곡이 오는 동안은 기다리는 표시만 있다', async () => {
+    let come!: (songs: object[]) => void;
+    (getStarterSongs as jest.Mock).mockReturnValue(
+      new Promise(r => (come = r)),
+    );
+    chart([{...song(70), artistName: '차트가수'}]);
+    const s = await open();
+    await s.press('Next');
+    expect(s.text()).not.toContain('노래');
+    expect(s.text()).not.toContain("Couldn't load songs");
+    expect(getV2Chart).not.toHaveBeenCalled();
+    await act(async () => come(range(1, 2)));
+    await flush();
+    expect(s.text()).toContain('노래1');
+  });
+
+  it.each([
+    ['비면', () => Promise.resolve([])],
+    ['실패하면', () => Promise.reject(new Error('404'))],
+  ])('대표곡이 %s 인기차트를 보인다', async (_, answer) => {
+    (getStarterSongs as jest.Mock).mockImplementation(answer);
+    chart([{...song(70), artistName: '차트가수'}]);
+    const s = await open();
+    await s.press('Next');
+    expect(s.text()).toContain('노래70');
+    expect(getSingNow).not.toHaveBeenCalled();
+  });
+
+  it('코노에 있으면 담은 곡 번호를, 없으면 찾기를 연다', async () => {
+    let s = await open();
+    await s.press('Next');
+    await s.press('노래1 가수1');
+    await s.press('Save 1 song');
+    await s.press("I'm at karaoke now");
+    expect(s.navigation.replace).toHaveBeenCalledWith('Main', {
+      screen: '보관함',
+    });
+    s = await open();
+    await s.press('Skip');
+    await s.press('Skip');
+    await s.press("I'm at karaoke now");
+    expect(s.navigation.replace).toHaveBeenCalledWith('Main', {
+      screen: '검색',
+      params: {
+        screen: '_SearchFocused',
+        initial: false,
+        params: {keyword: ''},
+      },
+    });
+  });
+
+  it('홈 카드에서 열어도 대표곡이다', async () => {
+    const s = await open('home');
+    expect(s.text()).toContain('노래1');
+    expect(getStarterSongs).toHaveBeenCalledWith(['kpop', 'pop']);
+    expect(getSingNow).not.toHaveBeenCalled();
+  });
+});
+
+it('한국어는 대표곡을 묻지 않는다', async () => {
+  await open('home');
+  expect(getStarterSongs).not.toHaveBeenCalled();
 });

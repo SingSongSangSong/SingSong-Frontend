@@ -463,6 +463,8 @@ const vi: Record<string, string> = {
   '그냥 둘러볼게요': 'Tôi chỉ xem thôi',
   '홈부터 보기': 'Bắt đầu từ Trang chủ',
   '어떤 노래 자주 불러요?': 'Bạn hay hát nhạc gì?',
+  '무슨 노래를 부르고 싶어요?': 'Bạn muốn hát nhạc gì?',
+  '여러 개 골라도 돼요': 'Có thể chọn nhiều mục',
   '부를 줄 아는 노래를 골라요': 'Chọn những bài bạn biết hát',
   '보관함에 담아 두면 코노에서 번호를 바로 볼 수 있어요':
     'Lưu lại để xem mã bài ngay tại quán',
