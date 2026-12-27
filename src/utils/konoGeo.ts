@@ -27,13 +27,30 @@ export function gridBox(lat: number, lng: number): Box {
   };
 }
 
-// The map view rounded out to the 0.01 grid: a view centred on the user must not give away where they are.
-export function viewBox(r: {
+// 네이버 지도의 region: latitude·longitude는 남서쪽 모서리다.
+type MapRegion = {
   latitude: number;
   longitude: number;
   latitudeDelta: number;
   longitudeDelta: number;
-}): Box {
+};
+
+export const inRegion = (r: MapRegion, lat: number, lng: number): boolean =>
+  lat >= r.latitude &&
+  lat <= r.latitude + r.latitudeDelta &&
+  lng >= r.longitude &&
+  lng <= r.longitude + r.longitudeDelta;
+
+export const nearestTo = (pins: KonoPin[], r: MapRegion): KonoPin | null =>
+  nearestKono(
+    pins,
+    r.latitude + r.latitudeDelta / 2,
+    r.longitude + r.longitudeDelta / 2,
+    Infinity,
+  );
+
+// The map view rounded out to the 0.01 grid: a view centred on the user must not give away where they are.
+export function viewBox(r: MapRegion): Box {
   const down = (v: number) => R2(Math.floor(v / CELL + 1e-9) * CELL);
   const up = (v: number) => R2(Math.ceil(v / CELL - 1e-9) * CELL);
   return {

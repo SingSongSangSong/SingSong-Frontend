@@ -67,6 +67,7 @@ const Bubble = ({spot, onPress}: {spot: KonoSongSpot; onPress: () => void}) => {
 const SongBubbles = ({mapRef, spots, settled, onPress}: SongBubblesProps) => {
   const {width, height} = useWindowDimensions();
   const [placed, setPlaced] = useState<Placed[]>([]);
+  const last = useRef(Promise.resolve()); // 앞서 자리를 묻던 일
   const wave = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -115,7 +116,10 @@ const SongBubbles = ({mapRef, spots, settled, onPress}: SongBubblesProps) => {
       }
       setPlaced(next);
     };
-    place().catch(() => {});
+    // 앞의 물음이 끝난 뒤에 묻는다: 지도가 답을 하나만 기다려서, 겹치면 답이 한 칸씩 밀린다
+    last.current = last.current
+      .then(() => (stale ? undefined : place()))
+      .catch(() => {});
     return () => {
       stale = true;
     };

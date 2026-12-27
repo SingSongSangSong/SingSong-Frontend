@@ -48,6 +48,13 @@ export const dropKonoSongOffer = (): void => {
   useKonoSongStore.setState({offer: null});
 };
 
+// "불렀어요"를 취소한 곡만 묻지 않는다. 방금 부른 다른 곡은 그대로 묻는다.
+export const cancelKonoSong = (songId: number): void => {
+  if (wanted === songId) {
+    dropKonoSongOffer();
+  }
+};
+
 export const snoozeKonoSong = async (): Promise<void> => {
   dropKonoSongOffer();
   amplitude.track('kono_song_snooze');

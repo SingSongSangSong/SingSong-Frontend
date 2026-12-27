@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import queryClient from '../api/queryClient';
 import {deleteSing, postSing} from '../api/explore-api';
-import {dropKonoSongOffer, offerKonoSong} from '../utils/konoSong';
+import {cancelKonoSong, offerKonoSong} from '../utils/konoSong';
 import {showToast} from '../utils/toast';
 import {t} from '../i18n';
 
@@ -23,7 +23,7 @@ const useSing = (songId: number, initial: boolean) => {
       if (next) {
         offerKonoSong(songId); // 위치를 재느라 걸리니 기다리지 않는다
       } else {
-        dropKonoSongOffer();
+        cancelKonoSong(songId);
       }
       // 취소하면 서버가 지도에 띄운 것도 내린다
       ['explore', 'sungSongs', 'konoSongs'].forEach(k =>

@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
   AppState,
   Platform,
@@ -10,6 +10,7 @@ import {
   NaverMapMarkerOverlay,
   NaverMapView,
   NaverMapViewRef,
+  Region,
 } from '@mj-studio/react-native-naver-map';
 import Geolocation from '@react-native-community/geolocation';
 import {
@@ -32,7 +33,9 @@ import {
   Box,
   distanceM,
   GANGNAM,
+  inRegion,
   KONO_RATE_M,
+  nearestTo,
   viewBox,
 } from '../../utils/konoGeo';
 import {showToast} from '../../utils/toast';
@@ -82,6 +85,7 @@ function KonoMapScreen({route}: Props) {
   const [pin, setPin] = useState<KonoPin | null>(null);
   const [settled, setSettled] = useState(0); // 지도가 멈춘 횟수. 움직이는 동안은 0
   const idles = useRef(0);
+  const [region, setRegion] = useState<Region | null>(null); // 지금 보이는 곳. box는 이보다 넓다
   const [ratingId, setRatingId] = useState<number | null>(null); // 평가 카드를 연 코노
 
   const list = useQuery({
@@ -97,10 +101,20 @@ function KonoMapScreen({route}: Props) {
     enabled: box !== null && located,
     placeholderData: keepPreviousData,
   });
-  const spots = songs.data?.konos ?? NO_SPOTS;
+  const found = songs.data?.konos ?? NO_SPOTS;
+  const spots = useMemo(
+    () => (coinOnly ? found.filter(s => s.coin) : found), // 핀이 없는 코노에 말풍선만 뜨지 않게
+    [found, coinOnly],
+  );
   const noSongs =
-    songs.data !== undefined && !songs.isPlaceholderData && spots.length === 0;
-  const nearest = songs.data?.nearest;
+    songs.data !== undefined &&
+    !songs.isPlaceholderData &&
+    region !== null &&
+    !spots.some(s => inRegion(region, s.lat, s.lng));
+  // 받아 온 범위 안, 화면 밖에 있으면 그곳이 가장 가깝다
+  const nearest = noSongs
+    ? nearestTo(spots, region) ?? songs.data?.nearest
+    : null;
   // 카카오 전화·링크가 들어 있어 react-query 메모리 캐시에만 둔다.
   const detail = useQuery({
     queryKey: ['kono', pin?.konoId],
@@ -200,8 +214,9 @@ function KonoMapScreen({route}: Props) {
         logoAlign="TopRight" // 아래 카드가 네이버 로고를 가리지 않게
         locationOverlay={me ? {isVisible: true, position: me} : undefined}
         onCameraChanged={() => setSettled(0)}
-        onCameraIdle={({region}) => {
-          setBox(viewBox(region));
+        onCameraIdle={({region: now}) => {
+          setBox(viewBox(now));
+          setRegion(now);
           setSettled(++idles.current);
         }}
         onTapMap={() => setPin(null)}>
@@ -358,7 +373,7 @@ function KonoMapScreen({route}: Props) {
             at={pin}
             isGuest={isGuest === true}
             canRate={canRate}
-            songs={spots.find(s => s.konoId === pin?.konoId)?.songs}
+            songs={found.find(s => s.konoId === pin?.konoId)?.songs}
             onRate={() => setRatingId(pin!.konoId)}
             onLogin={goLogin}
           />

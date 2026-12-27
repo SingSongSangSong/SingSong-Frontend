@@ -38,6 +38,12 @@ const Row = ({konoId, song}: {konoId: number; song: KonoSong}) => {
     }
   };
 
+  const label = song.mine
+    ? t('내리기')
+    : kept
+    ? t('✓ 담았어요')
+    : t('나도 부를래');
+
   return (
     <View style={styles.row}>
       <View style={styles.names}>
@@ -53,6 +59,8 @@ const Row = ({konoId, song}: {konoId: number; song: KonoSong}) => {
       <TouchableOpacity
         testID={`kono-song-${song.songId}`}
         accessibilityRole="button"
+        accessibilityLabel={`${title}, ${label}`}
+        hitSlop={5}
         disabled={busy || kept}
         onPress={press}
         style={[
@@ -69,7 +77,7 @@ const Row = ({konoId, song}: {konoId: number; song: KonoSong}) => {
             styles.buttonText,
             !song.mine && !kept && {color: designatedColor.ON_ACCENT},
           ]}>
-          {song.mine ? t('내리기') : kept ? t('✓ 담았어요') : t('나도 부를래')}
+          {label}
         </CustomText>
       </TouchableOpacity>
     </View>

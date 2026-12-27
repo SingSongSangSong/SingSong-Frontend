@@ -21,7 +21,7 @@ jest.mock('../src/store/GuestStore', () => ({
 
 import React from 'react';
 import TestRenderer, {act, ReactTestRenderer} from 'react-test-renderer';
-import {Alert, Switch} from 'react-native';
+import {Alert, BackHandler, Modal, Switch} from 'react-native';
 import {QueryClientProvider} from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Geolocation from '@react-native-community/geolocation';
@@ -40,7 +40,11 @@ import KonoSongSettingRow from '../src/components/module/KonoSongSettingRow';
 import useKonoSongStore from '../src/store/useKonoSongStore';
 import {addKeep} from '../src/utils/keepActions';
 import {kstDay} from '../src/utils/konoPrompt';
-import {dropKonoSongOffer, offerKonoSong} from '../src/utils/konoSong';
+import {
+  cancelKonoSong,
+  dropKonoSongOffer,
+  offerKonoSong,
+} from '../src/utils/konoSong';
 
 const mocked = (f: unknown) => f as jest.Mock;
 const at = (m: number) => ({
@@ -105,11 +109,19 @@ describe('불렀어요 뒤에 묻기', () => {
     });
     const asking = offerKonoSong(3);
     await new Promise<void>(r => setImmediate(r));
-    dropKonoSongOffer();
+    cancelKonoSong(3);
     found({coords: {latitude: 37.5, longitude: 127}});
     await asking;
     expect(offer()).toBeNull();
   });
+});
+
+test('다른 곡의 불렀어요를 취소해도 방금 부른 곡은 묻는다', async () => {
+  await offerKonoSong(3);
+  cancelKonoSong(9);
+  expect(offer()?.songId).toBe(3);
+  cancelKonoSong(3);
+  expect(offer()).toBeNull();
 });
 
 describe('묻는 창', () => {
@@ -134,6 +146,25 @@ describe('묻는 창', () => {
     expect(floatKonoSong).toHaveBeenCalledWith(7, 3, true);
     expect(offer()).toBeNull();
     act(() => r.unmount());
+  });
+
+  test('다른 창과 겹쳐도 되게 Modal을 쓰지 않고, 뒤로 가기로 닫는다', () => {
+    let back!: Parameters<typeof BackHandler.addEventListener>[1];
+    const add = jest
+      .spyOn(BackHandler, 'addEventListener')
+      .mockImplementation((_, f) => {
+        back = f;
+        return {remove: jest.fn()};
+      });
+    const r = open(true);
+    expect(r.root.findAllByType(Modal)).toHaveLength(0);
+    act(() => {
+      expect(back({} as any)).toBe(true);
+    });
+    expect(offer()).toBeNull();
+    expect(byId(r, 'kono-song-float')).toBeUndefined();
+    act(() => r.unmount());
+    add.mockRestore();
   });
 
   test('동의한 뒤에는 바로 띄운다', async () => {

@@ -8,14 +8,14 @@ jest.mock('../src/api/explore-api', () => ({
 }));
 jest.mock('../src/utils/konoSong', () => ({
   offerKonoSong: jest.fn(),
-  dropKonoSongOffer: jest.fn(),
+  cancelKonoSong: jest.fn(),
 }));
 
 import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
 import useSing from '../src/hooks/useSing';
 import {deleteSing, postSing} from '../src/api/explore-api';
-import {dropKonoSongOffer, offerKonoSong} from '../src/utils/konoSong';
+import {cancelKonoSong, offerKonoSong} from '../src/utils/konoSong';
 
 let hook: ReturnType<typeof useSing>;
 const Probe = ({initial}: {initial: boolean}) => {
@@ -35,9 +35,9 @@ test('toggle은 불렀어요를 켰다 끈다', async () => {
   expect(postSing).toHaveBeenCalledWith(3);
   expect(hook.sung).toBe(true);
   expect(offerKonoSong).toHaveBeenCalledWith(3);
-  expect(dropKonoSongOffer).not.toHaveBeenCalled();
+  expect(cancelKonoSong).not.toHaveBeenCalled();
   await act(() => hook.toggle());
-  expect(dropKonoSongOffer).toHaveBeenCalled();
+  expect(cancelKonoSong).toHaveBeenCalledWith(3);
   expect(deleteSing).toHaveBeenCalledWith(3);
   expect(hook.sung).toBe(false);
 });

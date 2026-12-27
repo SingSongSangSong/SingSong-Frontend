@@ -129,7 +129,9 @@ const KonoSheet = ({
         {kono.address}
       </CustomText>
 
-      {songs.length > 0 && <KonoSongList konoId={kono.konoId} songs={songs} />}
+      {songs.length > 0 && (
+        <KonoSongList key={kono.konoId} konoId={kono.konoId} songs={songs} />
+      )}
 
       {empty && !price ? (
         <CustomText style={[styles.body, styles.gap, muted]}>

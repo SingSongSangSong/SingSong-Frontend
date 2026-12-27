@@ -339,6 +339,30 @@ describe('떠다니는 노래', () => {
     act(() => r.unmount());
   });
 
+  it('받은 범위 안이라도 화면 밖이면 그곳으로 옮겨 준다', async () => {
+    const off = {...spot(1, ['가']), lat: 37.4899}; // 화면 바로 아래
+    (getKonoSongs as jest.Mock).mockResolvedValue({
+      konos: [off],
+      nearest: null,
+    });
+    const {r, idle} = await render();
+    await idle(GANGNAM_REGION);
+    await act(async () => new Promise<void>(done => setTimeout(done, 20)));
+    act(() =>
+      r.root
+        .findAll(
+          n => n.props.testID === 'kono-song-nearest' && n.props.onPress,
+        )[0]
+        .props.onPress(),
+    );
+    expect(mockAnimate).toHaveBeenLastCalledWith({
+      latitude: 37.4899,
+      longitude: 127.02,
+      zoom: 15,
+    });
+    act(() => r.unmount());
+  });
+
   it('비어 있으면 가장 가까운 노래로 옮겨 준다', async () => {
     (getKonoSongs as jest.Mock).mockResolvedValue({
       konos: [],
