@@ -9,9 +9,10 @@ import {t} from '../../../i18n';
 
 interface SearchRecentProps {
   onPressRecent: (searchText: string) => void;
+  footer?: React.ReactElement; // 최근 검색 아래에 이어서 보일 것
 }
 
-const SearchRecent = ({onPressRecent}: SearchRecentProps) => {
+const SearchRecent = ({onPressRecent, footer}: SearchRecentProps) => {
   const orderedSearchRecents = useSearchRecentStore(
     state => state.orderedSearchRecents, // 최신 순서로 정렬된 검색 기록을 구독
   );
@@ -21,12 +22,13 @@ const SearchRecent = ({onPressRecent}: SearchRecentProps) => {
 
   return (
     <View style={tw`flex-1`}>
-      {orderedSearchRecents.length != 0 ? (
+      {orderedSearchRecents.length != 0 || footer ? (
         <>
           <SearchRecentList
             recentlistData={orderedSearchRecents}
             onPress={onPressRecent}
             onDeletePress={deleteSearchRecent}
+            footer={footer}
           />
         </>
       ) : (

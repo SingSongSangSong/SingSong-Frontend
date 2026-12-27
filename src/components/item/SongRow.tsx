@@ -3,6 +3,7 @@ import {View, Image, TouchableOpacity} from 'react-native';
 import tw from 'twrnc';
 import {designatedColor} from '../../constants';
 import {CommonTag} from '../tag/CommonTag';
+import {SongNumberPill} from './SongNumberPill';
 import CustomText from '../text/CustomText';
 import WhiteLogoIcon from '../../assets/svg/whiteLogo.svg';
 import {tServer} from '../../i18n/server';
@@ -20,6 +21,7 @@ type SongRowProps = {
   isNew?: boolean;
   info?: string;
   reasons?: string[];
+  numberFrom?: 'search' | 'keep' | 'starter'; // 곡을 고르는 목록에는 주지 않는다
   trailing?: React.ReactNode;
   onPress?: () => void;
   testID?: string;
@@ -38,6 +40,7 @@ const SongRow = ({
   isNew,
   info,
   reasons,
+  numberFrom,
   trailing,
   onPress,
   testID,
@@ -105,13 +108,10 @@ const SongRow = ({
           </View>
         )}
       </View>
-      <View
-        style={tw`px-2 py-0.5 rounded-[10px] bg-[${designatedColor.ACCENT_SOFT}]`}>
-        <CustomText
-          style={tw`text-[11px] font-bold text-[${designatedColor.ACCENT}]`}>
-          {songNumber}
-        </CustomText>
-      </View>
+      <SongNumberPill
+        song={{songId, songNumber, songName, singerName}}
+        from={numberFrom}
+      />
       {trailing}
     </TouchableOpacity>
   );

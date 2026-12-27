@@ -199,6 +199,8 @@ const vi: Record<string, string> = {
     'Bạn bè vào không cần cài đặt. Cùng chọn bài và chơi game',
   '코드로 들어가기': 'Vào bằng mã',
   '지금 부를 노래': 'Bài để hát ngay',
+  '아는 노래 찾기': 'Bài hát bạn có thể biết',
+  '종류 바꾸기': 'Đổi thể loại',
   '취향 바꾸기': 'Đổi sở thích',
   '남자/여자 노래 고르기': 'Chọn bài nam hoặc nữ',
   '고르는 중…': 'Đang chọn…',
@@ -463,6 +465,11 @@ const vi: Record<string, string> = {
   '그냥 둘러볼게요': 'Tôi chỉ xem thôi',
   '홈부터 보기': 'Bắt đầu từ Trang chủ',
   '어떤 노래 자주 불러요?': 'Bạn hay hát nhạc gì?',
+  '무슨 노래를 부르고 싶어요?': 'Bạn muốn hát nhạc gì?',
+  '여러 개 골라도 돼요': 'Có thể chọn nhiều mục',
+  '번호 크게 보기': 'Xem mã số cỡ lớn',
+  '리모컨에 이 번호를 누르고 시작을 누르세요':
+    'Nhập mã số này trên điều khiển rồi nhấn Start (시작)',
   '부를 줄 아는 노래를 골라요': 'Chọn những bài bạn biết hát',
   '보관함에 담아 두면 코노에서 번호를 바로 볼 수 있어요':
     'Lưu lại để xem mã bài ngay tại quán',
@@ -519,6 +526,8 @@ const vi: Record<string, string> = {
     'Xóa tài khoản của bạn?\nKhông thể khôi phục lại.',
   탈퇴하기: 'Xóa tài khoản',
   '검색어를 입력해주세요.': 'Hãy nhập từ khóa.',
+  '다른 글자로 찾아보세요. 가수 이름을 영어나 원래 글자로 쳐도 돼요':
+    'Hãy thử cách viết khác. Bạn cũng có thể nhập tên ca sĩ bằng tiếng Anh hoặc chữ gốc',
   '검색 결과가 없습니다.': 'Không có kết quả.',
   '보관함이 비어있어요': 'Danh sách trống',
   '선택한 곡을 삭제하시겠습니까?': 'Xóa các bài đã chọn?',

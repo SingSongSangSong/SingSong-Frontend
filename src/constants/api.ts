@@ -64,6 +64,7 @@ export const API_SONG = Object.freeze({
   SONG_TAG: 'v4/tags',
   SING_NOW: 'v1/recommend/sing-now',
   POPULAR_SUNG: 'v1/recommend/popular-sung',
+  STARTER: 'v1/songs/starter',
 });
 
 export const API_POST = Object.freeze({

@@ -7,6 +7,7 @@ import React, {useEffect, useRef} from 'react';
 import {QueryClientProvider} from '@tanstack/react-query';
 import AppStackNavigator from './src/navigations/stack/AppStackNavigator';
 import {CustomToast} from './src/components';
+import {BigNumberSheet} from './src/components/message/BigNumberSheet';
 import KeepPickerSheet from './src/components/message/KeepPickerSheet';
 import {ReminderConsentSheet} from './src/components/message/ReminderConsentSheet';
 import queryClient from './src/api/queryClient';
@@ -56,6 +57,7 @@ import {
 } from './src/constants';
 import {useThemeStore} from './src/store/useThemeStore';
 import {useLangStore} from './src/store/useLangStore';
+import {useSongKindsStore} from './src/store/useSongKindsStore';
 import {msg, tIn} from './src/i18n';
 import * as amplitude from '@amplitude/analytics-react-native';
 import tw from 'twrnc';
@@ -115,6 +117,7 @@ function App(): React.JSX.Element {
   useEffect(() => {
     useThemeStore.getState().init();
     useLangStore.getState().init();
+    useSongKindsStore.getState().init();
   }, []);
 
   useEffect(() => {
@@ -453,6 +456,7 @@ function App(): React.JSX.Element {
                   <AppStackNavigator />
                   <CustomToast />
                   <KeepPickerSheet />
+                  <BigNumberSheet />
                   <ReminderConsentSheet />
                 </NavigationContainer>
               </QueryClientProvider>

@@ -30,6 +30,8 @@ jest.mock('../src/api/sung-api', () => ({putMyKey: jest.fn()}));
 import React from 'react';
 import {StyleSheet} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
+import {applyLang} from '../src/i18n';
+import useBigNumberStore from '../src/store/useBigNumberStore';
 import {SongInfo2} from '../src/components/module/songDetail/SongInfo2';
 
 it('song detail puts 불렀어요 left of 몰라요 in one row', async () => {
@@ -86,9 +88,7 @@ const player = (r: TestRenderer.ReactTestRenderer) =>
   r.root.findAll(n => n.type === ('YoutubePlayer' as any));
 const byLabel = (r: TestRenderer.ReactTestRenderer, label: string) =>
   r.root.findAll(
-    n =>
-      n.props.accessibilityLabel === label &&
-      !!n.props.onPress,
+    n => n.props.accessibilityLabel === label && !!n.props.onPress,
   );
 
 it('switches between lyrics and karaoke video when both exist', async () => {
@@ -126,4 +126,26 @@ it('shows my key once the song info is loaded, also from an old server without i
   expect(byLabel(saved, '제목 내 키 -2').length).toBeGreaterThan(0);
   const old = await mount({});
   expect(byLabel(old, '제목 내 키 적기').length).toBeGreaterThan(0);
+});
+
+it('외국어 곡 화면의 번호를 누르면 크게 보인다', async () => {
+  applyLang('en');
+  try {
+    const r = await mount({songNumber: 48570});
+    const pill = r.root.findAll(
+      n =>
+        n.props.accessibilityLabel === '48570 Show the number large' &&
+        n.props.onPress,
+    )[0];
+    act(() => pill.props.onPress());
+    expect(useBigNumberStore.getState().song).toMatchObject({
+      songId: 1,
+      songNumber: 48570,
+      songName: '제목',
+      singerName: '가수',
+    });
+  } finally {
+    applyLang('ko');
+    useBigNumberStore.setState({song: null});
+  }
 });
