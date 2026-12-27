@@ -31,6 +31,7 @@ const KeepSongV2Item = ({
     album={album}
     isMr={isMr}
     isLive={isLive}
+    numberFrom="keep"
     onPress={onSongPress}
   />
 );

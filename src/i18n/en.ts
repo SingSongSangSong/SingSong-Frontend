@@ -469,6 +469,9 @@ const en: Record<string, string> = {
   '어떤 노래 자주 불러요?': 'What do you like to sing?',
   '무슨 노래를 부르고 싶어요?': 'What do you want to sing?',
   '여러 개 골라도 돼요': 'You can pick more than one',
+  '번호 크게 보기': 'Show the number large',
+  '리모컨에 이 번호를 누르고 시작을 누르세요':
+    'Type this number on the remote, then press Start (시작)',
   '부를 줄 아는 노래를 골라요': 'Pick songs you can sing',
   '보관함에 담아 두면 코노에서 번호를 바로 볼 수 있어요':
     'Save them to see their numbers right away at karaoke',

@@ -20,6 +20,7 @@ import {logButtonClick, logTrack, showToast} from '../../../utils';
 import YoutubePlayer from 'react-native-youtube-iframe';
 import {addKeep, removeKeep} from '../../../utils/keepActions';
 import {getSongs} from '../../../api/song-api';
+import {SongNumberPill} from '../../item/SongNumberPill';
 import {MyKeyButton} from '../MyKeyButton';
 import useSing from '../../../hooks/useSing';
 import useUnknown from '../../../hooks/useUnknown';
@@ -224,12 +225,16 @@ const SongInfo2 = ({
 
         <View style={tw`flex-row items-center mt-1`}>
           {songInfo && (
-            <View
-              style={tw`rounded-[10px] px-2 py-0.5 mr-2 bg-[${designatedColor.ACCENT_SOFT}]`}>
-              <CustomText
-                style={tw`text-[${designatedColor.ACCENT}] text-[11px] font-bold`}>
-                {songInfo.songNumber}
-              </CustomText>
+            <View style={tw`mr-2`}>
+              <SongNumberPill
+                song={{
+                  songId,
+                  songNumber: songInfo.songNumber,
+                  songName,
+                  singerName,
+                }}
+                from="song"
+              />
             </View>
           )}
           <CustomText
@@ -328,7 +333,9 @@ const SongInfo2 = ({
           <TouchableOpacity
             onPress={toggleUnknown}
             accessibilityRole="button"
-            accessibilityLabel={unknown ? t('알아요로 바꾸기') : t('몰라요로 표시')}
+            accessibilityLabel={
+              unknown ? t('알아요로 바꾸기') : t('몰라요로 표시')
+            }
             hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
             activeOpacity={0.8}
             style={tw`flex-1 ml-2 py-2.5 rounded-[12px] items-center bg-[${designatedColor.SURFACE}]`}>
@@ -363,7 +370,9 @@ const SongInfo2 = ({
           onClose={() => {
             setIsModalVisible(false);
           }}
-          message={t('해당 노래에 대한 가사를 볼 수 있는 외부 링크로 이동하게 됩니다. 이동하시겠습니까?')}
+          message={t(
+            '해당 노래에 대한 가사를 볼 수 있는 외부 링크로 이동하게 됩니다. 이동하시겠습니까?',
+          )}
           onConfirm={() => {
             Linking.openURL(melonLink);
           }}
