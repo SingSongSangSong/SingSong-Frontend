@@ -2,4 +2,4 @@
 "CFBundleName" = "SingSong";
 "NSPhotoLibraryUsageDescription" = "Dùng để chia sẻ hoặc lưu ảnh thẻ karaoke của bạn";
 "NSPhotoLibraryAddUsageDescription" = "Dùng để lưu ảnh thẻ karaoke của bạn vào Ảnh";
-"NSLocationWhenInUseUsageDescription" = "Dùng để tìm quán karaoke gần bạn và hỏi đánh giá của bạn";
+"NSLocationWhenInUseUsageDescription" = "Dùng để tìm quán karaoke gần bạn, hỏi đánh giá của bạn và hỏi bạn có muốn đưa bài đã hát lên bản đồ không";

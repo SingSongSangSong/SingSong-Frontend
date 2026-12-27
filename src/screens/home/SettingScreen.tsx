@@ -31,6 +31,7 @@ import Toast from 'react-native-toast-message';
 import usePreference from '../../hooks/usePreference';
 import {PreferenceSheet} from '../../components/message/PreferenceSheet';
 import {preferenceSummary} from '../../utils/preferenceSummary';
+import KonoSongSettingRow from '../../components/module/KonoSongSettingRow';
 import ReminderSettingRow from '../../components/module/ReminderSettingRow';
 import {LanguageSheet} from '../../components/message/LanguageSheet';
 import {LANGS, t} from '../../i18n';
@@ -192,6 +193,7 @@ function SettingScreen(props: SettingScreenProps) {
           <View style={tw`mt-2`}>
             <View style={tw`items-start`}>
               <ReminderSettingRow isGuest={isGuest} />
+              <KonoSongSettingRow isGuest={isGuest} />
               {preference && (
                 <TouchableOpacity
                   style={tw`w-full py-3 px-2`}

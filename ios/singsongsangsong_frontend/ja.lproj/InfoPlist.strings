@@ -2,4 +2,4 @@
 "CFBundleName" = "SingSong";
 "NSPhotoLibraryUsageDescription" = "カラオケカードの画像を共有・保存するために使います";
 "NSPhotoLibraryAddUsageDescription" = "カラオケカードの画像を写真に保存するために使います";
-"NSLocationWhenInUseUsageDescription" = "近くのカラオケを探し、評価をお願いするために使います";
+"NSLocationWhenInUseUsageDescription" = "近くのカラオケを探し、評価のお願いや、歌った曲を地図に表示するかの確認に使います";

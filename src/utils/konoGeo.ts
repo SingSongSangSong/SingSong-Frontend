@@ -9,6 +9,7 @@ export type Box = {
 
 export const KONO_PROMPT_M = 50;
 export const KONO_RATE_M = 50;
+export const KONO_SONG_M = 50; // 지도에 노래 띄우기(사용자 결정)
 export const GANGNAM = {lat: 37.4979, lng: 127.0276};
 
 const CELL = 0.01;

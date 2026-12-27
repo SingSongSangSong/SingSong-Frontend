@@ -9,6 +9,7 @@ export const API_MEMBER = Object.freeze({
   BLACKLIST: 'v1/blacklist',
   PREFERENCE: '/v1/member/preference',
   MARKETING_CONSENT: 'v1/member/marketing-consent',
+  LOCATION_CONSENT: 'v1/member/location-consent',
   LANG: 'v1/member/lang',
 });
 
@@ -108,6 +109,8 @@ export const API_KONO = Object.freeze({
   LIST: 'v1/konos',
   DETAIL: (id: number) => `v1/konos/${id}`,
   RATING: (id: number) => `v1/konos/${id}/rating`,
+  SONGS: 'v1/konos/songs',
+  SONG_PICK: 'v1/konos/songs/pick',
 });
 
 export const API_ROOM = Object.freeze({

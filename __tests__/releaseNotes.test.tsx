@@ -1,3 +1,7 @@
+jest.mock('../src/components/module/KonoSongSettingRow', () => ({
+  __esModule: true,
+  default: () => null,
+}));
 jest.mock('../src/assets/svg/appleWhiteLogo.svg', () => 'Icon');
 jest.mock('../src/assets/svg/googleLogo.svg', () => 'Icon');
 jest.mock('../src/assets/svg/arrowRight.svg', () => 'Icon');

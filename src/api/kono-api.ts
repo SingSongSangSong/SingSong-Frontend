@@ -1,5 +1,5 @@
-import {API_KONO} from '../constants/api';
-import {KonoDetail, KonoList, KonoRatingBody} from '../types';
+import {API_KONO, API_MEMBER} from '../constants/api';
+import {KonoDetail, KonoList, KonoRatingBody, KonoSongs} from '../types';
 import {Box} from '../utils/konoGeo';
 import axiosInstance from './axiosIns';
 
@@ -27,4 +27,35 @@ export async function rateKono(
   body: KonoRatingBody,
 ): Promise<void> {
   await axiosInstance.put(API_KONO.RATING(id), body);
+}
+
+export async function getKonoSongs(box: Box): Promise<KonoSongs> {
+  const res = await axiosInstance.get(API_KONO.SONGS, {params: box});
+  return res.data.data;
+}
+
+// 코노 번호는 접속 기록에 남지 않게 주소가 아니라 본문으로 보낸다
+export async function floatKonoSong(
+  konoId: number,
+  songId: number,
+  on: boolean,
+): Promise<void> {
+  await axiosInstance.put(API_KONO.SONGS, {konoId, songId, on});
+}
+
+export async function pickKonoSong(
+  konoId: number,
+  songId: number,
+): Promise<void> {
+  await axiosInstance.post(API_KONO.SONG_PICK, {konoId, songId});
+}
+
+export async function getLocationConsent(): Promise<boolean> {
+  const res = await axiosInstance.get(API_MEMBER.LOCATION_CONSENT);
+  return res.data.data.agreed;
+}
+
+// false면 서버가 띄운 노래도 함께 지운다
+export async function putLocationConsent(agreed: boolean): Promise<void> {
+  await axiosInstance.put(API_MEMBER.LOCATION_CONSENT, {agreed});
 }
