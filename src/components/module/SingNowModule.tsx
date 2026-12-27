@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {AppState, FlatList, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import {useQuery} from '@tanstack/react-query';
@@ -40,6 +40,7 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
   const [hideRecent, setHideRecent] = useState(false);
   const {preference, save} = usePreference();
   const listRef = useRef<FlatList>(null);
+  const restarts = useRef(0); // 처음부터 다시 받은 횟수
 
   const keepQ = useRecentKeeps();
   const singNowQ = useQuery({
@@ -50,35 +51,54 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
   const refetchKeep = keepQ.refetch;
   const refetchSingNow = singNowQ.refetch;
 
+  // 최근 본 곡이 다시 맨 앞에 온다
+  const restart = useCallback(() => {
+    restarts.current += 1;
+    setHideRecent(false);
+    listRef.current?.scrollToOffset({offset: 0, animated: false});
+    refetchSingNow();
+  }, [refetchSingNow]);
+
+  const showOthers = async () => {
+    const before = restarts.current;
+    const {isSuccess} = await refetchSingNow();
+    // 못 받았으면 그대로 둔다. 기다리는 사이에 처음부터 다시 받았으면 그쪽을 따른다
+    if (isSuccess && restarts.current === before) {
+      setHideRecent(true);
+    }
+    listRef.current?.scrollToOffset({offset: 0, animated: true});
+  };
+
   useEffect(() => {
     if (refreshing) {
-      setHideRecent(false);
       refetchKeep();
-      refetchSingNow();
+      restart();
     }
-  }, [refreshing, refetchKeep, refetchSingNow]);
+  }, [refreshing, refetchKeep, restart]);
 
   // 홈은 앱이 켜져 있는 동안 계속 붙어 있어, 다음 날 백그라운드에서 돌아오면 어제 목록이 남아 있다
   const loadedAt = singNowQ.dataUpdatedAt;
   useEffect(() => {
     const subscription = AppState.addEventListener('change', state => {
       if (state === 'active' && Date.now() - loadedAt > STALE_MS) {
-        setHideRecent(false);
-        refetchSingNow();
+        restart();
       }
     });
     return () => subscription.remove();
-  }, [loadedAt, refetchSingNow]);
+  }, [loadedAt, restart]);
 
   const loading = keepQ.isLoading || singNowQ.isPending;
   const hasRecs = (singNowQ.data?.songs.length ?? 0) > 0;
   // not picked yet: the server filled the gender from the account, so offer the choice instead of the basis line
   const pickGender = preference?.singGenderChosen === false;
-  const items = mergeSingNow(
-    keepQ.data ?? [],
-    singNowQ.data?.songs ?? [],
-    hideRecent ? [] : singNowQ.data?.recent,
-  );
+  const recent = singNowQ.data?.recent ?? [];
+  const recs = singNowQ.data?.songs ?? [];
+  const items = hideRecent
+    ? mergeSingNow(
+        keepQ.data ?? [],
+        recs.filter(s => !recent.some(r => r.songId === s.songId)),
+      )
+    : mergeSingNow(keepQ.data ?? [], recs, recent);
   // wait for the saved preference: saving before it loads would overwrite the stored range
   const showTaste = !!preference && !!singNowQ.data?.needsTaste;
 
@@ -119,11 +139,7 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
             testID="singnow-more"
             accessibilityRole="button"
             disabled={singNowQ.isFetching}
-            onPress={async () => {
-              await refetchSingNow();
-              setHideRecent(true);
-              listRef.current?.scrollToOffset({offset: 0, animated: true});
-            }}>
+            onPress={showOthers}>
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px]`}>
               {singNowQ.isFetching ? t('고르는 중…') : t('다른 곡 보기')}

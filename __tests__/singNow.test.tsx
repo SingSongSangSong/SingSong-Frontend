@@ -430,3 +430,62 @@ test('최근 본 곡 글자와 기준 줄이 영어로 보인다', async () => {
     applyLang('ko');
   }
 });
+
+const pressMore = (r: TestRenderer.ReactTestRenderer) =>
+  act(async () => {
+    r.root.findByProps({testID: 'singnow-more'}).props.onPress();
+    await new Promise<void>(res => setTimeout(res, 50));
+  });
+
+test('다른 곡을 못 받았으면 최근 본 곡을 그대로 둔다', async () => {
+  (getKeepV2 as jest.Mock).mockResolvedValue(keeps([]));
+  (getSingNow as jest.Mock)
+    .mockResolvedValueOnce(withRecent([rec(2, '밴드')]))
+    .mockRejectedValueOnce(new Error('offline'));
+  const r = await mountModule();
+  await pressMore(r);
+  expect(getSingNow).toHaveBeenCalledTimes(2);
+  expect(texts(r)).toContain('최근 본 곡');
+});
+
+test('추천에 최근 본 곡이 섞여 와도 다른 곡 보기 뒤에는 안 보인다', async () => {
+  (getKeepV2 as jest.Mock).mockResolvedValue(keeps([]));
+  (getSingNow as jest.Mock).mockResolvedValue(
+    withRecent([rec(5, '밴드'), rec(2, '밴드')]),
+  );
+  const r = await mountModule();
+  await pressMore(r);
+  expect(texts(r)).toContain('1002');
+  expect(texts(r)).not.toContain('1005');
+});
+
+test('다른 곡을 받는 사이에 당겨서 새로고침하면 최근 본 곡이 남는다', async () => {
+  (getKeepV2 as jest.Mock).mockResolvedValue(keeps([]));
+  (getSingNow as jest.Mock)
+    .mockResolvedValueOnce(withRecent([rec(2, '밴드')]))
+    .mockReturnValueOnce(new Promise(() => {}))
+    .mockResolvedValueOnce(withRecent([rec(3, '밴드')]));
+  const client = new QueryClient({
+    defaultOptions: {queries: {gcTime: Infinity, retry: false}},
+  });
+  const ui = (refreshing: boolean) => (
+    <QueryClientProvider client={client}>
+      <SingNowModule onPressSongButton={jest.fn()} refreshing={refreshing} />
+    </QueryClientProvider>
+  );
+  const wait = () => new Promise<void>(res => setTimeout(res, 50));
+  let r!: TestRenderer.ReactTestRenderer;
+  await act(async () => {
+    r = TestRenderer.create(ui(false));
+  });
+  await act(wait);
+  mounted.push(r);
+  await pressMore(r);
+  await act(async () => {
+    r.update(ui(true));
+  });
+  await act(wait);
+  expect(getSingNow).toHaveBeenCalledTimes(3);
+  expect(texts(r)).toContain('1003');
+  expect(texts(r)).toContain('최근 본 곡');
+});
