@@ -43,6 +43,6 @@ it('한국어 화면에는 다른 사람이 물어본 말을 보인다', async (
 it('다른 언어에서는 한국어 질문 대신 그 언어의 예시를 보인다', async () => {
   applyLang('en');
   const text = await shown();
-  expect(text).toContain('Recommend songs like BANG BANG BANG by BIGBANG');
+  expect(text).toContain('Recommend songs like Sunset Glow by BIGBANG');
   expect(text).not.toMatch(/[가-힣]/);
 });

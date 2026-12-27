@@ -273,37 +273,33 @@ const id: Record<string, string> = {
   '아직 없어요': 'Belum ada',
   쉬워요: 'Mudah',
   어려워요: 'Sulit',
-  '특정 노래와 가수 기반 추천': 'Lagu yang mirip dengan lagu yang kamu tahu',
-  '특정 옥타브 범위로 검색하기': 'Lagu dalam rentang vokal tertentu',
-  '특정 노래&가수와 유사한 옥타브 노래 검색':
-    'Lagu dengan rentang vokal yang sama',
-  '난이도에 따른 노래 검색': 'Lagu mudah atau sulit',
-  '특정 상황에 맞는 노래 추천': 'Lagu untuk suasana tertentu',
-  '연도, 장르, 성별에 따른 검색': 'Menurut tahun, genre, atau penyanyi',
-  '사용자가 노래와 가수 한 곡을 입력하면, 그 곡과 비슷한 분위기나 장르의 노래를 추천합니다.':
-    'Tulis judul dan artisnya, lalu kami sarankan lagu dengan suasana atau genre serupa.',
-  '특정 옥타브 범위를 지정하여 그 음역대에 맞는 노래를 추천합니다.':
-    'Sebutkan nada tertinggimu, lalu kami sarankan lagu dalam rentang itu.',
-  '입력한 노래의 옥타브 범위를 기준으로 비슷한 음역대의 노래를 추천합니다.':
-    'Kami sarankan lagu dengan rentang yang mirip lagu yang kamu tulis.',
-  '노래의 난이도(쉬움 또는 어려움) 기준으로 적합한 노래를 추천합니다.':
-    'Kami sarankan lagu yang mudah atau sulit dinyanyikan.',
-  '특정 상황에 적합한 분위기의 노래를 추천합니다. 예를 들어, 이별이나 크리스마스와 같은 특별한 상황에 맞는 곡을 제안합니다.':
-    'Kami sarankan lagu yang cocok dengan suasananya, misalnya putus cinta atau Natal.',
-  '특정 연도, 장르 또는 성별에 따라 필터링된 노래를 추천합니다.':
-    'Kami sarankan lagu menurut tahun, genre, atau penyanyi pria dan wanita.',
-  '빅뱅의 뱅뱅뱅과 비슷한 노래를 추천해줘':
-    'Rekomendasikan lagu seperti BANG BANG BANG dari BIGBANG',
-  '3옥타브 레보다 낮은 남자 노래 추천해줘':
-    'Rekomendasikan lagu pria yang tidak lebih tinggi dari D5',
-  'Day6의 ‘예뻤어’와 비슷한 옥타브 노래 추천해줘':
-    'Rekomendasikan lagu dengan rentang seperti You Were Beautiful dari DAY6',
-  '완전 어려운 노래 추천해줘 또는 쉬운 남자 노래 추천해줘':
-    'Rekomendasikan lagu mudah dari penyanyi pria',
-  '헤어졌을 때 부를만한 노래 추천해줘 또는 캐롤 노래 추천해줘':
-    'Rekomendasikan lagu untuk dinyanyikan setelah putus',
-  '2010년대 랩/힙합 노래 추천해줘 최근 남자 노래 추천해줘':
-    'Rekomendasikan lagu hip-hop tahun 2010-an',
+  '노래·가수와 비슷한 노래': 'Lagu yang mirip lagu atau penyanyi',
+  '내 보관함에서 고르기': 'Pilih dari daftarku',
+  '상황과 분위기': 'Suasana dan momen',
+  '고음·저음, 쉬운 곡·어려운 곡': 'Nada tinggi-rendah, mudah-sulit',
+  '연도·장르·성별': 'Tahun, genre, pria/wanita',
+  '빼고 싶은 것과 곡 수': 'Yang tidak kamu mau dan jumlah lagu',
+  '곡이나 가수를 말하면 그와 비슷한 노래를 찾아요.':
+    'Sebut judul lagu atau penyanyi, kami carikan lagu yang mirip.',
+  '담아 둔 노래 중에서 골라 주거나, 그와 비슷한 노래를 찾아요.':
+    'Kami pilih dari lagu yang kamu simpan, atau carikan lagu yang mirip.',
+  '비 오는 날, 이별, 회식, 축가, 마무리 곡처럼 상황을 말해 보세요.':
+    'Ceritakan momennya: hari hujan, putus cinta, acara kantor, pernikahan, atau lagu penutup.',
+  '목 상태나 실력에 맞는 노래를 찾아요.':
+    'Kami carikan lagu yang cocok dengan kondisi suara dan kemampuanmu.',
+  '시대, 장르, 남녀, 아이돌처럼 조건을 섞어도 돼요.':
+    'Boleh gabungkan era, genre, penyanyi pria atau wanita, atau idol.',
+  '“~ 말고”로 빼고, 몇 곡인지도 말할 수 있어요.':
+    'Tulis “selain …” untuk mengecualikan, dan sebutkan mau berapa lagu.',
+  '빅뱅의 붉은노을이랑 비슷한 노래 추천해줘':
+    'Lagu yang mirip Sunset Glow dari BIGBANG',
+  '내 보관함에 있는 곡 중에 중복없이 10곡 뽑아줘':
+    'Pilih 10 lagu dari daftarku tanpa duplikat',
+  '비 오는 날 부르기 좋은 여자 발라드':
+    'Balada penyanyi wanita untuk hari hujan',
+  '완전 어려운 노래 추천해줘': 'Rekomendasikan lagu yang sangat sulit',
+  '2006-2013 누구나 아는 노래': 'Lagu 2006-2013 yang semua orang tahu',
+  '아이유 말고 여자 솔로 노래 10곡': '10 lagu penyanyi solo wanita selain IU',
   이별: 'Patah hati',
   발라드: 'Balada',
   썸: 'Naksir',

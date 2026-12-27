@@ -268,37 +268,32 @@ const vi: Record<string, string> = {
   '아직 없어요': 'Chưa có',
   쉬워요: 'Dễ',
   어려워요: 'Khó',
-  '특정 노래와 가수 기반 추천': 'Bài giống bài bạn biết',
-  '특정 옥타브 범위로 검색하기': 'Bài trong một quãng giọng',
-  '특정 노래&가수와 유사한 옥타브 노래 검색':
-    'Bài có quãng giọng giống bài khác',
-  '난이도에 따른 노래 검색': 'Bài dễ hoặc khó',
-  '특정 상황에 맞는 노래 추천': 'Bài cho từng dịp',
-  '연도, 장르, 성별에 따른 검색': 'Theo năm, thể loại, giới tính ca sĩ',
-  '사용자가 노래와 가수 한 곡을 입력하면, 그 곡과 비슷한 분위기나 장르의 노래를 추천합니다.':
-    'Nhập tên bài và ca sĩ, chúng tôi sẽ gợi ý bài có không khí hoặc thể loại tương tự.',
-  '특정 옥타브 범위를 지정하여 그 음역대에 맞는 노래를 추천합니다.':
-    'Cho biết nốt cao nhất bạn hát được, chúng tôi sẽ gợi ý bài trong quãng đó.',
-  '입력한 노래의 옥타브 범위를 기준으로 비슷한 음역대의 노래를 추천합니다.':
-    'Chúng tôi gợi ý bài có quãng giọng gần giống bài bạn nhập.',
-  '노래의 난이도(쉬움 또는 어려움) 기준으로 적합한 노래를 추천합니다.':
-    'Chúng tôi gợi ý bài dễ hoặc khó hát.',
-  '특정 상황에 적합한 분위기의 노래를 추천합니다. 예를 들어, 이별이나 크리스마스와 같은 특별한 상황에 맞는 곡을 제안합니다.':
-    'Chúng tôi gợi ý bài hợp với dịp đó, ví dụ chia tay hay Giáng sinh.',
-  '특정 연도, 장르 또는 성별에 따라 필터링된 노래를 추천합니다.':
-    'Chúng tôi gợi ý bài theo năm, thể loại hoặc ca sĩ nam, nữ.',
-  '빅뱅의 뱅뱅뱅과 비슷한 노래를 추천해줘':
-    'Gợi ý bài giống BANG BANG BANG của BIGBANG',
-  '3옥타브 레보다 낮은 남자 노래 추천해줘':
-    'Gợi ý bài nam không cao quá nốt D5',
-  'Day6의 ‘예뻤어’와 비슷한 옥타브 노래 추천해줘':
-    'Gợi ý bài có quãng giọng giống You Were Beautiful của DAY6',
-  '완전 어려운 노래 추천해줘 또는 쉬운 남자 노래 추천해줘':
-    'Gợi ý bài dễ hát của ca sĩ nam',
-  '헤어졌을 때 부를만한 노래 추천해줘 또는 캐롤 노래 추천해줘':
-    'Gợi ý bài để hát sau khi chia tay',
-  '2010년대 랩/힙합 노래 추천해줘 최근 남자 노래 추천해줘':
-    'Gợi ý bài hip-hop thập niên 2010',
+  '노래·가수와 비슷한 노래': 'Bài giống một bài hát hoặc ca sĩ',
+  '내 보관함에서 고르기': 'Chọn từ danh sách của tôi',
+  '상황과 분위기': 'Hoàn cảnh và tâm trạng',
+  '고음·저음, 쉬운 곡·어려운 곡': 'Nốt cao hay trầm, dễ hay khó',
+  '연도·장르·성별': 'Năm, thể loại, giới tính',
+  '빼고 싶은 것과 곡 수': 'Loại bớt và chọn số bài',
+  '곡이나 가수를 말하면 그와 비슷한 노래를 찾아요.':
+    'Nói tên bài hát hoặc ca sĩ, chúng tôi sẽ tìm những bài tương tự.',
+  '담아 둔 노래 중에서 골라 주거나, 그와 비슷한 노래를 찾아요.':
+    'Chúng tôi chọn trong các bài bạn đã lưu, hoặc tìm bài giống như vậy.',
+  '비 오는 날, 이별, 회식, 축가, 마무리 곡처럼 상황을 말해 보세요.':
+    'Hãy nói hoàn cảnh: ngày mưa, chia tay, đi hát với công ty, đám cưới, bài kết thúc buổi hát.',
+  '목 상태나 실력에 맞는 노래를 찾아요.':
+    'Tìm bài hợp với giọng hôm nay và khả năng của bạn.',
+  '시대, 장르, 남녀, 아이돌처럼 조건을 섞어도 돼요.':
+    'Bạn có thể kết hợp thời kỳ, thể loại, ca sĩ nam hay nữ, hoặc idol.',
+  '“~ 말고”로 빼고, 몇 곡인지도 말할 수 있어요.':
+    'Nói “trừ …” để loại bớt, và cho biết bạn muốn bao nhiêu bài.',
+  '빅뱅의 붉은노을이랑 비슷한 노래 추천해줘':
+    'Gợi ý bài giống Sunset Glow của BIGBANG',
+  '내 보관함에 있는 곡 중에 중복없이 10곡 뽑아줘':
+    'Chọn 10 bài không trùng trong danh sách của tôi',
+  '비 오는 날 부르기 좋은 여자 발라드': 'Ballad nữ hợp hát ngày mưa',
+  '완전 어려운 노래 추천해줘': 'Gợi ý bài thật khó',
+  '2006-2013 누구나 아는 노래': 'Những bài ai cũng biết từ 2006 đến 2013',
+  '아이유 말고 여자 솔로 노래 10곡': '10 bài của nữ ca sĩ solo, trừ IU',
   이별: 'Chia tay',
   발라드: 'Ballad',
   썸: 'Cảm nắng',
