@@ -410,11 +410,6 @@ const HomeScreen = (props: HomeScreenProps) => {
           )}
           <FirstSongsCard onPress={handleOnPressFirstSongs} />
           <HomeSearchBar onPress={handleOnPressSearch} />
-          <SimilarSongsRow
-            onPress={() =>
-              props.navigation.navigate(homeStackNavigations.SIMILAR_SONGS)
-            }
-          />
           {getLang() !== 'ko' && (
             <TouchableOpacity
               testID="how-to"
@@ -438,13 +433,18 @@ const HomeScreen = (props: HomeScreenProps) => {
               refreshing={refreshing}
             />
           )}
+          <SingNowModule
+            onPressSongButton={handleOnSingNowSongPress}
+            refreshing={refreshing}
+          />
           <TaglistModule
             onPressTagButton={handleOnTagPress}
             // onPressTotalButton={handleOnPressTotalButton}
           />
-          <SingNowModule
-            onPressSongButton={handleOnSingNowSongPress}
-            refreshing={refreshing}
+          <SimilarSongsRow
+            onPress={() =>
+              props.navigation.navigate(homeStackNavigations.SIMILAR_SONGS)
+            }
           />
           <HotTrendingModule
             onPressSongButton={handleOnHotTrendingSongPress}

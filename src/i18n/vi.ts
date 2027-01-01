@@ -859,6 +859,9 @@ const vi: Record<string, string> = {
   '비슷한 노래를 찾지 못했어요': 'Không tìm thấy bài tương tự',
   '뭐 부르지? 3곡 뽑아 보기': 'Chưa biết hát gì? Rút 3 bài',
   '이 노래 어때요?': 'Thử mấy bài này nhé?',
+  '좋아하는 노래를 고르면 비슷한 노래를 찾아 줘요':
+    'Chọn bài bạn thích để tìm bài tương tự',
+  '체념 → 연, 소주 한잔, 벌써 일년': 'Bài bạn thích → những bài cùng cảm xúc',
 };
 
 export default vi;

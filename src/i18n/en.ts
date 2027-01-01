@@ -868,6 +868,9 @@ const en: Record<string, string> = {
   '비슷한 노래를 찾지 못했어요': "Couldn't find similar songs",
   '뭐 부르지? 3곡 뽑아 보기': 'Can’t decide? Draw 3 songs',
   '이 노래 어때요?': 'How about these?',
+  '좋아하는 노래를 고르면 비슷한 노래를 찾아 줘요':
+    'Pick a song you like and get similar ones',
+  '체념 → 연, 소주 한잔, 벌써 일년': 'Your favorite song → songs that feel like it',
 };
 
 export default en;
