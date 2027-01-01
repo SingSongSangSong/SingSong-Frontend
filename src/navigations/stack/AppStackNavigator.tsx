@@ -5,6 +5,7 @@ import SplashScreen from '../../screens/splash/SplashScreen';
 import MainTabNavigator from '../tab/MainTabNavigator';
 import {AppStackParamList} from '../../types';
 import LoginScreen from '../../screens/auth/LoginScreen';
+import EmailLoginScreen from '../../screens/auth/EmailLoginScreen';
 import TermsScreen from '../../screens/auth/TermsScreen';
 import OnboardingScreen from '../../screens/auth/OnboardingScreen';
 
@@ -33,6 +34,10 @@ function AppStackNavigator() {
         component={OnboardingScreen}
       />
       <Stack.Screen name={appStackNavigations.LOGIN} component={LoginScreen} />
+      <Stack.Screen
+        name={appStackNavigations.EMAIL_LOGIN}
+        component={EmailLoginScreen}
+      />
     </Stack.Navigator>
   );
 }

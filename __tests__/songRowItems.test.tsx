@@ -70,8 +70,8 @@ it('KeepSongV2Item draws one SongRow with the song number', () => {
   expect(root.findByType(SongRow).props.songNumber).toBe(14684);
 });
 
-it('SongItem keep star calls onKeepAddPress once with nothing else', () => {
-  const onKeepAddPress = jest.fn();
+it('SongItem keep star calls onKeepAddPress once with nothing else', async () => {
+  const onKeepAddPress = jest.fn(async () => true);
   const root = render(
     <SongItem
       {...song}
@@ -83,7 +83,7 @@ it('SongItem keep star calls onKeepAddPress once with nothing else', () => {
   );
   const trailing = root.findByType(SongRow).props.trailing;
   expect(trailing).toBeTruthy();
-  act(() =>
+  await act(async () =>
     root
       .findAllByType(TouchableOpacity)
       .find(n => n.props.testID === 'keep-button')!
@@ -159,9 +159,9 @@ it.each([
 it.each([
   ['SearchSongItem', SearchSongItem],
   ['SearchSongV2Item', SearchSongV2Item],
-])('%s keep star removes then adds', (_n, Item: any) => {
-  const add = jest.fn();
-  const remove = jest.fn();
+])('%s keep star removes then adds', async (_n, Item: any) => {
+  const add = jest.fn(async () => true);
+  const remove = jest.fn(async () => false);
   const root = render(
     <Item
       {...song}
@@ -172,9 +172,9 @@ it.each([
       onKeepRemovePress={remove}
     />,
   );
-  tap(() => row(root).props.trailing.props.onPress());
+  await act(async () => row(root).props.trailing.props.onPress());
   expect(remove).toHaveBeenCalledTimes(1);
-  tap(() => row(root).props.trailing.props.onPress());
+  await act(async () => row(root).props.trailing.props.onPress());
   expect(add).toHaveBeenCalledTimes(1);
 });
 

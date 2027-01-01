@@ -22,7 +22,7 @@ type Props = StackScreenProps<
 
 function PlaylistScreen({route}: Props) {
   const {playlistId} = route.params;
-  const {isGuest, goLogin} = useGuestLogin();
+  const {isGuest, goLogin} = useGuestLogin('keep');
   const {data, isError} = useQuery({
     queryKey: ['weeklyPlaylist', playlistId],
     queryFn: () => getWeeklyPlaylist(playlistId),
@@ -32,15 +32,14 @@ function PlaylistScreen({route}: Props) {
   const busy = useRef(false); // state updates too late to stop a double tap
 
   const save = async () => {
-    if (isGuest) {
-      goLogin();
-      return;
-    }
     if (isGuest === null || !data || busy.current || saved) {
       return;
     }
     busy.current = true;
     try {
+      if (isGuest && !(await goLogin())) {
+        return;
+      }
       const r = await importPlaylist(
         playlistTitle(data),
         data.songs.map(s => s.songId),

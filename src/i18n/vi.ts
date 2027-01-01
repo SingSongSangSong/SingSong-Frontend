@@ -1,6 +1,4 @@
 const vi: Record<string, string> = {
-  '접속 권한이 만료되었습니다. 다시 로그인 해주세요.':
-    'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.',
   닫기: 'Đóng',
   '오늘 무료 5번을 다 썼어요': 'Bạn đã dùng hết 5 lượt miễn phí hôm nay',
   '내일 다시 써 주세요': 'Hãy thử lại vào ngày mai',
@@ -448,7 +446,6 @@ const vi: Record<string, string> = {
   코노지도: 'Bản đồ',
   놀이터: 'Giải trí',
   '카카오로 로그인': 'Tiếp tục với Kakao',
-  '로그인 없이 시작하기': 'Dùng không cần đăng nhập',
   'Apple로 로그인': 'Tiếp tục với Apple',
   'Google로 로그인': 'Tiếp tục với Google',
   코노예요: 'Tôi đang ở quán karaoke',
@@ -547,7 +544,6 @@ const vi: Record<string, string> = {
   '정렬 방식': 'Sắp xếp theo',
   '볼 수 없는 보관함이에요': 'Không xem được danh sách này',
   '보관함을 불러오지 못했어요': 'Không tải được danh sách',
-  '로그인하면 좋아요를 누를 수 있어요': 'Đăng nhập để thích danh sách',
   '보관함에 담았어요': 'Đã lưu vào danh sách của bạn',
   '보관함 리스트가 가득 찼어요': 'Bạn đã đạt giới hạn số danh sách',
   신고했어요: 'Đã gửi báo cáo',
@@ -729,8 +725,6 @@ const vi: Record<string, string> = {
   차단하기: 'Chặn',
   '답글이 없어요': 'Không có câu trả lời',
   '곡 정보 출처: TJ미디어': 'Thông tin bài hát: TJ Media',
-  '토큰이 만료되었습니다. 다시 로그인 해주세요.':
-    'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.',
   '맞는 노래를 찾지 못했어요.': 'Tôi không tìm được bài phù hợp.',
   '‘{query}’에 맞는 노래 {count}곡을 골랐어요.':
     'Tôi đã chọn {count} bài cho “{query}”.',
@@ -831,6 +825,29 @@ const vi: Record<string, string> = {
   '알려줘서 고마워요': 'Cảm ơn bạn đã cho biết',
   좋았어요: 'Hay',
   별로예요: 'Chưa ổn',
+  '이메일로 로그인': 'Đăng nhập bằng email',
+  '이메일로 가입하기': 'Đăng ký bằng email',
+  '비밀번호 재설정': 'Đặt lại mật khẩu',
+  '메일을 확인해 주세요': 'Hãy kiểm tra email',
+  '이 이메일로 가입할 수 없어요. 로그인이나 비밀번호 재설정을 해 보세요': 'Không thể đăng ký bằng email này. Hãy thử đăng nhập hoặc đặt lại mật khẩu',
+  '이메일 주소를 확인해 주세요': 'Hãy kiểm tra lại địa chỉ email',
+  '이메일이나 비밀번호가 맞지 않아요': 'Email hoặc mật khẩu không đúng',
+  '아직 인증되지 않았어요. 메일의 링크를 눌러 주세요': 'Chưa được xác minh. Hãy nhấn vào liên kết trong email',
+  '가입한 이메일이면 메일이 도착해요. 스팸함도 확인해 주세요': 'Nếu email đã đăng ký, bạn sẽ nhận được thư. Hãy kiểm tra cả thư rác',
+  가입하기: 'Đăng ký',
+  '재설정 메일 보내기': 'Gửi email đặt lại',
+  '메일에서 인증을 마쳤어요': 'Tôi đã xác minh email',
+  '{email}로 보낸 인증 메일의 링크를 누르고 돌아와 주세요. 메일이 안 보이면 스팸함도 확인해 주세요.': 'Hãy nhấn liên kết trong thư xác minh gửi tới {email} rồi quay lại đây. Nếu không thấy, hãy kiểm tra thư rác.',
+  이메일: 'Email',
+  비밀번호: 'Mật khẩu',
+  '비밀번호 (8자 이상)': 'Mật khẩu (ít nhất 8 ký tự)',
+  '비밀번호를 잊었어요': 'Quên mật khẩu',
+  '인증 메일 다시 보내기': 'Gửi lại email xác minh',
+  '{n}초 뒤에 다시 보낼 수 있어요': 'Có thể gửi lại sau {n} giây',
+  '로그인하면 담은 곡을 계속 볼 수 있어요': 'Đăng nhập để luôn xem được các bài đã lưu',
+  '로그인하고 이어서 할 수 있어요': 'Đăng nhập để tiếp tục',
+  '전에 담은 노래': 'Bài đã lưu trước đây',
+  '다시 로그인해 주세요': 'Vui lòng đăng nhập lại',
 };
 
 export default vi;

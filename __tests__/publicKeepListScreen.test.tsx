@@ -4,9 +4,10 @@ jest.mock('../src/api/keepList-api', () => ({
   likeKeepList: jest.fn(),
 }));
 let mockGuest: boolean | null = false;
+const mockGoLogin = jest.fn(async () => false);
 jest.mock('../src/hooks/useGuestLogin', () => ({
   __esModule: true,
-  default: () => ({isGuest: mockGuest, goLogin: jest.fn()}),
+  default: () => ({isGuest: mockGuest, goLogin: mockGoLogin}),
 }));
 jest.mock('../src/api/member-api', () => ({postBlacklist: jest.fn()}));
 jest.mock('../src/utils/playlist', () => ({importPlaylist: jest.fn()}));
@@ -180,7 +181,7 @@ it('successful like also invalidates this screen query', async () => {
 });
 
 it.each([true, null])(
-  'isGuest=%s has no report menu but can hide; like shows login toast without API',
+  'isGuest=%s has no report menu but can hide; like needs a login',
   async g => {
   mockGuest = g;
   const {r} = await render();
@@ -191,9 +192,27 @@ it.each([true, null])(
   );
   await press(r, 'public-like');
   expect(likeKeepList).not.toHaveBeenCalled();
-  expect(showToast).toHaveBeenCalledWith('로그인하면 좋아요를 누를 수 있어요');
+  expect(mockGoLogin).toHaveBeenCalledTimes(g ? 1 : 0);
   },
 );
+
+it('로그인하면 좋아요가 이어지고, 이미 누른 좋아요면 끄지 않는다', async () => {
+  mockGuest = true;
+  mockGoLogin.mockResolvedValueOnce(true).mockResolvedValueOnce(true);
+  const {r} = await render();
+  await press(r, 'public-like');
+  expect(likeKeepList).toHaveBeenCalledTimes(1);
+
+  (likeKeepList as jest.Mock).mockClear();
+  const other = await render();
+  const before = await mockGet.mock.results[0].value;
+  mockGet.mockResolvedValueOnce({
+    ...before,
+    list: {...before.list, liked: true},
+  });
+  await press(other.r, 'public-like');
+  expect(likeKeepList).not.toHaveBeenCalled();
+});
 
 it('like flips optimistically and reverts on error', async () => {
   (likeKeepList as jest.Mock).mockRejectedValueOnce(new Error('x'));

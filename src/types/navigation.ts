@@ -15,6 +15,7 @@ import {NavigatorScreenParams} from '@react-navigation/native';
 import {Comment} from './comment';
 import {Song} from './songs';
 import {WorldcupFinish} from './game';
+import type {LoginWhere} from '../utils/requireLogin';
 
 type AuthStackParamList = {
   [authNavigations.AUTH_HOME]: undefined;
@@ -44,8 +45,10 @@ type AppStackParamList = {
   [appStackNavigations.MAIN]:
     | NavigatorScreenParams<MainTabParamList>
     | undefined;
-  [appStackNavigations.LOGIN]: undefined;
-  [appStackNavigations.TERMS]: undefined;
+  // where: 로그인 창을 부른 곳. 없으면 로그인이 끊겨 다시 로그인하는 것이다
+  [appStackNavigations.LOGIN]: {where?: LoginWhere} | undefined;
+  [appStackNavigations.EMAIL_LOGIN]: {where?: LoginWhere} | undefined;
+  [appStackNavigations.TERMS]: {publicKeep: boolean};
   // home: 홈 카드에서 곡 담기 단계만 연다
   [appStackNavigations.ONBOARDING]: {from: 'signup' | 'home'};
 };

@@ -1,6 +1,4 @@
 const id: Record<string, string> = {
-  '접속 권한이 만료되었습니다. 다시 로그인 해주세요.':
-    'Sesi kamu sudah berakhir. Silakan masuk lagi.',
   닫기: 'Tutup',
   '오늘 무료 5번을 다 썼어요': '5 kali gratis hari ini sudah habis',
   '내일 다시 써 주세요': 'Coba lagi besok',
@@ -453,7 +451,6 @@ const id: Record<string, string> = {
   코노지도: 'Peta',
   놀이터: 'Main',
   '카카오로 로그인': 'Lanjutkan dengan Kakao',
-  '로그인 없이 시작하기': 'Lanjutkan tanpa masuk',
   'Apple로 로그인': 'Lanjutkan dengan Apple',
   'Google로 로그인': 'Lanjutkan dengan Google',
   코노예요: 'Sedang di karaoke',
@@ -553,7 +550,6 @@ const id: Record<string, string> = {
   '정렬 방식': 'Urutkan',
   '볼 수 없는 보관함이에요': 'Daftar ini tidak tersedia',
   '보관함을 불러오지 못했어요': 'Gagal memuat daftar',
-  '로그인하면 좋아요를 누를 수 있어요': 'Masuk untuk menyukai daftar',
   '보관함에 담았어요': 'Disimpan ke daftarmu',
   '보관함 리스트가 가득 찼어요': 'Jumlah daftarmu sudah penuh',
   신고했어요: 'Laporan terkirim',
@@ -737,8 +733,6 @@ const id: Record<string, string> = {
   차단하기: 'Blokir',
   '답글이 없어요': 'Tidak ada balasan',
   '곡 정보 출처: TJ미디어': 'Informasi lagu: TJ Media',
-  '토큰이 만료되었습니다. 다시 로그인 해주세요.':
-    'Sesi kamu sudah berakhir. Silakan masuk lagi.',
   '맞는 노래를 찾지 못했어요.': 'Aku tidak menemukan lagu yang cocok.',
   '‘{query}’에 맞는 노래 {count}곡을 골랐어요.':
     'Aku memilih {count} lagu untuk “{query}”.',
@@ -841,6 +835,29 @@ const id: Record<string, string> = {
   '알려줘서 고마워요': 'Terima kasih sudah memberi tahu',
   좋았어요: 'Bagus',
   별로예요: 'Kurang cocok',
+  '이메일로 로그인': 'Masuk dengan email',
+  '이메일로 가입하기': 'Daftar dengan email',
+  '비밀번호 재설정': 'Atur ulang kata sandi',
+  '메일을 확인해 주세요': 'Periksa email Anda',
+  '이 이메일로 가입할 수 없어요. 로그인이나 비밀번호 재설정을 해 보세요': 'Tidak bisa mendaftar dengan email ini. Coba masuk atau atur ulang kata sandi',
+  '이메일 주소를 확인해 주세요': 'Periksa kembali alamat email',
+  '이메일이나 비밀번호가 맞지 않아요': 'Email atau kata sandi salah',
+  '아직 인증되지 않았어요. 메일의 링크를 눌러 주세요': 'Belum terverifikasi. Ketuk tautan di email',
+  '가입한 이메일이면 메일이 도착해요. 스팸함도 확인해 주세요': 'Jika email ini terdaftar, Anda akan menerima pesan. Periksa juga folder spam',
+  가입하기: 'Daftar',
+  '재설정 메일 보내기': 'Kirim email atur ulang',
+  '메일에서 인증을 마쳤어요': 'Saya sudah verifikasi email',
+  '{email}로 보낸 인증 메일의 링크를 누르고 돌아와 주세요. 메일이 안 보이면 스팸함도 확인해 주세요.': 'Ketuk tautan di email verifikasi yang dikirim ke {email}, lalu kembali ke sini. Jika tidak terlihat, periksa folder spam.',
+  이메일: 'Email',
+  비밀번호: 'Kata sandi',
+  '비밀번호 (8자 이상)': 'Kata sandi (minimal 8 karakter)',
+  '비밀번호를 잊었어요': 'Lupa kata sandi',
+  '인증 메일 다시 보내기': 'Kirim ulang email verifikasi',
+  '{n}초 뒤에 다시 보낼 수 있어요': 'Bisa kirim ulang dalam {n} detik',
+  '로그인하면 담은 곡을 계속 볼 수 있어요': 'Masuk agar lagu tersimpan tetap ada',
+  '로그인하고 이어서 할 수 있어요': 'Masuk untuk melanjutkan',
+  '전에 담은 노래': 'Lagu tersimpan lama',
+  '다시 로그인해 주세요': 'Silakan masuk lagi',
 };
 
 export default id;

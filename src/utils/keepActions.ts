@@ -4,6 +4,7 @@ import queryClient from '../api/queryClient';
 import useKeepListsStore from '../store/useKeepListsStore';
 import useKeepPickerStore from '../store/useKeepPickerStore';
 import useKeepV2Store from '../store/useKeepV2Store';
+import {requireLogin} from './requireLogin';
 import {onKeepChanged, reminderSheetClosed} from './reminder';
 
 // 고른 보관함(없으면 기본)의 1쪽으로 보관함 화면 store를 맞춘다.
@@ -23,9 +24,11 @@ export async function refreshKeepStore() {
   setIsEnded(false);
 }
 
-// shortcut: 보관함 둘 이상 회원이 시트를 취소하면 자기 useState(isKeep)을 가진 아이템
-// (SongItem·SearchSongItem·SearchSongV2Item) 하트가 화면을 다시 열 때까지 바뀐 채로 보임.
+// 로그인 창이나 보관함 고르기를 닫으면 null: 부른 쪽이 하트를 되돌린다.
 async function change(songId: number, mode: 'add' | 'remove') {
+  if (mode === 'add' && !(await requireLogin('keep'))) {
+    return null;
+  }
   try {
     useKeepListsStore.getState().setLists(await getKeepLists());
   } catch (e) {
@@ -50,8 +53,11 @@ async function change(songId: number, mode: 'add' | 'remove') {
   return result;
 }
 
-// 첫 곡 담기: 여러 곡을 기본 보관함에 한 번에. 실패는 부른 쪽이 처리한다.
-export async function addFirstSongs(songIds: number[]) {
+// 첫 곡 담기: 여러 곡을 기본 보관함에 한 번에. 로그인 창을 닫으면 false, 실패는 부른 쪽이 처리한다.
+export async function addFirstSongs(songIds: number[]): Promise<boolean> {
+  if (!(await requireLogin('first_songs'))) {
+    return false;
+  }
   await postKeep(songIds);
   onKeepChanged(true, true);
   await refreshKeepStore().catch(e =>
@@ -59,6 +65,7 @@ export async function addFirstSongs(songIds: number[]) {
   );
   queryClient.invalidateQueries({queryKey: ['explore']});
   queryClient.invalidateQueries({queryKey: ['keepLists']});
+  return true;
 }
 
 export const addKeep = (songId: number) => change(songId, 'add');

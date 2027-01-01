@@ -24,6 +24,7 @@ const appStackNavigations = {
   MAIN: 'Main',
   SPLASH: 'Splash',
   LOGIN: 'Login',
+  EMAIL_LOGIN: 'EmailLogin',
   TERMS: 'Terms',
   ONBOARDING: 'Onboarding',
 } as const;

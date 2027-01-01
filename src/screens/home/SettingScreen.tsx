@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
 import {HomeStackParamList} from '../../types';
@@ -23,7 +23,6 @@ import AppleIcon from '../../assets/svg/appleWhiteLogo.svg';
 import GoogleLogo from '../../assets/svg/googleLogo.svg';
 import CustomText from '../../components/text/CustomText';
 import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
-import GuestStore from '../../store/GuestStore';
 import useGuestLogin from '../../hooks/useGuestLogin';
 import {logTrack, policyUrl} from '../../utils';
 import {useThemeStore} from '../../store/useThemeStore';
@@ -46,10 +45,7 @@ function SettingScreen(props: SettingScreenProps) {
   const settingHandler = useSetting();
   const [isWithdraw, setIsWithdraw] = useState(false);
   const currentVersion = VersionStore(state => state.currentVersion);
-  // const isGuest = GuestStore(state => state.isGuest);
-  const {getGuestState} = GuestStore();
-  // const isGuest = getGuestState();
-  const [isGuest, setIsGuest] = useState();
+  const {isGuest, goLogin} = useGuestLogin('setting');
   const {preference, save} = usePreference();
   const [prefOpen, setPrefOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
@@ -57,22 +53,13 @@ function SettingScreen(props: SettingScreenProps) {
   const mode = useThemeStore(state => state.mode);
   const setMode = useThemeStore(state => state.setMode);
 
-  useEffect(() => {
-    initIsGuest();
-  }, []);
-
-  const initIsGuest = async () => {
-    const tempIsGuest = await getGuestState();
-    setIsGuest(tempIsGuest);
-  };
-
   const handleLogoutButton = async () => {
     await settingHandler.handleKakaoLogout();
     logTrack('logout');
     props.navigation.dispatch(
       CommonActions.reset({
         index: 0,
-        routes: [{name: appStackNavigations.LOGIN}],
+        routes: [{name: appStackNavigations.SPLASH}], // 로그인하지 않은 채로 다시 시작
       }),
     );
   };
@@ -85,7 +72,7 @@ function SettingScreen(props: SettingScreenProps) {
     props.navigation.dispatch(
       CommonActions.reset({
         index: 0,
-        routes: [{name: appStackNavigations.LOGIN}],
+        routes: [{name: appStackNavigations.SPLASH}], // 로그인하지 않은 채로 다시 시작
       }),
     );
   };
@@ -100,8 +87,6 @@ function SettingScreen(props: SettingScreenProps) {
     });
   };
 
-  const {goLogin: handleOnPressLoginButton} = useGuestLogin();
-
   return (
     <SafeAreaView style={tw`flex-1 bg-[${designatedColor.BACKGROUND_BLACK}]`}>
       <ScrollView>
@@ -111,7 +96,7 @@ function SettingScreen(props: SettingScreenProps) {
           </CustomText>
           {isGuest ? (
             <TouchableOpacity
-              onPress={handleOnPressLoginButton}
+              onPress={goLogin}
               style={tw`flex-row justify-between items-center mt-2 py-3 px-2`}>
               <CustomText style={tw`text-[${designatedColor.TEXT}]`}>
                 Guest
@@ -138,16 +123,14 @@ function SettingScreen(props: SettingScreenProps) {
                   />
                 ) : settingHandler.provider == 'GOOGLE_KEY' ? (
                   <GoogleLogo width={16} height={16} />
-                ) : (
-                  // <Icon name="apple" size={30} color="#000" />
+                ) : settingHandler.provider == 'EMAIL_KEY' ? null : (
                   <AppleIcon width={32} height={32} />
                 )}
 
                 <CustomText style={tw`text-[${designatedColor.TEXT}] ml-2`}>
-                  {settingHandler.provider == 'KAKAO_KEY' ||
-                  settingHandler.provider == 'GOOGLE_KEY'
-                    ? settingHandler.memberInfo?.email
-                    : 'Apple'}
+                  {settingHandler.provider == 'APPLE_KEY'
+                    ? 'Apple'
+                    : settingHandler.memberInfo?.email}
                 </CustomText>
               </View>
               <TouchableOpacity
@@ -192,8 +175,8 @@ function SettingScreen(props: SettingScreenProps) {
           </CustomText>
           <View style={tw`mt-2`}>
             <View style={tw`items-start`}>
-              <ReminderSettingRow isGuest={isGuest} />
-              <KonoSongSettingRow isGuest={isGuest} />
+              <ReminderSettingRow isGuest={isGuest ?? undefined} />
+              <KonoSongSettingRow isGuest={isGuest ?? undefined} />
               {preference && (
                 <TouchableOpacity
                   style={tw`w-full py-3 px-2`}

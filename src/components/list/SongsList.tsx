@@ -1,6 +1,7 @@
 import React from 'react';
 import {FlatList, View} from 'react-native';
 import {SongItem} from '..';
+import type {KeepResult} from '../../hooks/useKeepHeart';
 import {Song} from '../../types';
 
 interface SongsListProps {
@@ -17,8 +18,8 @@ interface SongsListProps {
     isLive: boolean,
     lyricsVideoId: string,
   ) => void;
-  onKeepAddPress?: (songId: number) => void;
-  onKeepRemovePress?: (songId: number) => void;
+  onKeepAddPress?: (songId: number) => KeepResult;
+  onKeepRemovePress?: (songId: number) => KeepResult;
   listHeader?: React.ComponentType<any> | React.ReactElement;
   listFooter?: React.ComponentType<any> | React.ReactElement;
   isShowInfo?: boolean;
@@ -65,10 +66,10 @@ const SongsList = ({
           )
         }
         onKeepAddPress={
-          onKeepAddPress ? () => onKeepAddPress(item.songId) : () => {}
+          onKeepAddPress && (() => onKeepAddPress(item.songId))
         }
         onKeepRemovePress={
-          onKeepRemovePress ? () => onKeepRemovePress(item.songId) : () => {}
+          onKeepRemovePress && (() => onKeepRemovePress(item.songId))
         }
         isShowInfo={isShowInfo}
         reasons={isShowReasons ? item.reasons : undefined}

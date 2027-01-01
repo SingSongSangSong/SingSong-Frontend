@@ -74,8 +74,8 @@ const useSetting = () => {
       await postMemberLogout();
     } catch (err) {
       console.error('Logout Failed', err);
-      removeSecureValue(ACCESS_TOKEN);
-      removeSecureValue(REFRESH_TOKEN);
+      await removeSecureValue(ACCESS_TOKEN);
+      await removeSecureValue(REFRESH_TOKEN);
     }
     clearLocalSession();
     showToast(t('로그아웃 되었습니다.'));

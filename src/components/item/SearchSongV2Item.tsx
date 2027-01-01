@@ -6,6 +6,7 @@ import KeepIcon from '../../assets/svg/keepIcon.svg';
 import KeepFilledIcon from '../../assets/svg/keepFilledIcon.svg';
 import {useFocusEffect} from '@react-navigation/native';
 import {SongRow} from './SongRow';
+import useKeepHeart, {KeepResult} from '../../hooks/useKeepHeart';
 
 interface SearchSongV2ItemProps {
   songId: number;
@@ -19,8 +20,8 @@ interface SearchSongV2ItemProps {
   isShowKeepIcon: boolean;
   melonLink?: string;
   onSongPress: () => void;
-  onKeepAddPress?: () => void | undefined;
-  onKeepRemovePress?: () => void | undefined;
+  onKeepAddPress?: () => KeepResult;
+  onKeepRemovePress?: () => KeepResult;
 }
 
 const SearchSongV2Item = ({
@@ -34,10 +35,14 @@ const SearchSongV2Item = ({
   isMr = false,
   isLive = false,
   onSongPress,
-  onKeepAddPress = () => {},
-  onKeepRemovePress = () => {},
+  onKeepAddPress = async () => null,
+  onKeepRemovePress = async () => null,
 }: SearchSongV2ItemProps) => {
-  const [isKeepPressed, setIsKeepPressed] = useState(isKeep);
+  const {kept: isKeepPressed, toggle: handleOnKeepPress} = useKeepHeart(
+    isKeep,
+    onKeepAddPress,
+    onKeepRemovePress,
+  );
   const [isPressed, setIsPressed] = useState(false);
 
   // 포커스가 돌아올 때마다 isPressed 초기화
@@ -46,16 +51,6 @@ const SearchSongV2Item = ({
       setIsPressed(false);
     }, []),
   );
-
-  const handleOnKeepPress = () => {
-    if (isKeepPressed) {
-      onKeepRemovePress();
-      setIsKeepPressed(!isKeepPressed);
-    } else {
-      onKeepAddPress();
-      setIsKeepPressed(!isKeepPressed);
-    }
-  };
 
   const handleOnPress = () => {
     if (!isPressed) {

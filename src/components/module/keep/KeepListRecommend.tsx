@@ -7,7 +7,8 @@ import {
   getKeepListRecommend,
 } from '../../../api/keepList-api';
 import queryClient from '../../../api/queryClient';
-import {refreshKeepStore} from '../../../utils/keepActions';
+import {addKeep, refreshKeepStore} from '../../../utils/keepActions';
+import useGuestLogin from '../../../hooks/useGuestLogin';
 import {onKeepChanged} from '../../../utils/reminder';
 import {showToast} from '../../../utils/toast';
 import {ExploreSong} from '../../../types';
@@ -38,10 +39,18 @@ const KeepListRecommend = ({
   });
   const data = rec?.songs ?? [];
   const playlists = rec?.playlists ?? []; // 다시 불러오는 동안에도 data가 남아 카드가 깜빡이지 않는다
+  const {isGuest} = useGuestLogin('keep');
   const [page, setPage] = useState(0);
   const [added, setAdded] = useState<number[]>([]);
   const add = async (songId: number) => {
     try {
+      if (isGuest) {
+        // 로그인하면 이 보관함은 내 것이 아니다: 회원의 보관함에 담는다
+        if (await addKeep(songId)) {
+          setAdded(a => [...a, songId]);
+        }
+        return;
+      }
       await addKeepListSongs(keepListId, [songId]);
     } catch {
       showToast(t('잠시 후 다시 시도해 주세요'));

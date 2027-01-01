@@ -5,7 +5,7 @@ import {postMemberReissue} from '../src/api/member-api';
 import {navigateToLogin} from '../src/navigations/rootNavigation';
 import {ACCESS_TOKEN, REFRESH_TOKEN} from '../src/constants';
 import {API_MEMBER} from '../src/constants/api';
-import {showToast} from '../src/utils';
+import {showToast} from '../src/utils/toast';
 
 jest.mock('@react-native-async-storage/async-storage', () => {
   const store = new Map<string, string>();
@@ -37,11 +37,12 @@ jest.mock('react-native/Libraries/Utilities/Platform', () => ({
 }));
 jest.mock('../src/navigations/rootNavigation', () => ({
   navigateToLogin: jest.fn(),
+  navigateToSplash: jest.fn(),
 }));
 jest.mock('../src/utils', () => ({
   getCurrentVersion: jest.requireActual('../src/utils/common').getCurrentVersion,
-  showToast: jest.fn(),
 }));
+jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
 jest.mock('../src/api/member-api', () => ({postMemberReissue: jest.fn()}));
 
 const adapter = jest.fn();
@@ -153,6 +154,23 @@ test('reissue failing without a server response (offline) does not toast or go t
   await expect(axiosInstance.get('v2/keep')).rejects.toBeDefined();
   expect(navigateToLogin).not.toHaveBeenCalled();
   expect(showToast).not.toHaveBeenCalled();
+});
+
+test('a server error while reissuing keeps the member signed in', async () => {
+  await AsyncStorage.setItem(ACCESS_TOKEN, 'old');
+  await AsyncStorage.setItem(REFRESH_TOKEN, 'r1');
+  adapter.mockRejectedValue(http(401));
+  reissue.mockRejectedValue(http(503));
+  await expect(axiosInstance.get('v2/keep')).rejects.toBeDefined();
+  expect(navigateToLogin).not.toHaveBeenCalled();
+  expect(await AsyncStorage.getItem(REFRESH_TOKEN)).toBe('r1');
+});
+
+test('a token passed by the caller wins over the stored one', async () => {
+  await AsyncStorage.setItem(ACCESS_TOKEN, 'visitor');
+  adapter.mockResolvedValue(ok({}));
+  await axiosInstance.post('v2/x', {}, {headers: {Authorization: 'Bearer m'}});
+  expect(adapter.mock.calls[0][0].headers.Authorization).toBe('Bearer m');
 });
 
 test('offline reissue keeps the ad consent', async () => {

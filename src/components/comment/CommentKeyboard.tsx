@@ -34,7 +34,7 @@ export const CommentKeyboard: React.FC<CommentKeyboardProps> = ({
 }) => {
   const [comment, setComment] = useState('');
   const [inputHeight, setInputHeight] = useState(0);
-  const {isGuest, goLogin} = useGuestLogin();
+  const {isGuest, goLogin} = useGuestLogin('comment');
   const handleOnSendPress = () => {
     onSendPress(comment);
     setComment('');

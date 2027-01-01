@@ -1,5 +1,6 @@
-jest.mock('../src/api/member-api', () => ({
-  postMemberLoginExtra: jest.fn(() => Promise.resolve()),
+jest.mock('../src/utils/login', () => ({
+  saveProfile: jest.fn(() => Promise.resolve()),
+  finishMemberLogin: jest.fn(() => Promise.resolve()),
 }));
 jest.mock('../src/utils', () => ({
   logPageView: jest.fn(),
@@ -28,7 +29,8 @@ import React from 'react';
 import {Linking, TextInput} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import TermsScreen from '../src/screens/auth/TermsScreen';
-import {postMemberLoginExtra} from '../src/api/member-api';
+import Toast from 'react-native-toast-message';
+import {finishMemberLogin, saveProfile} from '../src/utils/login';
 import {applyLang} from '../src/i18n';
 
 const texts = (r: TestRenderer.ReactTestRenderer) =>
@@ -49,6 +51,14 @@ const byLabel = (r: TestRenderer.ReactTestRenderer, label: string) =>
       ).length > 0,
   )[0];
 
+const nav = (): any => ({
+  replace: jest.fn(),
+  goBack: jest.fn(),
+  canGoBack: () => true,
+  isFocused: () => true,
+});
+beforeEach(() => jest.clearAllMocks());
+
 const press = async (node: TestRenderer.ReactTestInstance) => {
   await act(async () => {
     await node.props.onPress();
@@ -56,11 +66,11 @@ const press = async (node: TestRenderer.ReactTestInstance) => {
 };
 
 test('agree → profile step → back keeps state → submit sends the same values', async () => {
-  const navigation: any = {replace: jest.fn()};
+  const navigation: any = nav();
   let r!: TestRenderer.ReactTestRenderer;
   await act(async () => {
     r = TestRenderer.create(
-      <TermsScreen navigation={navigation} route={{name: 'Terms'} as any} />,
+      <TermsScreen navigation={navigation} route={{name: 'Terms', params: {publicKeep: true}} as any} />,
     );
   });
 
@@ -93,20 +103,20 @@ test('agree → profile step → back keeps state → submit sends the same valu
   expect(byLabel(r, '여성').props.accessibilityState).toEqual({selected: true});
   await press(byLabel(r, '시작하기'));
 
-  expect(postMemberLoginExtra).toHaveBeenCalledWith('1998', 'FEMALE');
-  expect(navigation.replace).toHaveBeenCalledWith('Onboarding', {
-    from: 'signup',
-  });
+  expect(saveProfile).toHaveBeenCalledWith('1998', 'FEMALE');
+  // 온보딩은 첫 실행에 봤다: 하던 화면으로 바로 돌아간다
+  expect(finishMemberLogin).toHaveBeenCalledTimes(1);
+  expect(navigation.goBack).toHaveBeenCalledTimes(1);
+  expect(navigation.replace).not.toHaveBeenCalled();
 });
 
 // App Store 5.1.1(v): 출생연도·성별은 선택이어야 한다.
 test('profile step can be skipped without sending birth year or gender', async () => {
-  (postMemberLoginExtra as jest.Mock).mockClear();
-  const navigation: any = {replace: jest.fn()};
+  const navigation: any = nav();
   let r!: TestRenderer.ReactTestRenderer;
   await act(async () => {
     r = TestRenderer.create(
-      <TermsScreen navigation={navigation} route={{name: 'Terms'} as any} />,
+      <TermsScreen navigation={navigation} route={{name: 'Terms', params: {publicKeep: true}} as any} />,
     );
   });
   await press(
@@ -119,10 +129,11 @@ test('profile step can be skipped without sending birth year or gender', async (
 
   await press(byLabel(r, '건너뛰기'));
 
-  expect(postMemberLoginExtra).not.toHaveBeenCalled();
-  expect(navigation.replace).toHaveBeenCalledWith('Onboarding', {
-    from: 'signup',
-  });
+  expect(saveProfile).not.toHaveBeenCalled();
+  // 온보딩은 첫 실행에 봤다: 하던 화면으로 바로 돌아간다
+  expect(finishMemberLogin).toHaveBeenCalledTimes(1);
+  expect(navigation.goBack).toHaveBeenCalledTimes(1);
+  expect(navigation.replace).not.toHaveBeenCalled();
 });
 
 test.each([
@@ -144,8 +155,8 @@ test.each([
     await act(async () => {
       r = TestRenderer.create(
         <TermsScreen
-          navigation={{replace: jest.fn()} as any}
-          route={{name: 'Terms'} as any}
+          navigation={nav()}
+          route={{name: 'Terms', params: {publicKeep: true}} as any}
         />,
       );
     });
@@ -162,4 +173,50 @@ test.each([
     applyLang('ko');
     open.mockRestore();
   }
+});
+
+const open = async (publicKeep = true) => {
+  const navigation = nav();
+  let r!: TestRenderer.ReactTestRenderer;
+  await act(async () => {
+    r = TestRenderer.create(
+      <TermsScreen
+        navigation={navigation}
+        route={{name: 'Terms', params: {publicKeep}} as any}
+      />,
+    );
+  });
+  return {r, navigation};
+};
+
+test('약관을 닫으면 로그인하지 않고 보던 화면으로 돌아간다', async () => {
+  const {r, navigation} = await open();
+  await press(r.root.find(n => n.props.accessibilityLabel === '닫기'));
+  expect(finishMemberLogin).not.toHaveBeenCalled();
+  expect(navigation.goBack).toHaveBeenCalledTimes(1);
+});
+
+test('첫 보관함이 비공개면 공개 안내를 하지 않는다', async () => {
+  const {r} = await open(false);
+  expect(texts(r)).not.toContain('보관함은 공개로 시작해요');
+});
+
+test('저장에 실패하면 알리고 다시 누를 수 있다', async () => {
+  (saveProfile as jest.Mock).mockRejectedValueOnce(new Error('500'));
+  const {r, navigation} = await open();
+  await press(
+    r.root.findAll(
+      n => n.props.accessibilityRole === 'checkbox' && n.props.onPress,
+    )[0],
+  );
+  await press(byLabel(r, '다음'));
+  await act(async () => {
+    r.root.findByType(TextInput).props.onChangeText('1998');
+  });
+  await press(byLabel(r, '여성'));
+  await press(byLabel(r, '시작하기'));
+  expect(Toast.show).toHaveBeenCalledTimes(1);
+  expect(navigation.goBack).not.toHaveBeenCalled();
+  await press(byLabel(r, '시작하기'));
+  expect(navigation.goBack).toHaveBeenCalledTimes(1);
 });

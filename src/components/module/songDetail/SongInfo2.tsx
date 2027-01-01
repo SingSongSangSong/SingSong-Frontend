@@ -135,6 +135,7 @@ const SongInfo2 = ({
       })
       .catch(error => {
         console.error('Error updating keep list:', error);
+        setSongInfo(prev);
       });
   };
 

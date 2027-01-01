@@ -75,7 +75,7 @@ const pinColor = (k: KonoPin) =>
 function KonoMapScreen({route}: Props) {
   const mapRef = useRef<NaverMapViewRef>(null);
   const insets = useSafeAreaInsets();
-  const {isGuest, goLogin} = useGuestLogin();
+  const {isGuest, goLogin} = useGuestLogin('kono_rating');
   const [me, setMe] = useState<Coord | null>(null);
   const [box, setBox] = useState<Box | null>(null);
   // 첫 위치 찾기가 끝나야 목록을 받는다: 내 위치를 아는데 강남역 코노가 먼저 뜨지 않게
@@ -375,7 +375,11 @@ function KonoMapScreen({route}: Props) {
             canRate={canRate}
             songs={found.find(s => s.konoId === pin?.konoId)?.songs}
             onRate={() => setRatingId(pin!.konoId)}
-            onLogin={goLogin}
+            onLogin={async () => {
+              if ((await goLogin()) && canRate) {
+                setRatingId(pin!.konoId);
+              }
+            }}
           />
         )}
       </View>

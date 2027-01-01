@@ -1,6 +1,7 @@
 import React from 'react';
 import {ActivityIndicator, FlatList, View} from 'react-native';
 import tw from 'twrnc';
+import type {KeepResult} from '../../hooks/useKeepHeart';
 import {Song} from '../../types';
 import {SongItem} from '..';
 import {designatedColor} from '../../constants';
@@ -21,8 +22,8 @@ interface RelatedlistProps {
     lyricsVideoId: string,
   ) => void;
   handleRefreshRelatedSongs: () => void;
-  onKeepAddPress: (songId: number) => void;
-  onKeepRemovePress: (songId: number) => void;
+  onKeepAddPress: (songId: number) => KeepResult;
+  onKeepRemovePress: (songId: number) => KeepResult;
 }
 
 const Relatedlist: React.FC<RelatedlistProps> = ({

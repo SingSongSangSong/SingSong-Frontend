@@ -17,6 +17,7 @@ import {StackScreenProps} from '@react-navigation/stack';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AppStackParamList} from '../../types';
 import {appStackNavigations, designatedColor} from '../../constants';
+import {leaveLogin} from '../../navigations/leaveLogin';
 import tw from 'twrnc';
 import Wordmark from '../../components/text/Wordmark';
 import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
@@ -112,7 +113,7 @@ function TermsScreen(props: TermsScreenProps) {
           onPress={() =>
             isNextStep
               ? setIsNextStep(false)
-              : props.navigation.replace(appStackNavigations.LOGIN)
+              : leaveLogin(props.navigation, false)
           }>
           {isNextStep ? (
             <ArrowLeftIcon color={designatedColor.TEXT} />
@@ -212,12 +213,14 @@ function TermsScreen(props: TermsScreenProps) {
                 </View>
               ))}
 
-              <CustomText
-                style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] leading-5 px-4 mt-8`}>
-                {
-                  t('보관함은 공개로 시작해요.\n3곡부터 닉네임과 함께 다른 사람에게 보여요.\n보관함 ⋯ 메뉴에서 언제든 비공개로 바꿀 수 있어요.')
-                }
-              </CustomText>
+              {props.route.params.publicKeep && (
+                <CustomText
+                  style={tw`text-[${designatedColor.TEXT_MUTED}] text-[13px] leading-5 px-4 mt-8`}>
+                  {
+                    t('보관함은 공개로 시작해요.\n3곡부터 닉네임과 함께 다른 사람에게 보여요.\n보관함 ⋯ 메뉴에서 언제든 비공개로 바꿀 수 있어요.')
+                  }
+                </CustomText>
+              )}
             </>
           ) : (
             <>

@@ -1,8 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import TokenStore from '../src/store/TokenStore';
 import {postMemberReissue} from '../src/api/member-api';
-import {navigateToLogin} from '../src/navigations/rootNavigation';
-import {showToast} from '../src/utils';
+import {
+  navigateToLogin,
+  navigateToSplash,
+} from '../src/navigations/rootNavigation';
+import {showToast} from '../src/utils/toast';
 import {ACCESS_TOKEN, REFRESH_TOKEN} from '../src/constants';
 
 jest.mock('@react-native-async-storage/async-storage', () => {
@@ -16,8 +19,11 @@ jest.mock('@react-native-async-storage/async-storage', () => {
     },
   };
 });
-jest.mock('../src/navigations/rootNavigation', () => ({navigateToLogin: jest.fn()}));
-jest.mock('../src/utils', () => ({showToast: jest.fn()}));
+jest.mock('../src/navigations/rootNavigation', () => ({
+  navigateToLogin: jest.fn(),
+  navigateToSplash: jest.fn(),
+}));
+jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
 jest.mock('../src/api/member-api', () => ({postMemberReissue: jest.fn()}));
 
 const jwt = (exp: number) =>
@@ -68,7 +74,29 @@ describe('reissue rejected by the server', () => {
     await expect(TokenStore().getAccessToken()).rejects.toThrow('401');
     expect(showToast).toHaveBeenCalled();
     expect(navigateToLogin).toHaveBeenCalled();
+    // 토큰이 남으면 로그인 창을 닫았을 때 다시 로그인 창이 뜬다
+    expect(await AsyncStorage.getItem(REFRESH_TOKEN)).toBeNull();
   });
+
+  it('게스트면 안내 없이 처음 화면으로 가 새 방문자가 된다', async () => {
+    await AsyncStorage.setItem('isGuest', 'true');
+    reissue.mockRejectedValue(rejected());
+    await expect(TokenStore().getAccessToken()).rejects.toThrow('401');
+    expect(showToast).not.toHaveBeenCalled();
+    expect(navigateToLogin).not.toHaveBeenCalled();
+    expect(navigateToSplash).toHaveBeenCalled();
+    await AsyncStorage.removeItem('isGuest');
+  });
+});
+
+it('서버가 잠깐 아프면(5xx) 로그아웃하지 않는다', async () => {
+  reissue.mockRejectedValue(
+    Object.assign(new Error('502'), {response: {status: 502}}),
+  );
+  expect(await TokenStore().getIsValidToken()).toBe(true);
+  expect(await TokenStore().getAccessToken()).toBe(expiredAccess);
+  expect(navigateToLogin).not.toHaveBeenCalled();
+  expect(await AsyncStorage.getItem(REFRESH_TOKEN)).toBe(validRefresh);
 });
 
 describe('session ended: forget this phone\'s ad consent (the next login may be someone else)', () => {

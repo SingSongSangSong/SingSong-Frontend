@@ -6,6 +6,7 @@ import {designatedColor} from '../../constants';
 import {putMyKey} from '../../api/sung-api';
 import queryClient from '../../api/queryClient';
 import {keyLabel} from '../../utils/sung';
+import {requireLogin} from '../../utils/requireLogin';
 import {showToast} from '../../utils/toast';
 import CustomText from '../text/CustomText';
 import {t} from '../../i18n';
@@ -44,7 +45,11 @@ const MyKeyButton = ({songId, songName, myKey}: Props) => {
   return (
     <>
       <TouchableOpacity
-        onPress={() => setOpen(true)}
+        onPress={async () => {
+          if (await requireLogin('my_key')) {
+            setOpen(true);
+          }
+        }}
         accessibilityRole="button"
         accessibilityLabel={
           key === null

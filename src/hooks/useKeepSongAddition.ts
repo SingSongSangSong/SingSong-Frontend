@@ -9,7 +9,8 @@ import Toast from 'react-native-toast-message';
 import useKeepListsStore from '../store/useKeepListsStore';
 import {addKeepListSongs} from '../api/keepList-api';
 import queryClient from '../api/queryClient';
-import {refreshKeepStore} from '../utils/keepActions';
+import GuestStore from '../store/GuestStore';
+import {addFirstSongs, refreshKeepStore} from '../utils/keepActions';
 import {onKeepChanged} from '../utils/reminder';
 import {useShallow} from 'zustand/react/shallow';
 import {t} from '../i18n';
@@ -31,13 +32,18 @@ const useKeepSongAddition = ({navigation}: UseKeepSongAdditionProps) => {
   );
 
   const {mutateAsync: mutatePostKeep} = useMutation({
+    // 로그인 창을 닫으면 false
     mutationFn: async (songIds: number[]) => {
+      if (await GuestStore().getGuestState()) {
+        // 로그인하면 고른 보관함은 내 것이 아니다: 회원의 기본 보관함에 담는다
+        return addFirstSongs(songIds);
+      }
       const selectedId = useKeepListsStore.getState().selectedId;
       if (selectedId === null) {
         throw new Error('no keep list selected');
       }
       await addKeepListSongs(selectedId, songIds);
-      return selectedId;
+      return true;
     },
 
     onError: () => {
@@ -48,14 +54,17 @@ const useKeepSongAddition = ({navigation}: UseKeepSongAdditionProps) => {
         visibilityTime: 2000,
       });
     },
-    onSuccess: keepListId => {
+    onSuccess: added => {
+      if (!added) {
+        return;
+      }
       onKeepChanged(true);
       refreshKeepStore().catch(error => {
         console.error('Error updating keep list:', error);
       });
       queryClient.invalidateQueries({queryKey: ['keepLists']}); // 곡 수
       queryClient.invalidateQueries({
-        queryKey: ['keepListRecommend', keepListId],
+        queryKey: ['keepListRecommend'],
       });
       Toast.show({
         type: 'selectedToast',

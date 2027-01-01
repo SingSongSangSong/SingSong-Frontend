@@ -120,6 +120,7 @@ const useAiLlmResult = ({
       })
       .catch(error => {
         console.error('Error updating keep list:', error);
+        return null;
       });
   };
 
@@ -141,6 +142,7 @@ const useAiLlmResult = ({
       })
       .catch(error => {
         console.error('Error updating keep list:', error);
+        return null;
       });
   };
 

@@ -181,11 +181,15 @@ function OnboardingScreen({navigation, route}: Props) {
 
   const saveSongs = () =>
     once(async () => {
-      track('next', {count: picked.length});
-      if (picked.length > 0) {
+      const count = picked.length;
+      if (count > 0) {
         try {
-          await addFirstSongs(picked);
+          if (!(await addFirstSongs(picked))) {
+            return; // 로그인 창을 닫았다: 고른 곡 그대로 둔다
+          }
+          track('next', {count});
         } catch {
+          track('next', {count});
           if (fromHome) {
             showToast(t('담지 못했어요. 잠시 후 다시 시도해 주세요'));
             return;
@@ -195,7 +199,9 @@ function OnboardingScreen({navigation, route}: Props) {
           next();
           return;
         }
-        showToast(t('보관함에 {n}곡 담았어요', {n: picked.length}));
+        showToast(t('보관함에 {n}곡 담았어요', {n: count}));
+      } else {
+        track('next', {count});
       }
       next();
     });
@@ -218,6 +224,9 @@ function OnboardingScreen({navigation, route}: Props) {
       return; // 기본 동작: 홈으로 돌아가기, 첫 단계는 앱 나가기
     }
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!navigation.isFocused()) {
+        return false; // 위에 뜬 로그인 창이 닫히게
+      }
       if (saving.current) {
         return true;
       }
