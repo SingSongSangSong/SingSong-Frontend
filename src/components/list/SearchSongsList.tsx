@@ -1,5 +1,6 @@
 import React from 'react';
 import {FlatList, View} from 'react-native';
+import type {KeepResult} from '../../hooks/useKeepHeart';
 import {Song} from '../../types';
 import {SearchSongItem} from '../item/SearchSongItem';
 
@@ -17,8 +18,8 @@ interface SearchSongsListProps {
     isLive: boolean,
     lyricsVideoId: string,
   ) => void;
-  onKeepAddPress?: (songId: number) => void;
-  onKeepRemovePress?: (songId: number) => void;
+  onKeepAddPress?: (songId: number) => KeepResult;
+  onKeepRemovePress?: (songId: number) => KeepResult;
 }
 
 const SearchSongsList = ({
@@ -55,10 +56,10 @@ const SearchSongsList = ({
           )
         }
         onKeepAddPress={
-          onKeepAddPress ? () => onKeepAddPress(item.songId) : () => {}
+          onKeepAddPress && (() => onKeepAddPress(item.songId))
         }
         onKeepRemovePress={
-          onKeepRemovePress ? () => onKeepRemovePress(item.songId) : () => {}
+          onKeepRemovePress && (() => onKeepRemovePress(item.songId))
         }
       />
     </View>

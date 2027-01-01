@@ -81,7 +81,8 @@ function SongPickScreen({route}: Props) {
   const busyRef = useRef(false);
   const condKey = useRef(0); // 조건이 바뀌면 +1, 언마운트면 -1로 진행 중 요청의 자동 뽑기를 막는다
   const timers = useRef<ReturnType<typeof setInterval>[]>([]);
-  const {isGuest, goLogin} = useGuestLogin();
+  const {isGuest, goLogin} = useGuestLogin('unknown');
+  const {goLogin: goLoginToSing} = useGuestLogin('sing');
   const [sungIds, setSungIds] = useState<Set<number>>(new Set());
   const singing = useRef(false);
 
@@ -165,8 +166,7 @@ function SongPickScreen({route}: Props) {
     if (!current || busyRef.current) {
       return;
     }
-    if (isGuest) {
-      goLogin();
+    if (isGuest && !(await goLogin())) {
       return;
     }
     logButtonClick('song_pick_unknown');
@@ -206,8 +206,7 @@ function SongPickScreen({route}: Props) {
     if (!current || singing.current || sungIds.has(current.songId)) {
       return;
     }
-    if (isGuest) {
-      goLogin();
+    if (isGuest && !(await goLoginToSing())) {
       return;
     }
     logButtonClick('song_pick_sing');
@@ -228,10 +227,6 @@ function SongPickScreen({route}: Props) {
 
   const keep = async () => {
     if (!current) {
-      return;
-    }
-    if (isGuest) {
-      goLogin();
       return;
     }
     logButtonClick('song_pick_keep');

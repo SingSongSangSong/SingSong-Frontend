@@ -25,11 +25,13 @@ type CommunityScreenProps = StackScreenProps<
 
 function CommunityScreen(props: CommunityScreenProps) {
   const playgroundHandler = usePlayground({navigation: props.navigation});
-  const {isGuest, goLogin} = useGuestLogin();
-  // 게스트는 글을 쓸 수 없어 로그인으로 보낸다
-  const handleOnPressWrite = isGuest
-    ? goLogin
-    : playgroundHandler.handleOnPressWritePost;
+  const {isGuest, goLogin} = useGuestLogin('post');
+  // 게스트는 글을 쓸 수 없어 로그인부터 한다
+  const handleOnPressWrite = async () => {
+    if (!isGuest || (await goLogin())) {
+      playgroundHandler.handleOnPressWritePost();
+    }
+  };
   const writeLabel = isGuest ? t('로그인하고 글쓰기') : t('글쓰기');
 
   useFocusEffect(

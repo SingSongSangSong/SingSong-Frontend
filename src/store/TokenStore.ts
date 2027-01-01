@@ -1,11 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {jwtDecode} from 'jwt-decode';
 import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
-import {navigateToLogin} from '../navigations/rootNavigation';
-import {showToast} from '../utils';
 import {postMemberReissue} from '../api/member-api';
-import {t} from '../i18n';
-import {forgetConsent} from '../utils/forgetConsent';
+import {clearSession, endSession, isRejected} from '../utils/session';
 // import useMemberStore from './useMemberStore';
 // import useKeepV2Store from './useKeepV2Store';
 
@@ -26,7 +23,7 @@ const TokenStore = () => {
 
   // remove
   function removeSecureValue(key: string) {
-    AsyncStorage.removeItem(key);
+    return AsyncStorage.removeItem(key);
   }
 
   // const isExpiredToken = (token: string) => {
@@ -60,10 +57,7 @@ const TokenStore = () => {
     const refreshToken = await getSecureValue(REFRESH_TOKEN);
 
     if (isExpiredToken(refreshToken)) {
-      removeSecureValue(ACCESS_TOKEN);
-      removeSecureValue(REFRESH_TOKEN);
-      await forgetConsent();
-      navigateToLogin(); // 토큰 재발급 실패 시 로그인 화면으로 이동
+      await endSession();
       throw new Error('Refresh token is expired'); // 에러를 상위로 다시 던져서 호출한 쪽에서 추가 처리할 수 있도록
     }
 
@@ -76,16 +70,10 @@ const TokenStore = () => {
         return reissueData.data.accessToken;
       } catch (error) {
         console.error('Token reissue failed:', error);
-        // 서버 응답이 없으면(오프라인·타임아웃) 로그아웃하지 않는다. 게스트는 재로그인 시 새 회원이 되어 킵 목록을 잃는다.
-        if (!(error as {response?: unknown}).response) {
+        if (!isRejected(error)) {
           return accessToken;
         }
-        // clearMemberInfo();
-        // clearProvider();
-        // resetKeepList();
-        showToast(t('토큰이 만료되었습니다. 다시 로그인 해주세요.'));
-        await forgetConsent();
-        navigateToLogin(); // 토큰 재발급 실패 시 로그인 화면으로 이동
+        await endSession();
         throw error; // 에러를 상위로 다시 던져서 호출한 쪽에서 추가 처리할 수 있도록
       }
     }
@@ -99,15 +87,13 @@ const TokenStore = () => {
 
     // 토큰이 없는지 검사
     if (!accessToken || !refreshToken) {
-      return false; // 로그인 화면으로 이동
+      return false;
     }
 
     // refreshToken이 만료된 경우
     if (isExpiredToken(refreshToken)) {
-      removeSecureValue(ACCESS_TOKEN);
-      removeSecureValue(REFRESH_TOKEN);
-      await forgetConsent();
-      return false; // 로그인 화면으로 이동
+      await clearSession();
+      return false;
     }
 
     // accessToken이 만료된 경우
@@ -119,14 +105,11 @@ const TokenStore = () => {
         return true;
       } catch (error) {
         console.error('Error in postMemberReissue:', error);
-        // 서버 응답이 없으면 토큰을 유지한다. 이후 axios 인터셉터가 재발급을 다시 시도한다.
-        if (!(error as {response?: unknown}).response) {
+        // 거절이 아니면 토큰을 유지한다. 이후 axios 인터셉터가 재발급을 다시 시도한다.
+        if (!isRejected(error)) {
           return true;
         }
-        // 에러 발생 시 토큰 제거
-        removeSecureValue(ACCESS_TOKEN);
-        removeSecureValue(REFRESH_TOKEN);
-        await forgetConsent();
+        await clearSession();
         return false;
       }
       // const reissueData = await postMemberReissue(accessToken, refreshToken);

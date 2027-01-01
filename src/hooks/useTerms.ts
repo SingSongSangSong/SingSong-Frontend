@@ -1,14 +1,15 @@
 import {useEffect, useState} from 'react';
 import {appStackNavigations, designatedColor} from '../constants';
+import {leaveLogin} from '../navigations/leaveLogin';
 import Toast from 'react-native-toast-message';
 // import PermissionStore from '../store/PermissionStore';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {AppStackParamList, TermItem} from '../types';
 import {RadioButtonProps} from 'react-native-radio-buttons-group';
 import {Keyboard} from 'react-native';
-import {postMemberLoginExtra} from '../api/member-api';
 import {t} from '../i18n';
 import {policyUrl} from '../utils/link';
+import {finishMemberLogin, saveProfile} from '../utils/login';
 
 type UseTermsProps = {
   // provider: string;
@@ -125,28 +126,35 @@ const useTerms = ({navigation}: UseTermsProps) => {
     setIsAllChecked(allSelected);
   };
 
-  // 출생연도·성별은 선택이라 건너뛰어도 같은 길로 간다(App Store 5.1.1(v)).
-  const startApp = () => {
-    setIsLoggedProcess(false);
-    navigation.replace(appStackNavigations.ONBOARDING, {from: 'signup'});
+  const notify = (message: string) =>
+    Toast.show({type: 'selectedToast', text1: message, position: 'bottom'});
+
+  // 약관을 마쳐야 로그인이 끝난다. 출생연도·성별은 선택이라 건너뛰어도 같은 길로 간다(App Store 5.1.1(v)).
+  const finish = async (profile?: () => Promise<void>) => {
+    setIsLoggedProcess(true);
+    try {
+      await profile?.();
+      await finishMemberLogin();
+      if (navigation.isFocused()) {
+        leaveLogin(navigation, true);
+      }
+    } catch (e) {
+      console.warn('가입 마무리 실패:', e);
+      notify(t('저장하지 못했어요. 잠시 후 다시 시도해 주세요.'));
+    } finally {
+      setIsLoggedProcess(false);
+    }
   };
 
   const handleOnPressSubmission = async () => {
     if (birthYear !== '' && gender !== '' && birthYear.length === 4) {
-      setIsLoggedProcess(true);
-      await postMemberLoginExtra(birthYear, gender);
-      startApp();
+      await finish(() => saveProfile(birthYear, gender));
     } else {
       let message = t('모두 입력하거나 건너뛰기를 눌러 주세요.');
       if (gender !== '' && birthYear !== '' && birthYear.length !== 4) {
         message = t('태어난 년도를 정확히 입력해주세요.');
       }
-      Toast.show({
-        type: 'selectedToast',
-        text1: message,
-        position: 'bottom',
-      });
-      return false;
+      notify(message);
     }
   };
 
@@ -166,7 +174,7 @@ const useTerms = ({navigation}: UseTermsProps) => {
     handleAllChecked,
     handleCheck,
     handleOnPressSubmission,
-    handleSkip: startApp,
+    handleSkip: () => finish(),
     // handleGenderToggle,
     handleOnPressRadioButton,
   };

@@ -103,3 +103,7 @@ jest.mock('@react-native-firebase/messaging', () => ({
   getMessaging: jest.fn(),
   getToken: jest.fn(() => Promise.resolve('')),
 }));
+// 화면 시험은 로그인한 회원으로 본다. 로그인 창은 requireLogin·loginGates 시험에서 본다.
+jest.mock('./src/utils/requireLogin', () => ({
+  requireLogin: jest.fn(async () => true),
+}));

@@ -19,6 +19,10 @@ jest.mock('../src/utils/reminder', () => ({
   onKeepChanged: jest.fn(),
   reminderSheetClosed: jest.fn(() => Promise.resolve()),
 }));
+const mockLogin = jest.fn(async (_: string) => true);
+jest.mock('../src/utils/requireLogin', () => ({
+  requireLogin: (where: string) => mockLogin(where),
+}));
 import {onKeepChanged, reminderSheetClosed} from '../src/utils/reminder';
 import {addFirstSongs, addKeep, removeKeep} from '../src/utils/keepActions';
 import {deleteKeep, postKeep} from '../src/api/keep-api';
@@ -42,6 +46,22 @@ it('keeps straight into the default list when there is one list', async () => {
   expect(postKeep).toHaveBeenCalledWith([5]);
   expect(onKeepChanged).toHaveBeenCalledWith(true);
   expect(useKeepPickerStore.getState().request).toBeNull();
+});
+
+it('로그인하지 않고 창을 닫으면 아무것도 담지 않는다', async () => {
+  mockLogin.mockResolvedValue(false);
+  await expect(addKeep(5)).resolves.toBeNull();
+  await expect(addFirstSongs([1, 2])).resolves.toBe(false);
+  expect(mockLogin.mock.calls).toEqual([['keep'], ['first_songs']]);
+  expect(getKeepLists).not.toHaveBeenCalled();
+  expect(postKeep).not.toHaveBeenCalled();
+  mockLogin.mockResolvedValue(true);
+});
+
+it('빼기는 로그인 없이도 된다', async () => {
+  (getKeepLists as jest.Mock).mockResolvedValue([list(1)]);
+  await removeKeep(5);
+  expect(mockLogin).not.toHaveBeenCalled();
 });
 
 it('removes straight when there is one list', async () => {
@@ -92,7 +112,7 @@ it('returns null when the picker is cancelled', async () => {
 });
 
 it('saves the first songs at once and leaves the reminder question for home', async () => {
-  await addFirstSongs([1, 2]);
+  await expect(addFirstSongs([1, 2])).resolves.toBe(true);
   expect(postKeep).toHaveBeenCalledTimes(1);
   expect(postKeep).toHaveBeenCalledWith([1, 2]);
   expect(onKeepChanged).toHaveBeenCalledWith(true, true);

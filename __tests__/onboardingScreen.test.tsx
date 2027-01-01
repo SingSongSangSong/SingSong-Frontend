@@ -77,7 +77,7 @@ beforeEach(() => {
   });
   (getMemberPreference as jest.Mock).mockResolvedValue({answered: false});
   (putMemberPreference as jest.Mock).mockResolvedValue({});
-  (addFirstSongs as jest.Mock).mockResolvedValue(undefined);
+  (addFirstSongs as jest.Mock).mockResolvedValue(true);
   (getKeepV2 as jest.Mock).mockResolvedValue({data: {songs: []}});
   recs(range(1, 8));
   chart([]);
@@ -85,7 +85,11 @@ beforeEach(() => {
 afterEach(() => act(() => mounted.splice(0).forEach(r => r.unmount())));
 
 const open = async (from: 'signup' | 'home' = 'signup') => {
-  const navigation = {replace: jest.fn(), goBack: jest.fn()} as any;
+  const navigation = {
+    replace: jest.fn(),
+    goBack: jest.fn(),
+    isFocused: jest.fn(() => true),
+  } as any;
   const client = new QueryClient({
     defaultOptions: {queries: {retry: false, gcTime: Infinity}},
   });
@@ -161,6 +165,25 @@ it('taste → songs → goal fills the taste and the keep list', async () => {
     ['onboarding_step', {from: 'signup', step: 2, action: 'next', count: 2}],
     ['onboarding_step', {from: 'signup', step: 3, action: 'friends'}],
   ]);
+});
+
+it('로그인 창을 닫으면 고른 곡 그대로 2단계에 남는다', async () => {
+  (addFirstSongs as jest.Mock).mockResolvedValueOnce(false);
+  const s = await open();
+  await s.press('건너뛰기');
+  await s.press('노래1 가수1');
+  await s.press('1곡 담기');
+  expect(showToast).not.toHaveBeenCalled();
+  expect(amplitude.track).toHaveBeenCalledTimes(1); // 1단계 건너뛰기뿐
+  await s.press('1곡 담기'); // 다시 눌러 로그인하면 이어진다
+  expect(s.text()).toContain('지금 뭐 할까요?');
+});
+
+it('로그인 창이 위에 있으면 뒤로 가기를 가로채지 않는다', async () => {
+  const s = await open();
+  await s.press('건너뛰기');
+  s.navigation.isFocused.mockReturnValue(false);
+  expect(back!()).toBe(false);
 });
 
 it('allows at most three moods', async () => {

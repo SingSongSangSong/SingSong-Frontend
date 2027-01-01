@@ -1,6 +1,7 @@
-import React, {useState} from 'react';
+import React from 'react';
 import {Image, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
+import useKeepHeart, {KeepResult} from '../../../hooks/useKeepHeart';
 import CustomText from '../../text/CustomText';
 import {designatedColor} from '../../../constants';
 import {Song} from '../../../types';
@@ -22,8 +23,8 @@ type AiResultHeaderProps = {
   character: string;
   logId?: number; // 서버가 준 이 답의 번호. 없으면 평가 줄을 그리지 않는다
   onPressSong: (song: Song) => void;
-  onKeepAddPress: (songId: number) => void | Promise<boolean | null | void>;
-  onKeepRemovePress: (songId: number) => void | Promise<boolean | null | void>;
+  onKeepAddPress: (songId: number) => KeepResult;
+  onKeepRemovePress: (songId: number) => KeepResult;
 };
 
 // 대화형 AI 결과 머리말: 내 말풍선 → 캐릭터 답장 → 1순위 카드 → 목록 제목
@@ -40,25 +41,11 @@ export const AiResultHeader = ({
   const isSangsong = character === 'sangsong';
   const Character = isSangsong ? SangsongIcon : SingsongIcon;
   const top = songs[0];
-  const [isKeep, setIsKeep] = useState(!!top?.isKeep);
-
-  const toggleKeep = () => {
-    if (!top) {
-      return;
-    }
-    const prev = isKeep;
-    setIsKeep(!prev);
-    // 보관함 고르기 시트 결과로 맞춘다(취소면 되돌림)
-    Promise.resolve(
-      prev ? onKeepRemovePress(top.songId) : onKeepAddPress(top.songId),
-    ).then(r => {
-      if (typeof r === 'boolean') {
-        setIsKeep(r);
-      } else if (r === null) {
-        setIsKeep(prev);
-      }
-    });
-  };
+  const {kept: isKeep, toggle: toggleKeep} = useKeepHeart(
+    !!top?.isKeep,
+    () => onKeepAddPress(top.songId),
+    () => onKeepRemovePress(top.songId),
+  );
 
   return (
     <View style={tw`w-full px-4 pt-2`}>

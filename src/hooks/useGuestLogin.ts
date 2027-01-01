@@ -1,39 +1,19 @@
 import {useEffect, useState} from 'react';
-import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
-import queryClient from '../api/queryClient';
-import {navigateToLogin} from '../navigations/rootNavigation';
 import GuestStore from '../store/GuestStore';
-import TokenStore from '../store/TokenStore';
-import useKeepV2Store from '../store/useKeepV2Store';
-import useKeepListsStore from '../store/useKeepListsStore';
-import useMemberStore from '../store/useMemberStore';
+import useSessionStore from '../store/useSessionStore';
+import {LoginWhere, requireLogin} from '../utils/requireLogin';
 
-// 게스트 여부(읽기 전 null)와, 게스트를 로그인 화면으로 보내는 동작.
-const useGuestLogin = () => {
+// 게스트 여부(읽기 전 null)와, 로그인 창을 여는 동작(로그인하면 true).
+const useGuestLogin = (where: LoginWhere) => {
   const [isGuest, setIsGuest] = useState<boolean | null>(null);
-  const {getGuestState, setGuestState} = GuestStore();
-  const {removeSecureValue} = TokenStore();
-  const clearMemberInfo = useMemberStore(state => state.clearMemberInfo);
-  const clearProvider = useMemberStore(state => state.clearProvider);
-  const resetKeepList = useKeepV2Store(state => state.resetKeepList);
+  const {getGuestState} = GuestStore();
 
   useEffect(() => {
     getGuestState().then(v => setIsGuest(Boolean(v)));
-  }, []);
+    return useSessionStore.subscribe(s => setIsGuest(s.isGuest));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 처음 한 번 읽고 그 뒤는 구독
 
-  const goLogin = async () => {
-    removeSecureValue(ACCESS_TOKEN);
-    removeSecureValue(REFRESH_TOKEN);
-    clearMemberInfo();
-    clearProvider();
-    resetKeepList();
-    useKeepListsStore.getState().reset();
-    queryClient.clear(); // 로그아웃처럼: 게스트 때 받은 탐색·보관함 캐시를 남기지 않는다
-    await setGuestState(false);
-    navigateToLogin();
-  };
-
-  return {isGuest, goLogin};
+  return {isGuest, goLogin: () => requireLogin(where)};
 };
 
 export default useGuestLogin;

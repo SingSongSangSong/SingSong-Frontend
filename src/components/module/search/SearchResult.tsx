@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import tw from 'twrnc';
+import type {KeepResult} from '../../../hooks/useKeepHeart';
 import {logButtonClick} from '../../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import CustomText from '../../text/CustomText';
@@ -23,8 +24,8 @@ type SearchResultProps = {
   inputText: string;
   searchData: GetSearchSong;
   navigation: any;
-  handleOnKeepAddPress: (songId: number) => void;
-  handleOnKeepRemovePress: (songId: number) => void;
+  handleOnKeepAddPress: (songId: number) => KeepResult;
+  handleOnKeepRemovePress: (songId: number) => KeepResult;
 };
 
 const categories = [

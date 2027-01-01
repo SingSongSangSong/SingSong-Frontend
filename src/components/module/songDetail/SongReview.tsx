@@ -4,6 +4,7 @@ import tw from 'twrnc';
 import {SongInfoReview} from '../../../types';
 import {designatedColor} from '../../../constants';
 import {logButtonClick} from '../../../utils';
+import {requireLogin} from '../../../utils/requireLogin';
 import {reviewSummary} from '../../../utils/review';
 import * as amplitude from '@amplitude/analytics-react-native';
 import CustomText from '../../text/CustomText';
@@ -68,7 +69,7 @@ const SongReview = ({songId}: SongReviewProps) => {
         setIsDislikePressed(false);
       }
       await handleOnRemovePressReviewlist();
-    } else {
+    } else if (await requireLogin('review')) {
       // 다른 항목 선택 시 이전 선택 항목 해제 후 새 항목 선택 및 count 증가
       if (selectedId !== undefined) {
         setSongReviews(prevReviews =>

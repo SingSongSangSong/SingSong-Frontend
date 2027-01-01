@@ -54,7 +54,7 @@ type KeepScreenProps = StackScreenProps<
 
 function KeepScreen(props: KeepScreenProps) {
   const keepHandler = useKeep();
-  const {isGuest} = useGuestLogin();
+  const {isGuest, goLogin} = useGuestLogin('keep_list');
   const [tab, setTab] = useState<'mine' | 'sung' | 'browse'>('mine');
   const {setParams} = props.navigation;
   useEffect(() => {
@@ -256,6 +256,9 @@ function KeepScreen(props: KeepScreenProps) {
             selectedId={keepHandler.selectedId}
             onSelect={keepHandler.selectList}
             onCreate={async () => {
+              if (isGuest && !(await goLogin())) {
+                return;
+              }
               const full = await fullSlots();
               full ? setLimit(full) : setCreating(true);
             }}

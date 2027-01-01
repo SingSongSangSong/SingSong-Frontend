@@ -24,6 +24,7 @@ export async function postMemberLoginV2(
   token: string,
   idToken: string,
   provider: string,
+  publicKeepList = true, // 새 회원의 첫 보관함. 공개면 약관 화면에서 알린다
 ) {
   const requestData: any = {
     idToken: idToken,
@@ -33,35 +34,41 @@ export async function postMemberLoginV2(
 
   if (provider !== 'Anonymous') {
     requestData.deviceToken = token;
-    requestData.publicKeepList = true; // 새 회원의 첫 보관함. 약관 화면에서 공개라고 알린다
+    requestData.publicKeepList = publicKeepList;
   }
   const res = await axiosInstance.post(API_MEMBER.LOGIN, requestData);
   return res.data;
 }
 
-export async function postMemberLoginExtra(birthYear: string, gender: string) {
-  const res = await axiosInstance.post(API_MEMBER.LOGIN_EXTRA, {
-    birthYear,
-    gender,
-  });
+// 약관을 마치기 전이라 회원 토큰이 아직 저장돼 있지 않다: 직접 넘겨받는다.
+export async function postMemberLoginExtra(
+  birthYear: string,
+  gender: string,
+  accessToken: string,
+) {
+  const res = await axiosInstance.post(
+    API_MEMBER.LOGIN_EXTRA,
+    {birthYear, gender},
+    {headers: {Authorization: `Bearer ${accessToken}`}},
+  );
   return res.data;
 }
 
-// 일부 기기·에뮬레이터는 getToken이 안 끝난다. 2초 넘으면 토큰 없이 로그아웃한다.
-async function getDeviceTokenForLogout(): Promise<string | undefined> {
+// 일부 기기·에뮬레이터는 getToken이 안 끝난다. 2초 넘으면 토큰 없이 로그인·로그아웃한다.
+export async function getDeviceToken(): Promise<string | undefined> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
       getToken(getMessaging()),
       new Promise<undefined>(resolve => {
         timer = setTimeout(() => {
-          console.warn('FCM 토큰이 2초 안에 안 와 토큰 없이 로그아웃');
+          console.warn('FCM 토큰이 2초 안에 안 와 토큰 없이 진행');
           resolve(undefined);
         }, 2000);
       }),
     ]);
   } catch (e) {
-    console.warn('FCM 토큰 없이 로그아웃:', e);
+    console.warn('FCM 토큰 없이 진행:', e);
   } finally {
     clearTimeout(timer);
   }
@@ -69,14 +76,14 @@ async function getDeviceTokenForLogout(): Promise<string | undefined> {
 
 export async function postMemberLogout() {
   // 서버가 이 토큰을 꺼서, 로그아웃한 회원의 알림이 이 폰에 오지 않는다
-  const deviceToken = await getDeviceTokenForLogout();
+  const deviceToken = await getDeviceToken();
   const refreshToken = await AsyncStorage.getItem(REFRESH_TOKEN);
   const res = await axiosInstance.post(API_MEMBER.LOGOUT, {
     refreshToken,
     ...(deviceToken && {deviceToken}),
   });
-  AsyncStorage.removeItem(ACCESS_TOKEN);
-  AsyncStorage.removeItem(REFRESH_TOKEN);
+  await AsyncStorage.removeItem(ACCESS_TOKEN);
+  await AsyncStorage.removeItem(REFRESH_TOKEN);
   return res.data;
 }
 
@@ -96,8 +103,8 @@ export async function postMemberWithdraw() {
   const res = await axiosInstance.post(API_MEMBER.WITHDRAW, {
     refreshToken,
   });
-  AsyncStorage.removeItem(ACCESS_TOKEN);
-  AsyncStorage.removeItem(REFRESH_TOKEN);
+  await AsyncStorage.removeItem(ACCESS_TOKEN);
+  await AsyncStorage.removeItem(REFRESH_TOKEN);
   return res.data;
 }
 

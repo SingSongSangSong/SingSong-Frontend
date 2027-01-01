@@ -5,6 +5,7 @@ import {designatedColor} from '../../constants';
 import KeepFilledIcon from '../../assets/svg/keepFilledIcon.svg';
 import KeepIcon from '../../assets/svg/keepIcon.svg';
 import {SongRow} from './SongRow';
+import useKeepHeart, {KeepResult} from '../../hooks/useKeepHeart';
 import {useFocusEffect} from '@react-navigation/native';
 import {t} from '../../i18n';
 
@@ -22,8 +23,8 @@ interface SongItemProps {
   commentCount?: number;
   isShowInfo?: boolean;
   onSongPress: () => void;
-  onKeepAddPress?: () => void | undefined;
-  onKeepRemovePress?: () => void | undefined;
+  onKeepAddPress?: () => KeepResult;
+  onKeepRemovePress?: () => KeepResult;
   melonLink?: string;
   isRecentlyUpdated?: boolean;
   reasons?: string[];
@@ -43,32 +44,24 @@ const SongItem = ({
   commentCount = 0,
   isShowInfo = true,
   onSongPress,
-  onKeepAddPress = () => {},
-  onKeepRemovePress = () => {},
+  onKeepAddPress = async () => null,
+  onKeepRemovePress = async () => null,
   isRecentlyUpdated = false,
   reasons,
 }: SongItemProps) => {
-  const [isKeepPressed, setIsKeepPressed] = useState(isKeep);
+  const {kept: isKeepPressed, toggle: handleOnKeepPress} = useKeepHeart(
+    isKeep,
+    onKeepAddPress,
+    onKeepRemovePress,
+  );
   const [isPressed, setIsPressed] = useState(false);
-  const [keepCounts, setKeepCounts] = useState<number>(keepCount);
+  const keepCounts = keepCount + Number(isKeepPressed) - Number(isKeep);
 
   useFocusEffect(
     useCallback(() => {
       setIsPressed(false);
     }, []),
   );
-
-  const handleOnKeepPress = () => {
-    if (isKeepPressed) {
-      onKeepRemovePress();
-      setIsKeepPressed(!isKeepPressed);
-      setKeepCounts(keepCounts - 1);
-    } else {
-      onKeepAddPress();
-      setIsKeepPressed(!isKeepPressed);
-      setKeepCounts(keepCounts + 1);
-    }
-  };
 
   const handleOnPress = () => {
     if (!isPressed) {

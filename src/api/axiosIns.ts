@@ -2,14 +2,12 @@ import axios from 'axios';
 import Config from 'react-native-config';
 import DeviceInfo from 'react-native-device-info';
 import {Platform} from 'react-native';
-import {getCurrentVersion, showToast} from '../utils';
+import {getCurrentVersion} from '../utils';
 import {ACCESS_TOKEN, REFRESH_TOKEN} from '../constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {API_KEEP, API_MEMBER, API_SEARCH, API_SONG} from '../constants/api';
 import {postMemberReissue} from './member-api';
-import {navigateToLogin} from '../navigations/rootNavigation';
-import {t} from '../i18n';
-import {forgetConsent} from '../utils/forgetConsent';
+import {endSession, isRejected} from '../utils/session';
 
 const deviceModel = DeviceInfo.getModel();
 const systemVersion = DeviceInfo.getSystemVersion();
@@ -42,7 +40,11 @@ const noAuthRequiredEndpoints: string[] = [
 axiosInstance.interceptors.request.use(
   async config => {
     const token = await AsyncStorage.getItem(ACCESS_TOKEN);
-    if (token && !noAuthRequiredEndpoints.includes(config.url as string)) {
+    if (
+      token &&
+      !config.headers.Authorization && // 로그인 중인 회원의 토큰을 직접 넘긴 요청
+      !noAuthRequiredEndpoints.includes(config.url as string)
+    ) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
@@ -83,13 +85,10 @@ axiosInstance.interceptors.response.use(
           return axios(originalRequest);
         }
       } catch (reissueError: any) {
-        // 오프라인/타임아웃이면 로그인 만료가 아니므로 토스트·이동 없이 거절만 한다.
-        if (!reissueError?.response) {
+        if (!isRejected(reissueError)) {
           return Promise.reject(reissueError);
         }
-        showToast(t('접속 권한이 만료되었습니다. 다시 로그인 해주세요.'));
-        await forgetConsent();
-        navigateToLogin();
+        await endSession();
       }
     }
     return Promise.reject(error);

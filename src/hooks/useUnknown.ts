@@ -5,16 +5,15 @@ import {showToast} from '../utils/toast';
 import useGuestLogin from './useGuestLogin';
 import {t} from '../i18n';
 
-// 몰라요: useSing처럼 먼저 바꾸고 서버에 보낸다. 게스트는 로그인으로 보낸다.
+// 몰라요: useSing처럼 먼저 바꾸고 서버에 보낸다. 게스트는 로그인하고 이어서 한다.
 const useUnknown = (songId: number, initial: boolean) => {
   const [unknown, setUnknown] = useState(initial);
   const busy = useRef(false);
-  const {isGuest, goLogin} = useGuestLogin();
+  const {isGuest, goLogin} = useGuestLogin('unknown');
   useEffect(() => setUnknown(initial), [initial]);
 
   const toggle = async () => {
-    if (isGuest) {
-      goLogin();
+    if (isGuest && !(await goLogin())) {
       return;
     }
     if (busy.current) {

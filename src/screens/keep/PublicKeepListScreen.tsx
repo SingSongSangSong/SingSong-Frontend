@@ -13,6 +13,7 @@ import {
   reportKeepList,
 } from '../../api/keepList-api';
 import {postBlacklist} from '../../api/member-api';
+import {requireLogin} from '../../utils/requireLogin';
 import {importPlaylist} from '../../utils/playlist';
 import {fullSlots} from '../../utils/keepSlots';
 import {showToast} from '../../utils/toast';
@@ -30,7 +31,7 @@ const RETRY = msg('잠시 후 다시 시도해 주세요');
 function PublicKeepListScreen({navigation, route}: Props) {
   const {keepListId} = route.params;
   const qc = useQueryClient();
-  const {isGuest} = useGuestLogin();
+  const {isGuest, goLogin} = useGuestLogin('list_like');
   const {data, error, isError, refetch} = useQuery({
     queryKey: ['publicKeepList', keepListId],
     queryFn: () => getPublicKeepListSongs(keepListId),
@@ -89,14 +90,17 @@ function PublicKeepListScreen({navigation, route}: Props) {
   };
 
   const toggleLike = async () => {
-    if (isGuest !== false) {
-      showToast(t('로그인하면 좋아요를 누를 수 있어요'));
-      return;
-    }
-    if (busy.current) {
+    if (isGuest === null || busy.current) {
       return;
     }
     busy.current = true;
+    if (isGuest) {
+      const mine = (await goLogin()) ? (await refetch()).data : null;
+      if (!mine || mine.list.liked) {
+        busy.current = false; // 닫았거나, 회원으로 이미 누른 좋아요라 또 누르면 꺼진다
+        return;
+      }
+    }
     const prev = shown;
     setLike({
       liked: !prev.liked,
@@ -120,6 +124,9 @@ function PublicKeepListScreen({navigation, route}: Props) {
     }
     busy.current = true;
     try {
+      if (!(await requireLogin('keep'))) {
+        return;
+      }
       const r = await importPlaylist(
         list.name,
         songs.map(s => s.songId),

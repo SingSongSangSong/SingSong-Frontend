@@ -6,7 +6,8 @@
 
 ## 1. What we collect and why
 
-- Email address and member ID (when you sign in with Kakao, Apple or Google): to sign you up, sign you in and confirm it is you
+- Email address and member ID (when you sign in with Kakao, Apple, Google or email): to sign you up, sign you in and confirm it is you
+- Password (email sign-in): to sign you in. Google Firebase stores it in encrypted form; we do not store it on our servers.
 - Birth year and gender (optional): to recommend songs that suit you
 - Search terms and what you type to the AI: to show search results and AI picks, and to improve them
 - Comments, posts, song ratings, song lists, songs you sang and the key you noted for each song: to provide these features
@@ -20,7 +21,7 @@
 
 ## 2. Companies that process or receive information
 
-- Google Firebase: app usage analysis, error records, push notifications
+- Google Firebase: app usage analysis, error records, push notifications, email sign-in (storing your email address and password, sending verification and password reset emails)
 - Google AdMob: showing ads in the app and measuring how well they work
 - Meta (Facebook) SDK: measuring ad results from installs and launches of the Android app
 - Amplitude: app usage analysis

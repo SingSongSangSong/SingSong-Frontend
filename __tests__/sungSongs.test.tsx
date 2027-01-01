@@ -120,6 +120,8 @@ test('날짜별로 묶고 지난해는 연도를 붙인다', () => {
   ]);
 });
 
+const YEAR = new Date().getFullYear(); // 올해 기록은 연도를 빼고 적는다
+
 describe('부른 노래 탭', () => {
   const props = {onPressSong: jest.fn(), onAdd: jest.fn()};
 
@@ -158,10 +160,10 @@ describe('부른 노래 탭', () => {
   test('지우기는 확인을 받고 그 기록만 지운다', async () => {
     (getSungSongs as jest.Mock)
       .mockResolvedValueOnce([
-        sung(2, 1, '2026-12-25'),
-        sung(1, 1, '2026-12-20'),
+        sung(2, 1, `${YEAR}-12-25`),
+        sung(1, 1, `${YEAR}-12-20`),
       ])
-      .mockResolvedValue([sung(1, 1, '2026-12-20')]);
+      .mockResolvedValue([sung(1, 1, `${YEAR}-12-20`)]);
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     const r = await mount(<SungSongs {...props} />);
     await press(r, '노래1 12월 25일 기록 지우기');
@@ -176,7 +178,7 @@ describe('부른 노래 탭', () => {
 });
 
 describe('부른 노래 새로고침', () => {
-  const rows = [sung(2, 1, '2026-12-25'), sung(1, 2, '2026-12-25')];
+  const rows = [sung(2, 1, `${YEAR}-12-25`), sung(1, 2, `${YEAR}-12-25`)];
   const list = (r: TestRenderer.ReactTestRenderer) =>
     r.root.findAll(n => n.props.onRefresh && 'refreshing' in n.props)[0].props;
   const mountList = () =>

@@ -1,6 +1,29 @@
 import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import SplashScreen from '../src/screens/splash/SplashScreen';
+import {startVisitor} from '../src/utils/login';
+import {saveGuestSongs, sendGuestSongs} from '../src/utils/guestSongs';
+import {tellSessionEnded} from '../src/utils/session';
+
+const mockStore = new Map<string, string>();
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  setItem: async (k: string, v: string) => void mockStore.set(k, v),
+  getItem: async (k: string) => mockStore.get(k) ?? null,
+  removeItem: async (k: string) => void mockStore.delete(k),
+}));
+jest.mock('../src/utils/login', () => ({startVisitor: jest.fn()}));
+jest.mock('../src/utils/guestSongs', () => ({
+  saveGuestSongs: jest.fn(),
+  sendGuestSongs: jest.fn(),
+}));
+jest.mock('../src/utils/session', () => ({tellSessionEnded: jest.fn()}));
+const visitor = startVisitor as jest.Mock;
+// 이 폰에 남아 있던 로그인
+const had = (isGuest: boolean) => {
+  mockStore.set('REFRESH_TOKEN', 'r');
+  mockStore.set('isGuest', JSON.stringify(isGuest));
+};
 
 const mockToken = jest.fn();
 const mockVersion = jest.fn();
@@ -27,6 +50,10 @@ let tree: TestRenderer.ReactTestRenderer | undefined;
 beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
+  mockStore.clear();
+  visitor.mockResolvedValue(undefined);
+  (saveGuestSongs as jest.Mock).mockResolvedValue([]);
+  (sendGuestSongs as jest.Mock).mockResolvedValue(undefined);
   mockToken.mockResolvedValue(false);
   mockVersion.mockResolvedValue(true);
 });
@@ -49,15 +76,58 @@ const wait = (ms: number) =>
     await jest.advanceTimersByTimeAsync(ms);
   });
 
-it.each([
-  [false, 'Login'],
-  [true, 'Main'],
-])('1초 안에 다음 화면으로 간다 (로그인 %s)', async (valid, screen) => {
-  mockToken.mockResolvedValue(valid);
-  const navigation = await open();
-  expect(navigation.replace).not.toHaveBeenCalled(); // 로고는 보여 준다
+const ONBOARDING = ['Onboarding', {from: 'signup'}];
+
+it('처음 켠 사람은 로그인 화면 없이 온보딩으로, 다음부터는 홈으로 간다', async () => {
+  const first = await open();
+  expect(first.replace).not.toHaveBeenCalled(); // 로고는 보여 준다
   await wait(1000);
-  expect(navigation.replace.mock.calls).toEqual([[screen]]);
+  expect(visitor).toHaveBeenCalledTimes(1);
+  expect(first.replace.mock.calls).toEqual([ONBOARDING]);
+  act(() => tree?.unmount());
+
+  const again = await open(); // 로그아웃하고 다시 시작
+  await wait(1000);
+  expect(again.replace.mock.calls).toEqual([['Main']]);
+});
+
+it('쓰던 회원은 1초 안에 홈으로 가고 온보딩을 다시 보지 않는다', async () => {
+  had(false);
+  mockToken.mockResolvedValue(true);
+  const navigation = await open();
+  await wait(1000);
+  expect(navigation.replace.mock.calls).toEqual([['Main']]);
+  expect(visitor).not.toHaveBeenCalled();
+  expect(sendGuestSongs).toHaveBeenCalled(); // 못 옮긴 곡이 있으면 다시
+  expect(await AsyncStorage.getItem('ONBOARDING_SEEN')).toBe('1');
+});
+
+it('쓰던 게스트는 담은 곡을 폰에 적어 둔다', async () => {
+  had(true);
+  mockToken.mockResolvedValue(true);
+  (saveGuestSongs as jest.Mock).mockRejectedValue(new Error('500'));
+  const navigation = await open();
+  await wait(1000);
+  expect(saveGuestSongs).toHaveBeenCalled();
+  expect(navigation.replace.mock.calls).toEqual([['Main']]);
+});
+
+it('회원의 로그인이 끝났으면 알리고 로그인 화면을 연다', async () => {
+  had(false);
+  const navigation = await open();
+  await wait(1000);
+  expect(tellSessionEnded).toHaveBeenCalled();
+  expect(navigation.replace.mock.calls).toEqual([['Login']]);
+  expect(visitor).not.toHaveBeenCalled();
+});
+
+it('게스트의 토큰이 끝났으면 조용히 새로 시작한다', async () => {
+  had(true);
+  const navigation = await open();
+  await wait(1000);
+  expect(tellSessionEnded).not.toHaveBeenCalled();
+  expect(visitor).toHaveBeenCalled();
+  expect(navigation.replace.mock.calls).toEqual([['Main']]);
 });
 
 it('버전 확인이 늦으면 끝날 때까지 기다린다', async () => {
@@ -68,7 +138,7 @@ it('버전 확인이 늦으면 끝날 때까지 기다린다', async () => {
   await wait(1400);
   expect(navigation.replace).not.toHaveBeenCalled();
   await wait(200);
-  expect(navigation.replace.mock.calls).toEqual([['Login']]);
+  expect(navigation.replace.mock.calls).toEqual([ONBOARDING]);
 });
 
 it('업데이트가 필요하면 넘어가지 않고 창을 띄운다', async () => {
@@ -89,13 +159,25 @@ it('토큰 확인이 늦어도 업데이트 창은 그 뒤에 뜬다', async () 
   await wait(1900);
   expect(mockInit.setIsModalVisible).not.toHaveBeenCalled();
   await wait(200);
-  act(() => tree!.root.findByType('CustomModal' as any).props.onCancel());
+  await act(async () =>
+    tree!.root.findByType('CustomModal' as any).props.onCancel(),
+  );
   expect(navigation.replace.mock.calls).toEqual([['Main']]);
 });
 
-it('시작 확인이 실패하면 로그인 화면으로 간다', async () => {
-  mockToken.mockRejectedValue(new Error('keychain'));
+it('연결이 안 되면 그 자리에서 다시 시도할 수 있다', async () => {
+  visitor.mockRejectedValueOnce(new Error('Network Error'));
   const navigation = await open();
   await wait(1000);
-  expect(navigation.replace.mock.calls).toEqual([['Login']]);
+  expect(navigation.replace).not.toHaveBeenCalled();
+  const json = () => JSON.stringify(tree!.toJSON());
+  expect(json()).toContain('연결하지 못했어요');
+  await act(async () => {
+    tree!.root
+      .findAll(n => n.props.accessibilityLabel === '다시 시도')[0]
+      .props.onPress();
+  });
+  await wait(1000);
+  expect(navigation.replace.mock.calls).toEqual([ONBOARDING]);
+  expect(json()).not.toContain('연결하지 못했어요');
 });

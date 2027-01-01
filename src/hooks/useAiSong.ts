@@ -97,7 +97,7 @@ const useAiSong = () => {
     // const tempKeepList = await postKeep([songId]);
     // setKeepList(tempKeepList.data);
 
-    addKeep(songId)
+    return addKeep(songId)
       .then(result => {
         if (result !== null) {
           Toast.show({
@@ -107,9 +107,11 @@ const useAiSong = () => {
             visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
           });
         }
+        return result;
       })
       .catch(error => {
         console.error('Error updating keep list:', error);
+        return null;
       });
   };
 
@@ -118,7 +120,7 @@ const useAiSong = () => {
     // const tempKeepList = await deleteKeep([songId]);
     // setKeepList(tempKeepList.data);
 
-    removeKeep(songId)
+    return removeKeep(songId)
       .then(result => {
         if (result !== null) {
           Toast.show({
@@ -128,9 +130,11 @@ const useAiSong = () => {
             visibilityTime: 2000, // 토스트가 표시될 시간 (밀리초 단위, 2초로 설정)
           });
         }
+        return result;
       })
       .catch(error => {
         console.error('Error updating keep list:', error);
+        return null;
       });
   };
 

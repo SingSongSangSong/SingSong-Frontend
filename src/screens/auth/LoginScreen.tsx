@@ -1,6 +1,5 @@
 import {
   ActivityIndicator,
-  Dimensions,
   TouchableOpacity,
   View,
   Platform,
@@ -25,65 +24,64 @@ import {
 import {AppStackParamList} from '../../types';
 import {StackScreenProps} from '@react-navigation/stack';
 import useLogin from '../../hooks/useLogin';
+import type {LoginWhere} from '../../utils/requireLogin';
 import AppleBlackIcon from '../../assets/svg/appleLogo.svg';
 import GoogleLogo from '../../assets/svg/googleLogo.svg';
 
 const GoogleIcon = () => <GoogleLogo width={20} height={20} />;
 import CustomText from '../../components/text/CustomText';
-// import {AppleButton} from '@invertase/react-native-apple-authentication';
-import ArrowRightIcon from '../../assets/svg/arrowRight.svg';
+import DeleteIcon from '../../assets/svg/delete.svg';
+import {leaveLogin} from '../../navigations/leaveLogin';
 
 type LoginScreenProps = StackScreenProps<
   AppStackParamList,
   typeof appStackNavigations.LOGIN
 >;
 
-function LoginScreen({navigation}: LoginScreenProps) {
+// 담은 곡을 지키려고 로그인하는 곳. 나머지는 누른 일을 이어서 한다.
+const KEEPING: (LoginWhere | undefined)[] = [
+  'keep',
+  'first_songs',
+  'keep_list',
+  'setting',
+];
+
+function LoginScreen({navigation, route}: LoginScreenProps) {
+  const where = route.params?.where;
   const mode = useThemeStore(state => state.mode);
-  const loginHandler = useLogin({navigation});
+  const loginHandler = useLogin({navigation, where});
   const lang = useLangStore(state => state.lang);
   const korean = lang === 'ko';
   const [langOpen, setLangOpen] = useState(false);
   const insets = useSafeAreaInsets();
 
-  const deviceHeight = Dimensions.get('window').height;
-
   // 카카오 계정은 한국 밖에서 거의 안 쓴다
   const kakao = (
-    <View key="kakao" style={korean ? tw`mb-4` : tw`mt-6`}>
-      <LargeButton
-        title={
-          korean && Platform.OS == 'ios'
-            ? 'Sign in with Kakao'
-            : t('카카오로 로그인')
-        }
-        onPress={loginHandler.handleKakaoLogin}
-        color={designatedColor.KAKAO_YELLOW}
-        Icon={KaKaoIcon}
-        titleStyle={tw`ml-4`}
-      />
-    </View>
+    <LargeButton
+      key="kakao"
+      title={t('카카오로 로그인')}
+      onPress={loginHandler.handleKakaoLogin}
+      color={designatedColor.KAKAO_YELLOW}
+      Icon={KaKaoIcon}
+      titleStyle={tw`ml-4`}
+    />
   );
-  const guest = (
-    <TouchableOpacity
-      key="guest"
-      onPress={loginHandler.handleGuestLogin}
-      activeOpacity={0.8}
-      style={tw`items-center justify-center`}>
-      <View style={tw`flex-row items-center mt-2`}>
-        <CustomText style={tw`text-[${designatedColor.TEXT}] text-lg mr-2`}>
-          {t('로그인 없이 시작하기')}
-        </CustomText>
-        <ArrowRightIcon color={designatedColor.TEXT} width={20} height={20} />
-      </View>
-    </TouchableOpacity>
+  const email = (
+    <LargeButton
+      key="email"
+      title={t('이메일로 로그인')}
+      onPress={() =>
+        navigation.replace(appStackNavigations.EMAIL_LOGIN, route.params)
+      }
+      color={designatedColor.FIXED_WHITE}
+    />
   );
 
   return (
     <View
       style={[
-        tw`w-full h-full bg-[${designatedColor.BG}] items-center justify-start`,
-        {paddingTop: deviceHeight * 0.25},
+        tw`flex-1 bg-[${designatedColor.BG}] items-center`,
+        {paddingTop: insets.top + 56, paddingBottom: insets.bottom + 32},
       ]}>
       <TouchableOpacity
         onPress={() => setLangOpen(true)}
@@ -91,7 +89,7 @@ function LoginScreen({navigation}: LoginScreenProps) {
         activeOpacity={0.8}
         hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
         style={[
-          tw`absolute right-4 px-3 py-2 rounded-full bg-[${designatedColor.SURFACE}]`,
+          tw`absolute left-4 px-3 py-2 rounded-full bg-[${designatedColor.SURFACE}]`,
           {top: insets.top + 12},
         ]}>
         <CustomText style={tw`text-[13px] text-[${designatedColor.TEXT}]`}>
@@ -99,7 +97,7 @@ function LoginScreen({navigation}: LoginScreenProps) {
         </CustomText>
       </TouchableOpacity>
       <LanguageSheet visible={langOpen} onClose={() => setLangOpen(false)} />
-      <View style={tw`items-center`}>
+      <View style={tw`flex-1 items-center justify-center`}>
         <Wordmark width={184} height={90} />
         {/* whiteLogo.svg에는 그림자 여백이 있어 검정 로고보다 크게 그려야 같은 크기로 보인다 */}
         {mode === 'dark' ? (
@@ -109,34 +107,34 @@ function LoginScreen({navigation}: LoginScreenProps) {
         )}
       </View>
 
-      <View style={tw`absolute bottom-0 mb-20 w-full items-center`}>
+      {where && (
+        <CustomText
+          style={tw`text-[${designatedColor.TEXT}] text-[15px] text-center px-6 mb-6`}>
+          {KEEPING.includes(where)
+            ? t('로그인하면 담은 곡을 계속 볼 수 있어요')
+            : t('로그인하고 이어서 할 수 있어요')}
+        </CustomText>
+      )}
+      <View style={tw`items-center gap-3`}>
         {Platform.OS == 'ios' && (
-          <View style={tw`mb-4`}>
-            <LargeButton
-              title={korean ? 'Sign in with Apple' : t('Apple로 로그인')}
-              onPress={loginHandler.handleAppleLogin}
-              color={designatedColor.FIXED_WHITE}
-              Icon={AppleBlackIcon}
-              titleStyle={tw`pr-4`}
-            />
-          </View>
+          <LargeButton
+            title={t('Apple로 로그인')}
+            onPress={loginHandler.handleAppleLogin}
+            color={designatedColor.FIXED_WHITE}
+            Icon={AppleBlackIcon}
+            titleStyle={tw`pr-4`}
+          />
         )}
         {GOOGLE_WEB_CLIENT_ID !== '' && (
-          <View style={tw`mb-4`}>
-            <LargeButton
-              title={
-                korean && Platform.OS == 'ios'
-                  ? 'Sign in with Google'
-                  : t('Google로 로그인')
-              }
-              onPress={loginHandler.handleGoogleLogin}
-              color={designatedColor.FIXED_WHITE}
-              Icon={GoogleIcon}
-              titleStyle={tw`ml-3`}
-            />
-          </View>
+          <LargeButton
+            title={t('Google로 로그인')}
+            onPress={loginHandler.handleGoogleLogin}
+            color={designatedColor.FIXED_WHITE}
+            Icon={GoogleIcon}
+            titleStyle={tw`ml-3`}
+          />
         )}
-        {korean ? [kakao, guest] : [guest, kakao]}
+        {korean ? [kakao, email] : [email, kakao]}
       </View>
       {loginHandler.isLoggedProcess && (
         <View
@@ -144,6 +142,14 @@ function LoginScreen({navigation}: LoginScreenProps) {
           <ActivityIndicator size="large" color={designatedColor.ACCENT} />
         </View>
       )}
+      {/* 로그인이 안 끝나도 닫을 수 있게 맨 위에 그린다 */}
+      <TouchableOpacity
+        onPress={() => leaveLogin(navigation, false)}
+        accessibilityRole="button"
+        accessibilityLabel={t('닫기')}
+        style={[tw`absolute right-3 p-3`, {top: insets.top + 4}]}>
+        <DeleteIcon color={designatedColor.TEXT} />
+      </TouchableOpacity>
     </View>
   );
 }

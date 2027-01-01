@@ -32,7 +32,7 @@ type Props = StackScreenProps<
 >;
 
 function MyCardScreen({navigation}: Props) {
-  const {isGuest, goLogin} = useGuestLogin();
+  const {isGuest, goLogin} = useGuestLogin('my_card');
   const cardRef = useRef<React.ElementRef<typeof View>>(null);
   const {data, isError, isLoading, refetch} = useQuery({
     queryKey: ['myCard', getLang()],

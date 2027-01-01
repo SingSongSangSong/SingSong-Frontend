@@ -14,6 +14,7 @@ import CheckCircleIcon from '../../assets/svg/checkCircle.svg';
 import PlusCircleIcon from '../../assets/svg/plusCircle.svg';
 import {SearchInputForKeepSong} from '../../components/module/keep/SearchInputForKeepSong';
 import CustomText from '../../components/text/CustomText';
+import {requireLogin} from '../../utils/requireLogin';
 import {showToast} from '../../utils/toast';
 import {t} from '../../i18n';
 import {SongName} from '../../hooks/useSongName';
@@ -77,6 +78,9 @@ function SungAdditionScreen({navigation}: Props) {
     }
     saving.current = true;
     try {
+      if (!(await requireLogin('sing'))) {
+        return;
+      }
       const added = await postSungSongs(picked);
       ['sungSongs', 'explore'].forEach(k =>
         queryClient.invalidateQueries({queryKey: [k]}),

@@ -124,11 +124,13 @@ describe('AiResultHeader', () => {
     expect(t).toBeDefined();
     expect(t!.props.numberOfLines).toBeUndefined();
   });
-  it('tapping the card opens the top song; the star keeps it', () => {
+  it('tapping the card opens the top song; the star keeps it', async () => {
     const {r, p} = render();
     act(() => r.root.findByProps({testID: 'top-pick'}).props.onPress());
     expect(p.onPressSong).toHaveBeenCalledWith(three[0]);
-    act(() => r.root.findByProps({testID: 'top-pick-keep'}).props.onPress());
+    await act(async () =>
+      r.root.findByProps({testID: 'top-pick-keep'}).props.onPress(),
+    );
     expect(p.onKeepAddPress).toHaveBeenCalledWith(1);
   });
   it('singsong character title', () => {

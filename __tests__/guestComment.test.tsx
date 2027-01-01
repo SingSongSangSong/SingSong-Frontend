@@ -2,7 +2,8 @@ import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
 import {TextInput} from 'react-native';
 import {CommentKeyboard} from '../src/components/comment/CommentKeyboard';
-import {navigateToLogin} from '../src/navigations/rootNavigation';
+import useSessionStore from '../src/store/useSessionStore';
+import {requireLogin} from '../src/utils/requireLogin';
 
 const mockStorage: Record<string, string> = {};
 jest.mock('../src/api/member-api', () => ({putMarketingConsent: jest.fn()}));
@@ -17,12 +18,6 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
       delete mockStorage[k];
     },
   },
-}));
-jest.mock('../src/navigations/rootNavigation', () => ({
-  navigateToLogin: jest.fn(),
-}));
-jest.mock('../src/store/TokenStore', () => () => ({
-  removeSecureValue: jest.fn(),
 }));
 jest.mock('../src/assets/svg/send.svg', () => () => null);
 
@@ -65,12 +60,13 @@ it('renders nothing before the guest state is read', () => {
   expect(r!.toJSON()).toBeNull();
 });
 
-it('tapping the prompt goes to login and clears guest state', async () => {
+it('눌러 로그인하면 그 자리에 입력창이 나온다', async () => {
   const r = await render('true');
   const prompt = r.root.findByProps({accessibilityRole: 'button'});
   await act(async () => {
     await prompt.props.onPress();
+    useSessionStore.setState({isGuest: false}); // 로그인 창이 하는 일
   });
-  expect(navigateToLogin).toHaveBeenCalled();
-  expect(mockStorage.isGuest).toBe('false');
+  expect(requireLogin).toHaveBeenCalledWith('comment');
+  expect(r.root.findAllByType(TextInput)).toHaveLength(1);
 });

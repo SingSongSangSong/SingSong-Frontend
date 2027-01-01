@@ -1,6 +1,7 @@
 import React, {memo} from 'react';
 import {ActivityIndicator, FlatList, RefreshControl, View} from 'react-native';
 import tw from 'twrnc';
+import type {KeepResult} from '../../hooks/useKeepHeart';
 import {SongItem} from '..';
 import {Song} from '../../types';
 import {designatedColor} from '../../constants';
@@ -21,8 +22,8 @@ interface RefreshSongsListProps {
     isLive: boolean,
     lyricsVideoId: string,
   ) => void;
-  onKeepAddPress: (songId: number) => void;
-  onKeepRemovePress: (songId: number) => void;
+  onKeepAddPress: (songId: number) => KeepResult;
+  onKeepRemovePress: (songId: number) => KeepResult;
   handleRefreshSongs: () => void;
   onRefresh: () => void;
   isLoading: boolean;

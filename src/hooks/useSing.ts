@@ -3,6 +3,7 @@ import queryClient from '../api/queryClient';
 import {deleteSing, postSing} from '../api/explore-api';
 import {cancelKonoSong, offerKonoSong} from '../utils/konoSong';
 import {showToast} from '../utils/toast';
+import {requireLogin} from '../utils/requireLogin';
 import {t} from '../i18n';
 
 // 불렀어요: 먼저 바꾸고 서버에 보낸다. 실패하면 되돌린다.
@@ -17,8 +18,11 @@ const useSing = (songId: number, initial: boolean) => {
     }
     busy.current = true;
     const next = !sung;
-    setSung(next);
     try {
+      if (next && !(await requireLogin('sing'))) {
+        return;
+      }
+      setSung(next);
       await (next ? postSing(songId) : deleteSing(songId));
       if (next) {
         offerKonoSong(songId); // 위치를 재느라 걸리니 기다리지 않는다

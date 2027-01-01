@@ -10,7 +10,7 @@ import {t} from '../../../i18n';
 
 // 몰라요로 표시한 곡이 있을 때만 보이는 칩. 게스트는 보이지도 부르지도 않는다.
 const UnknownChip = ({onPress}: {onPress: () => void}) => {
-  const {isGuest} = useGuestLogin();
+  const {isGuest} = useGuestLogin('unknown');
   const {data} = useQuery({
     queryKey: ['unknownSongs'],
     queryFn: getUnknownSongs,
