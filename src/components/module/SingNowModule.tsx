@@ -111,7 +111,7 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
   const close = () => setOpen(false);
 
   return (
-    <View style={tw`w-full pt-6 pb-2`}>
+    <View style={tw`w-full pt-4 pb-2`}>
       <SectionHeader
         title={t('지금 부를 노래')}
         // only once the saved preference is loaded, or saving would wipe stored tags and range

@@ -169,7 +169,7 @@ const HotTrendingModule = ({
   };
 
   return (
-    <View style={tw`pb-2 mt-6`}>
+    <View style={tw`pb-2 mt-4`}>
       <SectionHeader
         title="HOT TRENDING"
         right={

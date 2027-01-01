@@ -59,6 +59,7 @@ const LOCATION =
 const ASKED = 'konoLocationAsked';
 const LOCATION_NOTICE = msg('위치를 켜면 내 주변 코노를 보고 평가할 수 있어요');
 const PIN_IMAGE = {symbol: 'black'} as const; // 핀 500개에 매 렌더 새 객체를 넘기지 않게
+const HINT_MS = 5000;
 const NO_SPOTS: KonoSongSpot[] = [];
 const CHIPS: [string, boolean][] = [
   [msg('전체'), false],
@@ -115,6 +116,21 @@ function KonoMapScreen({route}: Props) {
   const nearest = noSongs
     ? nearestTo(spots, region) ?? songs.data?.nearest
     : null;
+  // 불렀어요 안내는 켠 뒤 한 번만 잠깐 보인다: 지도를 옮길 때마다 뜨면 거슬린다
+  const [hint, setHint] = useState<'wait' | 'on' | 'done'>('wait');
+  const noneAnywhere = noSongs && !nearest;
+  useEffect(() => {
+    if (noneAnywhere) {
+      setHint(h => (h === 'wait' ? 'on' : h));
+    }
+  }, [noneAnywhere]);
+  useEffect(() => {
+    if (hint !== 'on') {
+      return;
+    }
+    const timer = setTimeout(() => setHint('done'), HINT_MS);
+    return () => clearTimeout(timer);
+  }, [hint]);
   // 카카오 전화·링크가 들어 있어 react-query 메모리 캐시에만 둔다.
   const detail = useQuery({
     queryKey: ['kono', pin?.konoId],
@@ -308,7 +324,7 @@ function KonoMapScreen({route}: Props) {
                 {t('🎵 가장 가까운 노래 보러 가기')}
               </CustomText>
             </TouchableOpacity>
-          ) : (
+          ) : hint === 'on' ? (
             <View
               style={[
                 styles.banner,
@@ -318,7 +334,7 @@ function KonoMapScreen({route}: Props) {
                 {t('코노에서 ‘불렀어요’를 누르면 여기에 노래를 띄울 수 있어요')}
               </CustomText>
             </View>
-          ))}
+          ) : null)}
         {noLocation && (
           <TouchableOpacity
             accessibilityRole="button"

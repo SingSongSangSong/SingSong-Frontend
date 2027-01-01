@@ -859,7 +859,6 @@ const id: Record<string, string> = {
   '전에 담은 노래': 'Lagu tersimpan lama',
   '다시 로그인해 주세요': 'Silakan masuk lagi',
   '비슷한 노래 찾기': 'Cari lagu serupa',
-  '좋아하는 노래랑 비슷한 노래 찾기': 'Cari lagu seperti lagu favoritmu',
   '{n}곡과 비슷한 노래 보기': 'Lihat lagu serupa ({n})',
   '한 번에 {n}곡까지 고를 수 있어요': 'Bisa pilih sampai {n} lagu',
   '이 중에서 고르거나 위에서 검색해 보세요':
