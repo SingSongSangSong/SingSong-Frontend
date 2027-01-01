@@ -24,6 +24,7 @@ import {Platform} from 'react-native';
 import RcdRecommendationScreen from '../../screens/recommendation/RcdRecommendationScreen';
 import NicknameChangeScreen from '../../screens/home/NicknameChangeScreen';
 import ReleaseNotesScreen from '../../screens/home/ReleaseNotesScreen';
+import SimilarSongsScreen from '../../screens/llm/SimilarSongsScreen';
 import AiLlmScreen from '../../screens/llm/AiLlmScreen';
 import AiLlmResultScreen from '../../screens/llm/AiLlmResult.screen';
 import NewSongScreen from '../../screens/home/NewSongScreen';
@@ -283,6 +284,23 @@ function HomeStackNavigator() {
         options={({navigation}) => ({
           // headerShown: false,
           headerTitle: t('AI 검색'),
+          headerLeft: () => (
+            <IconButton
+              onPress={() => {
+                navigation.goBack();
+              }}
+              Icon={ArrowLeftIcon}
+              size={28}
+            />
+          ),
+        })}
+      />
+
+      <Stack.Screen
+        name={homeStackNavigations.SIMILAR_SONGS}
+        component={SimilarSongsScreen}
+        options={({navigation}) => ({
+          headerTitle: t('비슷한 노래 찾기'),
           headerLeft: () => (
             <IconButton
               onPress={() => {

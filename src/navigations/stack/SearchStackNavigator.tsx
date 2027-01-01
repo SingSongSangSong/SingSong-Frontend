@@ -19,6 +19,7 @@ import ReportScreen from '../../screens/song/ReportScreen';
 import DeleteIcon from '../../assets/svg/delete.svg';
 import SearchFocusScreen from '../../screens/search/SearchFocusScreen';
 import AiLlmResultScreen from '../../screens/llm/AiLlmResult.screen';
+import SimilarSongsScreen from '../../screens/llm/SimilarSongsScreen';
 import AiLlmScreen from '../../screens/llm/AiLlmScreen';
 import RcdHomeScreen from '../../screens/recommendation/RcdHomeScreen';
 import AiLlmInfoScreen from '../../screens/llm/AiLlmInfoScreen';
@@ -85,6 +86,13 @@ function SearchStackNavigator() {
         component={AiLlmScreen}
         options={() => ({
           headerTitle: t('AI 검색'),
+        })}
+      />
+      <Stack.Screen
+        name={searchStackNavigations.SEARCH_SIMILAR_SONGS}
+        component={SimilarSongsScreen}
+        options={() => ({
+          headerTitle: t('비슷한 노래 찾기'),
         })}
       />
       <Stack.Screen

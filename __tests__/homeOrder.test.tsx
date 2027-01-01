@@ -4,6 +4,7 @@ import TestRenderer, {act} from 'react-test-renderer';
 const ORDER = [
   'FirstSongsCard',
   'HomeSearchBar',
+  'SimilarSongsRow',
   'SingNowModule',
   'TaglistModule',
   'HotTrendingModule',
@@ -155,9 +156,10 @@ it('한국어가 아니면 이용법과 지금 부를 노래 사이에 아는 �
   applyLang('en');
   try {
     const ids = await render(navigate);
-    expect(ids.slice(0, 5)).toEqual([
+    expect(ids.slice(0, 6)).toEqual([
       'FirstSongsCard',
       'HomeSearchBar',
+      'SimilarSongsRow',
       'how-to',
       'StarterModule',
       'SingNowModule',
