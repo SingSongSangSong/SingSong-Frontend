@@ -1,4 +1,4 @@
-import {nextPick} from '../src/utils/pick';
+import {nextPick, nextPicks} from '../src/utils/pick';
 import {PickSong} from '../src/types';
 
 const s = (id: number): PickSong => ({
@@ -31,5 +31,30 @@ describe('nextPick', () => {
 
   it('picks by rand over the unseen songs', () => {
     expect(nextPick(pool, new Set(), () => 0.5)?.songId).toBe(2);
+  });
+});
+
+describe('nextPicks', () => {
+  const ten = Array.from({length: 10}, (_, i) => s(i + 1));
+  const ids = (songs: PickSong[]) => songs.map(p => p.songId);
+
+  it('서로 다른 곡을 뽑고, 다시 뽑으면 앞에 나온 곡은 빠진다', () => {
+    const seen = new Set<number>();
+    const all = [1, 2, 3].flatMap(() =>
+      ids(nextPicks(ten, seen, 3, Math.random)),
+    );
+    expect(new Set(all).size).toBe(9);
+  });
+
+  it('남은 곡이 모자라면 처음부터 다시 뽑는다', () => {
+    const seen = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
+    const got = ids(nextPicks(ten, seen, 3, () => 0));
+    expect(new Set(got).size).toBe(3);
+    expect([...seen].sort()).toEqual([...got].sort());
+  });
+
+  it('목록에 같은 곡이 두 번 있어도 한 번만 뽑는다', () => {
+    const got = nextPicks([s(1), s(1), s(2), s(3)], new Set(), 3, () => 0.99);
+    expect(ids(got).sort()).toEqual([1, 2, 3]);
   });
 });

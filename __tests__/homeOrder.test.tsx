@@ -5,8 +5,8 @@ const ORDER = [
   'FirstSongsCard',
   'HomeSearchBar',
   'SimilarSongsRow',
-  'SingNowModule',
   'TaglistModule',
+  'SingNowModule',
   'HotTrendingModule',
   'LlmModule',
   'PopularSungModule',
@@ -150,7 +150,7 @@ it('한국어가 아니면 고른 언어의 이용법 웹을 연다', async () =
   }
 });
 
-it('한국어가 아니면 이용법과 지금 부를 노래 사이에 아는 노래를 두고, 누르면 곡 화면을 연다', async () => {
+it('한국어가 아니면 이용법과 장르 사이에 아는 노래를 두고, 누르면 곡 화면을 연다', async () => {
   mockPrompt.current = {kono: null, dismiss: jest.fn()};
   const navigate = jest.fn();
   applyLang('en');
@@ -162,7 +162,7 @@ it('한국어가 아니면 이용법과 지금 부를 노래 사이에 아는 �
       'SimilarSongsRow',
       'how-to',
       'StarterModule',
-      'SingNowModule',
+      'TaglistModule',
     ]);
   } finally {
     applyLang('ko');

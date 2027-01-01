@@ -858,6 +858,8 @@ const vi: Record<string, string> = {
   '같은 가수 빼기': 'Bỏ cùng ca sĩ',
   '다시 고르기': 'Chọn lại',
   '비슷한 노래를 찾지 못했어요': 'Không tìm thấy bài tương tự',
+  '뭐 부르지? 3곡 뽑아 보기': 'Chưa biết hát gì? Rút 3 bài',
+  '이 노래 어때요?': 'Thử mấy bài này nhé?',
 };
 
 export default vi;

@@ -867,6 +867,8 @@ const en: Record<string, string> = {
   '같은 가수 빼기': 'Leave out the same artists',
   '다시 고르기': 'Pick again',
   '비슷한 노래를 찾지 못했어요': "Couldn't find similar songs",
+  '뭐 부르지? 3곡 뽑아 보기': 'Can’t decide? Draw 3 songs',
+  '이 노래 어때요?': 'How about these?',
 };
 
 export default en;

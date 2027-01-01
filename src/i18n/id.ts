@@ -869,6 +869,8 @@ const id: Record<string, string> = {
   '같은 가수 빼기': 'Tanpa penyanyi yang sama',
   '다시 고르기': 'Pilih lagi',
   '비슷한 노래를 찾지 못했어요': 'Lagu serupa tidak ditemukan',
+  '뭐 부르지? 3곡 뽑아 보기': 'Bingung pilih lagu? Ambil 3 acak',
+  '이 노래 어때요?': 'Bagaimana dengan ini?',
 };
 
 export default id;

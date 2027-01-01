@@ -438,13 +438,13 @@ const HomeScreen = (props: HomeScreenProps) => {
               refreshing={refreshing}
             />
           )}
-          <SingNowModule
-            onPressSongButton={handleOnSingNowSongPress}
-            refreshing={refreshing}
-          />
           <TaglistModule
             onPressTagButton={handleOnTagPress}
             // onPressTotalButton={handleOnPressTotalButton}
+          />
+          <SingNowModule
+            onPressSongButton={handleOnSingNowSongPress}
+            refreshing={refreshing}
           />
           <HotTrendingModule
             onPressSongButton={handleOnHotTrendingSongPress}

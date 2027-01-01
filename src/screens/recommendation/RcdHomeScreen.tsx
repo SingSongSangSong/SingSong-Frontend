@@ -10,6 +10,7 @@ import {
   searchStackNavigations,
 } from '../../constants';
 import {RefreshSongsList} from '../../components';
+import {GenrePick} from '../../components/module/GenrePick';
 import {logButtonClick} from '../../utils';
 import * as amplitude from '@amplitude/analytics-react-native';
 import {EmptyState} from '../../components/message/EmptyState';
@@ -145,6 +146,26 @@ function RcdHomeScreen(props: RcdHomeScreenProps) {
             ))}
           </ScrollView>
         </View>
+        {songHandler.songLst && (
+          <GenrePick
+            key={JSON.stringify([songHandler.sort, f])} // 정렬·필터를 바꾸면 새로 뽑는다
+            songs={songHandler.songLst}
+            onMore={songHandler.handleRefreshSongs}
+            onPressSong={s =>
+              _onSongPress(
+                s.songId,
+                s.songNumber,
+                s.songName,
+                s.singerName,
+                s.album,
+                s.melonLink || '',
+                s.isMr,
+                s.isLive || false,
+                s.lyricsVideoId || '',
+              )
+            }
+          />
+        )}
         <View style={tw`flex-1 h-[50%]`}>
           {songHandler.songLst && songHandler.songLst.length === 0 && (
             <View style={tw`flex-1 justify-center items-center`}>
