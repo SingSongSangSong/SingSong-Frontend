@@ -1,3 +1,4 @@
+jest.mock('@amplitude/analytics-react-native', () => ({track: jest.fn()}));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
 }));
@@ -21,6 +22,7 @@ const mockProvider = {current: 'KAKAO_KEY'};
 
 import React from 'react';
 import {AppState, FlatList, StyleSheet} from 'react-native';
+import * as amplitude from '@amplitude/analytics-react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {mergeSingNow} from '../src/utils/singNow';
@@ -235,6 +237,7 @@ test('다른 곡 보기를 누르면 새 추천을 받아 목록을 맨 앞으�
     await new Promise<void>(res => setTimeout(res, 50));
   });
   expect(getSingNow).toHaveBeenCalledTimes(2);
+  expect(amplitude.track).toHaveBeenCalledWith('sing_now_more');
   expect(scroll).toHaveBeenCalledWith({offset: 0, animated: true});
   const json = texts(r);
   expect(json.indexOf('노래3')).toBeLessThan(json.indexOf('노래1'));

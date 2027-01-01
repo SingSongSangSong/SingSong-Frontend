@@ -849,7 +849,6 @@ const vi: Record<string, string> = {
   '전에 담은 노래': 'Bài đã lưu trước đây',
   '다시 로그인해 주세요': 'Vui lòng đăng nhập lại',
   '비슷한 노래 찾기': 'Tìm bài tương tự',
-  '좋아하는 노래랑 비슷한 노래 찾기': 'Tìm bài giống bài bạn thích',
   '{n}곡과 비슷한 노래 보기': 'Xem bài tương tự ({n})',
   '한 번에 {n}곡까지 고를 수 있어요': 'Chọn được tối đa {n} bài',
   '이 중에서 고르거나 위에서 검색해 보세요': 'Chọn ở đây hoặc tìm ở trên',
@@ -858,6 +857,11 @@ const vi: Record<string, string> = {
   '같은 가수 빼기': 'Bỏ cùng ca sĩ',
   '다시 고르기': 'Chọn lại',
   '비슷한 노래를 찾지 못했어요': 'Không tìm thấy bài tương tự',
+  '뭐 부르지? 3곡 뽑아 보기': 'Chưa biết hát gì? Rút 3 bài',
+  '이 노래 어때요?': 'Thử mấy bài này nhé?',
+  '좋아하는 노래를 고르면 비슷한 노래를 찾아 줘요':
+    'Chọn bài bạn thích để tìm bài tương tự',
+  '체념 → 연, 소주 한잔, 벌써 일년': 'Bài bạn thích → những bài cùng cảm xúc',
 };
 
 export default vi;

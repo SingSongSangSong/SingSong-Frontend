@@ -386,3 +386,34 @@ describe('떠다니는 노래', () => {
     act(() => r.unmount());
   });
 });
+
+describe('근처에 떠 있는 노래가 없을 때의 불렀어요 안내', () => {
+  const HINT = '코노에서 ‘불렀어요’를 누르면 여기에 노래를 띄울 수 있어요';
+  const hints = (r: TestRenderer.ReactTestRenderer) =>
+    r.root.findAll(n => typeof n.type === 'string' && n.props.children === HINT)
+      .length;
+  const pass = (ms: number) =>
+    act(async () => {
+      await jest.advanceTimersByTimeAsync(ms);
+    });
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('들어왔을 때 잠깐 보이고, 사라진 뒤에는 지도를 옮겨도 다시 뜨지 않는다', async () => {
+    (check as jest.Mock).mockResolvedValue('denied');
+    (getKonoSongs as jest.Mock).mockResolvedValue({konos: [], nearest: null});
+    const {r, idle} = await render();
+    await idle(GANGNAM_REGION);
+    await pass(10);
+    expect(hints(r)).toBe(1);
+
+    await idle(BUSAN_REGION); // 보이는 동안 옮겨도 시간이 처음부터 다시 가지 않는다
+    await pass(5000);
+    expect(hints(r)).toBe(0);
+
+    await idle(GANGNAM_REGION);
+    await pass(100);
+    expect(hints(r)).toBe(0);
+    act(() => r.unmount());
+  });
+});

@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {AppState, FlatList, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import {useQuery} from '@tanstack/react-query';
+import * as amplitude from '@amplitude/analytics-react-native';
 import Toast from 'react-native-toast-message';
 import {SectionHeader} from './SectionHeader';
 import {SingNowCard} from '../card/SingNowCard';
@@ -60,6 +61,7 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
   }, [refetchSingNow]);
 
   const showOthers = async () => {
+    amplitude.track('sing_now_more');
     const before = restarts.current;
     const {isSuccess} = await refetchSingNow();
     // 못 받았으면 그대로 둔다. 기다리는 사이에 처음부터 다시 받았으면 그쪽을 따른다
@@ -111,7 +113,7 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
   const close = () => setOpen(false);
 
   return (
-    <View style={tw`w-full pt-6 pb-2`}>
+    <View style={tw`w-full pt-4 pb-2`}>
       <SectionHeader
         title={t('지금 부를 노래')}
         // only once the saved preference is loaded, or saving would wipe stored tags and range
