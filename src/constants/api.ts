@@ -64,6 +64,7 @@ export const API_SONG = Object.freeze({
   SONG_RECOMMEND_REFRESH: 'v2/recommend/refresh',
   SONG_TAG: 'v4/tags',
   SING_NOW: 'v1/recommend/sing-now',
+  SIMILAR: 'v1/recommend/similar',
   POPULAR_SUNG: 'v1/recommend/popular-sung',
   STARTER: 'v1/songs/starter',
 });

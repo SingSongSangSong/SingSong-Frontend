@@ -857,6 +857,16 @@ const en: Record<string, string> = {
   '로그인하고 이어서 할 수 있어요': 'Sign in to continue',
   '전에 담은 노래': 'Saved earlier',
   '다시 로그인해 주세요': 'Please sign in again',
+  '비슷한 노래 찾기': 'Find similar songs',
+  '좋아하는 노래랑 비슷한 노래 찾기': 'Find songs like your favorites',
+  '{n}곡과 비슷한 노래 보기': 'See songs like these ({n})',
+  '한 번에 {n}곡까지 고를 수 있어요': 'You can pick up to {n} songs',
+  '이 중에서 고르거나 위에서 검색해 보세요': 'Pick from these or search above',
+  '위에서 좋아하는 노래를 검색해 보세요': 'Search above for a song you like',
+  '고른 노래': 'Songs you picked',
+  '같은 가수 빼기': 'Leave out the same artists',
+  '다시 고르기': 'Pick again',
+  '비슷한 노래를 찾지 못했어요': "Couldn't find similar songs",
 };
 
 export default en;

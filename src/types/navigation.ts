@@ -81,6 +81,7 @@ type HomeStackParamList = {
   [homeStackNavigations.AI_RECOMMENDATION]: undefined;
   [homeStackNavigations.NICKNAME_CHANGE]: {nickname: string};
   [homeStackNavigations.AI_LLM]: undefined;
+  [homeStackNavigations.SIMILAR_SONGS]: {seeds?: Song[]} | undefined;
   [homeStackNavigations.AI_LLM_INFO]: undefined;
   [homeStackNavigations.AI_LLM_RESULT]: {
     resultSong: Song[];
@@ -140,6 +141,7 @@ type SearchStackParamList = {
   };
   [searchStackNavigations.SEARCH_FOCUSED]: {keyword: string};
   [searchStackNavigations.SEARCH_AI_LLM]: undefined;
+  [searchStackNavigations.SEARCH_SIMILAR_SONGS]: {seeds?: Song[]} | undefined;
   [searchStackNavigations.SEARCH_AI_LLM_INFO]: undefined;
   [searchStackNavigations.SEARCH_AI_LLM_RESULT]: {
     resultSong: Song[];

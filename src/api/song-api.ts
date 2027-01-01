@@ -2,6 +2,7 @@ import {getLang} from '../i18n';
 import {API_SONG} from '../constants/api';
 import type {SongKind} from '../constants/songKinds';
 import {
+  ExploreSong,
   GetRcdRecommendationResponse,
   LlmSongResponse,
   NewSong,
@@ -154,6 +155,18 @@ export async function getSingNow(): Promise<{
 export async function getPopularSung(): Promise<Song[]> {
   const res = await axiosInstance.get<{data: {songs: Song[]}; message: string}>(
     API_SONG.POPULAR_SUNG,
+  );
+  return res.data.data.songs;
+}
+
+// 고른 1~3곡과 비슷한 노래. 못 찾으면 빈 배열
+export async function getSimilarSongs(
+  songIds: number[],
+  otherArtists: boolean,
+): Promise<ExploreSong[]> {
+  const res = await axiosInstance.get<{data: {songs: ExploreSong[]}}>(
+    API_SONG.SIMILAR,
+    {params: {songIds: songIds.join(','), otherArtists}},
   );
   return res.data.data.songs;
 }

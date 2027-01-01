@@ -19,7 +19,7 @@ import {
 import tw from 'twrnc';
 import CustomText from '../../components/text/CustomText';
 import {HomeStackParamList, SearchStackParamList} from '../../types';
-import {StackScreenProps} from '@react-navigation/stack';
+import {StackNavigationProp, StackScreenProps} from '@react-navigation/stack';
 // import SingsongsangsongIcon from '../../assets/svg/singsongsangsong.svg';
 import {
   RcdKeywordModule,
@@ -27,6 +27,7 @@ import {
   RecentKeywordModule,
   SearchKeyboard,
 } from '../../components';
+import {SimilarSongsRow} from '../../components/module/SimilarSongsRow';
 import useAiLlm from '../../hooks/useAiLlm';
 import useKeyboardHeight from '../../hooks/useKeyboardHeight';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -110,6 +111,17 @@ function AiLlmScreen(props: AiLlmScreenProps) {
                 {t('안녕하세요! 저에게 부르고 싶은 노래를 물어보세요!')}
               </CustomText>
             </View>
+            <SimilarSongsRow
+              onPress={() =>
+                props.route.name === homeStackNavigations.AI_LLM
+                  ? (
+                      props.navigation as StackNavigationProp<HomeStackParamList>
+                    ).navigate(homeStackNavigations.SIMILAR_SONGS)
+                  : (
+                      props.navigation as StackNavigationProp<SearchStackParamList>
+                    ).navigate(searchStackNavigations.SEARCH_SIMILAR_SONGS)
+              }
+            />
             <RcdKeywordModule
               onPressRcdKeyword={aiLlmHandler.handleOnPressRcdKeyword}
             />

@@ -49,6 +49,7 @@ import useKonoPrompt from '../../hooks/useKonoPrompt';
 import KonoPromptCard from '../../components/kono/KonoPromptCard';
 import {InlineBanner} from '../../components/ads/InlineBanner';
 import {FirstSongsCard} from '../../components/module/FirstSongsCard';
+import {SimilarSongsRow} from '../../components/module/SimilarSongsRow';
 import {StarterModule} from '../../components/module/StarterModule';
 import type {StarterSong} from '../../api/song-api';
 import {getLang, t} from '../../i18n';
@@ -409,6 +410,11 @@ const HomeScreen = (props: HomeScreenProps) => {
           )}
           <FirstSongsCard onPress={handleOnPressFirstSongs} />
           <HomeSearchBar onPress={handleOnPressSearch} />
+          <SimilarSongsRow
+            onPress={() =>
+              props.navigation.navigate(homeStackNavigations.SIMILAR_SONGS)
+            }
+          />
           {getLang() !== 'ko' && (
             <TouchableOpacity
               testID="how-to"
