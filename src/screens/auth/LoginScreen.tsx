@@ -59,11 +59,7 @@ function LoginScreen({navigation, route}: LoginScreenProps) {
   const kakao = (
     <LargeButton
       key="kakao"
-      title={
-        korean && Platform.OS == 'ios'
-          ? 'Sign in with Kakao'
-          : t('카카오로 로그인')
-      }
+      title={t('카카오로 로그인')}
       onPress={loginHandler.handleKakaoLogin}
       color={designatedColor.KAKAO_YELLOW}
       Icon={KaKaoIcon}
@@ -122,7 +118,7 @@ function LoginScreen({navigation, route}: LoginScreenProps) {
       <View style={tw`items-center gap-3`}>
         {Platform.OS == 'ios' && (
           <LargeButton
-            title={korean ? 'Sign in with Apple' : t('Apple로 로그인')}
+            title={t('Apple로 로그인')}
             onPress={loginHandler.handleAppleLogin}
             color={designatedColor.FIXED_WHITE}
             Icon={AppleBlackIcon}
@@ -131,11 +127,7 @@ function LoginScreen({navigation, route}: LoginScreenProps) {
         )}
         {GOOGLE_WEB_CLIENT_ID !== '' && (
           <LargeButton
-            title={
-              korean && Platform.OS == 'ios'
-                ? 'Sign in with Google'
-                : t('Google로 로그인')
-            }
+            title={t('Google로 로그인')}
             onPress={loginHandler.handleGoogleLogin}
             color={designatedColor.FIXED_WHITE}
             Icon={GoogleIcon}

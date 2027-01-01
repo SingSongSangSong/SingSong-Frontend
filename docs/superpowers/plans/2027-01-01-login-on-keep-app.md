@@ -19,10 +19,10 @@
 - 서버 5xx 때 토큰 재발급 실패: 로그아웃하지 않는다.
 
 ## Tasks
-- [ ] 1. `utils/requireLogin.ts`, `store/useSessionStore.ts`, `hooks/useGuestLogin.ts`: 로그인 창과 게스트 상태 구독. 시험 `requireLogin.test.ts`
-- [ ] 2. `utils/session.ts`(세션 끝), `store/TokenStore.ts`, `api/axiosIns.ts`: 400/401만 세션 끝. 시험 `TokenStore`, `axiosIns`
-- [ ] 3. `utils/guestSongs.ts`, `utils/login.ts`: 회원 로그인·약관 보류·방문자·곡 옮기기. 시험 `login.test.ts`
-- [ ] 4. `hooks/useLogin.ts`, `LoginScreen`, `useTerms`, `TermsScreen`, `SplashScreen`, `OnboardingScreen`, `SettingScreen`
-- [ ] 5. 담기·보관함 만들기·평가·불렀어요·내 키·몰라요 등에 `requireLogin`, 하트 되돌리기
-- [ ] 6. `api/email-auth.ts`, `EmailLoginScreen`
-- [ ] 7. 번역 7개 언어, 전체 jest·tsc, 기기 확인
+- [x] 1. `utils/requireLogin.ts`, `store/useSessionStore.ts`, `hooks/useGuestLogin.ts`: 로그인 창과 게스트 상태 구독. 시험 `requireLogin.test.ts`
+- [x] 2. `utils/session.ts`(세션 끝), `store/TokenStore.ts`, `api/axiosIns.ts`: 400/401만 세션 끝. 시험 `TokenStore`, `axiosIns`
+- [x] 3. `utils/guestSongs.ts`, `utils/login.ts`: 회원 로그인·약관 보류·방문자·곡 옮기기. 시험 `login.test.ts`
+- [x] 4. `hooks/useLogin.ts`, `LoginScreen`, `useTerms`, `TermsScreen`, `SplashScreen`, `OnboardingScreen`, `SettingScreen`
+- [x] 5. 담기·보관함 만들기·평가·불렀어요·내 키·몰라요 등에 `requireLogin`, 하트 되돌리기
+- [x] 6. `api/email-auth.ts`, `EmailLoginScreen`
+- [x] 7. 번역 7개 언어, 전체 jest·tsc, 기기 확인

@@ -68,12 +68,12 @@ afterEach(() => {
   useLangStore.setState({lang: 'ko'});
 });
 
-test('한국어는 지금 순서와 로고 그대로', () => {
+test('한국어는 단추도 모두 한국어이고 이메일이 맨 뒤다', () => {
   expect(draw('ko', 'android')).toMatchObject({
     order: ['Google', '카카오', '이메일'],
   });
   const ios = draw('ko', 'ios');
-  expect(ios.order).toEqual(['Apple', 'Google', 'Kakao', '이메일']);
+  expect(ios.order).toEqual(['Apple', 'Google', '카카오', '이메일']);
   expect(ios.json).toContain('Svg-singsongsangsong');
 });
 
