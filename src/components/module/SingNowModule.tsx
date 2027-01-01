@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {AppState, FlatList, TouchableOpacity, View} from 'react-native';
 import tw from 'twrnc';
 import {useQuery} from '@tanstack/react-query';
+import * as amplitude from '@amplitude/analytics-react-native';
 import Toast from 'react-native-toast-message';
 import {SectionHeader} from './SectionHeader';
 import {SingNowCard} from '../card/SingNowCard';
@@ -60,6 +61,7 @@ const SingNowModule = ({onPressSongButton, refreshing}: SingNowModuleProps) => {
   }, [refetchSingNow]);
 
   const showOthers = async () => {
+    amplitude.track('sing_now_more');
     const before = restarts.current;
     const {isSuccess} = await refetchSingNow();
     // 못 받았으면 그대로 둔다. 기다리는 사이에 처음부터 다시 받았으면 그쪽을 따른다
