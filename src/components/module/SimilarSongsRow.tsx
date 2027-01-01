@@ -12,7 +12,7 @@ const SimilarSongsRow = ({onPress}: {onPress: () => void}) => (
     onPress={onPress}
     accessibilityRole="button"
     activeOpacity={0.8}
-    style={tw`mx-4 mt-3 px-3.5 min-h-[44px] flex-row items-center justify-between rounded-[12px] bg-[${designatedColor.ACCENT_SOFT}]`}>
+    style={tw`mx-4 my-3 px-3.5 min-h-[44px] flex-row items-center justify-between rounded-[12px] bg-[${designatedColor.ACCENT_SOFT}]`}>
     <CustomText
       style={tw`flex-1 py-2 font-bold text-[14px] text-[${designatedColor.ACCENT}]`}>
       {t('좋아하는 노래랑 비슷한 노래 찾기')}

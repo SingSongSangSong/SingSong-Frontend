@@ -78,6 +78,8 @@ const MainTabNavigator = () => {
             // routeName === homeStackNavigations.AI_RECOMMENDATION ||
             routeName === homeStackNavigations.NICKNAME_CHANGE ||
             routeName === homeStackNavigations.AI_LLM ||
+            routeName === homeStackNavigations.SIMILAR_SONGS ||
+            routeName === searchStackNavigations.SEARCH_SIMILAR_SONGS ||
             routeName === homeStackNavigations.AI_LLM_RESULT ||
             routeName === playgroundStackNavigations.PLAYGROUND_POST_WRITE ||
             routeName === playgroundStackNavigations.PLAYGROUND_POST_DETAIL ||

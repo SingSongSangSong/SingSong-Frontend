@@ -93,6 +93,9 @@ beforeEach(() => {
   (getSimilarSongs as jest.Mock).mockResolvedValue([song(7)]);
 });
 
+// 캐시 정리 타이머가 남으면 jest가 끝나지 않는다
+afterAll(() => queryClient.clear());
+
 test('보관함에서 3곡까지 고르고 같은 화면을 결과로 쌓는다', async () => {
   const r = await open('_SearchSimilarSongs');
   for (const i of [1, 2, 3, 4]) {
