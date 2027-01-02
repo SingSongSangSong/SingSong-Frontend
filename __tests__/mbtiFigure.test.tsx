@@ -17,7 +17,7 @@ it.each(CODES)('%s는 이름·그룹 색·그림을 그린다', code => {
   expect(img.props.accessibilityLabel).toBe(TYPE_NAME[code]);
   expect(StyleSheet.flatten(img.props.style)).toMatchObject({
     width: 200,
-    backgroundColor: GROUP_COLOR[groupOf(code)],
+    borderColor: GROUP_COLOR[groupOf(code)],
   });
   expect(JSON.stringify(img.props.source)).toContain(`${code}.webp`);
 });

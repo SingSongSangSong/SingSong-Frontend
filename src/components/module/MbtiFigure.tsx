@@ -10,7 +10,7 @@ export const GROUP_COLOR: Record<'EH' | 'EL' | 'IH' | 'IL', string> = {
   IL: '#2BB3A3',
 };
 
-// 유형마다 통그림 한 장(싱송·생송, 배경은 그룹 색)
+// 유형마다 통그림 한 장(싱송·생송, 흰 배경)
 const ART: Record<MbtiCode, ImageSourcePropType> = {
   EHNS: require('../../assets/png/mbti/EHNS.webp'),
   EHNT: require('../../assets/png/mbti/EHNT.webp'),
@@ -39,12 +39,14 @@ export const MbtiFigure: React.FC<{code: MbtiCode; size: number}> = ({
     accessible
     accessibilityRole="image"
     accessibilityLabel={t(TYPE_NAME[code])}
-    // 모서리 효과(음표·번개)가 잘리지 않게 원 대신 둥근 네모
+    // 그림 배경이 흰색이라 흰 카드에 그룹 색 테두리만 두른다
     style={{
       width: size,
       height: size,
       borderRadius: size * 0.22,
-      backgroundColor: GROUP_COLOR[groupOf(code)],
+      borderWidth: Math.max(2, size * 0.025),
+      borderColor: GROUP_COLOR[groupOf(code)],
+      backgroundColor: '#FFFFFF',
     }}
   />
 );
