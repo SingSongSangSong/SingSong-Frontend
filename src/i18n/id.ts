@@ -875,6 +875,89 @@ const id: Record<string, string> = {
   '체념 → 연, 소주 한잔, 벌써 일년': 'Lagu favoritmu → lagu dengan nuansa serupa',
   '똑같은 이름이 없어 비슷한 이름으로 찾았어요. 혹시 이 노래인가요?':
     'Tidak ada nama yang persis sama. Ini yang mirip. Apakah salah satunya?',
+  '둘 중 뭐 부를래?': 'Mau nyanyi yang mana?',
+  '노래방 문을 열자마자': 'Begitu buka pintu ruang karaoke',
+  '신나는 곡으로 바로 달린다': 'Langsung gas pakai lagu heboh',
+  '잔잔한 곡으로 목부터 푼다': 'Pemanasan dulu pakai lagu kalem',
+  '하이라이트 고음이 다가온다': 'Nada tinggi klimaks sudah dekat',
+  '원키로 지른다': 'Hajar pakai kunci asli',
+  '키를 내린다': 'Turunkan kuncinya',
+  '예약 목록 첫 곡은': 'Lagu pertama di antreanmu',
+  '이번 달 차트에 있는 노래': 'Lagu di tangga lagu bulan ini',
+  '학창 시절에 부르던 노래': 'Lagu yang dinyanyikan zaman sekolah',
+  '친구가 부르는 중이다': 'Temanmu sedang bernyanyi',
+  '화음 넣으며 같이 부른다': 'Ikut nyanyi sambil isi harmoni',
+  '탬버린 들고 리액션': 'Pegang tamborin dan heboh',
+  리모컨은: 'Remotnya',
+  '내 손에 있다': 'Ada di tanganku',
+  '누가 잡든 상관없다': 'Siapa saja boleh pegang',
+  '10분 남았다. 마지막 곡은': 'Sisa 10 menit. Lagu terakhirnya',
+  '다 같이 뛰는 곡': 'Yang bikin semua lompat-lompat',
+  '여운이 남는 곡': 'Yang meninggalkan kesan mendalam',
+  '점수가 낮게 나왔다': 'Skormu keluar rendah',
+  '그래도 다음 곡은 고음': 'Lagu berikutnya tetap nada tinggi',
+  '내 음역 곡으로 만회': 'Balas pakai lagu yang pas di suaraku',
+  '친구가 처음 듣는 노래를 불렀다': 'Temanmu nyanyi lagu yang asing',
+  '무슨 노래야? 바로 담는다': 'Lagu apa itu? Langsung simpan!',
+  '역시 아는 노래가 최고': 'Lagu yang sudah kenal tetap juara',
+  '"한 곡 더!" 소리가 들린다': 'Terdengar "Satu lagu lagi!"',
+  '마이크를 다시 잡는다': 'Ambil mik lagi',
+  '다음 사람을 밀어준다': 'Dorong orang berikutnya maju',
+  '고음 폭주 센터': 'Bintang Nada Tinggi',
+  '떼창 응원단장': 'Kapten Koor Massal',
+  '그 시절 록스타': 'Rocker Zaman Itu',
+  '추억의 샤우팅 메이트': 'Partner Teriak Nostalgia',
+  '요즘 노래 댄스 담당': 'Jago Joget Lagu Baru',
+  '탬버린 장인': 'Maestro Tamborin',
+  '회식의 트로트 왕': 'Raja Dangdut Kantor',
+  '박수 부대 대장': 'Komandan Tepuk Tangan',
+  '새벽 고음 발라더': 'Raja Balada Subuh',
+  '숨은 고수 리액션 장인': 'Suhu Terpendam',
+  '이별 노래 전문가': 'Pakar Lagu Putus Cinta',
+  '감성 충전 관객': 'Penonton Penuh Perasaan',
+  '잔잔한 감성러': 'Si Kalem Penuh Rasa',
+  '조용한 선곡 요정': 'Peri Pemilih Lagu',
+  '포장마차 음유시인': 'Penyair Warung Tenda',
+  '옛 노래 허밍러': 'Penggumam Lagu Lawas',
+  '신곡 고음도 원키로 달려요. 마이크를 잡으면 방이 들썩여요.':
+    'Nada tinggi lagu baru pun kamu hajar di kunci asli. Pegang mik, ruangan berguncang.',
+  '최신곡 떼창은 먼저 시작해요. 화끈한 호응으로 분위기를 올려요.':
+    'Kamu paling duluan mulai koor lagu terbaru. Sorakanmu bikin suasana panas.',
+  '추억의 명곡을 시원하게 질러요. 그 시절 무대가 다시 열려요.':
+    'Lagu lawas legendaris kamu lantangkan dengan lepas. Panggung masa itu hidup lagi.',
+  '아는 노래가 나오면 함께 외쳐요. 추억까지 크게 불러내요.':
+    'Begitu lagu yang kamu kenal muncul, kamu ikut berteriak. Kenangan pun bergema.',
+  '요즘 노래에 몸이 먼저 움직여요. 편한 음으로도 무대를 채워요.':
+    'Dengar lagu baru, badanmu gerak duluan. Nada santai pun tetap memenuhi panggung.',
+  '탬버린 하나로 박자를 살려요. 누구의 노래든 신곡처럼 빛나요.':
+    'Satu tamborin, irama langsung hidup. Lagu siapa pun jadi berkilau.',
+  '구성진 한 곡으로 모두를 일으켜요. 앙코르는 늘 예약이에요.':
+    'Satu lagu mendayu, semua ikut berdiri. Encore selalu sudah dipesan.',
+  '익숙한 노래에 박수가 절로 나와요. 곁에 있으면 힘이 나요.':
+    'Lagu yang akrab bikin tanganmu otomatis bertepuk. Dekat kamu jadi semangat.',
+  '잔잔하게 시작해 고음을 터뜨려요. 새벽 감성이 목소리에 담겨요.':
+    'Mulai pelan, lalu meledak di nada tinggi. Suaramu menyimpan rasa dini hari.',
+  '고음 실력을 조용히 품고 있어요. 남의 무대도 섬세하게 빛내요.':
+    'Kemampuan nada tinggimu disimpan diam-diam. Panggung orang lain kamu buat berkilau.',
+  '이별 노래의 고음을 깊게 불러요. 부르고 나면 여운이 오래 남아요.':
+    'Nada tinggi lagu patah hati kamu nyanyikan dalam-dalam. Kesannya bertahan lama.',
+  '옛 발라드를 마음으로 들어요. 가끔 보태는 고음이 특별해요.':
+    'Balada lawas kamu dengarkan dengan hati. Sesekali nada tinggimu terasa istimewa.',
+  '편한 음으로 감정을 차분히 담아요. 요즘 노래도 내 색으로 불러요.':
+    'Perasaanmu tertuang tenang di nada yang nyaman. Lagu baru pun jadi gayamu.',
+  '숨은 좋은 노래를 잘 골라요. 조용히 분위기를 완성해 줘요.':
+    'Kamu pandai memilih lagu bagus yang tersembunyi. Suasana jadi lengkap diam-diam.',
+  '옛 노래에 이야기를 실어 불러요. 낮은 목소리가 오래 남아요.':
+    'Lagu lawas kamu nyanyikan seperti bercerita. Suara rendahmu lama terngiang.',
+  '추억의 노래를 나직이 따라 불러요. 편안한 온기를 더해 줘요.':
+    'Lagu kenangan kamu ikuti pelan-pelan. Kehangatan yang nyaman pun bertambah.',
+  신나게: 'Heboh',
+  잔잔하게: 'Kalem',
+  '편한 음': 'Nada nyaman',
+  '요즘 노래': 'Lagu baru',
+  '추억 노래': 'Lagu lawas',
+  주인공: 'Bintang utama',
+  탬버린: 'Tamborin',
 };
 
 export default id;

@@ -873,6 +873,89 @@ const en: Record<string, string> = {
   '체념 → 연, 소주 한잔, 벌써 일년': 'Your favorite song → songs that feel like it',
   '똑같은 이름이 없어 비슷한 이름으로 찾았어요. 혹시 이 노래인가요?':
     'No exact match, so here are similar names. Is it one of these?',
+  '둘 중 뭐 부를래?': 'Which one are you singing?',
+  '노래방 문을 열자마자': 'You open the karaoke room door',
+  '신나는 곡으로 바로 달린다': 'Go full speed with a hype song',
+  '잔잔한 곡으로 목부터 푼다': 'Warm up with a mellow song',
+  '하이라이트 고음이 다가온다': 'The big high note is coming',
+  '원키로 지른다': 'Belt it in the original key',
+  '키를 내린다': 'Lower the key',
+  '예약 목록 첫 곡은': 'First song in your queue',
+  '이번 달 차트에 있는 노래': "Something on this month's chart",
+  '학창 시절에 부르던 노래': 'A song from your school days',
+  '친구가 부르는 중이다': 'Your friend is singing',
+  '화음 넣으며 같이 부른다': 'Jump in with harmonies',
+  '탬버린 들고 리액션': 'Grab the tambourine and hype',
+  리모컨은: 'The remote is',
+  '내 손에 있다': 'In my hand',
+  '누가 잡든 상관없다': 'Whoever wants it can have it',
+  '10분 남았다. 마지막 곡은': '10 minutes left. The last song is',
+  '다 같이 뛰는 곡': 'One everyone can jump to',
+  '여운이 남는 곡': 'One that lingers',
+  '점수가 낮게 나왔다': 'You got a low score',
+  '그래도 다음 곡은 고음': 'Next one is still a high one',
+  '내 음역 곡으로 만회': 'Win it back with a song in my range',
+  '친구가 처음 듣는 노래를 불렀다': "A friend sang one you don't know",
+  '무슨 노래야? 바로 담는다': 'What song is that? Saving it!',
+  '역시 아는 노래가 최고': 'Songs I know are still the best',
+  '"한 곡 더!" 소리가 들린다': 'You hear "One more song!"',
+  '마이크를 다시 잡는다': 'Take the mic again',
+  '다음 사람을 밀어준다': 'Push the next person forward',
+  '고음 폭주 센터': 'High Note Headliner',
+  '떼창 응원단장': 'Singalong Captain',
+  '그 시절 록스타': 'Throwback Rockstar',
+  '추억의 샤우팅 메이트': 'Nostalgia Shout Buddy',
+  '요즘 노래 댄스 담당': 'Dance Break Pro',
+  '탬버린 장인': 'Tambourine Master',
+  '회식의 트로트 왕': 'Company Night Trot King',
+  '박수 부대 대장': 'Chief of Applause',
+  '새벽 고음 발라더': 'Late-Night Balladeer',
+  '숨은 고수 리액션 장인': 'Hidden Ace Hype Pro',
+  '이별 노래 전문가': 'Breakup Song Expert',
+  '감성 충전 관객': 'All-Heart Audience',
+  '잔잔한 감성러': 'Quiet Soul',
+  '조용한 선곡 요정': 'Quiet Song-Pick Fairy',
+  '포장마차 음유시인': 'Late-Night Bar Poet',
+  '옛 노래 허밍러': 'Oldies Hummer',
+  '신곡 고음도 원키로 달려요. 마이크를 잡으면 방이 들썩여요.':
+    "You hit new songs' high notes in the original key. Grab the mic and the room shakes.",
+  '최신곡 떼창은 먼저 시작해요. 화끈한 호응으로 분위기를 올려요.':
+    "You're first to start the latest singalong. Your cheers crank up the mood.",
+  '추억의 명곡을 시원하게 질러요. 그 시절 무대가 다시 열려요.':
+    'You belt out old classics with ease. That old-time stage opens up again.',
+  '아는 노래가 나오면 함께 외쳐요. 추억까지 크게 불러내요.':
+    'When a song you know comes on, you shout along. You bring the memories back loud.',
+  '요즘 노래에 몸이 먼저 움직여요. 편한 음으로도 무대를 채워요.':
+    'Your body moves to new songs first. Even in a comfy key, you fill the stage.',
+  '탬버린 하나로 박자를 살려요. 누구의 노래든 신곡처럼 빛나요.':
+    "One tambourine and the beat comes alive. Anyone's song shines like a new one.",
+  '구성진 한 곡으로 모두를 일으켜요. 앙코르는 늘 예약이에요.':
+    'One soulful song gets everyone on their feet. The encore is always booked.',
+  '익숙한 노래에 박수가 절로 나와요. 곁에 있으면 힘이 나요.':
+    'Familiar songs make you clap right away. Having you near gives people a boost.',
+  '잔잔하게 시작해 고음을 터뜨려요. 새벽 감성이 목소리에 담겨요.':
+    'You start soft, then burst into high notes. Your voice holds that 3 a.m. feeling.',
+  '고음 실력을 조용히 품고 있어요. 남의 무대도 섬세하게 빛내요.':
+    "You quietly keep your high-note skills. You make others' stages shine, too.",
+  '이별 노래의 고음을 깊게 불러요. 부르고 나면 여운이 오래 남아요.':
+    'You sing breakup high notes from deep down. The feeling lingers long after.',
+  '옛 발라드를 마음으로 들어요. 가끔 보태는 고음이 특별해요.':
+    'You take old ballads to heart. The high note you add now and then is special.',
+  '편한 음으로 감정을 차분히 담아요. 요즘 노래도 내 색으로 불러요.':
+    'You pour calm emotion into a comfy key. New songs come out in your own color.',
+  '숨은 좋은 노래를 잘 골라요. 조용히 분위기를 완성해 줘요.':
+    "You're great at picking hidden gems. You quietly complete the mood.",
+  '옛 노래에 이야기를 실어 불러요. 낮은 목소리가 오래 남아요.':
+    'You sing old songs like telling a story. Your low voice stays with people.',
+  '추억의 노래를 나직이 따라 불러요. 편안한 온기를 더해 줘요.':
+    'You softly sing along to songs from back then. You add a cozy warmth.',
+  신나게: 'Hype',
+  잔잔하게: 'Mellow',
+  '편한 음': 'Comfy key',
+  '요즘 노래': 'New songs',
+  '추억 노래': 'Old favorites',
+  주인공: 'Spotlight',
+  탬버린: 'Tambourine',
 };
 
 export default en;

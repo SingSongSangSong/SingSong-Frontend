@@ -864,6 +864,89 @@ const vi: Record<string, string> = {
   '체념 → 연, 소주 한잔, 벌써 일년': 'Bài bạn thích → những bài cùng cảm xúc',
   '똑같은 이름이 없어 비슷한 이름으로 찾았어요. 혹시 이 노래인가요?':
     'Không có tên trùng khớp, đây là các tên gần giống. Có phải bài này không?',
+  '둘 중 뭐 부를래?': 'Bạn sẽ hát bài nào?',
+  '노래방 문을 열자마자': 'Vừa mở cửa phòng karaoke',
+  '신나는 곡으로 바로 달린다': 'Quẩy ngay bằng bài sôi động',
+  '잔잔한 곡으로 목부터 푼다': 'Khởi động giọng bằng bài nhẹ nhàng',
+  '하이라이트 고음이 다가온다': 'Đoạn cao trào nốt cao sắp tới',
+  '원키로 지른다': 'Gào luôn tông gốc',
+  '키를 내린다': 'Hạ tông xuống',
+  '예약 목록 첫 곡은': 'Bài đầu tiên bạn đặt',
+  '이번 달 차트에 있는 노래': 'Bài đang lên bảng xếp hạng tháng này',
+  '학창 시절에 부르던 노래': 'Bài hay hát thời đi học',
+  '친구가 부르는 중이다': 'Bạn của bạn đang hát',
+  '화음 넣으며 같이 부른다': 'Hát bè cùng luôn',
+  '탬버린 들고 리액션': 'Cầm trống lắc cổ vũ',
+  리모컨은: 'Cái điều khiển thì',
+  '내 손에 있다': 'Đang ở trong tay mình',
+  '누가 잡든 상관없다': 'Ai cầm cũng được',
+  '10분 남았다. 마지막 곡은': 'Còn 10 phút. Bài cuối sẽ là',
+  '다 같이 뛰는 곡': 'Bài cả nhóm cùng nhảy',
+  '여운이 남는 곡': 'Bài để lại dư âm',
+  '점수가 낮게 나왔다': 'Điểm chấm thấp lè tè',
+  '그래도 다음 곡은 고음': 'Bài sau vẫn cứ nốt cao',
+  '내 음역 곡으로 만회': 'Gỡ lại bằng bài hợp giọng',
+  '친구가 처음 듣는 노래를 불렀다': 'Bạn mình hát một bài lạ hoắc',
+  '무슨 노래야? 바로 담는다': 'Bài gì đấy? Lưu liền!',
+  '역시 아는 노래가 최고': 'Bài mình biết vẫn là nhất',
+  '"한 곡 더!" 소리가 들린다': 'Có tiếng hô "Thêm bài nữa!"',
+  '마이크를 다시 잡는다': 'Cầm mic lần nữa',
+  '다음 사람을 밀어준다': 'Đẩy người tiếp theo lên',
+  '고음 폭주 센터': 'Trùm nốt cao',
+  '떼창 응원단장': 'Đội trưởng hát đồng ca',
+  '그 시절 록스타': 'Rockstar một thời',
+  '추억의 샤우팅 메이트': 'Bạn gào nhạc xưa',
+  '요즘 노래 댄스 담당': 'Chuyên gia quẩy hit mới',
+  '탬버린 장인': 'Nghệ nhân trống lắc',
+  '회식의 트로트 왕': 'Vua bolero tiệc công ty',
+  '박수 부대 대장': 'Đội trưởng vỗ tay',
+  '새벽 고음 발라더': 'Ca sĩ ballad đêm khuya',
+  '숨은 고수 리액션 장인': 'Cao thủ ẩn mình',
+  '이별 노래 전문가': 'Chuyên gia thất tình',
+  '감성 충전 관객': 'Khán giả đầy cảm xúc',
+  '잔잔한 감성러': 'Tâm hồn dịu êm',
+  '조용한 선곡 요정': 'Tiên chọn bài thầm lặng',
+  '포장마차 음유시인': 'Thi sĩ quán cóc',
+  '옛 노래 허밍러': 'Người ngân nga nhạc xưa',
+  '신곡 고음도 원키로 달려요. 마이크를 잡으면 방이 들썩여요.':
+    'Nốt cao bài mới cũng chơi tông gốc. Cầm mic là cả phòng rung chuyển.',
+  '최신곡 떼창은 먼저 시작해요. 화끈한 호응으로 분위기를 올려요.':
+    'Bạn luôn mở màn đồng ca bài mới nhất. Tiếng cổ vũ đẩy không khí lên đỉnh.',
+  '추억의 명곡을 시원하게 질러요. 그 시절 무대가 다시 열려요.':
+    'Bạn gào những bản hit xưa thật đã. Sân khấu ngày ấy lại mở ra.',
+  '아는 노래가 나오면 함께 외쳐요. 추억까지 크게 불러내요.':
+    'Bài quen vang lên là bạn hét theo. Gọi cả kỷ niệm về thật to.',
+  '요즘 노래에 몸이 먼저 움직여요. 편한 음으로도 무대를 채워요.':
+    'Nghe nhạc mới là người tự lắc lư. Tông vừa sức vẫn làm chủ sân khấu.',
+  '탬버린 하나로 박자를 살려요. 누구의 노래든 신곡처럼 빛나요.':
+    'Một chiếc trống lắc là nhịp bừng lên. Ai hát gì cũng hay như bài mới.',
+  '구성진 한 곡으로 모두를 일으켜요. 앙코르는 늘 예약이에요.':
+    'Một bài luyến láy là cả bàn đứng dậy. Hát thêm lúc nào cũng được đặt trước.',
+  '익숙한 노래에 박수가 절로 나와요. 곁에 있으면 힘이 나요.':
+    'Nghe bài quen là vỗ tay liền. Có bạn bên cạnh ai cũng thêm sức.',
+  '잔잔하게 시작해 고음을 터뜨려요. 새벽 감성이 목소리에 담겨요.':
+    'Mở đầu êm rồi bùng lên nốt cao. Giọng hát chở cả nỗi niềm đêm khuya.',
+  '고음 실력을 조용히 품고 있어요. 남의 무대도 섬세하게 빛내요.':
+    'Bạn lặng lẽ giấu tài hát nốt cao. Còn khéo léo làm sân khấu người khác tỏa sáng.',
+  '이별 노래의 고음을 깊게 불러요. 부르고 나면 여운이 오래 남아요.':
+    'Bạn hát nốt cao bài thất tình thật sâu. Hát xong dư âm còn đọng mãi.',
+  '옛 발라드를 마음으로 들어요. 가끔 보태는 고음이 특별해요.':
+    'Bạn nghe ballad xưa bằng cả trái tim. Thỉnh thoảng góp một nốt cao thật đặc biệt.',
+  '편한 음으로 감정을 차분히 담아요. 요즘 노래도 내 색으로 불러요.':
+    'Bạn gửi cảm xúc êm đềm vào tông vừa sức. Bài mới cũng hát theo màu riêng.',
+  '숨은 좋은 노래를 잘 골라요. 조용히 분위기를 완성해 줘요.':
+    'Bạn rất khéo chọn những bài hay ít ai biết. Lặng lẽ làm không khí trọn vẹn.',
+  '옛 노래에 이야기를 실어 불러요. 낮은 목소리가 오래 남아요.':
+    'Bạn hát nhạc xưa như kể chuyện. Giọng trầm còn vương mãi.',
+  '추억의 노래를 나직이 따라 불러요. 편안한 온기를 더해 줘요.':
+    'Bạn khẽ hát theo những bài kỷ niệm. Góp thêm hơi ấm thật dễ chịu.',
+  신나게: 'Sôi động',
+  잔잔하게: 'Nhẹ nhàng',
+  '편한 음': 'Tông vừa sức',
+  '요즘 노래': 'Nhạc mới',
+  '추억 노래': 'Nhạc xưa',
+  주인공: 'Nhân vật chính',
+  탬버린: 'Trống lắc',
 };
 
 export default vi;
