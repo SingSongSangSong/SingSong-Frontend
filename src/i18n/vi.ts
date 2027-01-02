@@ -177,7 +177,6 @@ const vi: Record<string, string> = {
   '이번 주 플리': 'Playlist tuần này',
   '{title} 공유': 'Chia sẻ {title}',
   공유: 'Chia sẻ',
-  '노래방에서 바로': 'Chơi tại quán karaoke',
   '오늘 멤버': 'Nhóm hôm nay',
   편집: 'Sửa',
   '같이 온 사람 넣기': 'Thêm người đi cùng',
@@ -635,7 +634,6 @@ const vi: Record<string, string> = {
     'Đã hát {sungCount} · Đã lưu {keptCount}',
   싱송생송: 'SingSong',
   '이미지로 공유하기': 'Chia sẻ dạng ảnh',
-  핫게시글: 'Bài đăng nổi bật',
   '아직 글이 없어요': 'Chưa có bài viết',
   '담지 못했어요': 'Không lưu được',
   '플리를 불러오지 못했어요': 'Không tải được playlist',
@@ -959,6 +957,10 @@ const vi: Record<string, string> = {
   '내 취향에 반영': 'Áp dụng vào gu của tôi',
   '음역·쉬운 곡·태그 취향이 이 결과로 바뀌어요': 'Quãng giọng, bài dễ hát và thẻ yêu thích sẽ đổi theo kết quả này',
   반영했어요: 'Đã áp dụng',
+  '혼자 놀기': 'Chơi một mình',
+  '친구랑 노래방에서': 'Đi karaoke cùng bạn bè',
+  '내 유형 {code}': 'Kiểu của tôi: {code}',
+  '다시 보기': 'Xem lại',
 };
 
 export default vi;

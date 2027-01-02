@@ -180,7 +180,6 @@ const en: Record<string, string> = {
   '이번 주 플리': 'Playlist of the week',
   '{title} 공유': 'Share {title}',
   공유: 'Share',
-  '노래방에서 바로': 'Play at karaoke',
   '오늘 멤버': "Today's group",
   편집: 'Edit',
   '같이 온 사람 넣기': 'Add who came with you',
@@ -642,7 +641,6 @@ const en: Record<string, string> = {
     'Sang {sungCount} · Saved {keptCount}',
   싱송생송: 'SingSong',
   '이미지로 공유하기': 'Share as an image',
-  핫게시글: 'Hot posts',
   '아직 글이 없어요': 'No posts yet',
   '담지 못했어요': "Couldn't save",
   '플리를 불러오지 못했어요': "Couldn't load the playlist",
@@ -968,6 +966,10 @@ const en: Record<string, string> = {
   '내 취향에 반영': 'Apply to my taste',
   '음역·쉬운 곡·태그 취향이 이 결과로 바뀌어요': 'This changes your range, easy-song and tag preferences to match this result',
   반영했어요: 'Applied',
+  '혼자 놀기': 'Play solo',
+  '친구랑 노래방에서': 'Karaoke with friends',
+  '내 유형 {code}': 'My type: {code}',
+  '다시 보기': 'View again',
 };
 
 export default en;

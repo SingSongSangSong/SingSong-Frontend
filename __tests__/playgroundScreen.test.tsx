@@ -43,6 +43,12 @@ jest.mock('../src/components/message/EmptyState', () => ({
   EmptyState: () => null,
 }));
 jest.mock('../src/assets/svg/sangsong2.svg', () => 'Svg');
+jest.mock('../src/assets/svg/singsong.svg', () => 'Svg');
+jest.mock('../src/assets/svg/sangsong.svg', () => 'Svg');
+jest.mock('../src/components/module/MbtiFigure', () => ({
+  MbtiFigure: () => null,
+}));
+jest.mock('../src/utils/amplitude', () => ({logTrack: jest.fn()}));
 jest.mock('../src/assets/svg/pencil.svg', () => 'Svg');
 jest.mock('../src/assets/svg/refresh.svg', () => 'Svg');
 jest.mock('../src/assets/svg/moreVertical.svg', () => 'Svg');
@@ -56,6 +62,8 @@ const mockPush = jest.fn();
 import {Image, RefreshControl, Share} from 'react-native';
 import {applyLang} from '../src/i18n';
 import usePartyStore from '../src/store/usePartyStore';
+import useMbtiStore from '../src/store/useMbtiStore';
+import {logTrack} from '../src/utils/amplitude';
 import {getHotPosts} from '../src/api/post-api';
 import {getMyRoom} from '../src/api/room-api';
 import TestRenderer, {act} from 'react-test-renderer';
@@ -138,6 +146,8 @@ const press = (r: TestRenderer.ReactTestRenderer, label: string) => {
 
 beforeEach(() => {
   mockPush.mockClear();
+  (logTrack as jest.Mock).mockClear();
+  useMbtiStore.setState({code: null});
   (getMyRoom as jest.Mock).mockResolvedValue(null);
   mockGuest.current = {isGuest: false, goLogin: jest.fn()};
   (getQuizToday as jest.Mock).mockResolvedValue({
@@ -177,20 +187,28 @@ const GAMES = [
   '노래 퀴즈',
 ];
 
-it('orders playlist banner, 8 games, members, hot posts', async () => {
+it('orders solo, party and community sections', async () => {
   (getHotPosts as jest.Mock).mockResolvedValue(hot([1, 2, 3, 4].map(post)));
   mockBoard.current = board({});
   const r = await render();
   const t = texts(r);
   const at = (s: string) => t.indexOf(s);
   const order = [
+    '혼자 놀기',
+    '노래방 MBTI',
+    '1분 · 12문제',
     '이번 주 플리',
     '비 오는 날',
     '12곡',
-    '노래방에서 바로',
-    ...GAMES,
+    '최애 월드컵',
+    '노래 퀴즈',
+    '친구랑 노래방에서',
+    '코노 방',
+    '코드로 들어가기',
+    ...GAMES.slice(0, 6),
     '오늘 멤버',
-    '핫게시글',
+    '커뮤니티',
+    '전체 보기',
     '글1',
   ];
   order.forEach((s, i) => {
@@ -201,7 +219,7 @@ it('orders playlist banner, 8 games, members, hot posts', async () => {
   expect(covers).toHaveLength(2);
   expect(t).toContain('글3');
   expect(t).not.toContain('글4');
-  for (const gone of ['자랑하기', '내 노래방 카드', '커뮤니티'])
+  for (const gone of ['자랑하기', '내 노래방 카드', '핫게시글'])
     expect(t).not.toContain(gone);
   act(() => r.unmount());
 });
@@ -241,7 +259,7 @@ it.each([
   mockBoard.current = board({});
   const r = await render();
   expect(texts(r)).not.toContain('이번 주 플리');
-  expect(texts(r)).toContain('노래방에서 바로');
+  expect(texts(r)).toContain('친구랑 노래방에서');
   act(() => r.unmount());
 });
 
@@ -317,12 +335,15 @@ it('hides worldcup and quiz on an old server (quiz 404), keeps party games', asy
   const t = texts(r);
   expect(t).not.toContain('최애 월드컵');
   expect(t).not.toContain('노래 퀴즈');
-  expect(t).toContain('누가 먼저');
-  expect(t).toContain('핫게시글');
+  expect(t).toContain('노래방 MBTI');
+  for (const g of GAMES.slice(0, 6)) {
+    expect(t).toContain(g);
+  }
+  expect(t).toContain('커뮤니티');
   act(() => r.unmount());
 });
 
-it('shows an empty line under 핫게시글 with zero posts', async () => {
+it('shows an empty line under 커뮤니티 with zero posts', async () => {
   mockBoard.current = board({});
   const r = await render();
   expect(texts(r)).toContain('아직 글이 없어요');
@@ -330,7 +351,7 @@ it('shows an empty line under 핫게시글 with zero posts', async () => {
   act(() => r.unmount());
 });
 
-it('shows an error line under 핫게시글 on error', async () => {
+it('shows an error line under 커뮤니티 on error', async () => {
   (getHotPosts as jest.Mock).mockRejectedValue(new Error('x'));
   mockBoard.current = board({});
   const r = await render();
@@ -355,10 +376,9 @@ it('names the tab 놀이터', () => {
   ).toBe('놀이터');
 });
 
-it('코노 방 카드가 맨 위에 있고, 누르면 방 화면으로 가고, 당기면 다시 읽는다', async () => {
+it('코노 방 카드를 누르면 방 화면으로 가고, 당기면 다시 읽는다', async () => {
   mockBoard.current = board({});
   const r = await render();
-  expect(texts(r).startsWith('🎤|코노 방')).toBe(true);
   r.root
     .find(n => /^코노 방/.test(n.props.accessibilityLabel) && n.props.onPress)
     .props.onPress();
@@ -390,4 +410,71 @@ it('다른 언어에서는 한국어뿐인 퀴즈와 영어 제목이 없는 플
   } finally {
     applyLang('ko');
   }
+});
+
+const pressLabel = (r: TestRenderer.ReactTestRenderer, label: RegExp) =>
+  act(() =>
+    r.root
+      .findAll(
+        x => label.test(x.props.accessibilityLabel) && x.props.onPress,
+      )[0]
+      .props.onPress(),
+  );
+
+it.each([
+  [null, '노래방 MBTI, 1분 · 12문제', '_PlaygroundMbti'],
+  ['XXXX', '노래방 MBTI, 1분 · 12문제', '_PlaygroundMbti'],
+  ['EHNS', '내 유형 EHNS, 고음 폭주 센터, 다시 보기', '_PlaygroundMbtiResult'],
+])('MBTI card with saved code %s', async (code, label, screen) => {
+  useMbtiStore.setState({code});
+  mockBoard.current = board({});
+  const r = await render();
+  for (const line of label.split(', ')) {
+    expect(texts(r)).toContain(line);
+  }
+  press(r, label);
+  expect(mockPush).toHaveBeenCalledWith(screen);
+  expect(logTrack).toHaveBeenCalledWith('playground_tile_click', {
+    name: 'mbti',
+  });
+  act(() => r.unmount());
+});
+
+it('logs each tile and card by name', async () => {
+  (getHotPosts as jest.Mock).mockResolvedValue(hot([post(1)]));
+  mockBoard.current = board({handleOnPressPost: jest.fn()});
+  const r = await render();
+  const cases: [RegExp, string][] = [
+    [/^비 오는 날 플리 보기$/, 'playlist'],
+    [/^최애 월드컵$/, 'worldcup'],
+    [/^노래 퀴즈$/, 'quiz'],
+    [/^코노 방/, 'room'],
+    [/^코드로 들어가기$/, 'room'],
+    [/^누가 먼저$/, 'order'],
+    [/^노래 뽑기$/, 'pick'],
+    [/^벌칙 룰렛$/, 'penalty'],
+    [/^사다리$/, 'ladder'],
+    [/^다음 곡 주제$/, 'topic'],
+    [/^듀엣 짝꿍$/, 'duet'],
+    [/^멤버 넣기$/, 'members'],
+    [/^커뮤니티 전체 보기$/, 'community'],
+  ];
+  for (const [label, name] of cases) {
+    (logTrack as jest.Mock).mockClear();
+    pressLabel(r, label);
+    expect((logTrack as jest.Mock).mock.calls).toEqual([
+      ['playground_tile_click', {name}],
+    ]);
+  }
+  act(() => {
+    usePartyStore.setState({savedAt: Date.now(), members: ['민수']});
+  });
+  for (const label of [/^오늘 멤버 편집$/, /^멤버 넣기$/]) {
+    (logTrack as jest.Mock).mockClear();
+    pressLabel(r, label);
+    expect(logTrack).toHaveBeenCalledWith('playground_tile_click', {
+      name: 'members',
+    });
+  }
+  act(() => r.unmount());
 });

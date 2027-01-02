@@ -9,9 +9,10 @@ import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {getMyRoom} from '../../api/room-api';
 import {PlaygroundStackParamList} from '../../types';
 import {statusOf} from '../../utils/game';
+import {logTrack} from '../../utils/amplitude';
 import {t} from '../../i18n';
 
-// 놀이터 맨 위: 친구들과 곡을 같이 고르는 방. 열어 둔 방이 있으면 바로 들어간다.
+// 친구들과 곡을 같이 고르는 방. 열어 둔 방이 있으면 바로 들어간다.
 const RoomCard = ({
   navigation,
 }: {
@@ -40,11 +41,12 @@ const RoomCard = ({
   return (
     <>
       <TouchableOpacity
-        onPress={() =>
-          data
+        onPress={() => {
+          logTrack('playground_tile_click', {name: 'room'});
+          return data
             ? navigation.push(playgroundStackNavigations.PLAYGROUND_ROOM, data)
-            : navigation.push(playgroundStackNavigations.PLAYGROUND_ROOM_START)
-        }
+            : navigation.push(playgroundStackNavigations.PLAYGROUND_ROOM_START);
+        }}
         accessibilityRole="button"
         accessibilityLabel={`${title}, ${sub}`}
         activeOpacity={0.85}
@@ -66,9 +68,10 @@ const RoomCard = ({
         </CustomText>
       </TouchableOpacity>
       <TouchableOpacity
-        onPress={() =>
-          navigation.push(playgroundStackNavigations.PLAYGROUND_ROOM_START)
-        }
+        onPress={() => {
+          logTrack('playground_tile_click', {name: 'room'});
+          navigation.push(playgroundStackNavigations.PLAYGROUND_ROOM_START);
+        }}
         accessibilityRole="button"
         accessibilityLabel={t('코드로 들어가기')}
         style={tw`mx-4 min-h-[44px] justify-center items-end`}>

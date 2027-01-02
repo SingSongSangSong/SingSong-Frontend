@@ -7,6 +7,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
     removeItem: async () => undefined,
   },
 }));
+jest.mock('../src/utils/amplitude', () => ({logTrack: jest.fn()}));
 jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
 jest.mock('../src/api/game-api', () => ({
   getQuizToday: jest.fn(),
@@ -30,7 +31,10 @@ import {
   quizShareText,
   worldcupShareText,
 } from '../src/utils/game';
-import {PlaygroundGameCards} from '../src/components/module/PlaygroundGameCards';
+import {
+  PartyGames,
+  SoloGames,
+} from '../src/components/module/PlaygroundGameCards';
 import {PostList} from '../src/components/list/PostList';
 import {getQuizToday, getWeeklyPlaylists} from '../src/api/game-api';
 
@@ -125,7 +129,7 @@ const playlists = [
   },
 ];
 
-describe('PlaygroundGameCards', () => {
+describe('SoloGames · PartyGames', () => {
   afterAll(() => applyThemeMode('dark'));
   const colorOf = (r: TestRenderer.ReactTestRenderer, label: string) => {
     const n = r.root.findAll(
@@ -135,7 +139,12 @@ describe('PlaygroundGameCards', () => {
     )[0];
     return StyleSheet.flatten(n.props.style).color as string;
   };
-  const cards = () => <PlaygroundGameCards navigation={nav} />;
+  const cards = () => (
+    <>
+      <SoloGames navigation={nav} />
+      <PartyGames navigation={nav} />
+    </>
+  );
   it.each(['light', 'dark'] as const)(
     'keeps text readable in %s mode',
     async mode => {
@@ -149,7 +158,6 @@ describe('PlaygroundGameCards', () => {
         ['비 오는 날', c.ACCENT],
         ['12곡', c.ACCENT],
         ['공유', c.ON_ACCENT],
-        ['노래방에서 바로', c.BG],
         ['누가 먼저', c.BG],
         ['노래 퀴즈', c.BG],
         ['오늘 0/5', c.BG],

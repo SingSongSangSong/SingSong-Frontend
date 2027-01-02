@@ -181,7 +181,6 @@ const id: Record<string, string> = {
   '이번 주 플리': 'Playlist minggu ini',
   '{title} 공유': 'Bagikan {title}',
   공유: 'Bagikan',
-  '노래방에서 바로': 'Main di tempat karaoke',
   '오늘 멤버': 'Grup hari ini',
   편집: 'Edit',
   '같이 온 사람 넣기': 'Tambah yang datang bersamamu',
@@ -643,7 +642,6 @@ const id: Record<string, string> = {
     'Dinyanyikan {sungCount} · Disimpan {keptCount}',
   싱송생송: 'SingSong',
   '이미지로 공유하기': 'Bagikan sebagai gambar',
-  핫게시글: 'Postingan populer',
   '아직 글이 없어요': 'Belum ada postingan',
   '담지 못했어요': 'Gagal menyimpan',
   '플리를 불러오지 못했어요': 'Gagal memuat playlist',
@@ -970,6 +968,10 @@ const id: Record<string, string> = {
   '내 취향에 반영': 'Terapkan ke seleraku',
   '음역·쉬운 곡·태그 취향이 이 결과로 바뀌어요': 'Preferensi jangkauan suara, lagu mudah, dan tag akan diganti sesuai hasil ini',
   반영했어요: 'Sudah diterapkan',
+  '혼자 놀기': 'Main sendiri',
+  '친구랑 노래방에서': 'Di karaoke bareng teman',
+  '내 유형 {code}': 'Tipe saya: {code}',
+  '다시 보기': 'Lihat lagi',
 };
 
 export default id;
