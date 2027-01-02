@@ -60,7 +60,7 @@ interface GetSearchSong {
 }
 
 interface GetSearchSongResponse {
-  data: GetSearchSong;
+  data: GetSearchSong & {near?: true}; // near는 비슷한 이름으로 찾았을 때만 온다
   message: string;
 }
 

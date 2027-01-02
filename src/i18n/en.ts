@@ -871,6 +871,8 @@ const en: Record<string, string> = {
   '좋아하는 노래를 고르면 비슷한 노래를 찾아 줘요':
     'Pick a song you like and get similar ones',
   '체념 → 연, 소주 한잔, 벌써 일년': 'Your favorite song → songs that feel like it',
+  '똑같은 이름이 없어 비슷한 이름으로 찾았어요. 혹시 이 노래인가요?':
+    'No exact match, so here are similar names. Is it one of these?',
 };
 
 export default en;

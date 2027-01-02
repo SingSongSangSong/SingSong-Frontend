@@ -873,6 +873,8 @@ const id: Record<string, string> = {
   '좋아하는 노래를 고르면 비슷한 노래를 찾아 줘요':
     'Pilih lagu favoritmu, dapatkan lagu serupa',
   '체념 → 연, 소주 한잔, 벌써 일년': 'Lagu favoritmu → lagu dengan nuansa serupa',
+  '똑같은 이름이 없어 비슷한 이름으로 찾았어요. 혹시 이 노래인가요?':
+    'Tidak ada nama yang persis sama. Ini yang mirip. Apakah salah satunya?',
 };
 
 export default id;

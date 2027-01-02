@@ -14,7 +14,11 @@ import {
 } from '../../constants';
 import tw from 'twrnc';
 import {StackScreenProps} from '@react-navigation/stack';
-import {GetSearchSong, KeepStackParamList} from '../../types';
+import {
+  GetSearchSong,
+  GetSearchSongResponse,
+  KeepStackParamList,
+} from '../../types';
 import CustomText from '../../components/text/CustomText';
 import {logTrack} from '../../utils';
 
@@ -27,6 +31,7 @@ import {
 } from '../../components';
 import {getSearch} from '../../api/search-api';
 import {EmptyState} from '../../components/message/EmptyState';
+import {NearNote} from '../../components/message/NearNote';
 import {t} from '../../i18n';
 
 // const screenHeight = Dimensions.get('window').height;
@@ -41,7 +46,6 @@ function KeepSongAdditionScreen(props: KeepSongAdditionScreenProps) {
     navigation: props.navigation,
   });
   // 네비게이션 옵션 설정
-
 
   useLayoutEffect(() => {
     props.navigation.setOptions({
@@ -95,10 +99,9 @@ function KeepSongAdditionScreen(props: KeepSongAdditionScreenProps) {
   }, [props.navigation, keepSongAdditionHandler.keepAdditionSongIds.length]);
 
   const [inputText, setInputText] = useState<string>('');
-  const [searchData, setSearchData] = useState<GetSearchSong>();
+  const [searchData, setSearchData] = useState<GetSearchSongResponse['data']>();
   const [showSearchResult, setShowSearchResult] = useState<boolean>(true); // 상태 추가
   const [isLoading, setIsLoading] = useState<boolean>(false);
-
 
   const inputRef = useRef<TextInputInstance>(null);
 
@@ -166,11 +169,14 @@ function KeepSongAdditionScreen(props: KeepSongAdditionScreenProps) {
             </View>
           </View>
         ) : (
-          <SearchResultForKeepSong
-            inputText={inputText}
-            searchData={searchData}
-            navigation={props.navigation}
-          />
+          <>
+            <NearNote near={searchData.near} />
+            <SearchResultForKeepSong
+              inputText={inputText}
+              searchData={searchData}
+              navigation={props.navigation}
+            />
+          </>
         ))}
     </SafeAreaView>
   );
