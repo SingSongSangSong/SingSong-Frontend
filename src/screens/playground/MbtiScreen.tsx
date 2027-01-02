@@ -1,5 +1,5 @@
 import React, {useEffect, useLayoutEffect, useState} from 'react';
-import {ScrollView, TouchableOpacity, View} from 'react-native';
+import {Image, ScrollView, TouchableOpacity, View} from 'react-native';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
 import CustomText from '../../components/text/CustomText';
@@ -11,8 +11,6 @@ import {CODES, Choice, QUESTIONS} from '../../utils/mbti';
 import {logTrack} from '../../utils/amplitude';
 import {SongName} from '../../hooks/useSongName';
 import {t} from '../../i18n';
-import SingsongIcon from '../../assets/svg/singsong.svg';
-import SangsongIcon from '../../assets/svg/sangsong.svg';
 
 type Props = StackScreenProps<
   PlaygroundStackParamList,
@@ -162,10 +160,11 @@ function MbtiScreen({navigation}: Props) {
         </View>
       ) : (
         <ScrollView contentContainerStyle={tw`px-4 pb-8 items-center`}>
-          <View style={tw`flex-row mt-6`}>
-            <SingsongIcon width={96} height={96} />
-            <SangsongIcon width={96} height={96} />
-          </View>
+          <Image
+            source={require('../../assets/png/mbti/duo.webp')}
+            accessible={false}
+            style={tw`w-[168px] h-[168px] rounded-[36px] bg-white mt-6`}
+          />
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] font-bold text-[22px] text-center mt-4`}>
             {t('나는 노래방에서 어떤 타입?')}

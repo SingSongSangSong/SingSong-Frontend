@@ -1,6 +1,4 @@
 // jest는 .svg를 변환하지 않는다
-jest.mock('../src/assets/svg/singsong.svg', () => 'Svg');
-jest.mock('../src/assets/svg/sangsong.svg', () => 'Svg');
 jest.mock('../src/components/module/MbtiFigure', () => ({
   MbtiFigure: () => null,
 }));
