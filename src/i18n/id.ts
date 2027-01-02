@@ -970,7 +970,6 @@ const id: Record<string, string> = {
   반영했어요: 'Sudah diterapkan',
   '혼자 놀기': 'Main sendiri',
   '친구랑 노래방에서': 'Di karaoke bareng teman',
-  '내 유형 {code}': 'Tipe saya: {code}',
   '다시 보기': 'Lihat lagi',
 };
 

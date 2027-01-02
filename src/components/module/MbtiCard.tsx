@@ -20,9 +20,9 @@ const MbtiCard = ({
   navigation: Pick<StackNavigationProp<PlaygroundStackParamList>, 'push'>;
 }) => {
   const code = useMbtiStore(savedCode);
-  const title = code ? t('내 유형 {code}', {code}) : t('노래방 MBTI');
+  const title = code ? t(TYPE_NAME[code]) : t('노래방 MBTI');
   const lines = code
-    ? [t(TYPE_NAME[code]), t('다시 보기')]
+    ? [t('노래방 MBTI'), t('다시 보기')]
     : [`${t('1분')} · ${t('12문제')}`];
 
   return (

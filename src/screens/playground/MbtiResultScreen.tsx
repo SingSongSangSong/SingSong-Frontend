@@ -214,18 +214,14 @@ function MbtiResultScreen({navigation}: Props) {
           ]}>
           <MbtiFigure code={code} size={200} />
           <CustomText
-            style={tw`text-[${designatedColor.TEXT}] text-[34px] font-bold tracking-[6px] mt-4`}>
-            {code}
+            style={tw`text-[${designatedColor.TEXT}] text-[26px] font-bold text-center mt-4`}>
+            {t(TYPE_NAME[code])}
           </CustomText>
           <CustomText
             style={tw`text-[${designatedColor.TEXT_MUTED}] text-center mt-1`}>
             {AXIS_LABEL.map((pair, i) =>
               t(pair[code[i] === LETTERS[i][0] ? 0 : 1]),
             ).join(' · ')}
-          </CustomText>
-          <CustomText
-            style={tw`text-[${designatedColor.TEXT}] text-[22px] font-bold text-center mt-3`}>
-            {t(TYPE_NAME[code])}
           </CustomText>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-center mt-2`}>
@@ -284,10 +280,10 @@ function MbtiResultScreen({navigation}: Props) {
         <View style={tw`flex-1 ml-3`}>
           <CustomText
             style={tw`text-[${designatedColor.TEXT}] text-[16px] font-bold`}>
-            {match}
+            {t(TYPE_NAME[match])}
           </CustomText>
           <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}]`}>
-            {t(TYPE_NAME[match])}
+            {t(TYPE_LINE[match])}
           </CustomText>
         </View>
       </View>

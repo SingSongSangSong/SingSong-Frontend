@@ -100,10 +100,10 @@ afterEach(() => act(() => mounted.splice(0).forEach(r => r.unmount())));
 it('코드, 이름, 잘 맞는 유형, 추천곡을 보여 준다', async () => {
   const r = await mount();
   const all = texts(r);
-  expect(all).toContain('EHNS');
+  expect(all).not.toContain('EHNS');
   expect(all).toContain(t(TYPE_NAME.EHNS));
   expect(all).toContain('신나게 · 고음 · 요즘 노래 · 주인공');
-  expect(all).toContain('EHNT');
+  expect(all).toContain(t(TYPE_NAME.EHNT));
   expect(similar).toHaveBeenCalledWith([68424, 66508, 62920], true);
   const row = r.root.findByType('ExploreSongRow' as any);
   act(() => row.props.onPressSong(row.props.song));
@@ -122,7 +122,7 @@ it.each([
   arrange();
   const r = await mount();
   expect(texts(r)).toContain('불러오지 못했어요');
-  expect(texts(r)).toContain('EHNS');
+  expect(texts(r)).toContain(t(TYPE_NAME.EHNS));
   expect(button(r, '카드 공유')).toBeTruthy();
   await press(r, '다시');
   expect(similar).toHaveBeenCalledTimes(2);

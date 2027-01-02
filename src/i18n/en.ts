@@ -968,7 +968,6 @@ const en: Record<string, string> = {
   반영했어요: 'Applied',
   '혼자 놀기': 'Play solo',
   '친구랑 노래방에서': 'Karaoke with friends',
-  '내 유형 {code}': 'My type: {code}',
   '다시 보기': 'View again',
 };
 

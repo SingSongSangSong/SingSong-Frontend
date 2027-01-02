@@ -959,7 +959,6 @@ const vi: Record<string, string> = {
   반영했어요: 'Đã áp dụng',
   '혼자 놀기': 'Chơi một mình',
   '친구랑 노래방에서': 'Đi karaoke cùng bạn bè',
-  '내 유형 {code}': 'Kiểu của tôi: {code}',
   '다시 보기': 'Xem lại',
 };
 

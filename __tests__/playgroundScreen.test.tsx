@@ -430,7 +430,7 @@ const pressLabel = (r: TestRenderer.ReactTestRenderer, label: RegExp) =>
 it.each([
   [null, '노래방 MBTI, 1분 · 12문제', '_PlaygroundMbti'],
   ['XXXX', '노래방 MBTI, 1분 · 12문제', '_PlaygroundMbti'],
-  ['EHNS', '내 유형 EHNS, 고음 폭주 센터, 다시 보기', '_PlaygroundMbtiResult'],
+  ['EHNS', '고음 폭주 센터, 노래방 MBTI, 다시 보기', '_PlaygroundMbtiResult'],
 ])('MBTI card with saved code %s', async (code, label, screen) => {
   useMbtiStore.setState({code});
   mockBoard.current = board({});

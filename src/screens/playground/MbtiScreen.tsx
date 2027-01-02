@@ -7,7 +7,7 @@ import {MbtiFigure} from '../../components/module/MbtiFigure';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import {PlaygroundStackParamList} from '../../types';
 import useMbtiStore from '../../store/useMbtiStore';
-import {CODES, Choice, QUESTIONS} from '../../utils/mbti';
+import {CODES, Choice, QUESTIONS, TYPE_NAME} from '../../utils/mbti';
 import {logTrack} from '../../utils/amplitude';
 import {SongName} from '../../hooks/useSongName';
 import {t} from '../../i18n';
@@ -195,8 +195,8 @@ function MbtiScreen({navigation}: Props) {
               <View key={code} style={tw`w-1/4 items-center mb-3`}>
                 <MbtiFigure code={code} size={56} />
                 <CustomText
-                  style={tw`text-[${designatedColor.TEXT_MUTED}] text-[12px] mt-1`}>
-                  {code}
+                  style={tw`text-[${designatedColor.TEXT_MUTED}] text-[11px] text-center px-1 mt-1`}>
+                  {t(TYPE_NAME[code])}
                 </CustomText>
               </View>
             ))}
