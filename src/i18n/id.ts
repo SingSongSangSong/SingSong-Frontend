@@ -958,6 +958,11 @@ const id: Record<string, string> = {
   '추억 노래': 'Lagu lawas',
   주인공: 'Bintang utama',
   탬버린: 'Tamborin',
+  '노래방 MBTI': 'MBTI Karaoke',
+  '나는 노래방에서 어떤 타입?': 'Kamu tipe apa saat karaoke?',
+  '12문제': '12 pertanyaan',
+  '1분': '1 menit',
+  시작: 'Mulai',
 };
 
 export default id;

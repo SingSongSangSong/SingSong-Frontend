@@ -947,6 +947,11 @@ const vi: Record<string, string> = {
   '추억 노래': 'Nhạc xưa',
   주인공: 'Nhân vật chính',
   탬버린: 'Trống lắc',
+  '노래방 MBTI': 'MBTI karaoke',
+  '나는 노래방에서 어떤 타입?': 'Ở quán karaoke, bạn là kiểu người nào?',
+  '12문제': '12 câu',
+  '1분': '1 phút',
+  시작: 'Bắt đầu',
 };
 
 export default vi;

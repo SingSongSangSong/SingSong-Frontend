@@ -931,6 +931,11 @@ const zhTW: Record<string, string> = {
   '추억 노래': '老歌',
   주인공: '主角',
   탬버린: '鈴鼓',
+  '노래방 MBTI': 'KTV MBTI',
+  '나는 노래방에서 어떤 타입?': '我在 KTV 是哪種類型？',
+  '12문제': '12 題',
+  '1분': '1 分鐘',
+  시작: '開始',
 };
 
 export default zhTW;

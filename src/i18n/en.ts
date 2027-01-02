@@ -956,6 +956,11 @@ const en: Record<string, string> = {
   '추억 노래': 'Old favorites',
   주인공: 'Spotlight',
   탬버린: 'Tambourine',
+  '노래방 MBTI': 'Karaoke MBTI',
+  '나는 노래방에서 어떤 타입?': 'What type are you at karaoke?',
+  '12문제': '12 questions',
+  '1분': '1 min',
+  시작: 'Start',
 };
 
 export default en;

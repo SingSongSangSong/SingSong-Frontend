@@ -38,6 +38,17 @@ const NOT_SHOWN: Record<string, string[]> = {
   'src/utils/room.ts': ['(알수없음)'],
   // 한국어 화면에만 두 색으로 나누어 적는 이름
   'src/screens/home/HomeScreen.tsx': ['싱송', '생송'],
+  // 곡 문항의 제목·가수. 고유 이름
+  'src/screens/playground/MbtiScreen.tsx': [
+    '작은 것들을 위한 시',
+    '방탄소년단',
+    '어떻게 이별까지 사랑하겠어, 널 사랑하는 거지',
+    '사건의 지평선',
+    '윤하',
+    '스토커',
+    '벚꽃 엔딩',
+    '버스커버스커',
+  ],
   // 주제(번역 전)로 장르를 찾는 열쇠
   'src/screens/playground/RouletteScreen.tsx': [
     '신나는 댄스',

@@ -164,6 +164,8 @@ type PlaygroundStackParamList = {
     | {genre?: PickGenre}
     | undefined;
   [playgroundStackNavigations.PLAYGROUND_MY_CARD]: undefined;
+  [playgroundStackNavigations.PLAYGROUND_MBTI]: undefined;
+  [playgroundStackNavigations.PLAYGROUND_MBTI_RESULT]: undefined;
   [playgroundStackNavigations.PLAYGROUND_PLAYLIST]: {playlistId: number};
   [playgroundStackNavigations.PLAYGROUND_MEMBERS]: undefined;
   [playgroundStackNavigations.PLAYGROUND_ROULETTE]: {mode: RouletteMode};
