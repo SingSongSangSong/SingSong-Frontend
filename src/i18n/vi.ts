@@ -952,6 +952,13 @@ const vi: Record<string, string> = {
   '12문제': '12 câu',
   '1분': '1 phút',
   시작: 'Bắt đầu',
+  '잘 맞는 유형': 'Kiểu hợp với bạn',
+  '이런 노래 어때요': 'Thử những bài này nhé',
+  다시: 'Thử lại',
+  '카드 공유': 'Chia sẻ thẻ',
+  '내 취향에 반영': 'Áp dụng vào gu của tôi',
+  '음역·쉬운 곡·태그 취향이 이 결과로 바뀌어요': 'Quãng giọng, bài dễ hát và thẻ yêu thích sẽ đổi theo kết quả này',
+  반영했어요: 'Đã áp dụng',
 };
 
 export default vi;

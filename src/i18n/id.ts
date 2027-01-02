@@ -963,6 +963,13 @@ const id: Record<string, string> = {
   '12문제': '12 pertanyaan',
   '1분': '1 menit',
   시작: 'Mulai',
+  '잘 맞는 유형': 'Tipe yang cocok',
+  '이런 노래 어때요': 'Coba lagu-lagu ini',
+  다시: 'Ulangi',
+  '카드 공유': 'Bagikan kartu',
+  '내 취향에 반영': 'Terapkan ke seleraku',
+  '음역·쉬운 곡·태그 취향이 이 결과로 바뀌어요': 'Preferensi jangkauan suara, lagu mudah, dan tag akan diganti sesuai hasil ini',
+  반영했어요: 'Sudah diterapkan',
 };
 
 export default id;

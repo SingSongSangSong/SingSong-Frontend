@@ -961,6 +961,13 @@ const en: Record<string, string> = {
   '12문제': '12 questions',
   '1분': '1 min',
   시작: 'Start',
+  '잘 맞는 유형': 'Great match',
+  '이런 노래 어때요': 'How about these songs',
+  다시: 'Retry',
+  '카드 공유': 'Share card',
+  '내 취향에 반영': 'Apply to my taste',
+  '음역·쉬운 곡·태그 취향이 이 결과로 바뀌어요': 'This changes your range, easy-song and tag preferences to match this result',
+  반영했어요: 'Applied',
 };
 
 export default en;
