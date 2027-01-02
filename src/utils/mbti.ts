@@ -21,9 +21,9 @@ const ask = (axis: Axis, text: string, a: string, b: string): MbtiQuestion => ({
   text,
   options: [a, b],
 });
-const pickSong = (axis: Axis): MbtiQuestion => ({
+const pickSong = (axis: Axis, songs: [number, number]): MbtiQuestion => ({
   ...ask(axis, msg('둘 중 뭐 부를래?'), '', ''),
-  songs: [0, 0],
+  songs,
 });
 
 // 축이 섞이게 놓은 화면 순서
@@ -52,9 +52,12 @@ export const QUESTIONS: MbtiQuestion[] = [
     msg('화음 넣으며 같이 부른다'),
     msg('탬버린 들고 리액션'),
   ),
-  pickSong(0),
-  pickSong(1),
-  pickSong(2),
+  // 보기 0 = 작은 것들을 위한 시 – 방탄소년단 / 보기 1 = 어떻게 이별까지 사랑하겠어 – AKMU
+  pickSong(0, [68424, 67864]),
+  // 보기 0 = 사건의 지평선 – 윤하 / 보기 1 = 스토커 – 10CM
+  pickSong(1, [66508, 70692]),
+  // 보기 0 = REDRED – CORTIS / 보기 1 = 벚꽃 엔딩 – 버스커버스커
+  pickSong(2, [62920, 71598]),
   ask(3, msg('리모컨은'), msg('내 손에 있다'), msg('누가 잡든 상관없다')),
   ask(
     0,

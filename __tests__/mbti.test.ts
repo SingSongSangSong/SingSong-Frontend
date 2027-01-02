@@ -96,3 +96,22 @@ it('유형 16개 모두 이름과 설명이 있다', () => {
 it('seedsOf는 곡 문항에서 고른 곡 3개', () => {
   expect(seedsOf(all0)).toHaveLength(3);
 });
+
+it('곡 문항 6개 id는 모두 0보다 크고 서로 다르다', () => {
+  const ids = QUESTIONS.flatMap(q => q.songs ?? []);
+  expect(ids).toHaveLength(6);
+  ids.forEach(id => expect(id).toBeGreaterThan(0));
+  expect(new Set(ids).size).toBe(6);
+});
+
+it('씨앗 곡은 보기 0이면 [분위기, 음역, 선곡] 순서 곡 id', () => {
+  expect([...seedsOf(all0)].sort((a, b) => a - b)).toEqual(
+    [62920, 66508, 68424].sort((a, b) => a - b),
+  );
+});
+
+it('씨앗 곡은 보기 1이면 나머지 3곡 id', () => {
+  expect(
+    [...seedsOf(Array(12).fill(1) as Choice[])].sort((a, b) => a - b),
+  ).toEqual([67864, 70692, 71598].sort((a, b) => a - b));
+});
