@@ -52,7 +52,7 @@ const ART: Record<MbtiCode, {Prop: SvgComponent; full?: SvgComponent}> = {
   ILOT: {Prop: CassetteTape},
 };
 
-// 싱송이는 손을 들고 상송이는 내리고 있어 소품 자리가 다르다
+// 싱송이는 손을 들고 생송이는 내리고 있어 소품 자리가 다르다
 const PROP_BOX = {
   S: {left: '66%', top: '12%', width: '32%', height: '32%'},
   T: {left: '62%', top: '42%', width: '36%', height: '36%'},

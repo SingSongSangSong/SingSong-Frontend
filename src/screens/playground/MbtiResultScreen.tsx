@@ -51,6 +51,7 @@ function MbtiResultScreen({navigation}: Props) {
   const cardRef = useRef<React.ElementRef<typeof View>>(null);
   const saving = useRef(false); // state updates too late to stop a double tap
   const [applied, setApplied] = useState(false);
+  const [hidden, setHidden] = useState<number[]>([]);
   const songs = useQuery({
     queryKey: ['mbtiSongs', seeds],
     queryFn: () => getSimilarSongs(seeds, true),
@@ -68,6 +69,7 @@ function MbtiResultScreen({navigation}: Props) {
   }
 
   const match = matchOf(code);
+  const color = GROUP_COLOR[groupOf(code)];
 
   const share = async () => {
     logTrack('mbti_share', {code});
@@ -135,11 +137,12 @@ function MbtiResultScreen({navigation}: Props) {
       onPress={onPress}
       activeOpacity={0.8}
       style={tw`min-h-[48px] items-center justify-center rounded-[14px] px-4 mt-3 bg-[${
-        primary ? designatedColor.SECONDARY : designatedColor.SURFACE
+        primary ? color : designatedColor.SURFACE
       }]`}>
+      {/* 그룹 색 위 흰 글씨는 대비가 모자라 모드와 무관하게 검정 */}
       <CustomText
         style={tw`font-bold text-[${
-          primary ? designatedColor.ON_ACCENT : designatedColor.TEXT
+          primary ? designatedColor.FIXED_BLACK : designatedColor.TEXT
         }]`}>
         {label}
       </CustomText>
@@ -156,10 +159,30 @@ function MbtiResultScreen({navigation}: Props) {
     <ActivityIndicator style={tw`my-6`} color={designatedColor.ACCENT} />
   );
   if (songs.data?.length) {
+    const visible = songs.data
+      .filter(s => !hidden.includes(s.songId))
+      .slice(0, 5);
+    // 숨긴 행도 마운트해 둬야 몰라요가 실패해 되돌아올 때 알 수 있다(null을 그린다).
+    const rendered = songs.data.filter(
+      s => hidden.includes(s.songId) || visible.includes(s),
+    );
     list = (
       <View style={tw`-mx-4`}>
-        {songs.data.slice(0, 5).map(s => (
-          <ExploreSongRow key={s.songId} song={s} onPressSong={openSong} />
+        {rendered.map(s => (
+          <ExploreSongRow
+            key={s.songId}
+            song={s}
+            onPressSong={openSong}
+            onHiddenChange={(id, isHidden) =>
+              setHidden(h =>
+                isHidden
+                  ? h.includes(id)
+                    ? h
+                    : [...h, id]
+                  : h.filter(x => x !== id),
+              )
+            }
+          />
         ))}
       </View>
     );
@@ -187,7 +210,7 @@ function MbtiResultScreen({navigation}: Props) {
         <View
           style={[
             tw`items-center rounded-[24px] p-6`,
-            {backgroundColor: `${GROUP_COLOR[groupOf(code)]}33`},
+            {backgroundColor: `${color}33`},
           ]}>
           <MbtiFigure code={code} size={200} />
           <CustomText
@@ -209,7 +232,10 @@ function MbtiResultScreen({navigation}: Props) {
             {t(TYPE_LINE[code])}
           </CustomText>
           <View style={tw`flex-row items-center mt-5`}>
-            <WhiteLogoIcon width={40} height={28} />
+            <View
+              style={tw`w-[54px] h-[54px] rounded-[10px] bg-[${designatedColor.FIXED_BLACK}] items-center justify-center`}>
+              <WhiteLogoIcon width={34} height={34} />
+            </View>
             <CustomText
               style={tw`text-[${designatedColor.TEXT_MUTED}] font-bold ml-2`}>
               {t('싱송생송')}
@@ -244,8 +270,8 @@ function MbtiResultScreen({navigation}: Props) {
             style={tw`h-[8px] bg-[${designatedColor.LINE}] rounded-full overflow-hidden`}>
             <View
               style={[
-                tw`h-full bg-[${designatedColor.ACCENT}]`,
-                {width: `${percents?.[i] ?? 50}%`},
+                tw`h-full`,
+                {width: `${percents?.[i] ?? 50}%`, backgroundColor: color},
               ]}
             />
           </View>

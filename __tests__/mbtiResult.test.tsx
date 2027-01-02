@@ -2,7 +2,7 @@
 jest.mock('../src/assets/svg/whiteLogo.svg', () => 'Svg');
 jest.mock('../src/components/module/MbtiFigure', () => ({
   MbtiFigure: () => null,
-  GROUP_COLOR: {EH: '#000000', EL: '#000000', IH: '#000000', IL: '#000000'},
+  GROUP_COLOR: {EH: '#111111', EL: '#222222', IH: '#333333', IL: '#444444'},
 }));
 jest.mock('../src/components/item/ExploreSongRow', () => ({
   ExploreSongRow: 'ExploreSongRow',
@@ -18,7 +18,7 @@ jest.mock('react-native-view-shot', () => ({
 jest.mock('react-native-share', () => ({open: jest.fn()}));
 
 import React from 'react';
-import {Alert} from 'react-native';
+import {Alert, StyleSheet} from 'react-native';
 import TestRenderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import Share from 'react-native-share';
@@ -160,6 +160,39 @@ it('추천곡은 5개까지만 보여 준다', async () => {
   );
   const r = await mount();
   expect(r.root.findAllByType('ExploreSongRow' as any)).toHaveLength(5);
+});
+
+it('숨긴 곡 자리는 다음 곡이 채운다', async () => {
+  similar.mockResolvedValue(
+    Array.from({length: 8}, (_, i) => ({...song, songId: i + 1})),
+  );
+  const r = await mount();
+  const rows = () => r.root.findAllByType('ExploreSongRow' as any);
+  act(() => rows()[1].props.onHiddenChange(2, true));
+  // 숨긴 행은 되돌리기를 알 수 있게 마운트해 둔다(스스로 null을 그린다)
+  const shown = () =>
+    rows()
+      .map(n => n.props.song.songId)
+      .filter(id => id !== 2);
+  expect(shown()).toEqual([1, 3, 4, 5, 6]);
+  expect(rows()).toHaveLength(6);
+  act(() => rows()[1].props.onHiddenChange(2, false));
+  expect(rows()).toHaveLength(5);
+});
+
+it.each([
+  ['EHNS', '#111111'],
+  ['ILOT', '#444444'],
+])('%s의 축 막대와 공유 버튼은 그룹 색이다', async (code, color) => {
+  useMbtiStore.setState({code});
+  const r = await mount();
+  const colored = r.root.findAll(
+    n =>
+      typeof n.type === 'string' &&
+      StyleSheet.flatten(n.props.style)?.backgroundColor === color,
+  );
+  // 축 막대 4개 + 공유 버튼
+  expect(colored).toHaveLength(5);
 });
 
 it('축 막대는 양쪽 이름과 왼쪽 비율을 읽어 준다', async () => {
