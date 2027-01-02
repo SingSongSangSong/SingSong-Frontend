@@ -11,8 +11,8 @@ const trackScreen = (name?: string) => {
   lastScreen = name;
 };
 
-const logTrack = (name: string) => {
-  amplitude.track(name);
+const logTrack = (name: string, props?: Record<string, string | number>) => {
+  amplitude.track(name, props);
 };
 
 export {trackScreen, logTrack};

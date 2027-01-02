@@ -23,6 +23,7 @@ import {
 import usePartyStore from '../../store/usePartyStore';
 import {playlistShareText, playlistTitle, statusOf} from '../../utils/game';
 import {showToast} from '../../utils/toast';
+import {logTrack} from '../../utils/amplitude';
 import {PlaygroundStackParamList, WeeklyPlaylist} from '../../types';
 import {loadSongNames} from '../../hooks/useSongName';
 import {getLang, msg, t} from '../../i18n';
@@ -70,62 +71,118 @@ const GAMES: {
   icon: ImageSourcePropType;
   screen: string;
   params?: object;
-  server?: boolean; // 옛 서버(퀴즈 404)면 숨김
+  name: string; // playground_tile_click
+  solo?: boolean; // 혼자 놀기. 서버가 있어야 해서 옛 서버(퀴즈 404)면 숨긴다
 }[] = [
   {
     label: msg('누가 먼저'),
+    name: 'order',
     icon: require('../../assets/png/party/order.png'),
     screen: nav.PLAYGROUND_ROULETTE,
     params: {mode: 'order'},
   },
   {
     label: msg('노래 뽑기'),
+    name: 'pick',
     icon: require('../../assets/png/party/pick.png'),
     screen: nav.PLAYGROUND_SONG_PICK,
   },
   {
     label: msg('벌칙 룰렛'),
+    name: 'penalty',
     icon: require('../../assets/png/party/penalty.png'),
     screen: nav.PLAYGROUND_ROULETTE,
     params: {mode: 'penalty'},
   },
   {
     label: msg('사다리'),
+    name: 'ladder',
     icon: require('../../assets/png/party/ladder.png'),
     screen: nav.PLAYGROUND_LADDER,
   },
   {
     label: msg('다음 곡 주제'),
+    name: 'topic',
     icon: require('../../assets/png/party/topic.png'),
     screen: nav.PLAYGROUND_ROULETTE,
     params: {mode: 'topic'},
   },
   {
     label: msg('듀엣 짝꿍'),
+    name: 'duet',
     icon: require('../../assets/png/party/duet.png'),
     screen: nav.PLAYGROUND_DUET,
   },
   {
     label: msg('최애 월드컵'),
+    name: 'worldcup',
     icon: require('../../assets/png/party/worldcup.png'),
     screen: nav.PLAYGROUND_WORLDCUP_THEMES,
-    server: true,
+    solo: true,
   },
   {
     label: QUIZ,
+    name: 'quiz',
     icon: require('../../assets/png/party/quiz.png'),
     screen: '',
-    server: true,
+    solo: true,
   },
 ];
 
-// 놀이터 위쪽: 이번 주 플리 배너 · 노래방에서 바로(8개) · 오늘 멤버
-const PlaygroundGameCards = ({navigation}: Props) => {
+const logTile = (name: string) => logTrack('playground_tile_click', {name});
+
+const usePush =
+  (navigation: Props['navigation']) => (name: string, params?: object) =>
+    (navigation.push as (n: string, p?: object) => void)(name, params);
+
+const Tile = ({
+  game,
+  width,
+  onPress,
+  disabled,
+  sub,
+}: {
+  game: (typeof GAMES)[number];
+  width: 'w-1/2' | 'w-1/4';
+  onPress?: () => void;
+  disabled?: boolean;
+  sub?: string;
+}) => (
+  <TouchableOpacity
+    onPress={
+      onPress &&
+      (() => {
+        logTile(game.name);
+        onPress();
+      })
+    }
+    disabled={disabled}
+    accessibilityState={disabled ? {disabled: true} : undefined}
+    accessibilityRole="button"
+    accessibilityLabel={t(game.label)}
+    activeOpacity={0.8}
+    style={tw`${width} items-center mb-4`}>
+    <View
+      style={tw`w-[60px] h-[60px] rounded-[20px] items-center justify-center bg-[${designatedColor.SURFACE}]`}>
+      <Image source={game.icon} style={tw`w-[42px] h-[42px]`} />
+    </View>
+    <CustomText
+      numberOfLines={2}
+      style={tw`text-[${designatedColor.TEXT}] text-[13px] mt-2 px-1 text-center`}>
+      {t(game.label)}
+    </CustomText>
+    {sub ? (
+      <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] text-[11px]`}>
+        {sub}
+      </CustomText>
+    ) : null}
+  </TouchableOpacity>
+);
+
+// 혼자 놀기: 이번 주 플리 배너 · 월드컵·퀴즈
+export const SoloGames = ({navigation}: Props) => {
   const qc = useQueryClient();
   const {width} = useWindowDimensions();
-  const members = usePartyStore(s => s.members);
-  const expireIfStale = usePartyStore(s => s.expireIfStale);
-  useFocusEffect(useCallback(() => expireIfStale(), [expireIfStale]));
   // old servers 404 these routes; retries would only delay hiding the sections
   const quizQ = useQuery({
     queryKey: ['quizToday'],
@@ -139,8 +196,7 @@ const PlaygroundGameCards = ({navigation}: Props) => {
     retry: false,
   });
 
-  const go = (name: string, params?: object) =>
-    (navigation.push as (n: string, p?: object) => void)(name, params);
+  const go = usePush(navigation);
 
   const korean = getLang() === 'ko';
   // 영어 제목이 없는 플리는 한국어 화면에만 보인다
@@ -184,7 +240,10 @@ const PlaygroundGameCards = ({navigation}: Props) => {
   const bannerW = width - 32;
   const banner = ({item}: {item: WeeklyPlaylist}) => (
     <TouchableOpacity
-      onPress={() => go(nav.PLAYGROUND_PLAYLIST, {playlistId: item.playlistId})}
+      onPress={() => {
+        logTile('playlist');
+        go(nav.PLAYGROUND_PLAYLIST, {playlistId: item.playlistId});
+      }}
       accessibilityRole="button"
       accessibilityLabel={t('{title} 플리 보기', {title: playlistTitle(item)})}
       activeOpacity={0.9}
@@ -223,7 +282,7 @@ const PlaygroundGameCards = ({navigation}: Props) => {
 
   // 퀴즈 문제는 한국어로만 나온다
   const games = GAMES.filter(
-    g => !(g.server && oldServer) && (korean || g.label !== QUIZ),
+    g => g.solo && !oldServer && (korean || g.label !== QUIZ),
   );
 
   return (
@@ -241,48 +300,55 @@ const PlaygroundGameCards = ({navigation}: Props) => {
           contentContainerStyle={tw`px-4 pt-3`}
         />
       ) : null}
+      {games.length > 0 ? (
+        <View style={tw`flex-row px-2 mt-4`}>
+          {games.map(g => {
+            const isQuiz = g.label === QUIZ;
+            return (
+              <Tile
+                key={g.label}
+                game={g}
+                width={games.length > 1 ? 'w-1/2' : 'w-1/4'}
+                onPress={isQuiz ? onQuiz : () => go(g.screen, g.params)}
+                disabled={isQuiz && quizDown}
+                sub={isQuiz ? quizSub : undefined}
+              />
+            );
+          })}
+        </View>
+      ) : null}
+    </View>
+  );
+};
 
-      <SectionTitle title={t('노래방에서 바로')} />
+// 친구랑 노래방에서: 아이콘 6개 · 오늘 멤버
+export const PartyGames = ({navigation}: Props) => {
+  const members = usePartyStore(s => s.members);
+  const expireIfStale = usePartyStore(s => s.expireIfStale);
+  useFocusEffect(useCallback(() => expireIfStale(), [expireIfStale]));
+  const go = usePush(navigation);
+  const openMembers = () => {
+    logTile('members');
+    go(nav.PLAYGROUND_MEMBERS);
+  };
+
+  return (
+    <View>
       <View style={tw`flex-row flex-wrap px-2`}>
-        {games.map(g => {
-          const isQuiz = g.label === QUIZ;
-          const onPress = isQuiz ? onQuiz : () => go(g.screen, g.params);
-          return (
-            <TouchableOpacity
-              key={g.label}
-              onPress={onPress}
-              disabled={isQuiz && quizDown}
-              accessibilityState={
-                isQuiz && quizDown ? {disabled: true} : undefined
-              }
-              accessibilityRole="button"
-              accessibilityLabel={t(g.label)}
-              activeOpacity={0.8}
-              style={tw`w-1/4 items-center mb-4`}>
-              <View
-                style={tw`w-[60px] h-[60px] rounded-[20px] items-center justify-center bg-[${designatedColor.SURFACE}]`}>
-                <Image source={g.icon} style={tw`w-[42px] h-[42px]`} />
-              </View>
-              <CustomText
-                numberOfLines={2}
-                style={tw`text-[${designatedColor.TEXT}] text-[13px] mt-2 px-1 text-center`}>
-                {t(g.label)}
-              </CustomText>
-              {isQuiz && quizSub ? (
-                <CustomText
-                  style={tw`text-[${designatedColor.TEXT_MUTED}] text-[11px]`}>
-                  {quizSub}
-                </CustomText>
-              ) : null}
-            </TouchableOpacity>
-          );
-        })}
+        {GAMES.filter(g => !g.solo).map(g => (
+          <Tile
+            key={g.label}
+            game={g}
+            width="w-1/4"
+            onPress={() => go(g.screen, g.params)}
+          />
+        ))}
       </View>
 
       <SectionTitle
         title={t('오늘 멤버')}
         action={members.length ? t('편집') : undefined}
-        onAction={() => go(nav.PLAYGROUND_MEMBERS)}
+        onAction={openMembers}
       />
       {members.length ? (
         <View style={tw`flex-row flex-wrap px-4`}>
@@ -297,7 +363,7 @@ const PlaygroundGameCards = ({navigation}: Props) => {
             </View>
           ))}
           <TouchableOpacity
-            onPress={() => go(nav.PLAYGROUND_MEMBERS)}
+            onPress={openMembers}
             accessibilityRole="button"
             accessibilityLabel={t('멤버 넣기')}
             style={tw`min-h-[36px] px-4 rounded-full justify-center mb-2 border border-[${designatedColor.TEXT_MUTED}]`}>
@@ -309,7 +375,7 @@ const PlaygroundGameCards = ({navigation}: Props) => {
         </View>
       ) : (
         <TouchableOpacity
-          onPress={() => go(nav.PLAYGROUND_MEMBERS)}
+          onPress={openMembers}
           accessibilityRole="button"
           accessibilityLabel={t('멤버 넣기')}
           activeOpacity={0.85}
@@ -334,5 +400,3 @@ const PlaygroundGameCards = ({navigation}: Props) => {
     </View>
   );
 };
-
-export {PlaygroundGameCards};

@@ -27,6 +27,8 @@ import SongPickScreen from '../../screens/playground/SongPickScreen';
 import CommunityScreen from '../../screens/playground/CommunityScreen';
 import WorldcupScreen from '../../screens/playground/WorldcupScreen';
 import MyCardScreen from '../../screens/playground/MyCardScreen';
+import MbtiScreen from '../../screens/playground/MbtiScreen';
+import MbtiResultScreen from '../../screens/playground/MbtiResultScreen';
 import WorldcupResultScreen from '../../screens/playground/WorldcupResultScreen';
 import PlaylistScreen from '../../screens/playground/PlaylistScreen';
 import MembersScreen from '../../screens/playground/MembersScreen';
@@ -176,6 +178,16 @@ function PlaygroundStackNavigator() {
         name={playgroundStackNavigations.PLAYGROUND_MY_CARD}
         component={MyCardScreen}
         options={{headerTitle: t('내 노래방 카드')}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_MBTI}
+        component={MbtiScreen}
+        options={{headerTitle: t('노래방 MBTI')}}
+      />
+      <Stack.Screen
+        name={playgroundStackNavigations.PLAYGROUND_MBTI_RESULT}
+        component={MbtiResultScreen}
+        options={{headerTitle: t('노래방 MBTI')}}
       />
       <Stack.Screen
         name={playgroundStackNavigations.PLAYGROUND_PLAYLIST}

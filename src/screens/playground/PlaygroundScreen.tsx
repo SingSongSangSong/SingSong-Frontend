@@ -12,10 +12,13 @@ import CustomText from '../../components/text/CustomText';
 import {PostItem} from '../../components';
 import RoomCard from '../../components/module/RoomCard';
 import {InlineBanner} from '../../components/ads/InlineBanner';
+import MbtiCard from '../../components/module/MbtiCard';
 import {
-  PlaygroundGameCards,
+  PartyGames,
   SectionTitle,
+  SoloGames,
 } from '../../components/module/PlaygroundGameCards';
+import {logTrack} from '../../utils/amplitude';
 import {t} from '../../i18n';
 
 type PlaygroundScreenProps = StackScreenProps<
@@ -25,7 +28,7 @@ type PlaygroundScreenProps = StackScreenProps<
 
 const HOT = 3;
 
-// 놀이터: 코노 방 · 이번 주 플리 배너 · 노래방에서 바로(8개) · 오늘 멤버 · 핫게시글 3개
+// 놀이터: 혼자 놀기 → 친구랑 노래방에서 → 커뮤니티
 function PlaygroundScreen(props: PlaygroundScreenProps) {
   const {handleOnPressPost} = usePlayground({navigation: props.navigation});
   const qc = useQueryClient();
@@ -72,15 +75,22 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
           accessibilityLabel={t('새로고침')}
         />
       }>
+      <SectionTitle title={t('혼자 놀기')} />
+      <MbtiCard navigation={props.navigation} />
+      <SoloGames navigation={props.navigation} />
+      <SectionTitle title={t('친구랑 노래방에서')} />
       <RoomCard navigation={props.navigation} />
-      <PlaygroundGameCards navigation={props.navigation} />
+      <PartyGames navigation={props.navigation} />
       <InlineBanner />
       <SectionTitle
-        title={t('핫게시글')}
+        title={t('커뮤니티')}
         action={t('전체 보기')}
-        onAction={() =>
-          props.navigation.push(playgroundStackNavigations.PLAYGROUND_COMMUNITY)
-        }
+        onAction={() => {
+          logTrack('playground_tile_click', {name: 'community'});
+          props.navigation.push(
+            playgroundStackNavigations.PLAYGROUND_COMMUNITY,
+          );
+        }}
       />
       {hotQ.isError || (hotQ.data && hot.length === 0) ? (
         <CustomText style={tw`text-[${designatedColor.TEXT_MUTED}] px-4 py-2`}>
@@ -97,7 +107,8 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
           nickname={p.nickname}
           commentCount={p.commentCount}
           likes={p.likes}
-          onPressPost={() =>
+          onPressPost={() => {
+            logTrack('playground_tile_click', {name: 'community'});
             handleOnPressPost(
               p.postId,
               p.title,
@@ -106,8 +117,8 @@ function PlaygroundScreen(props: PlaygroundScreenProps) {
               p.nickname,
               p.likes,
               p.commentCount,
-            )
-          }
+            );
+          }}
         />
       ))}
     </ScrollView>
