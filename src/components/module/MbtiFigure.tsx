@@ -1,29 +1,7 @@
 import React from 'react';
-import {View} from 'react-native';
-import {SvgProps} from 'react-native-svg';
-import tw from 'twrnc';
+import {Image, ImageSourcePropType} from 'react-native';
 import {t} from '../../i18n';
 import {MbtiCode, TYPE_NAME, groupOf} from '../../utils/mbti';
-import SingsongIcon from '../../assets/svg/singsong.svg';
-import SangsongIcon from '../../assets/svg/sangsong.svg';
-import Lightning from '../../assets/svg/mbti/lightning.svg';
-import LightStick from '../../assets/svg/mbti/lightStick.svg';
-import ElectricGuitar from '../../assets/svg/mbti/electricGuitar.svg';
-import MegaphoneHands from '../../assets/svg/mbti/megaphoneHands.svg';
-import Sunglasses from '../../assets/svg/mbti/sunglasses.svg';
-import Tambourine from '../../assets/svg/mbti/tambourine.svg';
-import SparklyTie from '../../assets/svg/mbti/sparklyTie.svg';
-import HandClapper from '../../assets/svg/mbti/handClapper.svg';
-import CrescentMoon from '../../assets/svg/mbti/crescentMoon.svg';
-import ThumbsUp from '../../assets/svg/mbti/thumbsUp.svg';
-import BrokenHeart from '../../assets/svg/mbti/brokenHeart.svg';
-import Handkerchief from '../../assets/svg/mbti/handkerchief.svg';
-import Headphones from '../../assets/svg/mbti/headphones.svg';
-import MusicNote from '../../assets/svg/mbti/musicNote.svg';
-import Teacup from '../../assets/svg/mbti/teacup.svg';
-import CassetteTape from '../../assets/svg/mbti/cassetteTape.svg';
-
-type SvgComponent = React.FC<SvgProps>;
 
 export const GROUP_COLOR: Record<'EH' | 'EL' | 'IH' | 'IL', string> = {
   EH: '#FF7A59',
@@ -32,63 +10,41 @@ export const GROUP_COLOR: Record<'EH' | 'EL' | 'IH' | 'IL', string> = {
   IL: '#2BB3A3',
 };
 
-// full을 채우면 캐릭터·소품 대신 그 통그림만 그린다
-const ART: Record<MbtiCode, {Prop: SvgComponent; full?: SvgComponent}> = {
-  EHNS: {Prop: Lightning},
-  EHNT: {Prop: LightStick},
-  EHOS: {Prop: ElectricGuitar},
-  EHOT: {Prop: MegaphoneHands},
-  ELNS: {Prop: Sunglasses},
-  ELNT: {Prop: Tambourine},
-  ELOS: {Prop: SparklyTie},
-  ELOT: {Prop: HandClapper},
-  IHNS: {Prop: CrescentMoon},
-  IHNT: {Prop: ThumbsUp},
-  IHOS: {Prop: BrokenHeart},
-  IHOT: {Prop: Handkerchief},
-  ILNS: {Prop: Headphones},
-  ILNT: {Prop: MusicNote},
-  ILOS: {Prop: Teacup},
-  ILOT: {Prop: CassetteTape},
+// 유형마다 통그림 한 장(싱송·생송, 배경은 그룹 색)
+const ART: Record<MbtiCode, ImageSourcePropType> = {
+  EHNS: require('../../assets/png/mbti/EHNS.webp'),
+  EHNT: require('../../assets/png/mbti/EHNT.webp'),
+  EHOS: require('../../assets/png/mbti/EHOS.webp'),
+  EHOT: require('../../assets/png/mbti/EHOT.webp'),
+  ELNS: require('../../assets/png/mbti/ELNS.webp'),
+  ELNT: require('../../assets/png/mbti/ELNT.webp'),
+  ELOS: require('../../assets/png/mbti/ELOS.webp'),
+  ELOT: require('../../assets/png/mbti/ELOT.webp'),
+  IHNS: require('../../assets/png/mbti/IHNS.webp'),
+  IHNT: require('../../assets/png/mbti/IHNT.webp'),
+  IHOS: require('../../assets/png/mbti/IHOS.webp'),
+  IHOT: require('../../assets/png/mbti/IHOT.webp'),
+  ILNS: require('../../assets/png/mbti/ILNS.webp'),
+  ILNT: require('../../assets/png/mbti/ILNT.webp'),
+  ILOS: require('../../assets/png/mbti/ILOS.webp'),
+  ILOT: require('../../assets/png/mbti/ILOT.webp'),
 };
-
-// 싱송이는 손을 들고 생송이는 내리고 있어 소품 자리가 다르다
-const PROP_BOX = {
-  S: {left: '66%', top: '12%', width: '32%', height: '32%'},
-  T: {left: '62%', top: '42%', width: '36%', height: '36%'},
-} as const;
 
 export const MbtiFigure: React.FC<{code: MbtiCode; size: number}> = ({
   code,
   size,
-}) => {
-  const {Prop, full: Full} = ART[code];
-  const stage = code[3] as 'S' | 'T';
-  const Character = stage === 'S' ? SingsongIcon : SangsongIcon;
-  return (
-    <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={t(TYPE_NAME[code])}
-      style={[
-        tw`items-center justify-center`,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: GROUP_COLOR[groupOf(code)],
-        },
-      ]}>
-      {Full ? (
-        <Full width={size} height={size} />
-      ) : (
-        <>
-          <Character width={size * 0.7} height={size * 0.7} />
-          <View style={[tw`absolute`, PROP_BOX[stage]]}>
-            <Prop width="100%" height="100%" />
-          </View>
-        </>
-      )}
-    </View>
-  );
-};
+}) => (
+  <Image
+    source={ART[code]}
+    accessible
+    accessibilityRole="image"
+    accessibilityLabel={t(TYPE_NAME[code])}
+    // 모서리 효과(음표·번개)가 잘리지 않게 원 대신 둥근 네모
+    style={{
+      width: size,
+      height: size,
+      borderRadius: size * 0.22,
+      backgroundColor: GROUP_COLOR[groupOf(code)],
+    }}
+  />
+);
