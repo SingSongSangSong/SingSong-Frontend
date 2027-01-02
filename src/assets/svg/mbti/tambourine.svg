@@ -1,0 +1,7 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g stroke="black" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="60" cy="60" r="48" fill="#E8833A"/>
+<circle cx="60" cy="60" r="30" fill="#FFF3DC"/>
+<g fill="#FFD93B" stroke-width="5"><circle cx="60" cy="18" r="10"/><circle cx="102" cy="60" r="10"/><circle cx="60" cy="102" r="10"/><circle cx="18" cy="60" r="10"/></g>
+</g>
+</svg>
