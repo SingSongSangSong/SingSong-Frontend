@@ -10,7 +10,11 @@ import type {TextInputInstance} from 'react-native';
 import {designatedColor, playgroundStackNavigations} from '../../constants';
 import tw from 'twrnc';
 import {StackScreenProps} from '@react-navigation/stack';
-import {GetSearchSong, PlaygroundStackParamList} from '../../types';
+import {
+  GetSearchSong,
+  GetSearchSongResponse,
+  PlaygroundStackParamList,
+} from '../../types';
 import CustomText from '../../components/text/CustomText';
 import {logTrack} from '../../utils';
 import usePostSongAddition from '../../hooks/usePostSongAddition';
@@ -23,6 +27,7 @@ import {
 import Toast from 'react-native-toast-message';
 import {getSearch} from '../../api/search-api';
 import {EmptyState} from '../../components/message/EmptyState';
+import {NearNote} from '../../components/message/NearNote';
 import {t} from '../../i18n';
 
 // const screenHeight = Dimensions.get('window').height;
@@ -89,7 +94,7 @@ function PostSongAdditionScreen(props: PostSongAdditionScreenProps) {
   }, [props.navigation, postSongAdditionHandler.postSongIds.length]);
 
   const [inputText, setInputText] = useState<string>('');
-  const [searchData, setSearchData] = useState<GetSearchSong>();
+  const [searchData, setSearchData] = useState<GetSearchSongResponse['data']>();
   const [showSearchResult, setShowSearchResult] = useState<boolean>(true); // 상태 추가
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const addSearchRecent = useSearchRecentStore(state => state.addSearchRecent);
@@ -179,11 +184,14 @@ function PostSongAdditionScreen(props: PostSongAdditionScreenProps) {
             </View>
           </View>
         ) : (
-          <SearchResultForPostSong
-            inputText={inputText}
-            searchData={searchData}
-            navigation={props.navigation}
-          />
+          <>
+            <NearNote near={searchData.near} />
+            <SearchResultForPostSong
+              inputText={inputText}
+              searchData={searchData}
+              navigation={props.navigation}
+            />
+          </>
         ))}
     </SafeAreaView>
   );

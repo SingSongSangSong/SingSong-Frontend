@@ -1,7 +1,11 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
-import {GetSearchSong, SearchStackParamList} from '../../types';
+import {
+  GetSearchSong,
+  GetSearchSongResponse,
+  SearchStackParamList,
+} from '../../types';
 import {designatedColor, searchStackNavigations} from '../../constants';
 import {
   ActivityIndicator,
@@ -20,6 +24,7 @@ import Toast from 'react-native-toast-message';
 import {getSearch} from '../../api/search-api';
 import {addKeep, removeKeep} from '../../utils/keepActions';
 import {EmptyState} from '../../components/message/EmptyState';
+import {NearNote} from '../../components/message/NearNote';
 import {StarterSongs} from '../../components/module/StarterSongs';
 import CustomText from '../../components/text/CustomText';
 import type {StarterSong} from '../../api/song-api';
@@ -34,14 +39,13 @@ type SearchFocusScreenProps = StackScreenProps<
 
 function SearchFocusScreen(props: SearchFocusScreenProps) {
   const [inputText, setInputText] = useState<string>('');
-  const [searchData, setSearchData] = useState<GetSearchSong>();
+  const [searchData, setSearchData] = useState<GetSearchSongResponse['data']>();
   const [showSearchResult, setShowSearchResult] = useState<boolean>(true); // 상태 추가
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const addSearchRecent = useSearchRecentStore(state => state.addSearchRecent);
   const starter = useStarterSongs(true); // 한국어이면 받지 않고 늘 비어 있다
 
   useEffect(() => {
-
     if (props.route.params.keyword != '') {
       setInputText(props.route.params.keyword);
     }
@@ -114,6 +118,9 @@ function SearchFocusScreen(props: SearchFocusScreenProps) {
       const tempSearchData = await getSearch(inputText);
       setSearchData(tempSearchData.data);
       logTrack('search_submit_button_click');
+      if (tempSearchData.data.near) {
+        amplitude.track('search_near');
+      }
       if (getLang() !== 'ko' && isAllKeysEmpty(tempSearchData.data)) {
         amplitude.track('search_empty');
       }
@@ -258,13 +265,16 @@ function SearchFocusScreen(props: SearchFocusScreenProps) {
             </View>
           </View>
         ) : (
-          <SearchResult
-            inputText={inputText}
-            searchData={searchData}
-            navigation={props.navigation}
-            handleOnKeepAddPress={handleOnKeepAddPress}
-            handleOnKeepRemovePress={handleOnKeepRemovePress}
-          />
+          <>
+            <NearNote near={searchData.near} />
+            <SearchResult
+              inputText={inputText}
+              searchData={searchData}
+              navigation={props.navigation}
+              handleOnKeepAddPress={handleOnKeepAddPress}
+              handleOnKeepRemovePress={handleOnKeepRemovePress}
+            />
+          </>
         ))}
     </SafeAreaView>
   );

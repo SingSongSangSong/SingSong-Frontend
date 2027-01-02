@@ -189,3 +189,19 @@ it.each([
   await mount(lang);
   expect(t('없음')).toBe(none);
 });
+
+it('비슷한 이름으로 찾은 결과면 그렇다고 알리고, 그대로 찾은 결과면 알리지 않는다', async () => {
+  const NOTE =
+    '똑같은 이름이 없어 비슷한 이름으로 찾았어요. 혹시 이 노래인가요?';
+  await mount('ko');
+  await search('둰은비', {...EMPTY, artistName: starter, near: true});
+  expect(r.root.findAllByType('SearchResult' as any)).toHaveLength(1);
+  expect(texts()).toContain(NOTE);
+  expect(track).toHaveBeenCalledWith('search_near');
+
+  track.mockClear();
+  await search('권은비', {...EMPTY, artistName: starter});
+  expect(r.root.findAllByType('SearchResult' as any)).toHaveLength(1);
+  expect(texts()).not.toContain(NOTE);
+  expect(track).not.toHaveBeenCalledWith('search_near');
+});
