@@ -142,6 +142,37 @@ it('취향 반영은 눌렀을 때만, 성공하면 한 번만', async () => {
   expect(mockSave).toHaveBeenCalledTimes(1);
 });
 
+it('저장이 끝나기 전에 두 번 눌러도 한 번만 저장한다', async () => {
+  let done!: (ok: boolean) => void;
+  mockSave.mockReturnValue(new Promise<boolean>(res => (done = res)));
+  const r = await mount();
+  act(() => {
+    button(r, '내 취향에 반영').props.onPress();
+    button(r, '내 취향에 반영').props.onPress();
+  });
+  expect(mockSave).toHaveBeenCalledTimes(1);
+  await act(async () => done(true));
+});
+
+it('추천곡은 5개까지만 보여 준다', async () => {
+  similar.mockResolvedValue(
+    Array.from({length: 8}, (_, i) => ({...song, songId: i + 1})),
+  );
+  const r = await mount();
+  expect(r.root.findAllByType('ExploreSongRow' as any)).toHaveLength(5);
+});
+
+it('축 막대는 양쪽 이름과 왼쪽 비율을 읽어 준다', async () => {
+  const r = await mount();
+  expect(
+    r.root.findAll(
+      n =>
+        typeof n.type === 'string' &&
+        n.props.accessibilityLabel === '고음 67%, 편한 음',
+    ),
+  ).toHaveLength(1);
+});
+
 it('저장에 실패하면 알리고 다시 누를 수 있다', async () => {
   mockSave.mockResolvedValue(false);
   const r = await mount();

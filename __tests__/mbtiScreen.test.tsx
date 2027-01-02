@@ -15,6 +15,7 @@ import {logTrack} from '../src/utils/amplitude';
 let beforeRemove: (e: any) => void;
 const navigation = {
   replace: jest.fn(),
+  setOptions: jest.fn(),
   addListener: jest.fn((_: string, fn: (e: any) => void) => {
     beforeRemove = fn;
     return jest.fn();
@@ -78,6 +79,21 @@ it('시작해서 12번 고르면 결과를 저장하고 결과 화면으로 바�
     ['mbti_complete', {code: 'EHNS'}],
   ]);
   expect(back('REPLACE')).not.toHaveBeenCalled();
+});
+
+it('푸는 동안에는 밀어서 뒤로를 끄고 시작 화면에서는 켠다', () => {
+  const r = mount();
+  expect(navigation.setOptions).toHaveBeenLastCalledWith({
+    gestureEnabled: true,
+  });
+  press(r);
+  expect(navigation.setOptions).toHaveBeenLastCalledWith({
+    gestureEnabled: false,
+  });
+  back();
+  expect(navigation.setOptions).toHaveBeenLastCalledWith({
+    gestureEnabled: true,
+  });
 });
 
 it('고른 뒤 350ms 동안은 다시 누를 수 없다', () => {

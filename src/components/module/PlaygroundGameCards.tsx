@@ -300,21 +300,23 @@ export const SoloGames = ({navigation}: Props) => {
           contentContainerStyle={tw`px-4 pt-3`}
         />
       ) : null}
-      <View style={tw`flex-row px-2 mt-4`}>
-        {games.map(g => {
-          const isQuiz = g.label === QUIZ;
-          return (
-            <Tile
-              key={g.label}
-              game={g}
-              width="w-1/2"
-              onPress={isQuiz ? onQuiz : () => go(g.screen, g.params)}
-              disabled={isQuiz && quizDown}
-              sub={isQuiz ? quizSub : undefined}
-            />
-          );
-        })}
-      </View>
+      {games.length > 0 ? (
+        <View style={tw`flex-row px-2 mt-4`}>
+          {games.map(g => {
+            const isQuiz = g.label === QUIZ;
+            return (
+              <Tile
+                key={g.label}
+                game={g}
+                width={games.length > 1 ? 'w-1/2' : 'w-1/4'}
+                onPress={isQuiz ? onQuiz : () => go(g.screen, g.params)}
+                disabled={isQuiz && quizDown}
+                sub={isQuiz ? quizSub : undefined}
+              />
+            );
+          })}
+        </View>
+      ) : null}
     </View>
   );
 };

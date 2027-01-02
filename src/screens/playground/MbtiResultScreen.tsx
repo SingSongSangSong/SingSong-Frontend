@@ -158,7 +158,7 @@ function MbtiResultScreen({navigation}: Props) {
   if (songs.data?.length) {
     list = (
       <View style={tw`-mx-4`}>
-        {songs.data.map(s => (
+        {songs.data.slice(0, 5).map(s => (
           <ExploreSongRow key={s.songId} song={s} onPressSong={openSong} />
         ))}
       </View>
@@ -219,7 +219,13 @@ function MbtiResultScreen({navigation}: Props) {
       </View>
 
       {AXIS_LABEL.map((pair, i) => (
-        <View key={i} style={tw`mt-4`}>
+        <View
+          key={i}
+          style={tw`mt-4`}
+          accessible
+          accessibilityLabel={`${t(pair[0])} ${percents?.[i] ?? 50}%, ${t(
+            pair[1],
+          )}`}>
           <View style={tw`flex-row justify-between mb-1`}>
             {([0, 1] as const).map(side => {
               const won = code[i] === LETTERS[i][side];

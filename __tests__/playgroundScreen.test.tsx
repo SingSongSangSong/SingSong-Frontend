@@ -36,7 +36,13 @@ jest.mock('../src/components', () => {
   const {Text} = require('react-native');
   return {
     PostList: () => null,
-    PostItem: ({title}: {title: string}) => <Text>{title}</Text>,
+    PostItem: ({
+      title,
+      onPressPost,
+    }: {
+      title: string;
+      onPressPost: () => void;
+    }) => <Text onPress={onPressPost}>{title}</Text>,
   };
 });
 jest.mock('../src/components/message/EmptyState', () => ({
@@ -46,7 +52,7 @@ jest.mock('../src/assets/svg/sangsong2.svg', () => 'Svg');
 jest.mock('../src/assets/svg/singsong.svg', () => 'Svg');
 jest.mock('../src/assets/svg/sangsong.svg', () => 'Svg');
 jest.mock('../src/components/module/MbtiFigure', () => ({
-  MbtiFigure: () => null,
+  MbtiFigure: 'MbtiFigure',
 }));
 jest.mock('../src/utils/amplitude', () => ({logTrack: jest.fn()}));
 jest.mock('../src/assets/svg/pencil.svg', () => 'Svg');
@@ -432,6 +438,9 @@ it.each([
   for (const line of label.split(', ')) {
     expect(texts(r)).toContain(line);
   }
+  expect(
+    r.root.findAllByType('MbtiFigure' as any).map(n => n.props.code),
+  ).toEqual(code === 'EHNS' ? ['EHNS'] : []);
   press(r, label);
   expect(mockPush).toHaveBeenCalledWith(screen);
   expect(logTrack).toHaveBeenCalledWith('playground_tile_click', {
@@ -466,6 +475,15 @@ it('logs each tile and card by name', async () => {
       ['playground_tile_click', {name}],
     ]);
   }
+  (logTrack as jest.Mock).mockClear();
+  act(() =>
+    r.root
+      .find(n => (n.type as string) === 'Text' && n.props.children === '글1')
+      .props.onPress(),
+  );
+  expect((logTrack as jest.Mock).mock.calls).toEqual([
+    ['playground_tile_click', {name: 'community'}],
+  ]);
   act(() => {
     usePartyStore.setState({savedAt: Date.now(), members: ['민수']});
   });

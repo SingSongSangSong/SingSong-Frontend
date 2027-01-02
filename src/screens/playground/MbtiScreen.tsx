@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useState} from 'react';
 import {ScrollView, TouchableOpacity, View} from 'react-native';
 import {StackScreenProps} from '@react-navigation/stack';
 import tw from 'twrnc';
@@ -67,6 +67,11 @@ function MbtiScreen({navigation}: Props) {
       }),
     [navigation, answers],
   );
+
+  // iOS 밀어서 뒤로는 막아도 카드가 밀렸다 돌아오므로 푸는 중에는 끈다
+  useLayoutEffect(() => {
+    navigation.setOptions({gestureEnabled: !answers});
+  }, [navigation, answers]);
 
   const start = () => {
     logTrack('mbti_start');

@@ -184,6 +184,12 @@ describe('SoloGames · PartyGames', () => {
     });
     expect(getQuizToday).toHaveBeenCalledTimes(1);
   });
+  it('renders no tile row when there are no solo tiles', async () => {
+    (getQuizToday as jest.Mock).mockRejectedValue({response: {status: 404}});
+    (getWeeklyPlaylists as jest.Mock).mockResolvedValue([]);
+    const r = await mount(<SoloGames navigation={nav} />);
+    expect((r.toJSON() as any).children).toBeNull();
+  });
   it('marks the quiz tile disabled on 503', async () => {
     (getQuizToday as jest.Mock).mockRejectedValue({response: {status: 503}});
     (getWeeklyPlaylists as jest.Mock).mockResolvedValue([]);

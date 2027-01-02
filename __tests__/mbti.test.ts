@@ -105,13 +105,9 @@ it('곡 문항 6개 id는 모두 0보다 크고 서로 다르다', () => {
 });
 
 it('씨앗 곡은 보기 0이면 [분위기, 음역, 선곡] 순서 곡 id', () => {
-  expect([...seedsOf(all0)].sort((a, b) => a - b)).toEqual(
-    [62920, 66508, 68424].sort((a, b) => a - b),
-  );
+  expect(seedsOf(all0)).toEqual([68424, 66508, 62920]);
 });
 
 it('씨앗 곡은 보기 1이면 나머지 3곡 id', () => {
-  expect(
-    [...seedsOf(Array(12).fill(1) as Choice[])].sort((a, b) => a - b),
-  ).toEqual([67864, 70692, 71598].sort((a, b) => a - b));
+  expect(seedsOf(Array(12).fill(1) as Choice[])).toEqual([67864, 70692, 71598]);
 });
